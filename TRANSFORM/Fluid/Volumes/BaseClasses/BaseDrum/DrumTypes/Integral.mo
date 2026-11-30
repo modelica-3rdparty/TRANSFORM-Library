@@ -31,10 +31,10 @@ algorithm
                 u_max=r_3 + 0.1)));
   A_surfaceVL :=smooth(1, noEvent(if V_liquid < V_1 then A_1c elseif (
     V_liquid >= V_1 and V_liquid <= V_1 + V_2) then A_2c else pi*(r_3^2
-     - (level - h_2 - r_1)^2)));
+     - (level - h_2 - h_1)^2)));
   A_surfaceWL :=smooth(1, noEvent(if V_liquid < V_1 then 0 elseif (
     V_liquid >= V_1 and V_liquid <= V_1 + V_2) then 0 + 2*pi*r_2*(level
-     - h_1) else 0 + A_2w + A_3w - 2*pi*r_3*(r_3 - (level - h_2 - r_1))));
+     - h_1) else 0 + A_2w + A_3w - 2*pi*r_3*(r_3 - (level - h_2 - h_1))));
   Region :=noEvent(if level < h_1 then 1 elseif (level >= h_1 and level
      <= h_2 + h_1) then 2 else 3);
   A_surfaceWV :=A_surfaceWTotal - A_surfaceWL;

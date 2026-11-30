@@ -12,7 +12,7 @@ algorithm
   elseif scaledX >= 0.999999999 then
     y_int := 1;
   else
-    y_int := (scaledX+1)^2/4;
+    y_int := (scaledX+1)^4/16;
   end if;
   y := pos*y_int + (1 - y_int)*neg;
 

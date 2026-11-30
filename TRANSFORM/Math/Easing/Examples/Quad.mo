@@ -25,7 +25,7 @@ equation
     deltax=deltax);
   dy = der(y);
 
-  y_easeIn = TRANSFORM.Math.Easing.Cubic.easeIn(
+  y_easeIn = TRANSFORM.Math.Easing.Quad.easeIn(
     pos=pos,
     neg=neg,
     x=time - x0,

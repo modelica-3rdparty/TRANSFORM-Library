@@ -12,7 +12,10 @@ protected
     final dlengths=dlengths_1[:]);
 equation
   assert(not line_1.faceState,
-    "ParabolicFlux: a state on a wall face (exposeState) keeps that slice's temperature at the face, which is less accurate next to convection; with such a state use at least three volumes in that direction.",
+    "ParabolicFlux: a state on a wall face (exposeState) keeps that slice's temperature at the face, which is less accurate next to convection.",
+    AssertionLevel.warning);
+  assert(not (line_1.faceState and nVs[1] < 3),
+    "ParabolicFlux: use at least three volumes in a direction with a state on a wall face.",
     AssertionLevel.warning);
   // One sum per flow: with the products as variables of their own, a tool may solve an equation for one of them and divide by an element of G0 that is zero
   for i in 1:nFM_1 loop
@@ -46,7 +49,7 @@ Q[k] = sum(G0[k, j]*scale[j]*0.5*(lambda[j] + lambda[j + 1])*(T[j] - T[j + 1]) f
 <li>A heat source that jumps between neighboring volumes is less accurate than a smooth one, and can be less accurate than with <code>ForwardDifference_1O</code>.</li>
 <li>An end face with an area of exactly zero, such as the axis of a solid rod, is treated as a face that no heat crosses. The matrix jumps between an inner radius of exactly zero and a very small one: use exactly 0 for a solid rod. A temperature held at a port whose face has zero area conducts heat through that face; connect it adiabatically.</li>
 <li>A geometry that changes in time is handled by scaling the matrix with the resistance of each step (<code>ParabolicFluxLine</code>). This is exact if the wall keeps its shape (all sizes change by the same factor, or a plane wall whose volumes keep their proportions) and close if the radius ratio changes moderately. It is wrong, without a message, if the shape changes basically, such as a solid rod that gets a hole.</li>
-<li>The cost at the start grows with the cube of the number of steps in a line.</li>
+<li>The flow of each step depends on all the steps of its line. The cost during the simulation grows with the square of the number of steps in a line, and the cost at the start with the cube. For a finely divided wall use <code>ForwardDifference_1O</code>, which is accurate there.</li>
 <li>The flow model needs <code>faceAreas</code>, <code>dlengths</code> and <code>Vs</code>. <code>Conduction_1D</code> gives them; without them the run stops with a message.</li>
 </ul>
 </html>"));

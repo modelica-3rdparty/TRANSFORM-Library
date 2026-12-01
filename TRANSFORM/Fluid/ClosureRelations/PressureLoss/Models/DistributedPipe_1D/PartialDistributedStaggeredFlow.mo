@@ -24,6 +24,9 @@ partial model PartialDistributedStaggeredFlow
   input SI.Temperature[nFM + 1] Ts_wall
     "Mean wall temperatures of heat transfer surface"
     annotation (Dialog(group="Inputs", tab="Internal Interface"));
+  input SI.Force[nFM] Fs_side=zeros(nFM)
+    "Axial momentum flow rates of side flows that leave the volumes, negative for a flow out of a pipe with forward flow"
+    annotation (Dialog(group="Inputs",tab="Internal Interface"));
   // Geometry
   input SI.Length dimensions[nFM + 1]
     "Characteristic dimensions (e.g. hydraulic diameter)"

@@ -23,6 +23,9 @@ model GenericPipe_withWall
     "Wall material properties" annotation (choicesAllMatching=true);
   parameter Boolean counterCurrent=false "Swap wall vector order";
   parameter Boolean use_HeatTransferOuter=false "= true to use outer wall heat port" annotation (Dialog(group="Heat Transfer"));
+  parameter Integer iVs[:]=fill(1, 0)
+    "Volume of each side fluid port, e.g., {2,5,5}; empty = no side ports"
+    annotation (Dialog(group="Side Fluid Ports"), Evaluate=true);
   final parameter Integer nVs[2](each min=1) = {geometry.nR,geometry.nZ}
     "Number of discrete volumes";
   // Initialization: Wall
@@ -94,7 +97,8 @@ model GenericPipe_withWall
     useLumpedPressure=useLumpedPressure,
     lumpPressureAt=lumpPressureAt,
     redeclare model Geometry = Geometry,
-    calc_Wb=calc_Wb)
+    calc_Wb=calc_Wb,
+    iVs=iVs)
     annotation (Placement(transformation(extent={{-10,-90},{10,-70}})));
   HeatAndMassTransfer.DiscritizedModels.Conduction_2D wall(
     redeclare package Material = Material,
@@ -158,7 +162,24 @@ model GenericPipe_withWall
     geometry.nSurfaces - 1] if geometry.nSurfaces > 1
     annotation (Placement(transformation(extent={{20,-80},{40,-60}}),
         iconTransformation(extent={{20,-10},{40,10}})));
+  Interfaces.FluidPort_State ports_V[size(iVs, 1)](redeclare each package Medium = Medium)
+    "Side fluid ports at the volume states"
+    annotation (Placement(visible=size(iVs, 1) > 0, transformation(extent={{-6,-110},{14,-90}}),
+        iconTransformation(extent={{30,40},{50,60}})));
 equation
+  // Only one connection allowed to a port to avoid unwanted ideal mixing. The connection to the inner pipe
+  // counts as one, and the inner pipe's own check sees only that one.
+  for q in 1:size(iVs, 1) loop
+    assert(cardinality(ports_V[q]) <= 2, "
+each ports_V[q] of the pipe shall at most be connected to one component.
+If two or more connections are present, ideal mixing takes
+place with these connections, outside the volume, which is usually
+not the intention of the modeller. Add another entry to iVs for
+another port on that volume.
+");
+  end for;
+  connect(ports_V, pipe.ports_V)
+    annotation (Line(points={{4,-100},{4,-75}}, color={0,127,255}));
   connect(port_a, pipe.port_a) annotation (Line(
       points={{-100,0},{-60,0},{-60,-80},{-10,-80}},
       color={0,127,255}));
@@ -189,6 +210,9 @@ equation
   connect(heatPorts_add, pipe.heatPorts[:,2:geometry.nSurfaces])
     annotation (Line(points={{30,-70},{0,-70},{0,-75}}, color={191,0,0}));
   annotation (defaultComponentName="pipe",
+  Documentation(info="<html>
+<p>A <a href=\"modelica://TRANSFORM.Fluid.Pipes.GenericPipe_MultiTransferSurface\">GenericPipe_MultiTransferSurface</a> inside a cylindrical wall (<code>Conduction_2D</code>), the wall's inner face joined to the fluid's first heat transfer surface. The side fluid ports <code>ports_V</code> (<code>iVs</code>, the volume of each port) are those of the inner pipe, as described on its page.</p>
+</html>"),
   Icon(coordinateSystem(preserveAspectRatio=false), graphics={
         Ellipse(
           extent={{-92,30},{-108,-30}},

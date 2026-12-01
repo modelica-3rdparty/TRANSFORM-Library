@@ -16,6 +16,19 @@ partial model PartialDistributedFlow
     annotation (Dialog(group="Inputs",tab="Internal Interface"));
   input SI.Length lengths_1[nFM_1] "Length of heat transfer"
     annotation (Dialog(group="Inputs",tab="Internal Interface"));
+  // Used only by flow models that need the shape of each volume
+  parameter Boolean exposeState_a1=true "= true if the states at face 1 of dimension 1 are exposed"
+    annotation (Dialog(tab="Internal Interface"));
+  parameter Boolean exposeState_b1=false "= true if the states at face [end] of dimension 1 are exposed"
+    annotation (Dialog(tab="Internal Interface"));
+  parameter Boolean closedDim_1=false "= true if conduction along dimension 1 is closed on itself"
+    annotation (Dialog(tab="Internal Interface"));
+  input SI.Area faceAreas_1[nVs[1] + 1]=fill(1, nVs[1] + 1) "Area of the volume faces of dimension 1"
+    annotation (Dialog(group="Inputs",tab="Internal Interface"));
+  input SI.Length dlengths_1[nVs[1]]=fill(1, nVs[1]) "Length of each volume in dimension 1"
+    annotation (Dialog(group="Inputs",tab="Internal Interface"));
+  input SI.Volume Vs[nVs[1]]=fill(1, nVs[1]) "Volumes"
+    annotation (Dialog(group="Inputs",tab="Internal Interface"));
   // Variables defined by model
   output SI.HeatFlowRate Q_flows_1[nFM_1] "Heat flow rate across interfaces" annotation(Dialog(group="Outputs", tab="Internal Interface",enable=false));
   SI.Temperature Ts_1[nFM_1 + 1] "Temperature at nodal interfaces";

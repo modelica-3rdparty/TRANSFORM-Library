@@ -50,6 +50,12 @@ model Conduction_1D "Discretized 1-D heat conduction model"
     final nFM_1=nFM_1,
     final crossAreas_1=crossAreas_1FM,
     final lengths_1=lengths_1FM,
+    final exposeState_a1=exposeState_a1,
+    final exposeState_b1=exposeState_b1,
+    final closedDim_1=geometry.closedDim_1,
+    final faceAreas_1=geometry.crossAreas_1,
+    final dlengths_1=geometry.dlengths_1,
+    final Vs=geometry.Vs,
     final states_1=statesFM_1) "Heat conduction between volumes" annotation (Placement(
         transformation(extent={{-58,82},{-42,98}}, rotation=0)));
   replaceable model InternalHeatModel =
@@ -288,7 +294,7 @@ equation
           visible=exposeState_b1)}),
     Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Heat conduction along one dimension of a solid that is divided into volumes in series. <code>Conduction_2D</code> and <code>Conduction_3D</code> divide two and three dimensions into volumes, and <code>HMTransfer_1D</code> adds the diffusion of trace substances. Behavior shared by the discretized models is in <code>UsersGuide.DiscretizedModels</code>.</p>
+<p>Heat conduction along one dimension of a solid that is divided into volumes in series. <code>Conduction_2D</code> and <code>Conduction_3D</code> divide two and three dimensions into volumes, and <code>HMTransfer_1D</code> adds the diffusion of trace substances. Behavior shared by the discretized models is in <code>UsersGuide.DiscretizedModels</code>. The replaceable <code>ConductionModel</code> sets how heat flows between volumes; the choices are described there.</p>
 <h4>Use</h4>
 <ul>
 <li><code>velocity_1</code> is for a solid that moves through the component, such as a wire being drawn. A positive <code>velocity_1</code> moves material from <code>port_a1</code> toward <code>port_b1</code>. Material that enters at a port has the enthalpy of the material at that port's temperature, and the enthalpy it carries is part of the port's heat flow rate. The volumes keep their mass, so the cross-section and the density must be the same along dimension 1; otherwise more material enters a volume than leaves it, or less.</li>

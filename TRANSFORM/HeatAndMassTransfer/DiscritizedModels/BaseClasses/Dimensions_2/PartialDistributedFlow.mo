@@ -30,6 +30,29 @@ partial model PartialDistributedFlow
     annotation (Dialog(group="Inputs", tab="Internal Interface"));
   input SI.Length lengths_2[nVs[1],nFM_2] "Length of heat transfer"
     annotation (Dialog(group="Inputs", tab="Internal Interface"));
+  // Used only by flow models that need the shape of each volume
+  parameter Boolean exposeState_a1=true "= true if the states at face 1 of dimension 1 are exposed"
+    annotation (Dialog(tab="Internal Interface"));
+  parameter Boolean exposeState_b1=false "= true if the states at face [end] of dimension 1 are exposed"
+    annotation (Dialog(tab="Internal Interface"));
+  parameter Boolean exposeState_a2=true "= true if the states at face 1 of dimension 2 are exposed"
+    annotation (Dialog(tab="Internal Interface"));
+  parameter Boolean exposeState_b2=false "= true if the states at face [end] of dimension 2 are exposed"
+    annotation (Dialog(tab="Internal Interface"));
+  parameter Boolean closedDim_1[nVs[2]]=fill(false, nVs[2]) "= true if conduction along dimension 1 is closed on itself"
+    annotation (Dialog(tab="Internal Interface"));
+  input SI.Area faceAreas_1[nVs[1] + 1,nVs[2]]=fill(1, nVs[1] + 1,nVs[2]) "Area of the volume faces of dimension 1"
+    annotation (Dialog(group="Inputs",tab="Internal Interface"));
+  input SI.Length dlengths_1[nVs[1],nVs[2]]=fill(1, nVs[1],nVs[2]) "Length of each volume in dimension 1"
+    annotation (Dialog(group="Inputs",tab="Internal Interface"));
+  parameter Boolean closedDim_2[nVs[1]]=fill(false, nVs[1]) "= true if conduction along dimension 2 is closed on itself"
+    annotation (Dialog(tab="Internal Interface"));
+  input SI.Area faceAreas_2[nVs[1],nVs[2] + 1]=fill(1, nVs[1],nVs[2] + 1) "Area of the volume faces of dimension 2"
+    annotation (Dialog(group="Inputs",tab="Internal Interface"));
+  input SI.Length dlengths_2[nVs[1],nVs[2]]=fill(1, nVs[1],nVs[2]) "Length of each volume in dimension 2"
+    annotation (Dialog(group="Inputs",tab="Internal Interface"));
+  input SI.Volume Vs[nVs[1],nVs[2]]=fill(1, nVs[1],nVs[2]) "Volumes"
+    annotation (Dialog(group="Inputs",tab="Internal Interface"));
   // Variables defined by model
   output SI.HeatFlowRate Q_flows_1[nFM_1,nVs[2]]
     "Heat flow rate across interfaces" annotation (Dialog(

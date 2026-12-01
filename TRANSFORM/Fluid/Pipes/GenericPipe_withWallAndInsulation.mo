@@ -20,6 +20,12 @@ input SI.CoefficientOfHeatTransfer alphas_ambient[pipe.geometry.nV] = fill(10,pi
   parameter Integer iVs[:]=fill(1, 0)
     "Volume of each side fluid port, e.g., {2,5,5}; empty = no side ports"
     annotation (Dialog(group="Side Fluid Ports"), Evaluate=true);
+  // Fluid Conduction Model
+  replaceable model FluidConduction =
+      TRANSFORM.Fluid.ClosureRelations.FluidConduction.Models.DistributedVolume_1D.None
+    constrainedby TRANSFORM.Fluid.ClosureRelations.FluidConduction.Models.DistributedVolume_1D.PartialFluidConduction
+    "Heat conduction in the fluid between neighboring volumes" annotation (Dialog(group="Heat Transfer"),
+      choicesAllMatching=true);
   input SI.Acceleration g_n=Modelica.Constants.g_n "Gravitational acceleration"
     annotation (Dialog(tab="Advanced", group="Inputs"));
   replaceable package Material_wall =
@@ -49,6 +55,7 @@ input SI.CoefficientOfHeatTransfer alphas_ambient[pipe.geometry.nV] = fill(10,pi
     use_HeatTransfer=use_HeatTransfer,
     redeclare model HeatTransfer = HeatTransfer,
     redeclare model InternalHeatGen = InternalHeatGen,
+    redeclare model FluidConduction = FluidConduction,
     energyDynamics=energyDynamics,
     massDynamics=massDynamics,
     traceDynamics=traceDynamics,

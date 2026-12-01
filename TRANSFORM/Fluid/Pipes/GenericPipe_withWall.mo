@@ -26,6 +26,12 @@ model GenericPipe_withWall
   parameter Integer iVs[:]=fill(1, 0)
     "Volume of each side fluid port, e.g., {2,5,5}; empty = no side ports"
     annotation (Dialog(group="Side Fluid Ports"), Evaluate=true);
+  // Fluid Conduction Model
+  replaceable model FluidConduction =
+      TRANSFORM.Fluid.ClosureRelations.FluidConduction.Models.DistributedVolume_1D.None
+    constrainedby TRANSFORM.Fluid.ClosureRelations.FluidConduction.Models.DistributedVolume_1D.PartialFluidConduction
+    "Heat conduction in the fluid between neighboring volumes" annotation (Dialog(group="Heat Transfer"),
+      choicesAllMatching=true);
   final parameter Integer nVs[2](each min=1) = {geometry.nR,geometry.nZ}
     "Number of discrete volumes";
   // Initialization: Wall
@@ -67,6 +73,7 @@ model GenericPipe_withWall
     use_HeatTransfer=use_HeatTransfer,
     redeclare model HeatTransfer = HeatTransfer,
     redeclare model InternalHeatGen = InternalHeatGen,
+    redeclare model FluidConduction = FluidConduction,
     energyDynamics=energyDynamics,
     massDynamics=massDynamics,
     traceDynamics=traceDynamics,
@@ -211,7 +218,7 @@ another port on that volume.
     annotation (Line(points={{30,-70},{0,-70},{0,-75}}, color={191,0,0}));
   annotation (defaultComponentName="pipe",
   Documentation(info="<html>
-<p>A <a href=\"modelica://TRANSFORM.Fluid.Pipes.GenericPipe_MultiTransferSurface\">GenericPipe_MultiTransferSurface</a> inside a cylindrical wall (<code>Conduction_2D</code>), the wall's inner face joined to the fluid's first heat transfer surface. The side fluid ports <code>ports_V</code> (<code>iVs</code>, the volume of each port) are those of the inner pipe, as described on its page.</p>
+<p>A <a href=\"modelica://TRANSFORM.Fluid.Pipes.GenericPipe_MultiTransferSurface\">GenericPipe_MultiTransferSurface</a> inside a cylindrical wall (<code>Conduction_2D</code>), the wall's inner face joined to the fluid's first heat transfer surface. The side fluid ports <code>ports_V</code> (<code>iVs</code>, the volume of each port) and the heat conduction in the fluid (<code>FluidConduction</code>) are those of the inner pipe, as described on its page.</p>
 </html>"),
   Icon(coordinateSystem(preserveAspectRatio=false), graphics={
         Ellipse(

@@ -3,6 +3,7 @@ GenericPipe_Tests
 TransportDelayPipeTests
 GenericPipe_MultiTransferSurface
 SideFluidPorts
+FluidConduction
 RELAPComparison
 SpeciesTransportProgressionProblems
 SpeciesTransportProgressionProblems_old

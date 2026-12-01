@@ -3,6 +3,7 @@ PressureLoss
 HeatTransfer
 MassTransfer
 InternalVolumeHeatGeneration
+FluidConduction
 InternalTraceGeneration
 PumpCharacteristics
 VoidFraction

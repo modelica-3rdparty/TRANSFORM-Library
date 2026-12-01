@@ -175,6 +175,23 @@ model GenericPipe_MultiTransferSurface
     final dlengths=geometry.dlengths,
     final states=mediums.state)
     annotation (Placement(transformation(extent={{-38,82},{-22,98}}, rotation=0)));
+  // Fluid Conduction Model
+  replaceable model FluidConduction =
+      TRANSFORM.Fluid.ClosureRelations.FluidConduction.Models.DistributedVolume_1D.None
+                                                     constrainedby
+    TRANSFORM.Fluid.ClosureRelations.FluidConduction.Models.DistributedVolume_1D.PartialFluidConduction
+                                                "Heat conduction in the fluid between neighboring volumes" annotation (Dialog(
+        group="Heat Transfer"), choicesAllMatching=true);
+  FluidConduction fluidConduction(
+    redeclare final package Medium = Medium,
+    final nV=nV,
+    final crossAreas=geometry.crossAreas,
+    final dlengths=geometry.dlengths,
+    final dheights=geometry.dheights,
+    final m_flows=m_flows[2:nV],
+    final g_n=g_n,
+    final states=mediums.state)
+    annotation (Placement(transformation(extent={{2,82},{18,98}}, rotation=0)));
   // Trace Mass Transfer Model
   parameter Boolean use_TraceMassTransfer=false "= true to use the TraceMassTransfer model"
     annotation (Dialog(group="Trace Mass Transfer"));
@@ -394,7 +411,7 @@ equation
   // Source/sink terms for balance equations
   for i in 1:nV loop
     mbs[i] = m_flows[i] - m_flows[i + 1] + m_flows_V[i];
-    Ubs[i] = Wb_flows[i] + H_flows[i] - H_flows[i + 1] + sum(heatTransfer.Q_flows[i,:]) + internalHeatGen.Q_flows[i]/nParallel + H_flows_V[i];
+    Ubs[i] = Wb_flows[i] + H_flows[i] - H_flows[i + 1] + sum(heatTransfer.Q_flows[i,:]) + internalHeatGen.Q_flows[i]/nParallel + (if i > 1 then fluidConduction.Q_flows[max(i - 1, 1)] else 0) - (if i < nV then fluidConduction.Q_flows[min(i, nV - 1)] else 0) + H_flows_V[i];
     mXibs[i, :] = mXi_flows[i, :] - mXi_flows[i + 1, :] + mXi_flows_V[i, :];
     mCbs[i, :] =mC_flows [i, :] -mC_flows [i + 1, :] + mC_flows_traceMassTransferSum[i,:] + internalTraceGen.mC_flows[i, :]/nParallel + mC_flows_V[i, :];
   end for;
@@ -891,7 +908,7 @@ another port on that volume.
 <p>Base model for distributed flow models. The total volume is split into nV segments along the flow path. The default value is nV=2. </p>
 <p>The following boundary flow and source terms are part of the mass, energy, species, and trace balances and must be specified in an extending class: </p>
 <ul>
-<li>Qb_flows[nV], heat flow term, e.g., conductive heat flows across segment boundaries</li>
+<li>Qb_flows[nV], heat flow term: heat transfer at the walls, internal heat generation and, if chosen, conductive heat flows in the fluid across segment boundaries (<code>FluidConduction</code>)</li>
 <li>Wb_flows[nV], work term</li>
 <li>Hb_flows[nV], enthalpy flow</li>
 <li>mb_flows[nV], mass flow</li>
@@ -911,6 +928,10 @@ another port on that volume.
 <p>A flow that enters through a side port brings no axial momentum; one that leaves takes the axial momentum of its volume with it. Only with dynamic momentum (<code>momentumDynamics</code> not <code>SteadyState</code>) does this change the pressure along the pipe. The velocities <code>vs</code> are the mean of the flows at the two ends of the volume.</p>
 <p>With <code>useLumpedPressure = true</code> the volumes between two pressure nodes share one pressure, so a side port there has that pressure, not the pressure at its volume's center.</p>
 <p>With <code>allowFlowReversal = false</code> a run stops if the side ports draw more than the pipe receives, that is, if the flow at <code>port_a</code> or <code>port_b</code> reverses while the side ports of a volume together draw. A flow that reverses through a side port, as in a vertical pipe closed at one end, does not stop it. At a volume inside the pipe the flow model's own check stops the run first.</p>
+<h4>Heat conduction in the fluid</h4>
+<p>By default the fluid carries heat from one volume to the next only with the flow. <code>FluidConduction = Conduction</code> adds the heat conduction between neighboring volumes: each pair exchanges heat by its average temperatures over the resistance of the two half volumes between their centers, with the conductivity at each volume's own state and an optional added one, <code>k_add</code>, for, e.g., mixing. The centers count also next to an end volume whose state is exposed at a port. It matters for good conductors, such as liquid metals, in pipes with little or no flow.</p>
+<p>Use it for single-phase fluids. Nothing crosses <code>port_a</code>, <code>port_b</code> or the side fluid ports by conduction, so a standing column must be one pipe. With flow, the upwind discretization spreads temperatures by itself, as a diffusivity <code>v*dz/2</code> would (velocity <code>v</code>, volume length <code>dz</code>), often more than the conduction does.</p>
+<p>For a formula of your own, extend <a href=\"modelica://TRANSFORM.Fluid.ClosureRelations.FluidConduction.Models.DistributedVolume_1D.PartialFluidConduction\">PartialFluidConduction</a>: it has the states and sizes of the volumes, the flows between them, their heights and the gravity.</p>
 <h4>Momentum balance</h4>
 <p>The momentum balance is determined by the <code><b>FlowModel</b></code> component, which can be replaced with any model extended from <a href=\"modelica://Modelica.Fluid.Pipes.BaseClasses.FlowModels.PartialStaggeredFlowModel\">BaseClasses.FlowModels.PartialStaggeredFlowModel</a>. The default setting is <a href=\"modelica://Modelica.Fluid.Pipes.BaseClasses.FlowModels.DetailedPipeFlow\">DetailedPipeFlow</a>. </p>
 <p>This considers </p>

@@ -55,23 +55,23 @@ partial model PartialDistributedFlow
     annotation (Dialog(tab="Internal Interface"));
   parameter Boolean closedDim_1[nVs[2],nVs[3]]=fill(false, nVs[2],nVs[3]) "= true if conduction along dimension 1 is closed on itself"
     annotation (Dialog(tab="Internal Interface"));
-  input SI.Area faceAreas_1[nVs[1] + 1,nVs[2],nVs[3]]=fill(1, nVs[1] + 1,nVs[2],nVs[3]) "Area of the volume faces of dimension 1"
+  input SI.Area faceAreas_1[nVs[1] + 1,nVs[2],nVs[3]]=fill(-1, nVs[1] + 1,nVs[2],nVs[3]) "Area of the volume faces of dimension 1"
     annotation (Dialog(group="Inputs",tab="Internal Interface"));
-  input SI.Length dlengths_1[nVs[1],nVs[2],nVs[3]]=fill(1, nVs[1],nVs[2],nVs[3]) "Length of each volume in dimension 1"
+  input SI.Length dlengths_1[nVs[1],nVs[2],nVs[3]]=fill(-1, nVs[1],nVs[2],nVs[3]) "Length of each volume in dimension 1"
     annotation (Dialog(group="Inputs",tab="Internal Interface"));
   parameter Boolean closedDim_2[nVs[1],nVs[3]]=fill(false, nVs[1],nVs[3]) "= true if conduction along dimension 2 is closed on itself"
     annotation (Dialog(tab="Internal Interface"));
-  input SI.Area faceAreas_2[nVs[1],nVs[2] + 1,nVs[3]]=fill(1, nVs[1],nVs[2] + 1,nVs[3]) "Area of the volume faces of dimension 2"
+  input SI.Area faceAreas_2[nVs[1],nVs[2] + 1,nVs[3]]=fill(-1, nVs[1],nVs[2] + 1,nVs[3]) "Area of the volume faces of dimension 2"
     annotation (Dialog(group="Inputs",tab="Internal Interface"));
-  input SI.Length dlengths_2[nVs[1],nVs[2],nVs[3]]=fill(1, nVs[1],nVs[2],nVs[3]) "Length of each volume in dimension 2"
+  input SI.Length dlengths_2[nVs[1],nVs[2],nVs[3]]=fill(-1, nVs[1],nVs[2],nVs[3]) "Length of each volume in dimension 2"
     annotation (Dialog(group="Inputs",tab="Internal Interface"));
   parameter Boolean closedDim_3[nVs[1],nVs[2]]=fill(false, nVs[1],nVs[2]) "= true if conduction along dimension 3 is closed on itself"
     annotation (Dialog(tab="Internal Interface"));
-  input SI.Area faceAreas_3[nVs[1],nVs[2],nVs[3] + 1]=fill(1, nVs[1],nVs[2],nVs[3] + 1) "Area of the volume faces of dimension 3"
+  input SI.Area faceAreas_3[nVs[1],nVs[2],nVs[3] + 1]=fill(-1, nVs[1],nVs[2],nVs[3] + 1) "Area of the volume faces of dimension 3"
     annotation (Dialog(group="Inputs",tab="Internal Interface"));
-  input SI.Length dlengths_3[nVs[1],nVs[2],nVs[3]]=fill(1, nVs[1],nVs[2],nVs[3]) "Length of each volume in dimension 3"
+  input SI.Length dlengths_3[nVs[1],nVs[2],nVs[3]]=fill(-1, nVs[1],nVs[2],nVs[3]) "Length of each volume in dimension 3"
     annotation (Dialog(group="Inputs",tab="Internal Interface"));
-  input SI.Volume Vs[nVs[1],nVs[2],nVs[3]]=fill(1, nVs[1],nVs[2],nVs[3]) "Volumes"
+  input SI.Volume Vs[nVs[1],nVs[2],nVs[3]]=fill(-1, nVs[1],nVs[2],nVs[3]) "Volumes"
     annotation (Dialog(group="Inputs",tab="Internal Interface"));
   // Variables defined by model
   output SI.HeatFlowRate Q_flows_1[nFM_1,nVs[2],nVs[3]]
@@ -100,6 +100,22 @@ equation
   lambdas_2 = Material.thermalConductivity(states_2);
   lambdas_3 = Material.thermalConductivity(states_3);
   annotation (Documentation(info="<html>
+<p>Base class of the flow models that <code>Conduction_3D</code> uses as <code>ConductionModel</code>. A flow model gives <code>Q_flows_*</code>, the heat flow rates between neighboring nodes, positive in the direction of the dimension. The nodes are the volumes and, where the state of an end volume is not exposed, the port.</p>
+<h4>Inputs for the shape of the volumes</h4>
+<ul>
+<li><code>exposeState_a*</code>, <code>exposeState_b*</code>: which end states the ports expose. They decide which face each flow rate crosses, and whether the state of an end volume is at the face.</li>
+<li><code>closedDim_*</code>: whether the dimension closes on itself, so that the last volume is next to the first.</li>
+<li><code>faceAreas_*</code> [m2]: area of every volume face of a dimension, the two end faces included.</li>
+<li><code>dlengths_*</code> [m]: length of each volume in a dimension.</li>
+<li><code>Vs</code> [m3]: volumes.</li>
+</ul>
+<p><code>ForwardDifference_1O</code> does not use them. <code>ParabolicFlux</code> does, and stops with a message if they are not given: the defaults of -1 for the areas, lengths and volumes cannot be real.</p>
+<h4>A flow model of your own</h4>
+<ul>
+<li>Extend this class and define <code>Q_flows_*</code>. <code>Conduction_3D</code> sets all inputs and parameters.</li>
+<li>It need not use the shape inputs. If it does and may be used outside <code>Conduction_3D</code>, it should check that they were given, for example that <code>Vs</code> is greater than zero.</li>
+<li>It must not declare one of these names again. A flow model that does not extend this class must declare all of them, because <code>Conduction_3D</code> sets them.</li>
+</ul>
 </html>"), Icon(graphics={Bitmap(extent={{-114,-100},{114,100}}, fileName=
               "modelica://TRANSFORM/Resources/Images/Icons/FlowModel_dTdx.jpg")}));
 end PartialDistributedFlow;

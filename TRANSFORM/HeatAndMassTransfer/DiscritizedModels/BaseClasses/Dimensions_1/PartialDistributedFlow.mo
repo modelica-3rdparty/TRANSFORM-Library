@@ -23,11 +23,11 @@ partial model PartialDistributedFlow
     annotation (Dialog(tab="Internal Interface"));
   parameter Boolean closedDim_1=false "= true if conduction along dimension 1 is closed on itself"
     annotation (Dialog(tab="Internal Interface"));
-  input SI.Area faceAreas_1[nVs[1] + 1]=fill(1, nVs[1] + 1) "Area of the volume faces of dimension 1"
+  input SI.Area faceAreas_1[nVs[1] + 1]=fill(-1, nVs[1] + 1) "Area of the volume faces of dimension 1"
     annotation (Dialog(group="Inputs",tab="Internal Interface"));
-  input SI.Length dlengths_1[nVs[1]]=fill(1, nVs[1]) "Length of each volume in dimension 1"
+  input SI.Length dlengths_1[nVs[1]]=fill(-1, nVs[1]) "Length of each volume in dimension 1"
     annotation (Dialog(group="Inputs",tab="Internal Interface"));
-  input SI.Volume Vs[nVs[1]]=fill(1, nVs[1]) "Volumes"
+  input SI.Volume Vs[nVs[1]]=fill(-1, nVs[1]) "Volumes"
     annotation (Dialog(group="Inputs",tab="Internal Interface"));
   // Variables defined by model
   output SI.HeatFlowRate Q_flows_1[nFM_1] "Heat flow rate across interfaces" annotation(Dialog(group="Outputs", tab="Internal Interface",enable=false));
@@ -37,5 +37,21 @@ equation
   Ts_1 = Material.temperature(states_1);
   lambdas_1 = Material.thermalConductivity(states_1);
   annotation (Documentation(info="<html>
+<p>Base class of the flow models that <code>Conduction_1D</code> uses as <code>ConductionModel</code>. A flow model gives <code>Q_flows_1</code>, the heat flow rates between neighboring nodes, positive in the direction of the dimension. The nodes are the volumes and, where the state of an end volume is not exposed, the port.</p>
+<h4>Inputs for the shape of the volumes</h4>
+<ul>
+<li><code>exposeState_a1</code>, <code>exposeState_b1</code>: which end states the ports expose. They decide which face each flow rate crosses, and whether the state of an end volume is at the face.</li>
+<li><code>closedDim_1</code>: whether the dimension closes on itself, so that the last volume is next to the first.</li>
+<li><code>faceAreas_1</code> [m2]: area of every volume face of a dimension, the two end faces included.</li>
+<li><code>dlengths_1</code> [m]: length of each volume in a dimension.</li>
+<li><code>Vs</code> [m3]: volumes.</li>
+</ul>
+<p><code>ForwardDifference_1O</code> does not use them. <code>ParabolicFlux</code> does, and stops with a message if they are not given: the defaults of -1 for the areas, lengths and volumes cannot be real.</p>
+<h4>A flow model of your own</h4>
+<ul>
+<li>Extend this class and define <code>Q_flows_1</code>. <code>Conduction_1D</code> sets all inputs and parameters.</li>
+<li>It need not use the shape inputs. If it does and may be used outside <code>Conduction_1D</code>, it should check that they were given, for example that <code>Vs</code> is greater than zero.</li>
+<li>It must not declare one of these names again. A flow model that does not extend this class must declare all of them, because <code>Conduction_1D</code> sets them.</li>
+</ul>
 </html>"), Icon(graphics={Bitmap(extent={{-114,-100},{114,100}}, fileName="modelica://TRANSFORM/Resources/Images/Icons/FlowModel_dTdx.jpg")}));
 end PartialDistributedFlow;

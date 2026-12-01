@@ -12,7 +12,10 @@ protected
     final dlengths=dlengths_1[:]);
 equation
   assert(not line_1.faceState,
-    "ParabolicFluxMass: a state on a wall face (exposeState) keeps that slice's concentration at the face, which is less accurate next to convection; with such a state use at least three volumes in that direction.",
+    "ParabolicFluxMass: a state on a wall face (exposeState) keeps that slice's concentration at the face, which is less accurate next to convection.",
+    AssertionLevel.warning);
+  assert(not (line_1.faceState and nVs[1] < 3),
+    "ParabolicFluxMass: use at least three volumes in a direction with a state on a wall face.",
     AssertionLevel.warning);
   // One sum per flow: with the products as variables of their own, a tool may solve an equation for one of them and divide by an element of G0 that is zero
   for ic in 1:nC loop
@@ -38,7 +41,7 @@ n_flow[k, ic] = sum(G0[k, j]*scale[j]*0.5*(D_ab[j, ic] + D_ab[j + 1, ic])*(C[j, 
 <li>In steady state, with a constant diffusion coefficient and without a source, the flow rate through a plane, cylinder or sphere layer is exact.</li>
 <li>The substances do not affect each other, and there is no diffusion driven by temperature.</li>
 <li>Use at least three volumes in a direction, above all with a state on a face.</li>
-<li>The other limits are those of <code>ParabolicFlux</code>: inner faces only for a step between volumes, use exactly 0 for the inner radius of a solid rod, no concentration held at a face of zero area, and a geometry that changes in time is exact only if the wall keeps its shape, and wrong without a message if the shape changes basically.</li>
+<li>The other limits are those of <code>ParabolicFlux</code>: inner faces only for a step between volumes, a cost that grows with the square of the number of steps in a line, use exactly 0 for the inner radius of a solid rod, no concentration held at a face of zero area, and a geometry that changes in time is exact only if the wall keeps its shape, and wrong without a message if the shape changes basically.</li>
 <li>The flow model needs <code>faceAreas</code>, <code>dlengths</code> and <code>Vs</code>. <code>HMTransfer_1D</code> gives them; without them the run stops with a message.</li>
 </ul>
 </html>"));

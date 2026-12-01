@@ -28,6 +28,12 @@ model HMTransfer_1D "Discretized 1-D heat conduction and trace substance diffusi
     final nFM_1=nFM_1,
     final crossAreas_1=crossAreas_1FM,
     final lengths_1=lengths_1FM,
+    final exposeState_a1=exposeState_a1,
+    final exposeState_b1=exposeState_b1,
+    final closedDim_1=geometry.closedDim_1,
+    final faceAreas_1=geometry.crossAreas_1,
+    final dlengths_1=geometry.dlengths_1,
+    final Vs=geometry.Vs,
     final states_1=statesFM_1,
     final Cs_1=CsFM_1,
     final D_abs_1=D_absFM_1) "Diffusion between volumes" annotation (Placement(

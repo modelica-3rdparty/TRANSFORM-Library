@@ -1,6 +1,7 @@
 PartialDistributedVolume
 PartialDistributedFlow
 ForwardDifference_1O
+ParabolicFlux
 Summary
 PartialInternalHeatGeneration
 GenericHeatGeneration
@@ -9,6 +10,7 @@ VolumetricHeatGeneration
 OhmicHeatGeneration
 PartialDistributedMassFlow
 ForwardDifferenceMass_1O
+ParabolicFluxMass
 PartialInternalMassGeneration
 GenericMassGeneration
 VolumetricMassGeneration

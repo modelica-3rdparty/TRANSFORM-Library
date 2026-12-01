@@ -74,6 +74,17 @@ model Conduction_2D "Discretized 2-D heat conduction model"
     final crossAreas_2=crossAreas_2FM,
     final lengths_1=lengths_1FM,
     final lengths_2=lengths_2FM,
+    final exposeState_a1=exposeState_a1,
+    final exposeState_b1=exposeState_b1,
+    final closedDim_1=geometry.closedDim_1,
+    final faceAreas_1=geometry.crossAreas_1,
+    final dlengths_1=geometry.dlengths_1,
+    final exposeState_a2=exposeState_a2,
+    final exposeState_b2=exposeState_b2,
+    final closedDim_2=geometry.closedDim_2,
+    final faceAreas_2=geometry.crossAreas_2,
+    final dlengths_2=geometry.dlengths_2,
+    final Vs=geometry.Vs,
     final states_1=statesFM_1,
     final states_2=statesFM_2) "Heat conduction between volumes" annotation (Placement(
         transformation(extent={{-58,82},{-42,98}}, rotation=0)));
@@ -514,6 +525,6 @@ equation
           rotation=90)}),
     Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Heat conduction in two dimensions of a solid that is divided into a grid of volumes. Unlike <code>Conduction_1D</code>, it does not yet support moving material: there is no <code>velocity_1</code>. Behavior shared by the discretized models is in <code>UsersGuide.DiscretizedModels</code>.</p>
+<p>Heat conduction in two dimensions of a solid that is divided into a grid of volumes. Unlike <code>Conduction_1D</code>, it does not yet support moving material: there is no <code>velocity_1</code>. Behavior shared by the discretized models is in <code>UsersGuide.DiscretizedModels</code>. The replaceable <code>ConductionModel</code> sets how heat flows between volumes; the choices are described there.</p>
 </html>"));
 end Conduction_2D;

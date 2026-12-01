@@ -74,7 +74,7 @@ Q[k] = sum(G[k, j]*lambda[j]*(T[j] - T[j + 1]) for j in 1:nFM)
 <p>The flow rates along the line are solved together in here, so a tool has no equation system to solve in each step.</p>
 <h4>Assumptions and limits</h4>
 <ul>
-<li>The run stops with a message if a volume or a length is not positive or a face area is negative, and if <code>M</code> has no inverse.</li>
+<li>The run stops if a volume or a length is not positive or a face area is negative (with a message, or with a division by zero for a volume of exactly zero), and if <code>M</code> has no inverse.</li>
 <li>An end face with an area of exactly zero, such as the axis of a solid rod, is treated as a face that no heat crosses. Any other area is not, however small it is. So <code>G</code> jumps between an inner radius of exactly zero and a very small one. Use exactly 0 for a solid rod.</li>
 <li>The cost of the inverse grows with the cube of <code>nFM</code>. <code>ParabolicFluxLine</code> pays it once, at the start.</li>
 <li>The function has no derivative. None is needed where <code>G</code> is a parameter, as in <code>ParabolicFluxLine</code>: the flow rates are then linear in the temperature differences.</li>

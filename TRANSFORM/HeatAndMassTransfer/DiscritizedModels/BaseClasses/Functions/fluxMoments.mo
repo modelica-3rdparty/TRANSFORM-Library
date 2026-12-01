@@ -66,7 +66,7 @@ f(s) = s*(A_a + b*s/2 + c*s^2/3)/m
 <ul>
 <li>The area profile is exact for a plane, a cylinder and a sphere. Other shapes get the parabola that has the same face areas and volume.</li>
 <li>For a constant area the sums are exact. Otherwise they are accurate as long as the area does not change by a very large factor within one volume.</li>
-<li>If a face has zero area, <code>J[1]</code> (k = 0) has no finite value. The function returns a number that means nothing, and the caller must not use it. <code>J[2]</code> to <code>J[4]</code> are finite if the zero face is the lower one. If the upper face is the zero one, the differences <code>J[k] - J[k + 1]</code> are finite, and the caller uses those.</li>
+<li>If a face has zero area, <code>J[1]</code> (k = 0) has no finite value. The function returns a number that means nothing. <code>parabolicFluxWeights</code> uses it only for a temperature held at a port whose face has no area. <code>J[2]</code> to <code>J[4]</code> are finite if the zero face is the lower one. If the upper face is the zero one, the differences <code>J[k] - J[k + 1]</code> are finite, and the caller uses those.</li>
 <li>If the area inside the volume is not positive, the run stops. This happens when a face area is more than about three times the mean area.</li>
 </ul>
 <h4>Examples</h4>

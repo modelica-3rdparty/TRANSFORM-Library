@@ -35,7 +35,7 @@ Q[k] = sum(G0[k, j]*scale[j]*0.5*(lambda[j] + lambda[j + 1])*(T[j] - T[j + 1]) f
 <h4>Meaning of the temperatures</h4>
 <ul>
 <li>The temperature of a volume is its average, not the temperature at its center as in <code>ForwardDifference_1O</code>.</li>
-<li>The state of an end volume that a port exposes is the temperature at the face. It stays there and holds all the heat of that volume. Next to convection, or with a large heat flow, the result is less accurate than with no exposed state. A warning says when a face with area has such a state. At the axis of a rod it makes no difference.</li>
+<li>The state of an end volume that a port exposes is the temperature at the face. It stays there and holds all the heat of that volume. Next to convection, or with a large heat flow, the result is less accurate than with no exposed state. A warning says when a face with area has such a state. At the axis of a solid rod, a face without area, the state is the temperature of the axis instead of an average, and this does not apply. A small hole with a state on its face is the worst case when the heat source varies along the wall: expose no state there, or use more volumes.</li>
 <li>At a port without an exposed state, the port temperature is the surface temperature.</li>
 </ul>
 <h4>Assumptions and limits</h4>

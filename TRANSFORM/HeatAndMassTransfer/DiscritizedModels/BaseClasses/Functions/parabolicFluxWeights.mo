@@ -44,6 +44,13 @@ algorithm
   else
     p := if F == 1 then 1 elseif F == n + 1 then max(1 + iF, n - 1) else max(2, min(F - 1, n - 2));
     last := min(p + 2, if F == n + 1 or (F == 1 and not exposeState_b) then n + 1 else n);
+    // A state at a face without area: the point with no flow at that face must be used, so leave room for it
+    if zeroA and exposeState_a and F == 2 then
+      last := min(last, 3);
+    end if;
+    if zeroB and exposeState_b and F == n then
+      p := max(p, n - 1);
+    end if;
     nn := 0;
     for k in p:last loop
       nn := nn + 1;
@@ -138,13 +145,13 @@ w_1 = (I3 - (v_2 + v_3)*I2 + v_2*v_3*I1)/((v_1 - v_2)*(v_1 - v_3))     and so on
 <li>A step between two volumes uses inner faces only (2 to <code>n</code>): the face of the step and its two neighbors, shifted to stay inside. The flow rate at a port may jump. If it were used here, a jump at the port would first move the temperature of a volume further inside the wrong way.</li>
 <li>A step between a port and the end volume uses the port's face and the next two.</li>
 <li>If fewer than three faces exist, the parabola becomes a straight line (two) or a constant (one).</li>
-<li>A face with zero area has no heat flow. Where a step has fewer than three faces, this is used as one more point with <code>Q = 0</code>. The origin of <code>v</code> is put there. The integral of <code>fluxMoments</code> that has no finite value is then never used.</li>
+<li>A face with zero area has no heat flow. Where a step has fewer than three faces, or one of its temperatures is a state at that face, this is used as a point with <code>Q = 0</code>. The origin of <code>v</code> is put there, so that the integral of <code>fluxMoments</code> that has no finite value drops out.</li>
 <li>In a closed line every step uses its face and the two neighbors around the ring.</li>
 </ul>
 <h4>Assumptions and limits</h4>
 <ul>
 <li>One conductivity for the whole step.</li>
-<li>A temperature held at a face of zero area needs the integral that has no finite value; its weights mean nothing. Nothing should flow there.</li>
+<li>A temperature held at a port whose face has no area needs the integral that has no finite value; its weights mean nothing. Nothing should flow there.</li>
 <li>A zero end area is a switch: the weights for a very small end area are not close to those for an area of exactly zero.</li>
 <li>The volumes must be greater than zero.</li>
 </ul>

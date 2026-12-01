@@ -16,6 +16,9 @@ model GenericPipe_withWallx2
   extends BaseClasses.GenericPipe_Record_multiSurface(
     final nV=pipe.geometry.nV,
     use_HeatTransfer=true);
+  parameter Integer iVs[:]=fill(1, 0)
+    "Volume of each side fluid port, e.g., {2,5,5}; empty = no side ports"
+    annotation (Dialog(group="Side Fluid Ports"), Evaluate=true);
   input SI.Acceleration g_n=Modelica.Constants.g_n "Gravitational acceleration"
     annotation (Dialog(tab="Advanced", group="Inputs"));
   replaceable package Material =
@@ -88,6 +91,7 @@ model GenericPipe_withWallx2
       choicesAllMatching=true);
   GenericPipe_MultiTransferSurface
               pipe(
+    iVs=iVs,
     nParallel=nParallel,
     redeclare package Medium = Medium,
     redeclare model FlowModel = FlowModel,
@@ -234,7 +238,24 @@ model GenericPipe_withWallx2
     "Area specific contact resistance" annotation(Dialog(tab="Advanced"));
   input SI.ThermalInsulance dRc_pps[geometry.nZ]=zeros(geometry.nZ) "change in Rc_pps" annotation(Dialog(group="Inputs",tab="Advanced"));
   final parameter Boolean idealContact = if sum(Rc_pps) < Modelica.Constants.eps then true else false;
+  Interfaces.FluidPort_State ports_V[size(iVs, 1)](redeclare each package Medium = Medium)
+    "Side fluid ports at the volume states"
+    annotation (Placement(visible=size(iVs, 1) > 0, transformation(extent={{-6,-110},{14,-90}}),
+        iconTransformation(extent={{30,40},{50,60}})));
 equation
+  // Only one connection allowed to a port to avoid unwanted ideal mixing. The connection to the inner pipe
+  // counts as one, and the inner pipe's own check sees only that one.
+  for q in 1:size(iVs, 1) loop
+    assert(cardinality(ports_V[q]) <= 2, "
+each ports_V[q] of the pipe shall at most be connected to one component.
+If two or more connections are present, ideal mixing takes
+place with these connections, outside the volume, which is usually
+not the intention of the modeller. Add another entry to iVs for
+another port on that volume.
+");
+  end for;
+  connect(ports_V, pipe.ports_V)
+    annotation (Line(points={{4,-100},{4,-75}}, color={0,127,255}));
   connect(port_a, pipe.port_a) annotation (Line(
       points={{-100,0},{-60,0},{-60,-80},{-10,-80}},
       color={0,127,255}));

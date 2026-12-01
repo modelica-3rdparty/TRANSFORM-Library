@@ -2,6 +2,7 @@ UseOfGeometryModel
 GenericPipe_Tests
 TransportDelayPipeTests
 GenericPipe_MultiTransferSurface
+SideFluidPorts
 RELAPComparison
 SpeciesTransportProgressionProblems
 SpeciesTransportProgressionProblems_old

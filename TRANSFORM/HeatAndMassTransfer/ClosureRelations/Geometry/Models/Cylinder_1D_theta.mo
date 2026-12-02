@@ -64,15 +64,11 @@ equation
   for i in 1:nTheta loop
     surfaceAreas_2a[i] = r_inner*dthetas[i]*dzs[i];
     surfaceAreas_2b[i] = (r_inner + drs[i])*dthetas[i]*dzs[i];
-    if i == 1 then
-      surfaceAreas_3a[i] = ((r_inner + 0.5*drs[i])^2 - r_inner^2)*dthetas[i];
-      surfaceAreas_3b[i] = ((r_inner + 0.5*drs[i])^2 - r_inner^2)*dthetas[i];
-    else
-      surfaceAreas_3a[i] = ((r_inner + sum(drs[1:i - 1]) + 0.5*drs[i])^2 - (
-        r_inner + sum(drs[1:i - 1]) - 0.5*drs[i - 1])^2)*dthetas[i];
-      surfaceAreas_3b[i] = ((r_inner + sum(drs[1:i - 1]) + 0.5*drs[i])^2 - (
-        r_inner + sum(drs[1:i - 1]) - 0.5*drs[i - 1])^2)*dthetas[i];
-    end if;
+    // Faces at z = const: annular sectors of this volume, 1/2*(r_out^2 - r_in^2)*dtheta
+    surfaceAreas_3a[i] = 0.5*((rs[i] + 0.5*drs[i])^2 - (rs[i] - 0.5*drs[i])^2)*
+      dthetas[i];
+    surfaceAreas_3b[i] = 0.5*((rs[i] + 0.5*drs[i])^2 - (rs[i] - 0.5*drs[i])^2)*
+      dthetas[i];
   end for;
   annotation (
     defaultComponentName="geometry",

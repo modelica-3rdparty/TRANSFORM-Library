@@ -82,20 +82,23 @@ equation
   end for;
   for k in 1:nPhi loop
     for j in 1:nTheta loop
+      // Faces at theta = const: half-plane sectors, 1/2*(r_out^2 - r_in^2)*dphi
       crossAreas_1[j, k] = 0.5*((rs[j, k] + 0.5*drs[j, k])^2 - (rs[j, k] - 0.5
-        *drs[j, k])^2)*dthetas[j, k]*Modelica.Math.sin(phis[j, k]);
+        *drs[j, k])^2)*dphis[j, k];
     end for;
     crossAreas_1[nTheta + 1, k] = 0.5*((rs[nTheta, k] + 0.5*drs[nTheta, k])^2
-       - (rs[nTheta, k] - 0.5*drs[nTheta, k])^2)*dthetas[nTheta, k]*
-      Modelica.Math.sin(phis[nTheta, k]);
+       - (rs[nTheta, k] - 0.5*drs[nTheta, k])^2)*dphis[nTheta, k];
   end for;
   for j in 1:nTheta loop
     for k in 1:nPhi loop
+      // Faces at phi = const: cones, 1/2*(r_out^2 - r_in^2)*dtheta*sin(phi) at the face
       crossAreas_2[j, k] = 0.5*((rs[j, k] + 0.5*drs[j, k])^2 - (rs[j, k] - 0.5
-        *drs[j, k])^2)*dphis[j, k];
+        *drs[j, k])^2)*dthetas[j, k]*Modelica.Math.sin(phis[j, k] - 0.5*dphis[
+        j, k]);
     end for;
     crossAreas_2[j, nPhi + 1] = 0.5*((rs[j, nPhi] + 0.5*drs[j, nPhi])^2 - (rs[
-      j, nPhi] - 0.5*drs[j, nPhi])^2)*dphis[j, nPhi];
+      j, nPhi] - 0.5*drs[j, nPhi])^2)*dthetas[j, nPhi]*Modelica.Math.sin(phis[
+      j, nPhi] + 0.5*dphis[j, nPhi]);
   end for;
   for j in 1:nTheta loop
     for k in 1:nPhi loop
@@ -112,10 +115,13 @@ equation
   end for;
   for j in 1:nTheta loop
     for k in 1:nPhi loop
-      surfaceAreas_3a[j, k] = r_inner^2*dthetas[j, k]*(1 - Modelica.Math.cos(
-        dphis[j, k]));
-      surfaceAreas_3b[j, k] = (r_inner + drs[j, k])^2*dthetas[j, k]*(1 -
-        Modelica.Math.cos(dphis[j, k]));
+      // Faces at r = const: r^2*dtheta*(cos(phi_lower) - cos(phi_upper))
+      surfaceAreas_3a[j, k] = (rs[j, k] - 0.5*drs[j, k])^2*dthetas[j, k]*(
+        Modelica.Math.cos(phis[j, k] - 0.5*dphis[j, k]) - Modelica.Math.cos(
+        phis[j, k] + 0.5*dphis[j, k]));
+      surfaceAreas_3b[j, k] = (rs[j, k] + 0.5*drs[j, k])^2*dthetas[j, k]*(
+        Modelica.Math.cos(phis[j, k] - 0.5*dphis[j, k]) - Modelica.Math.cos(
+        phis[j, k] + 0.5*dphis[j, k]));
     end for;
   end for;
   annotation (

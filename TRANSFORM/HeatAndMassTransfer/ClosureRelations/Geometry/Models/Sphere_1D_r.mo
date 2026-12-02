@@ -65,34 +65,23 @@ equation
     cs_1[i] = rs[i]*Modelica.Math.cos(thetas[i])*Modelica.Math.sin(phis[i]);
   end for;
   for i in 1:nR loop
+    // Faces at theta = const (dimension 2): half-plane sectors, 1/2*(r_out^2 - r_in^2)*dphi
     if dthetas[i] < 2*Modelica.Constants.pi then
-      if i == 1 then
-        surfaceAreas_2a[i] = ((r_inner + drs[i])^2 - r_inner^2)*dthetas[i]*
-          Modelica.Math.sin(phis[i]);
-        surfaceAreas_2b[i] = ((r_inner + drs[i])^2 - r_inner^2)*dthetas[i]*
-          Modelica.Math.sin(phis[i]);
-      else
-        surfaceAreas_2a[i] = ((r_inner + sum(drs[1:i - 1]) + 0.5*drs[i])^2 - (
-          r_inner + sum(drs[1:i - 1]) - 0.5*drs[i])^2)*dthetas[i]*
-          Modelica.Math.sin(phis[i]);
-        surfaceAreas_2b[i] = ((r_inner + sum(drs[1:i - 1]) + 0.5*drs[i])^2 - (
-          r_inner + sum(drs[1:i - 1]) - 0.5*drs[i])^2)*dthetas[i]*
-          Modelica.Math.sin(phis[i]);
-      end if;
+      surfaceAreas_2a[i] = 0.5*((rs[i] + 0.5*drs[i])^2 - (rs[i] - 0.5*drs[i])^2)*
+        dphis[i];
+      surfaceAreas_2b[i] = 0.5*((rs[i] + 0.5*drs[i])^2 - (rs[i] - 0.5*drs[i])^2)*
+        dphis[i];
     else
       surfaceAreas_2a[i] = 0;
       surfaceAreas_2b[i] = 0;
     end if;
+    // Faces at phi = const (dimension 3): cones, 1/2*(r_out^2 - r_in^2)*dtheta*sin(phi),
+    // a at the lower and b at the upper phi of the volume
     if dphis[i] < Modelica.Constants.pi then
-      if i == 1 then
-        surfaceAreas_3a[i] = ((r_inner + drs[i])^2 - r_inner^2)*dphis[i];
-        surfaceAreas_3b[i] = ((r_inner + drs[i])^2 - r_inner^2)*dphis[i];
-      else
-        surfaceAreas_3a[i] = ((r_inner + sum(drs[1:i - 1]) + 0.5*drs[i])^2 - (
-          r_inner + sum(drs[1:i - 1]) - 0.5*drs[i])^2)*dphis[i];
-        surfaceAreas_3b[i] = ((r_inner + sum(drs[1:i - 1]) + 0.5*drs[i])^2 - (
-          r_inner + sum(drs[1:i - 1]) - 0.5*drs[i])^2)*dphis[i];
-      end if;
+      surfaceAreas_3a[i] = 0.5*((rs[i] + 0.5*drs[i])^2 - (rs[i] - 0.5*drs[i])^2)*
+        dthetas[i]*Modelica.Math.sin(phis[i] - 0.5*dphis[i]);
+      surfaceAreas_3b[i] = 0.5*((rs[i] + 0.5*drs[i])^2 - (rs[i] - 0.5*drs[i])^2)*
+        dthetas[i]*Modelica.Math.sin(phis[i] + 0.5*dphis[i]);
     else
       surfaceAreas_3a[i] = 0;
       surfaceAreas_3b[i] = 0;

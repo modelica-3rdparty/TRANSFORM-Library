@@ -97,19 +97,11 @@ equation
   end for;
   for i in 1:nR loop
     for j in 1:nTheta loop
-      if i == 1 then
-        surfaceAreas_3a[i, j] = ((r_inner + 0.5*drs[i, j])^2 - r_inner^2)*
-          dthetas[i, j];
-        surfaceAreas_3b[i, j] = ((r_inner + 0.5*drs[i, j])^2 - r_inner^2)*
-          dthetas[i, j];
-      else
-        surfaceAreas_3a[i, j] = ((r_inner + sum(drs[1:i - 1, j]) + 0.5*drs[i,
-          j])^2 - (r_inner + sum(drs[1:i - 1, j]) - 0.5*drs[i - 1, j])^2)*
-          dthetas[i, j];
-        surfaceAreas_3b[i, j] = ((r_inner + sum(drs[1:i - 1, j]) + 0.5*drs[i,
-          j])^2 - (r_inner + sum(drs[1:i - 1, j]) - 0.5*drs[i - 1, j])^2)*
-          dthetas[i, j];
-      end if;
+      // Faces at z = const: annular sectors of this volume, 1/2*(r_out^2 - r_in^2)*dtheta
+      surfaceAreas_3a[i, j] = 0.5*((rs[i, j] + 0.5*drs[i, j])^2 - (rs[i, j] -
+        0.5*drs[i, j])^2)*dthetas[i, j];
+      surfaceAreas_3b[i, j] = 0.5*((rs[i, j] + 0.5*drs[i, j])^2 - (rs[i, j] -
+        0.5*drs[i, j])^2)*dthetas[i, j];
     end for;
   end for;
   annotation (

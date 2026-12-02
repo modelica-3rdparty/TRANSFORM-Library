@@ -26,9 +26,9 @@ initial equation
       end if;
     end for;
   end for;
-  for i in 1:nTheta loop
-    for j in 1:nPhi loop
-      if abs(sum(dphis[i, :, j]) - Modelica.Constants.pi) < Modelica.Constants.eps then
+  for i in 1:nR loop
+    for j in 1:nTheta loop
+      if abs(sum(dphis[i, j, :]) - Modelica.Constants.pi) < Modelica.Constants.eps then
         closedDim_3[i,j] = true;
       else
         closedDim_3[i,j] = false;
@@ -91,27 +91,29 @@ equation
   for i in 1:nR loop
     for k in 1:nPhi loop
       for j in 1:nTheta loop
+        // Faces at theta = const: half-plane sectors, 1/2*(r_out^2 - r_in^2)*dphi
         crossAreas_2[i,j,k] =
           0.5*((rs[i,j,k]+0.5*drs[i,j,k])^2-(rs[i,j,k]-0.5*drs[i,j,k])^2)
-          *dthetas[i,j,k]
-          *Modelica.Math.sin(phis[i,j,k]);
+          *dphis[i,j,k];
       end for;
       crossAreas_2[i,nTheta+1,k] =
           0.5*((rs[i,nTheta,k]+0.5*drs[i,nTheta,k])^2-(rs[i,nTheta,k]-0.5*drs[i,nTheta,k])^2)
-          *dthetas[i,nTheta,k]
-          *Modelica.Math.sin(phis[i,nTheta,k]);
+          *dphis[i,nTheta,k];
     end for;
   end for;
   for i in 1:nR loop
     for j in 1:nTheta loop
       for k in 1:nPhi loop
+        // Faces at phi = const: cones, 1/2*(r_out^2 - r_in^2)*dtheta*sin(phi) at the face
         crossAreas_3[i,j,k] =
           0.5*((rs[i,j,k]+0.5*drs[i,j,k])^2-(rs[i,j,k]-0.5*drs[i,j,k])^2)
-          *dphis[i,j,k];
+          *dthetas[i,j,k]
+          *Modelica.Math.sin(phis[i,j,k]-0.5*dphis[i,j,k]);
       end for;
       crossAreas_3[i,j,nPhi+1] =
           0.5*((rs[i,j,nPhi]+0.5*drs[i,j,nPhi])^2-(rs[i,j,nPhi]-0.5*drs[i,j,nPhi])^2)
-          *dphis[i,j,nPhi];
+          *dthetas[i,j,nPhi]
+          *Modelica.Math.sin(phis[i,j,nPhi]+0.5*dphis[i,j,nPhi]);
     end for;
   end for;
   for i in 1:nR loop

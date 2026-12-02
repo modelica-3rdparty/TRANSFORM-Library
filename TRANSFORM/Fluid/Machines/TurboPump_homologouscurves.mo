@@ -151,6 +151,6 @@ equation
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>The characteristic curves assume nearly incompressible flow through the pump: head and torque are scaled with the inlet density. A large pressure ratio needs a compressor model.</p>
+<p>The characteristic curves assume nearly incompressible flow through the pump: the pressure rise and the torque scale with the inlet density. A large pressure ratio needs a compressor model.</p>
 </html>"));
 end TurboPump_homologouscurves;

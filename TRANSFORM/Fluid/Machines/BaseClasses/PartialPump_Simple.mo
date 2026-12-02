@@ -107,14 +107,15 @@ partial model PartialPump_Simple
 
   parameter Boolean showName = true "= true to show the component name on the icon" annotation(Dialog(tab="Visualization"));
 initial equation
-  // The pressure of the held fluid is port_b's, set by the circuit, so it has no initial equation
+  // The pressure of the held fluid is port_b's, set by the circuit, so it has no initial equation;
+  // the held fluid starts at T_b_start (use_T_start = true) or at h_b_start
   if V > 0 then
     if energyDynamics == Dynamics.FixedInitial then
       if Medium.ThermoStates == IndependentVariables.ph or Medium.ThermoStates ==
           IndependentVariables.phX then
-        medium.h = h_b_start;
+        medium.h = if use_T_start then Medium.specificEnthalpy_pTX(p_b_start, T_b_start, X_start) else h_b_start;
       else
-        medium.T = T_b_start;
+        medium.T = if use_T_start then T_b_start else Medium.temperature_phX(p_b_start, h_b_start, X_start);
       end if;
     elseif energyDynamics == Dynamics.SteadyStateInitial then
       if Medium.ThermoStates == IndependentVariables.ph or Medium.ThermoStates ==

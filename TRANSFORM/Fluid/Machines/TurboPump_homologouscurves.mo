@@ -3,7 +3,7 @@ model TurboPump_homologouscurves
 
   extends BaseClasses.PartialTurboPump;
 
-  SItf.NonDim v;
+  SItf.NonDim v(start=V_flow_start/V_flow_nominal);
   SItf.NonDim alpha;
   SItf.NonDim h;
   SItf.NonDim beta;
@@ -23,7 +23,7 @@ model TurboPump_homologouscurves
 
     HomoSet homoSet;
 
-  Modelica.Blocks.Tables.CombiTable1Dv HVN(table=homoSet.table_BAN)
+  Modelica.Blocks.Tables.CombiTable1Dv HVN(table=homoSet.table_HVN)
     annotation (Placement(transformation(extent={{50,-74},{70,-54}})));
   Modelica.Blocks.Tables.CombiTable1Dv HAD(table=homoSet.table_HAD)
     annotation (Placement(transformation(extent={{-20,-74},{-40,-54}})));
@@ -72,35 +72,35 @@ equation
 
   if alpha >= 0 and v >= 0 and v < alpha then
     h/alpha^2 = HAN.y[1]/homoSet.hCCF;
-    beta/alpha^2 = BAN.y[1]/homoSet.tCCF;
+    beta/alpha^2 = gamma*BAN.y[1]/homoSet.tCCF;
     region = 1;
   elseif alpha >= 0 and v >= 0 and v >= alpha then
     h/v^2 = HVN.y[1]/homoSet.hCCF;
-    beta/v^2 = BVN.y[1]/homoSet.tCCF;
+    beta/v^2 = gamma*BVN.y[1]/homoSet.tCCF;
     region = 2;
   elseif alpha >= 0 and v < 0 and abs(v) < alpha then
     h/alpha^2 = HAD.y[1]/homoSet.hCCF;
-    beta/alpha^2 = BAD.y[1]/homoSet.tCCF;
+    beta/alpha^2 = gamma*BAD.y[1]/homoSet.tCCF;
     region = 8;
   elseif alpha >= 0 and v < 0 and abs(v) >= alpha then
     h/v^2 = HVD.y[1]/homoSet.hCCF;
-    beta/v^2 = BVD.y[1]/homoSet.tCCF;
+    beta/v^2 = gamma*BVD.y[1]/homoSet.tCCF;
     region = 7;
   elseif alpha < 0 and v < 0 and abs(v) < abs(alpha) then
     h/alpha^2 = HAT.y[1]/homoSet.hCCF;
-    beta/alpha^2 = BAT.y[1]/homoSet.tCCF;
+    beta/alpha^2 = gamma*BAT.y[1]/homoSet.tCCF;
     region = 5;
-  elseif alpha < 0 and v < 0 and abs(v) >= alpha then
+  elseif alpha < 0 and v < 0 and abs(v) >= abs(alpha) then
     h/v^2 = HVT.y[1]/homoSet.hCCF;
-    beta/v^2 = BVT.y[1]/homoSet.tCCF;
+    beta/v^2 = gamma*BVT.y[1]/homoSet.tCCF;
     region = 6;
   elseif alpha < 0 and v >= 0 and v < abs(alpha) then
     h/alpha^2 = HAR.y[1]/homoSet.hCCF;
-    beta/alpha^2 = BAR.y[1]/homoSet.tCCF;
+    beta/alpha^2 = gamma*BAR.y[1]/homoSet.tCCF;
     region = 4;
   elseif alpha < 0 and v >= 0 and v >= abs(alpha) then
     h/v^2 = HVR.y[1]/homoSet.hCCF;
-    beta/v^2 = BVR.y[1]/homoSet.tCCF;
+    beta/v^2 = gamma*BVR.y[1]/homoSet.tCCF;
     region = 3;
   else
     h = 0; //Dummy
@@ -149,5 +149,8 @@ equation
   connect(alpha_v.y, BVN.u[1]) annotation (Line(points={{11,-40},{14,-40},{14,-46},
           {44,-46},{44,-4},{48,-4}}, color={0,0,127}));
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>The characteristic curves assume nearly incompressible flow through the pump: the pressure rise and the torque scale with the density at port_a (the inlet in forward flow). A large pressure ratio needs a compressor model.</p>
+</html>"));
 end TurboPump_homologouscurves;

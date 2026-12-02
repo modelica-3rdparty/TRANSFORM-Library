@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.NondimensionalCurves;
-model Radial "Radial | Ns=25 (SI) from Fig 7-2 in Wylie 1993"
+model Radial "Radial | Ns=35 (SI) from Fig 7-2 in Wylie 1993 and Fig. 6-2 in Wylie and Streeter, Fluid Transients, 1978"
   extends PartialNonDimCurve(table_h=[0.00000000,0.634; 0.071399833,0.643; 0.142799666,
         0.646; 0.214199499,0.640; 0.285599332,0.629; 0.356999165,0.613; 0.428398998,
         0.595; 0.499798831,0.575; 0.571198664,0.552; 0.642598497,0.533; 0.713998330,
@@ -46,6 +46,12 @@ model Radial "Radial | Ns=25 (SI) from Fig 7-2 in Wylie 1993"
         -1.590; 5.783386476,-1.520; 5.854786309,-1.420; 5.926186142,-1.320; 5.997585975,
         -1.230; 6.068985808,-1.100; 6.140385641,-0.980; 6.211785474,-0.820; 6.283185307,
         -0.684]);
-  annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+  annotation (
+    Icon(coordinateSystem(preserveAspectRatio=false)),
+    Diagram(coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Source: </p>
+<p>1. Wylie et al, Fluid transients in systems, 1993.</p>
+<p>2. Wylie and Streeter, Fluid Transients, 1978.</p>
+</html>"));
 end Radial;

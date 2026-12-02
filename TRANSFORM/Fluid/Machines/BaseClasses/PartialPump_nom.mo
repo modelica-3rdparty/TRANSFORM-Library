@@ -102,7 +102,7 @@ partial model PartialPump_nom
       /d_start;
 
   parameter SI.MassFlowRate m_flow_small(min=0)=0.01*m_flow_nominal
-    "Without storage (V = 0) and with use_powerCharacteristic = true the enthalpy rise is regularized where |m_flow| is below this value; 0 for the exact balance"
+    "Without storage (V = 0) and with use_powerCharacteristic = true the enthalpy rise is regularized where |m_flow| is below this value; 0 for none (dh is then singular at zero flow)"
     annotation (Dialog(tab="Advanced"));
 
   NonSI.AngularVelocity_rpm N(start=N_nominal) "Shaft rotational speed";
@@ -118,19 +118,15 @@ equation
 
   if use_powerCharacteristic then
     W = powerChar.W;
-    if V > 0 then
-      // Efficiency, an output only
-      eta_is = noEvent(if abs(dh) > dh_small then dh_ideal/dh else 0);
-    elseif m_flow_small > 0 then
-      // Without storage: enthalpy rise W/|m_flow|, exact for |m_flow| >= m_flow_small and
-      // finite at zero flow
-      dh = W/TRANSFORM.Math.smoothMax_quadratic(m_flow, -m_flow, 2*m_flow_small);
-      eta_is = noEvent(if abs(dh) > dh_small then dh_ideal/dh else 0);
-    else
-      // Exact balance without storage: singular at zero flow and at zero enthalpy rise
-      dh*eta_is = dh_ideal;
-      0 = Ub;
+    if not V > 0 then
+      // Without storage: enthalpy rise W/|m_flow| for |m_flow| >= m_flow_small; below it |m_flow|
+      // is replaced by the C1 quadratic (m_flow^2/m_flow_small + m_flow_small)/2 >= m_flow_small/2,
+      // so dh stays finite at zero flow. With m_flow_small = 0 the divisor is |m_flow|.
+      dh = W/noEvent(if abs(m_flow) >= m_flow_small then abs(m_flow) else (m_flow^2/
+        m_flow_small + m_flow_small)/2);
     end if;
+    // Efficiency, an output only
+    eta_is = noEvent(if abs(dh) > dh_small then dh_ideal/dh else 0);
   else
     eta_is = efficiencyChar.eta;
     if V > 0 then

@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.NondimensionalCurves;
-model Mixed "Mixed | Ns=147 (SI) from Fig 7-2 in Wylie 1993"
+model Mixed "Mixed | Ns=147 (SI) from Fig 7-2 in Wylie 1993 and Fig. 6-2 in Wylie and Streeter, Fluid Transients, 1978"
   extends PartialNonDimCurve(table_h=[0.00000000,-0.690; 0.071399833,-0.599;
         0.142799666,-0.512; 0.214199499,-0.418; 0.285599332,-0.304; 0.356999165,
         -0.181; 0.428398998,-0.078; 0.499798831,-0.011; 0.571198664,0.032;
@@ -14,7 +14,7 @@ model Mixed "Mixed | Ns=147 (SI) from Fig 7-2 in Wylie 1993"
         2.641793822,2.336; 2.713193655,2.288; 2.784593488,2.209; 2.855993321,
         2.162; 2.927393154,2.140; 2.998792988,2.109; 3.070192821,2.054;
         3.141592654,1.970; 3.212992487,1.860; 3.284392320,1.735; 3.355792153,
-        1.571; 3.427191986,1.357; 3.498591819,1.157; 3.569991652,1.106;
+        1.571; 3.427191986,1.357; 3.498591819,1.157; 3.569991652,1.016;
         3.641391485,0.927; 3.712791318,0.846; 3.784191151,0.744; 3.855590984,
         0.640; 3.926990817,0.500; 3.998390650,0.374; 4.069790483,0.191;
         4.141190316,0.001; 4.212590149,-0.190; 4.283989982,-0.384; 4.355389815,
@@ -58,5 +58,6 @@ model Mixed "Mixed | Ns=147 (SI) from Fig 7-2 in Wylie 1993"
     Documentation(info="<html>
 <p>Source: </p>
 <p>1. Wylie et al, Fluid transients in systems, 1993.</p>
+<p>2. Wylie and Streeter, Fluid Transients, 1978.</p>
 </html>"));
 end Mixed;

@@ -3,14 +3,13 @@ model TurboPump
 
   extends BaseClasses.PartialTurboPump;
   SI.Angle theta;
-  SItf.NonDim v;
+  SItf.NonDim v(start=V_flow_start/V_flow_nominal);
   SItf.NonDim alpha;
   SItf.NonDim h;
   SItf.NonDim beta;
   SItf.NonDim alpha2v2;
   SItf.NonDim gamma;
   SI.Angle a_tan;
-  SI.AngularFrequency deratan = der(a_tan);
   final parameter SI.Torque tau_nominal = Modelica.Constants.g_n*d_nominal*head_nominal*V_flow_nominal/(eta_nominal*omega_nominal) "Rated or design torque";
   parameter SI.Efficiency eta_nominal = 0.8 "Rated or design efficiency";
   SI.Efficiency eta_actual;
@@ -53,7 +52,7 @@ h/alpha2v2 = h_table.y[1]/nonDimCurve.hCCF;
 beta = tau/tau_nominal;
 
 theta = beta_table.u[1];
-beta/alpha2v2 = beta_table.y[1]/nonDimCurve.tCCF;
+beta/alpha2v2 = gamma*beta_table.y[1]/nonDimCurve.tCCF;
 
 gamma = d_a/d_nominal;
 
@@ -63,5 +62,8 @@ eta_curve*alpha*beta = v*h*gamma*eta_nominal;
 region = integer(a_tan*4/Modelica.Constants.pi)+1;
 
     annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>The characteristic curves assume nearly incompressible flow through the pump: head and torque are scaled with the inlet density. A large pressure ratio needs a compressor model.</p>
+</html>"));
 end TurboPump;

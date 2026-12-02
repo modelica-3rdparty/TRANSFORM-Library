@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.NondimensionalCurves;
-model Axial "Axial | Ns=261 (SI) from Fig 7-2 in Wylie 1993"
+model Axial "Axial | Ns=261 (SI) from Fig 7-2 in Wylie 1993 and Fig. 6-2 in Wylie and Streeter, Fluid Transients, 1978"
   extends PartialNonDimCurve(table_h=[0.00000000,-2.230; 0.071399833,-2.000;
         0.142799666,-1.662; 0.214199499,-1.314; 0.285599332,-1.089; 0.356999165,
         -0.914; 0.428398998,-0.760; 0.499798831,-0.601; 0.571198664,-0.440;
@@ -58,5 +58,6 @@ model Axial "Axial | Ns=261 (SI) from Fig 7-2 in Wylie 1993"
     Documentation(info="<html>
 <p>Source: </p>
 <p>1. Wylie et al, Fluid transients in systems, 1993.</p>
+<p>2. Wylie and Streeter, Fluid Transients, 1978.</p>
 </html>"));
 end Axial;

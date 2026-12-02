@@ -65,5 +65,7 @@ region = integer(a_tan*4/Modelica.Constants.pi)+1;
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
 <p>The characteristic curves assume nearly incompressible flow through the pump: the pressure rise and the torque scale with the density at port_a (the inlet in forward flow). A large pressure ratio needs a compressor model.</p>
+<p>By default (<code>V = 0</code>) the pump holds no fluid. Below <code>m_flow_small</code> (by default 1 % of <code>m_flow_nominal</code>) its enthalpy rise is then regularized, so that zero flow or zero speed does not stop a simulation; the outlet temperature there is not physical, and <code>W_lost</code> reports the shaft power not given to the fluid. With <code>m_flow_small = 0</code>, or without <code>m_flow_nominal</code>, the pump keeps the exact balance and cannot pass zero flow without <code>V &gt; 0</code>. Set <code>V</code> to the pump's fluid volume when the flow can stop or reverse and that energy matters; the fluid then takes all the shaft power and <code>W_lost</code> is 0.</p>
+<p>The efficiency <code>eta_is</code> is an output; it is reported as 0 where |<code>dh</code>| &le; <code>dh_small</code>.</p>
 </html>"));
 end TurboPump;

@@ -50,6 +50,10 @@ partial model PartialTurboPump
 
   SI.Acceleration g_n = Modelica.Constants.g_n;
 
+  parameter SI.MassFlowRate m_flow_small(min=0)=0.01*m_flow_nominal
+    "Without storage (V = 0) the enthalpy rise is regularized where |m_flow| is below this value; 0 for none (dh is then singular at zero flow)"
+    annotation (Dialog(tab="Advanced"));
+
 equation
 
 
@@ -66,5 +70,15 @@ equation
   der(phi) = omega;
 
   dp = d_a*g_n*head;
+
+  if not V > 0 then
+    // Without storage: enthalpy rise W/|m_flow| for |m_flow| >= m_flow_small; below it |m_flow|
+    // is replaced by the C1 quadratic (m_flow^2/m_flow_small + m_flow_small)/2 >= m_flow_small/2,
+    // so dh stays finite at zero flow. With m_flow_small = 0 the divisor is |m_flow|.
+    dh = W/noEvent(if abs(m_flow) >= m_flow_small then abs(m_flow) else (m_flow^2/
+      m_flow_small + m_flow_small)/2);
+  end if;
+  // Efficiency, an output only
+  eta_is = noEvent(if abs(dh) > dh_small then dh_ideal/dh else 0);
 
 end PartialTurboPump;

@@ -101,6 +101,10 @@ partial model PartialPump_nom
   final parameter SI.Height head_start=(p_b_start - p_a_start)/Modelica.Constants.g_n
       /d_start;
 
+  parameter SI.MassFlowRate m_flow_small(min=0)=0.01*m_flow_nominal
+    "Without storage (V = 0) and with use_powerCharacteristic = true the enthalpy rise is regularized where |m_flow| is below this value; 0 for none (dh is then singular at zero flow)"
+    annotation (Dialog(tab="Advanced"));
+
   NonSI.AngularVelocity_rpm N(start=N_nominal) "Shaft rotational speed";
 
   SI.Temperature T_inlet=Medium.temperature(state_a);
@@ -114,8 +118,25 @@ equation
 
   if use_powerCharacteristic then
     W = powerChar.W;
+    if not V > 0 then
+      // Without storage: enthalpy rise W/|m_flow| for |m_flow| >= m_flow_small; below it |m_flow|
+      // is replaced by the C1 quadratic (m_flow^2/m_flow_small + m_flow_small)/2 >= m_flow_small/2,
+      // so dh stays finite at zero flow. With m_flow_small = 0 the divisor is |m_flow|.
+      dh = W/noEvent(if abs(m_flow) >= m_flow_small then abs(m_flow) else (m_flow^2/
+        m_flow_small + m_flow_small)/2);
+    end if;
+    // Efficiency, an output only
+    eta_is = noEvent(if abs(dh) > dh_small then dh_ideal/dh else 0);
   else
     eta_is = efficiencyChar.eta;
+    if V > 0 then
+      // Shaft power from the efficiency, positive in both flow directions as without storage
+      W*eta_is = abs(m_flow)*dh_ideal;
+    else
+      // The enthalpy rise follows from the efficiency, and the energy balance gives W
+      dh*eta_is = dh_ideal;
+      0 = Ub;
+    end if;
   end if;
 
   V_flow=m_flow/d_inlet;

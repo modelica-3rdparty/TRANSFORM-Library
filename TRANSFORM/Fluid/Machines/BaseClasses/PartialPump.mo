@@ -21,11 +21,12 @@ partial model PartialPump "Base model for centrifugal pumps"
         p_a_start + p_b_start),
     mb=port_a.m_flow + port_b.m_flow,
     Ub=port_a.m_flow*actualStream(port_a.h_outflow) + port_b.m_flow*
-        actualStream(port_b.h_outflow) + Q_flow_internal + W_total,
+        actualStream(port_b.h_outflow) + Q_flow_internal + W_total
+        + nParallel*dm_reg*(h_up - medium.h),
     mXib=port_a.m_flow*actualStream(port_a.Xi_outflow) + port_b.m_flow*
-        actualStream(port_b.Xi_outflow),
+        actualStream(port_b.Xi_outflow) + nParallel*dm_reg*(Xi_up - medium.Xi),
     mCb=port_a.m_flow*actualStream(port_a.C_outflow) + port_b.m_flow*
-        actualStream(port_b.C_outflow) + mC_flow_internal);
+        actualStream(port_b.C_outflow) + mC_flow_internal + nParallel*dm_reg*(C_up - C));
   parameter Real nParallel = 1 "# of parallel components";
   input SI.Length diameter=diameter_nominal "Impeller diameter"
     annotation (Dialog(group="Inputs"));
@@ -59,6 +60,14 @@ partial model PartialPump "Base model for centrifugal pumps"
     "Power consumption of all nParallel pumps (the energy balance carries all of their flow)";
   SI.Power W_ideal "Ideal power consumption of one pump";
   SI.Efficiency eta "Efficiency";
+  parameter SI.MassFlowRate m_flow_small(min=0)=0.01*m_flow_nominal
+    "Without storage (V = 0) the balances are regularized where |m_flow| is below this value"
+    annotation (Dialog(tab="Advanced"));
+  parameter SI.Power W_small(min=0)=1e-6*W_nominal
+    "With use_powerCharacteristic = true, eta is reported as 0 where |W| is at most this value"
+    annotation (Dialog(tab="Advanced"));
+  SI.Power W_lost=nParallel*dm_reg*(medium.h - h_up)
+    "Shaft power not given to the flowing fluid where the balance is regularized (V = 0); 0 with V > 0";
   // In forward flow the fluid leaves at port_b's pressure, so the volume flow and the head use the
   // density there, as in Modelica.Fluid.Machines (which also keeps it in reverse flow). The pump's own
   // state is at port_a's pressure with exposeState_a, and from a saturated inlet its density there
@@ -169,6 +178,28 @@ partial model PartialPump "Base model for centrifugal pumps"
 protected
   SI.HeatFlowRate Q_flow_internal;
   SItf.ExtraPropertyFlowRate mC_flow_internal[Medium.nC];
+  // Without storage (V = 0) the balances are algebraic and at zero flow do not fix the pump's
+  // h, Xi and C. The terms with dm_reg in Ub, mXib and mCb replace |m_flow| by m_flow_reg
+  // (>= m_flow_small/2) and the inflow by the upstream value, so h = h_up + W_total/
+  // (nParallel*m_flow_reg) stays finite; where |m_flow| >= m_flow_small, dm_reg = 0.
+  // smoothMax_quadratic and regStep, not an inline noEvent(if ...): OpenModelica's index
+  // reduction differentiates these balances, and with an inline upstream pick
+  // noEvent(if m_flow >= 0 then inStream(port_a...) else inStream(port_b...)) it could not
+  // translate TRANSFORMTest's Pump_DiameterAffinity and Pump_ImpellerTrim.
+  // V > 0 is tested by value, not as a structural switch, because V is an input of PartialVolume.
+  // With m_flow_small = 0 nothing is regularized (dm_reg = 0), and smoothMax_quadratic, which
+  // divides by its band, is not used.
+  SI.MassFlowRate m_flow_reg=if m_flow_small > 0 then TRANSFORM.Math.smoothMax_quadratic(m_flow,
+    -m_flow, 2*m_flow_small) else abs(m_flow)
+    "|m_flow|, with a C1 quadratic >= m_flow_small/2 below m_flow_small";
+  SI.MassFlowRate dm_reg=if V > 0 then 0 else m_flow_reg - abs(m_flow)
+    "Regularization flow (V = 0, |m_flow| < m_flow_small)";
+  Medium.SpecificEnthalpy h_up=Modelica.Fluid.Utilities.regStep(m_flow, inStream(port_a.h_outflow),
+    inStream(port_b.h_outflow), m_flow_small) "Upstream specific enthalpy";
+  Medium.MassFraction Xi_up[Medium.nXi]=Modelica.Fluid.Utilities.regStep(m_flow, inStream(
+    port_a.Xi_outflow), inStream(port_b.Xi_outflow), m_flow_small) "Upstream mass fractions";
+  SItf.ExtraProperty C_up[Medium.nC]=Modelica.Fluid.Utilities.regStep(m_flow, inStream(
+    port_a.C_outflow), inStream(port_b.C_outflow), m_flow_small) "Upstream trace substances";
 equation
   if not use_HeatPort then
     Q_flow_internal = 0;
@@ -176,13 +207,14 @@ equation
   if not use_TraceMassPort then
     mC_flow_internal = zeros(Medium.nC);
   end if;
+  W_ideal = m_flow/d_b*dp;
   if use_powerCharacteristic then
     W = powerChar.W;
+    eta = noEvent(if abs(W) > W_small then W_ideal/W else 0);
   else
     eta = efficiencyChar.eta;
+    W = W_ideal/eta;
   end if;
-  W_ideal = m_flow/d_b*dp;
-  W = W_ideal/eta;
   head = flowChar.head;
   dp = d_b*g_n*head;
   if exposeState_a and exposeState_b then
@@ -248,8 +280,8 @@ equation
 <ul>
 <li><code>W</code> is the power of one pump; the fluid takes <code>W_total = nParallel*W</code>.</li>
 <li>A <code>diameter</code> other than <code>diameter_nominal</code> follows <code>impellerScaling</code>: with <code>Similar</code> (default) it is a geometrically similar pump, flow ~ D<sup>3</sup>, head ~ D<sup>2</sup>, power ~ D<sup>5</sup>; with <code>Trimmed</code> it is the same pump with its impeller cut down, flow ~ D, head ~ D<sup>2</sup>, power ~ D<sup>3</sup> and the same efficiency. The trimming law is an approximation for small cuts; where the manufacturer gives a curve for the trimmed diameter, that curve is more accurate.</li>
-<li>The default <code>PowerChar</code> draws 0 W. With <code>use_powerCharacteristic = true</code>, give it the pump's power, or the efficiency is a division by zero.</li>
-<li>By default the pump holds no fluid (<code>V = 0</code>), so its energy balance is algebraic and does not fix its specific enthalpy at zero flow. If the flow through the pump may stop or reverse, give it a volume <code>V &gt; 0</code>, as <code>Modelica.Fluid.Machines</code> recommends; otherwise a solver may find a wrong enthalpy there, at initialization or at an event.</li>
+<li>The default <code>PowerChar</code> draws 0 W. With <code>use_powerCharacteristic = true</code>, give it the pump's power; <code>eta</code> is reported as 0 where <code>|W|</code> is at most <code>W_small</code> (by default 1e-6 of <code>W_nominal</code>).</li>
+<li>By default (<code>V = 0</code>) the pump holds no fluid. Below <code>m_flow_small</code> (by default 1 % of <code>m_flow_nominal</code>) its energy, composition and trace-substance balances are then regularized, so that zero flow does not stop a simulation; the outlet temperature there is not physical, and <code>W_lost</code> reports the shaft power not given to the fluid. With <code>m_flow_small = 0</code> nothing is regularized and the pump cannot pass exactly zero flow without <code>V &gt; 0</code>. Set <code>V</code> to the pump's fluid volume when the flow can stop or reverse and that energy matters; the fluid then takes all the shaft power and <code>W_lost</code> is 0.</li>
 </ul>
 <h4>References</h4>
 <p>Adapted from <code>Modelica.Fluid.Machines.BaseClasses.PartialPump</code> in the Modelica Standard Library.</p>

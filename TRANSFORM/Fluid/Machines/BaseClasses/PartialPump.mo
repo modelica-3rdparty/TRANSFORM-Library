@@ -214,6 +214,10 @@ equation
     eta = noEvent(if abs(W) > W_small then W_ideal/W else 0);
   else
     eta = efficiencyChar.eta;
+    assert(eta > 0, "The efficiency characteristic gives no positive efficiency at this flow (eta = "
+      + String(eta) + ", for example at zero or reverse flow), and the shaft power follows from it. "
+      + "Use a power characteristic (use_powerCharacteristic = true) or an efficiency curve with "
+      + "positive values at these flows.");
     W = W_ideal/eta;
   end if;
   head = flowChar.head;

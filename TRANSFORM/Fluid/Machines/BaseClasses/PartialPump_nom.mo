@@ -129,6 +129,10 @@ equation
     eta_is = noEvent(if abs(dh) > dh_small then dh_ideal/dh else 0);
   else
     eta_is = efficiencyChar.eta;
+    assert(eta_is > 0, "The efficiency characteristic gives no positive efficiency at this flow (eta_is = "
+      + String(eta_is) + ", for example at zero or reverse flow), and the shaft power follows from it. "
+      + "Use a power characteristic (use_powerCharacteristic = true) or an efficiency curve with "
+      + "positive values at these flows.");
     if V > 0 then
       // Shaft power from the efficiency, positive in both flow directions as without storage
       W*eta_is = abs(m_flow)*dh_ideal;

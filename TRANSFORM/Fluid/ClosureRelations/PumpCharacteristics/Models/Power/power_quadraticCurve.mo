@@ -10,20 +10,12 @@ function power_quadraticCurve
   output Real[3] cs "Curve coefficients";
 protected
   Real[3] c = getCoeffs(V_flow_curve,W_curve) "Coefficients of quadratic power consumption curve";
-  SI.VolumeFlowRate V_flow_min = min(V_flow_curve);
-  SI.VolumeFlowRate V_flow_max = max(V_flow_curve);
 algorithm
  assert(max(c[2].+2*c[3].*V_flow_curve) >= -Modelica.Constants.small,
         "Wrong pump curve -- W_curve must be monotonically increasing with increasing V_flow_curve",
         level=AssertionLevel.warning);
-   if V_flow < V_flow_min then
-     W := min(W_curve) + (V_flow-V_flow_max)*(c[2]+2*c[3]*V_flow_max);
-   elseif V_flow > V_flow_max then
-     W := max(W_curve) + (V_flow-V_flow_min)*(c[2]+2*c[3]*V_flow_min);
-   else
-     // Flow equation: W  = c[1] + V_flow*c[2] + V_flow^2*c[3];
-     W :=  c[1] + V_flow*(c[2] + V_flow*c[3]);
-   end if;
+   // Quadratic through the three points; outside them, its tangent at the end V_flow leaves
+   W := TRANSFORM.Math.quadraticCurve(V_flow, V_flow_curve, W_curve);
    W := max(0.0, W);
    cs := c;
   annotation(Documentation(revisions="<html>

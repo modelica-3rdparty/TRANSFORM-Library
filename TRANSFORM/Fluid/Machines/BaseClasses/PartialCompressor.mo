@@ -3,13 +3,13 @@ partial model PartialCompressor
   Interfaces.FluidPort_State port_a(
     redeclare package Medium = Medium,
     m_flow(min=if allowFlowReversal then -Modelica.Constants.inf else 0),
-    h_outflow(start=h_a_start)) "high pressure port" annotation (Placement(
+    h_outflow(start=h_a_start)) "Low pressure port (inlet)" annotation (Placement(
         transformation(extent={{-120,40},{-80,80}}, rotation=0),
         iconTransformation(extent={{-110,50},{-90,70}})));
   Interfaces.FluidPort_Flow port_b(
     redeclare package Medium = Medium,
     m_flow(max=if allowFlowReversal then +Modelica.Constants.inf else 0),
-    p(start=p_b_start)) "low pressure port" annotation (Placement(
+    p(start=p_b_start)) "High pressure port (outlet)" annotation (Placement(
         transformation(extent={{80,40},{120,80}}, rotation=0),
         iconTransformation(extent={{90,50},{110,70}})));
   Modelica.Mechanics.Rotational.Interfaces.Flange_b shaft_a annotation (
@@ -72,7 +72,7 @@ partial model PartialCompressor
 
   parameter Boolean showName = true "= true to show the component name on the icon" annotation(Dialog(tab="Visualization"));
 
-  input SI.Efficiency eta_mech "Turbine mechanical efficiency"
+  input SI.Efficiency eta_mech "Compressor mechanical efficiency"
     annotation (Dialog(group="Inputs"));
   SI.Efficiency eta_is "Isentropic or aerodynamic efficiency";
 

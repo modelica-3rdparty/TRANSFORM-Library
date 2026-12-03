@@ -67,7 +67,7 @@ partial model PartialPump "Base model for centrifugal pumps"
     "With use_powerCharacteristic = true, eta is reported as 0 where |W| is at most this value"
     annotation (Dialog(tab="Advanced"));
   SI.Power W_lost=nParallel*dm_reg*(medium.h - h_up)
-    "Shaft power not given to the flowing fluid where the balance is regularized (V = 0); 0 with V > 0";
+    "Power (shaft and heat port) not given to the flowing fluid where the balances are regularized (V = 0); 0 with V > 0";
   // In forward flow the fluid leaves at port_b's pressure, so the volume flow and the head use the
   // density there, as in Modelica.Fluid.Machines (which also keeps it in reverse flow). The pump's own
   // state is at port_a's pressure with exposeState_a, and from a saturated inlet its density there
@@ -180,8 +180,9 @@ protected
   SItf.ExtraPropertyFlowRate mC_flow_internal[Medium.nC];
   // Without storage (V = 0) the balances are algebraic and at zero flow do not fix the pump's
   // h, Xi and C. The terms with dm_reg in Ub, mXib and mCb replace |m_flow| by m_flow_reg
-  // (>= m_flow_small/2) and the inflow by the upstream value, so h = h_up + W_total/
-  // (nParallel*m_flow_reg) stays finite; where |m_flow| >= m_flow_small, dm_reg = 0.
+  // (>= m_flow_small/2) and the inflow by the upstream value, so h stays finite (at zero flow
+  // h = h_up + (W_total + Q_flow_internal)/(nParallel*m_flow_reg)); where |m_flow| >= m_flow_small,
+  // dm_reg = 0.
   // smoothMax_quadratic and regStep, not an inline noEvent(if ...): OpenModelica's index
   // reduction differentiates these balances, and with an inline upstream pick
   // noEvent(if m_flow >= 0 then inStream(port_a...) else inStream(port_b...)) it could not
@@ -281,7 +282,7 @@ equation
 <li><code>W</code> is the power of one pump; the fluid takes <code>W_total = nParallel*W</code>.</li>
 <li>A <code>diameter</code> other than <code>diameter_nominal</code> follows <code>impellerScaling</code>: with <code>Similar</code> (default) it is a geometrically similar pump, flow ~ D<sup>3</sup>, head ~ D<sup>2</sup>, power ~ D<sup>5</sup>; with <code>Trimmed</code> it is the same pump with its impeller cut down, flow ~ D, head ~ D<sup>2</sup>, power ~ D<sup>3</sup> and the same efficiency. The trimming law is an approximation for small cuts; where the manufacturer gives a curve for the trimmed diameter, that curve is more accurate.</li>
 <li>The default <code>PowerChar</code> draws 0 W. With <code>use_powerCharacteristic = true</code>, give it the pump's power; <code>eta</code> is reported as 0 where <code>|W|</code> is at most <code>W_small</code> (by default 1e-6 of <code>W_nominal</code>).</li>
-<li>By default (<code>V = 0</code>) the pump holds no fluid. Below <code>m_flow_small</code> (by default 1 % of <code>m_flow_nominal</code>) its energy, composition and trace-substance balances are then regularized, so that zero flow does not stop a simulation; the outlet temperature there is not physical, and <code>W_lost</code> reports the shaft power not given to the fluid. With <code>m_flow_small = 0</code> nothing is regularized and the pump cannot pass exactly zero flow without <code>V &gt; 0</code>. Set <code>V</code> to the pump's fluid volume when the flow can stop or reverse and that energy matters; the fluid then takes all the shaft power and <code>W_lost</code> is 0.</li>
+<li>By default (<code>V = 0</code>) the pump holds no fluid. Below <code>m_flow_small</code> (by default 1 % of <code>m_flow_nominal</code>) its energy, composition and trace-substance balances are then regularized, so that zero flow does not stop a simulation; the outlet temperature there, and the properties the pump computes from it, are not physical, and <code>W_lost</code> reports the power (shaft and heat port) not given to the flowing fluid. With <code>m_flow_small = 0</code> nothing is regularized and the pump cannot pass exactly zero flow without <code>V &gt; 0</code>. Set <code>V</code> to the pump's fluid volume when the flow can stop or reverse and that energy matters; the fluid then takes all the shaft power and <code>W_lost</code> is 0.</li>
 </ul>
 <h4>References</h4>
 <p>Adapted from <code>Modelica.Fluid.Machines.BaseClasses.PartialPump</code> in the Modelica Standard Library.</p>

@@ -8,7 +8,7 @@ model Pump_Mechanical
 
   SI.Power Q_mech "Mechanical power added to system (i.e., pumping power)";
   SI.Angle phi(start=0) "Shaft rotation angle";
-  SI.Torque tau "Net torque acting on the turbine";
+  SI.Torque tau "Net torque acting on the pump";
   SI.AngularVelocity omega=N*2*Modelica.Constants.pi/60
     "Shaft angular velocity";
 

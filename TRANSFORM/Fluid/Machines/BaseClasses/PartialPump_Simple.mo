@@ -198,7 +198,7 @@ equation
   port_b.C_outflow = inStream(port_a.C_outflow);
 
   annotation (
-    defaultComponentName="compressor",
+    defaultComponentName="pump",
     Icon(graphics={
         Polygon(
           points={{-104,38},{-104,38}},

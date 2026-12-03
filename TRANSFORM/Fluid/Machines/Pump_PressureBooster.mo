@@ -1,6 +1,6 @@
 within TRANSFORM.Fluid.Machines;
 model Pump_PressureBooster
-  "Prescribes mass flow rate across the component"
+  "Prescribes the pressure at port_b (outlet)"
   replaceable package Medium =
     Modelica.Media.Interfaces.PartialMedium "Medium model"
     annotation(choicesAllMatching = true);
@@ -68,11 +68,11 @@ equation
           textColor={0,0,0},
           textString="p")}),
     Documentation(info="<HTML>
-This component prescribes the flow rate passing through it. The change of
+This component prescribes the pressure at <code>port_b</code>; the flow rate through it is set by the rest of the circuit. The change of
 specific enthalpy due to the pressure difference between the inlet and the
 outlet is ignored; use <t>Pump</t> models if this has to be taken into account correctly.
 <p><b>Modelling options</b></p>
-<p>If <tt>w0Fix</tt> is set to true, the flowrate is given by the parameter <tt>w0</tt>; otherwise, the <tt>in_w0</tt> connector must be wired, providing the (possibly varying) flowrate value.</p>
+<p>If <code>use_input</code> is false, the pressure at <code>port_b</code> is the parameter <code>p_nominal</code>; otherwise the input <code>in_p</code> must be connected and gives the (possibly varying) pressure.</p>
 </HTML>",
         revisions="<html>
 <ul>

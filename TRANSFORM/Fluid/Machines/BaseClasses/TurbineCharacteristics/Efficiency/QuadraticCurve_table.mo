@@ -7,8 +7,8 @@ model QuadraticCurve_table
 
   final parameter SI.VolumeFlowRate[3] V_flow_curve=table[:,1]
     "Volume flow rate for three operating points (single pump)";
-  final parameter SI.Height eta_curve[size(table, 1)]=table[:,2]
-    "Efficiency for three operating points";
+  final parameter Real eta_curve[size(table, 1)](each unit="1")=table[:,2]
+    "Efficiency at the flow points V_flow_curve";
 
 equation
 

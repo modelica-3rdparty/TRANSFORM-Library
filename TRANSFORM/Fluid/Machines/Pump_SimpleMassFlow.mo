@@ -70,7 +70,7 @@ This component prescribes the flow rate passing through it. The change of
 specific enthalpy due to the pressure difference between the inlet and the
 outlet is ignored; use <t>Pump</t> models if this has to be taken into account correctly.
 <p><b>Modelling options</b></p>
-<p>If <tt>w0Fix</tt> is set to true, the flowrate is given by the parameter <tt>w0</tt>; otherwise, the <tt>in_w0</tt> connector must be wired, providing the (possibly varying) flowrate value.</p>
+<p>If <code>use_input</code> is false, the flow rate is the parameter <code>m_flow_nominal</code>; otherwise the input <code>in_m_flow</code> must be connected and gives the (possibly varying) flow rate.</p>
 </HTML>",
         revisions="<html>
 <ul>

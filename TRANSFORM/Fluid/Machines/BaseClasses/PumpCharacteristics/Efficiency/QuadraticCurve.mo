@@ -6,8 +6,8 @@ model QuadraticCurve
   parameter SI.VolumeFlowRate[3] V_flow_curve={0,V_flow_nominal,1.5*
       V_flow_nominal}
     "Volume flow rate for three operating points (single pump)";
-  parameter SI.Height[3] eta_curve={0.0,1.0,0.5}
-    "Efficiency for three operating points";
+  parameter Real[3] eta_curve(each unit="1")={0.0,1.0,0.5}
+    "Efficiency at the three flow points V_flow_curve";
 
 equation
 

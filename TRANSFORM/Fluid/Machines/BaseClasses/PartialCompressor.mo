@@ -1,6 +1,5 @@
 within TRANSFORM.Fluid.Machines.BaseClasses;
 partial model PartialCompressor
-  import TRANSFORM.Types.Dynamics;
   Interfaces.FluidPort_State port_a(
     redeclare package Medium = Medium,
     m_flow(min=if allowFlowReversal then -Modelica.Constants.inf else 0),
@@ -71,6 +70,8 @@ partial model PartialCompressor
     "= true to allow flow reversal, false restricts to design direction (port_a -> port_b)"
     annotation (Dialog(tab="Advanced"), Evaluate=true);
 
+  parameter Boolean showName = true "= true to show the component name on the icon" annotation(Dialog(tab="Visualization"));
+
   input SI.Efficiency eta_mech "Turbine mechanical efficiency"
     annotation (Dialog(group="Inputs"));
   SI.Efficiency eta_is "Isentropic or aerodynamic efficiency";
@@ -79,7 +80,7 @@ partial model PartialCompressor
   //   Medium.ThermodynamicState state_b;
   Real p_ratio "port_b.p/port_a.p pressure ratio";
   SI.Angle phi(start=0) "Shaft rotation angle";
-  SI.Torque tau "Net torque acting on the turbine";
+  SI.Torque tau "Net torque acting on the compressor";
   SI.AngularVelocity omega "Shaft angular velocity";
   SI.MassFlowRate m_flow(start=m_flow_start) "Mass flow rate";
   Medium.SpecificEnthalpy h_in(start=h_a_start) "Inlet enthalpy";
@@ -106,7 +107,7 @@ equation
   // Enthalpy relations
   h_is = Medium.isentropicEnthalpy(port_b.p, state_a);
   dh_ideal = h_is - h_in;
-  dh = eta_is*dh_ideal;
+  dh = dh_ideal/eta_is;
   dh = h_out - h_in;
 
   // Mechanical shaft power
@@ -129,7 +130,7 @@ equation
   port_a.h_outflow = inStream(port_b.h_outflow) + dh;
   port_a.Xi_outflow = inStream(port_b.Xi_outflow);
   port_a.C_outflow = inStream(port_b.C_outflow);
-  port_b.h_outflow = inStream(port_a.h_outflow) - dh;
+  port_b.h_outflow = inStream(port_a.h_outflow) + dh;
   port_b.Xi_outflow = inStream(port_a.Xi_outflow);
   port_b.C_outflow = inStream(port_a.C_outflow);
 
@@ -177,11 +178,9 @@ equation
           textString="%name",
           visible=DynamicSelect(true, showName))}),
     Documentation(info="<html>
-<p>This base model contains the basic interface, parameters and definitions for steam turbine models. It lacks the actual performance characteristics, i.e. two more equations to determine the flow rate and the efficiency.
-<p>This model does not include any shaft inertia by itself; if that is needed, connect a <tt>Modelica.Mechanics.Rotational.Inertia</tt> model to one of the shaft connectors.
-<p><b>Modelling options</b></p>
-<p>The following options are available to calculate the enthalpy of the outgoing steam:
-<ul><li><tt>explicitIsentropicEnthalpy = true</tt>: the isentropic enthalpy <tt>h_out_iso</tt> is calculated by the <tt>Medium.isentropicEnthalpy</tt> function. <li><tt>explicitIsentropicEnthalpy = false</tt>: the isentropic enthalpy is given equating the specific entropy of the inlet steam <tt>steam_in</tt> and of a fictional steam state <tt>steam_iso</tt>, which has the same pressure of the outgoing steam, both computed with the function <tt>Medium.specificEntropy</tt>.</pp></ul>
+<p>This base model contains the basic interface, parameters and definitions for compressor models. It lacks the actual performance characteristics, i.e. two more equations to determine the flow rate and the efficiency.</p>
+<p>The fluid leaves at <code>port_b</code> with <code>h_out = h_in + dh</code>, where <code>dh = (h_is - h_in)/eta_is</code>: <code>eta_is</code> is the isentropic efficiency, the isentropic enthalpy rise over the actual one, and <code>h_is</code> is the isentropic enthalpy at the outlet pressure (<code>Medium.isentropicEnthalpy</code>). In compression <code>dh</code> and the shaft power <code>Q_mech</code> are positive.</p>
+<p>This model does not include any shaft inertia by itself; if that is needed, connect a <code>Modelica.Mechanics.Rotational.Inertia</code> model to one of the shaft connectors.</p>
 </html>", revisions="<html>
 <ul>
 <li><i>20 Apr 2005</i>

@@ -1,0 +1,18 @@
+// Conversion for models written for TRANSFORM 1.3.0 and earlier (0.5 on, the -dev versions in between included).
+// Pump characteristics that are wrong or unfinished moved to TRANSFORM.Obsolete; they go in 1.5.0.
+// Flow.TableBasedInterpolation_old: use Flow.CombiTableCurve.
+convertClass("TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.Flow.TableBasedInterpolation_old",
+             "TRANSFORM.Obsolete.Fluid.Machines.BaseClasses.PumpCharacteristics.Flow.TableBasedInterpolation_old");
+// Flow.Parabolic_2Region and Parabolic_2Region_Normalized: use Flow.PerformanceCurve.
+convertClass("TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.Flow.Parabolic_2Region",
+             "TRANSFORM.Obsolete.Fluid.Machines.BaseClasses.PumpCharacteristics.Flow.Parabolic_2Region");
+convertClass("TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.Flow.Parabolic_2Region_Normalized",
+             "TRANSFORM.Obsolete.Fluid.Machines.BaseClasses.PumpCharacteristics.Flow.Parabolic_2Region_Normalized");
+// Head.PerformanceCurvenew and its base PartialFlowChar2: use Head.PerformanceCurve.
+convertClass("TRANSFORM.Fluid.ClosureRelations.PumpCharacteristics.Models.Head.PerformanceCurvenew",
+             "TRANSFORM.Obsolete.Fluid.ClosureRelations.PumpCharacteristics.Models.Head.PerformanceCurvenew");
+convertClass("TRANSFORM.Fluid.ClosureRelations.PumpCharacteristics.Models.Head.PartialFlowChar2",
+             "TRANSFORM.Obsolete.Fluid.ClosureRelations.PumpCharacteristics.Models.Head.PartialFlowChar2");
+// Models.Monitoring held no classes.
+convertClass("TRANSFORM.Fluid.ClosureRelations.PumpCharacteristics.Models.Monitoring",
+             "TRANSFORM.Obsolete.Fluid.ClosureRelations.PumpCharacteristics.Models.Monitoring");

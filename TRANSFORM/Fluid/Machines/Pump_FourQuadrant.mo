@@ -97,9 +97,15 @@ model Pump_FourQuadrant
   final parameter Real beta_ref_pi=Modelica.Math.Vectors.interpolate(nonDimCurve.table_beta[:,
       1], nonDimCurve.table_beta[:, 2], pi)/nonDimCurve.tCCF
     "Reference torque at shut-off (alpha = 1, v = 0)";
+  // The efficiency data divide the torque at parameter time, and the tools evaluate such a division
+  // before the eta_curve > 0 assert below runs: every division by efficiency data takes eta_div or
+  // eta_b, which are at least eps, so the assert's message is what the user sees. No efficiency a
+  // pump has is changed by it.
+  final parameter Real eta_div[n]={max(eta_curve[i], Modelica.Constants.eps) for i in 1:n}
+    "eta_curve, at least eps (divisor only)";
   final parameter Real beta_pts[n]={(if use_powerCurve then W_curve[i]/(tau_nominal*
       omega_nominal) elseif v_pts[i] > 0 then dp_nominal*h_pts[i]*V_flow_nominal*v_pts[i]/(
-      eta_curve[i]*tau_nominal*omega_nominal) else beta_ref_pi) - f_curve for i in 1:n}
+      eta_div[i]*tau_nominal*omega_nominal) else beta_ref_pi) - f_curve for i in 1:n}
     "Relative map torque at the user points (less f_curve); at zero flow from efficiency data: the reference set's";
   final parameter Real dh_pts[n]=TRANSFORM.Math.splineDerivatives(
       x=v_pts,
@@ -129,7 +135,8 @@ model Pump_FourQuadrant
     "= true: efficiency data from zero flow, torque joined from the shut-off torque below v_eta_small";
   final parameter Real v_b=if shutOffBand then v_eta_small else v_pts[1]
     "Relative flow from which the torque follows the efficiency data";
-  final parameter Real eta_b=Functions.splineValue(v_b, v_pts, eta_curve, deta_pts);
+  final parameter Real eta_b=max(Functions.splineValue(v_b, v_pts, eta_curve, deta_pts),
+      Modelica.Constants.eps) "Efficiency at v_b, at least eps (divisor only; see eta_div)";
   final parameter Real h_b=Functions.splineValue(v_b, v_pts, h_pts, dh_pts);
   final parameter Real beta_b=eta_nominal*h_b*v_b/eta_b "Efficiency-data torque at v_b";
   final parameter Real dbeta_b=eta_nominal*((Functions.splineSlope(v_b, v_pts, h_pts, dh_pts)*
@@ -144,9 +151,9 @@ model Pump_FourQuadrant
   // theta_1 = pi + atan(v_n); with reverse points theta_0 < pi and the join below it fades out by
   // theta = pi/2 (zero speed, reverse flow), as without them
   final parameter Real beta_n=if use_powerCurve then beta_pts[n] else eta_nominal*h_pts[n]*v_pts[n]/
-      eta_curve[n] - f_curve "User map torque at the arc end";
+      eta_div[n] - f_curve "User map torque at the arc end";
   final parameter Real dbeta_n=if use_powerCurve then dbeta_pts[n] else eta_nominal*((dh_pts[n]*
-      v_pts[n] + h_pts[n])/eta_curve[n] - h_pts[n]*v_pts[n]*deta_pts[n]/eta_curve[n]^2)
+      v_pts[n] + h_pts[n])/eta_div[n] - h_pts[n]*v_pts[n]*deta_pts[n]/eta_div[n]^2)
     "Its slope d(beta)/dv";
   final parameter Real dWHu0=dh_pts[1] - h_pts[1]*2*v_pts[1]/(1 + v_pts[1]^2);
   final parameter Real dWHu1=dh_pts[n] - h_pts[n]*2*v_pts[n]/(1 + v_pts[n]^2);
@@ -471,7 +478,12 @@ equation
     dh = W/noEvent(if abs(m_flow) >= m_flow_small then abs(m_flow) else (m_flow^2/
       m_flow_small + m_flow_small)/2);
   end if;
-  eta_is = noEvent(if abs(dh) > dh_small then dh_ideal/dh else 0);
+  // eta_is only reports: an efficiency means something only in normal pumping (flow, pressure rise
+  // and enthalpy rise all positive), so elsewhere (reverse flow, turbine, resistance) it is 0 and
+  // never negative (SI.Efficiency has min = 0). noEvent: nothing reads it, so it makes no events;
+  // the divisor is at least dh_small.
+  eta_is = noEvent(if m_flow > 0 and dh_ideal > 0 and dh > dh_small then dh_ideal/max(dh,
+    dh_small) else 0);
 
   annotation (defaultComponentName="pump", Documentation(info="<html>
 <p>A centrifugal pump, or a group of <code>nParallel</code> identical pumps, whose head and shaft torque
@@ -518,7 +530,9 @@ the flow per pump (<code>m_flow</code>), the absolute pressure at <code>port_a</
 (<code>dp</code>), from a parameter or from <code>inputSignal</code> (<code>use_port</code>); the speed
 is then solved from the map. <code>N</code> is the speed in rpm, <code>W</code> the shaft power of
 one pump and <code>W_total</code> that of all <code>nParallel</code> pumps. All shaft power, friction
-included, goes into the fluid.</p>
+included, goes into the fluid. The efficiency <code>eta_is</code> is reported only in normal pumping
+(flow, pressure rise and enthalpy rise above <code>dh_small</code> all positive) and is 0 elsewhere: an
+efficiency has no meaning in reverse flow, as a resistance or as a turbine.</p>
 <p>Shaft friction, tau_f = tau_nominal*(c0 + c1*|alpha| + c2*alpha^2) with its sign smoothed near zero
 speed, is off by default (<code>c0 = c1 = c2 = 0</code>). The rated data (<code>eta_nominal</code>, or
 the user's shaft-power or efficiency curve) are total pump data and already contain the bearing and

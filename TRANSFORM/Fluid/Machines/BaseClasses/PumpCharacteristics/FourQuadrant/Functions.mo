@@ -13,18 +13,8 @@ package Functions "Functions of Pump_FourQuadrant: the user's rated-speed curve 
   protected
     Real c = cos(theta - Modelica.Constants.pi);
     Real v = tan(theta - Modelica.Constants.pi);
-    Integer n = size(v_pts, 1);
-    Integer i;
   algorithm
-    i := 1;
-    for j in 1:n - 1 loop
-      if v > v_pts[j] then
-        i := j;
-      end if;
-    end for;
-    y := TRANSFORM.Math.cubicHermiteSplineLinearExtrapolation(
-      x=v, x1=v_pts[i], x2=v_pts[i + 1], y1=y_pts[i], y2=y_pts[i + 1],
-      y1d=d_pts[i], y2d=d_pts[i + 1])*c^2;
+    y := TRANSFORM.Math.cspline(v, v_pts, y_pts, d_pts)*c^2;
     annotation (smoothOrder=1, Documentation(info="<html>
 <p>A value of the user's curve at rated speed, written in the Suter form. On that curve the relative
 speed is alpha = 1 and the relative flow is v = tan(theta - pi), so alpha^2 + v^2 = 1/cos(theta - pi)^2
@@ -35,8 +25,8 @@ increasing; its values <code>y_pts</code> (relative head or relative torque) and
 <code>shapeSlopes</code>).</p>
 <p>Output: <code>y</code> = y(v)*cos(theta - pi)^2.</p>
 <p>Method: y(v) is the cubic Hermite spline through the points with the given slopes
-(<code>TRANSFORM.Math.cubicHermiteSplineLinearExtrapolation</code>), continued along its end tangent
-outside the points. The function is continuous with its first derivative in theta.</p>
+(<code>TRANSFORM.Math.cspline</code>), continued along its end tangent outside the points. The
+function is continuous with its first derivative in theta.</p>
 </html>"));
   end arcValue;
 
@@ -98,40 +88,7 @@ SIAM Journal on Numerical Analysis 17 (1980) 238-246.</p>
 </html>"));
   end shapeSlopes;
 
-  function splineValue
-    "Cubic Hermite spline through (x_pts, y_pts) with slopes d_pts, linear beyond the end points"
-    extends TRANSFORM.Icons.Function;
-    input Real x "Where the spline is evaluated";
-    input Real x_pts[:] "Support points, strictly increasing";
-    input Real y_pts[size(x_pts, 1)] "Values at x_pts";
-    input Real d_pts[size(x_pts, 1)] "Slopes dy/dx at x_pts";
-    output Real y "Spline value at x";
-  protected
-    Integer n = size(x_pts, 1);
-    Integer i;
-  algorithm
-    i := 1;
-    for j in 1:n - 1 loop
-      if x > x_pts[j] then
-        i := j;
-      end if;
-    end for;
-    y := TRANSFORM.Math.cubicHermiteSplineLinearExtrapolation(
-      x=x, x1=x_pts[i], x2=x_pts[i + 1], y1=y_pts[i], y2=y_pts[i + 1],
-      y1d=d_pts[i], y2d=d_pts[i + 1]);
-    annotation (smoothOrder=1, Documentation(info="<html>
-<p>Value of the cubic Hermite spline through the points (<code>x_pts</code>, <code>y_pts</code>)
-with the slopes <code>d_pts</code>.</p>
-<p>Inputs: <code>x</code>; the support points <code>x_pts</code>, strictly increasing, at least two;
-the values <code>y_pts</code> and slopes <code>d_pts</code> there.</p>
-<p>Output: <code>y</code>, the spline at <code>x</code>.</p>
-<p>Method: the segment holding <code>x</code> is found and evaluated with
-<code>TRANSFORM.Math.cubicHermiteSplineLinearExtrapolation</code>; before the first point and after
-the last the spline continues along the end tangent.</p>
-</html>"));
-  end splineValue;
-
-  function splineSlope "Slope dy/dx of splineValue"
+  function splineSlope "Slope dy/dx of TRANSFORM.Math.cspline"
     extends TRANSFORM.Icons.Function;
     input Real x "Where the slope is evaluated";
     input Real x_pts[:] "Support points, strictly increasing";
@@ -161,8 +118,8 @@ the last the spline continues along the end tangent.</p>
          - 2*t)*d_pts[i + 1];
     end if;
     annotation (Documentation(info="<html>
-<p>Slope of the spline of <code>splineValue</code> with the same inputs.</p>
-<p>Inputs: as <code>splineValue</code>.</p>
+<p>Slope of the spline of <code>TRANSFORM.Math.cspline</code> with the same inputs.</p>
+<p>Inputs: as <code>TRANSFORM.Math.cspline</code>.</p>
 <p>Output: <code>dy</code> = dy/dx at <code>x</code>.</p>
 <p>Method: the derivative of the cubic Hermite segment holding <code>x</code>, with t = (x -
 x_i)/h and h the segment length; before the first point and after the last, the end slope.</p>
@@ -170,7 +127,7 @@ x_i)/h and h the segment length; before the first point and after the last, the 
   end splineSlope;
 
   function maxSlopeReverse
-    "Largest slope dy/dx of splineValue over the reverse-flow part of the curve, x_pts[1] <= x <= min(0, x_pts[n]); -1 if the curve has no point below 0"
+    "Largest slope dy/dx of TRANSFORM.Math.cspline over the reverse-flow part of the curve, x_pts[1] <= x <= min(0, x_pts[n]); -1 if the curve has no point below 0"
     extends TRANSFORM.Icons.Function;
     input Real x_pts[:] "Support points, strictly increasing";
     input Real y_pts[size(x_pts, 1)] "Values at x_pts";
@@ -208,11 +165,11 @@ x_i)/h and h the segment length; before the first point and after the last, the 
       end for;
     end if;
     annotation (Documentation(info="<html>
-<p>Largest slope of the spline of <code>splineValue</code> over the part of the curve below zero flow,
-from the first point to x = 0 (or to the last point, if that is below 0). <code>Pump_FourQuadrant</code>
-uses it to check that the head does not fall as the reverse flow grows: a head curve with a positive
+<p>Largest slope of the spline of <code>TRANSFORM.Math.cspline</code> over the part of the curve below
+zero flow, from the first point to x = 0 (or to the last point, if that is below 0).
+<code>Pump_FourQuadrant</code> uses it to check that the head does not fall as the reverse flow grows: a head curve with a positive
 slope there acts as a negative resistance.</p>
-<p>Inputs: as <code>splineValue</code>, without <code>x</code>.</p>
+<p>Inputs: as <code>TRANSFORM.Math.cspline</code>, without <code>x0</code>.</p>
 <p>Output: <code>dy_max</code>, the largest slope over that part; -1 if the first point is at x &ge; 0
 (no reverse-flow part).</p>
 <p>Method: on a segment the slope is a quadratic in t = (x - x_i)/h, so its largest value over the
@@ -251,8 +208,8 @@ at the points.</p>
     else
       // Shaft power = hydraulic power/efficiency; eta > 0 here (v >= v_b > 0; or no band and
       // eta_pts > 0 wherever this branch is reached, and the spline stays between the points)
-      beta := eta_nominal*splineValue(v, v_pts, h_pts, dh_pts)*v/splineValue(v, v_pts,
-        eta_pts, deta_pts);
+      beta := eta_nominal*TRANSFORM.Math.cspline(v, v_pts, h_pts, dh_pts)*v/TRANSFORM.Math.cspline(
+        v, v_pts, eta_pts, deta_pts);
     end if;
     y := beta*c^2;
     annotation (smoothOrder=1, Documentation(info="<html>

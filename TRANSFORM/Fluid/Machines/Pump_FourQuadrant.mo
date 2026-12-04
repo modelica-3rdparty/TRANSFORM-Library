@@ -23,8 +23,8 @@ model Pump_FourQuadrant
     "Density at the rated point (as d: inlet enthalpy at the discharge pressure)"
     annotation (Dialog(group="Rated point (single pump)"));
   parameter SI.Efficiency eta_nominal=if use_curve then (if use_powerCurve then
-      dp_nominal*V_flow_nominal/Modelica.Math.Vectors.interpolate(V_flow_curve, W_curve,
-      V_flow_nominal) else Functions.splineValue(1, v_pts, eta_curve, deta_pts)) else 0.8
+      dp_nominal*V_flow_nominal/max(W_curve_nominal, Modelica.Constants.eps) else
+      TRANSFORM.Math.cspline(1, v_pts, eta_curve, deta_pts)) else 0.8
     "Efficiency at the rated point (map torque; friction is added on top, except with curveIncludesFriction); from the user curve if given"
     annotation (Dialog(group="Rated point (single pump)"));
 
@@ -42,8 +42,9 @@ model Pump_FourQuadrant
 
   final parameter SI.VolumeFlowRate V_flow_nominal=m_flow_nominal/d_nominal;
   final parameter SI.Height head_nominal=dp_nominal/(d_nominal*Modelica.Constants.g_n);
-  final parameter SI.Torque tau_nominal=dp_nominal*V_flow_nominal/(eta_nominal*omega_nominal)
-    "Map (hydraulic) torque at the rated point";
+  final parameter SI.Torque tau_nominal=dp_nominal*V_flow_nominal/(max(eta_nominal,
+    Modelica.Constants.eps)*omega_nominal)
+    "Map (hydraulic) torque at the rated point (divisor at least eps; see eta_div)";
   final parameter Real f_nominal=if use_shaft then (c0 + c1 + c2)/sqrt(1 + alpha_small^2) else 0
     "Friction torque at rated speed, fraction of tau_nominal";
   final parameter SI.Torque tau_shaft_nominal=tau_nominal + (if use_shaft and not
@@ -79,11 +80,14 @@ model Pump_FourQuadrant
     "= true: shaft power W_curve given; false: efficiency eta_curve"
     annotation (Evaluate=true, Dialog(group="Map data", enable=use_curve));
   parameter SI.Efficiency eta_curve[size(V_flow_curve, 1)]=fill(0.8, size(V_flow_curve, 1))
-    "User curve: efficiency at V_flow_curve (not used at zero flow; flows >= 0 only)"
+    "User curve: efficiency at V_flow_curve, flows >= 0 only (from zero flow, the first point shapes the efficiency between the low-flow band and the second point)"
     annotation (Dialog(group="Map data", enable=use_curve and not use_powerCurve));
   parameter SI.Power W_curve[size(V_flow_curve, 1)]=fill(0, size(V_flow_curve, 1))
     "User curve: shaft power at V_flow_curve"
     annotation (Dialog(group="Map data", enable=use_curve and use_powerCurve));
+  final parameter SI.Power W_curve_nominal=if use_curve and use_powerCurve then
+      Modelica.Math.Vectors.interpolate(V_flow_curve, W_curve, V_flow_nominal) else 0
+    "Shaft power of W_curve at the rated flow (use_powerCurve)";
   parameter SI.Angle theta_band_a=theta_0 - pi/2
     "Band below the user arc over which its offset from the reference set fades to 0 (default: to zero speed, theta = pi/2)"
     annotation (Dialog(group="Map data", enable=use_curve));
@@ -97,10 +101,10 @@ model Pump_FourQuadrant
   final parameter Real beta_ref_pi=Modelica.Math.Vectors.interpolate(nonDimCurve.table_beta[:,
       1], nonDimCurve.table_beta[:, 2], pi)/nonDimCurve.tCCF
     "Reference torque at shut-off (alpha = 1, v = 0)";
-  // The efficiency data divide the torque at parameter time, and the tools evaluate such a division
-  // before the eta_curve > 0 assert below runs: every division by efficiency data takes eta_div or
-  // eta_b, which are at least eps, so the assert's message is what the user sees. No efficiency a
-  // pump has is changed by it.
+  // The efficiency and power data divide at parameter time, and the tools evaluate such a division
+  // before the asserts below run (eta_curve > 0, eta_nominal > 0, W_curve_nominal > 0): every such
+  // divisor is at least eps (eta_div, eta_b, eta_nominal in tau_nominal, W_curve_nominal in
+  // eta_nominal), so the assert's message is what the user sees. No value a pump has is changed by it.
   final parameter Real eta_div[n]={max(eta_curve[i], Modelica.Constants.eps) for i in 1:n}
     "eta_curve, at least eps (divisor only)";
   final parameter Real beta_pts[n]={(if use_powerCurve then W_curve[i]/(tau_nominal*
@@ -135,9 +139,9 @@ model Pump_FourQuadrant
     "= true: efficiency data from zero flow, torque joined from the shut-off torque below v_eta_small";
   final parameter Real v_b=if shutOffBand then v_eta_small else v_pts[1]
     "Relative flow from which the torque follows the efficiency data";
-  final parameter Real eta_b=max(Functions.splineValue(v_b, v_pts, eta_curve, deta_pts),
+  final parameter Real eta_b=max(TRANSFORM.Math.cspline(v_b, v_pts, eta_curve, deta_pts),
       Modelica.Constants.eps) "Efficiency at v_b, at least eps (divisor only; see eta_div)";
-  final parameter Real h_b=Functions.splineValue(v_b, v_pts, h_pts, dh_pts);
+  final parameter Real h_b=TRANSFORM.Math.cspline(v_b, v_pts, h_pts, dh_pts);
   final parameter Real beta_b=eta_nominal*h_b*v_b/eta_b "Efficiency-data torque at v_b";
   final parameter Real dbeta_b=eta_nominal*((Functions.splineSlope(v_b, v_pts, h_pts, dh_pts)*
       v_b + h_b)/eta_b - h_b*v_b*Functions.splineSlope(v_b, v_pts, eta_curve, deta_pts)/eta_b^2)
@@ -356,8 +360,12 @@ protected
   final parameter Real dB1=dWBu1 - dWBr1 "Torque slope mismatch at the arc end";
 
 equation
+  assert(eta_nominal > 0,
+    "Pump_FourQuadrant: eta_nominal must be > 0 (from a user curve: its efficiency or shaft power at the rated flow)");
   if use_curve then
     assert(n >= 2, "Pump_FourQuadrant: the user curve needs at least 2 points");
+    assert(not use_powerCurve or W_curve_nominal > 0,
+      "Pump_FourQuadrant: with use_powerCurve = true, give W_curve: the shaft power at the rated flow must be > 0");
     // Reverse points (flow < 0 at rated speed): efficiency means nothing
     // there, so the whole curve is then given as shaft power (one data kind per curve, no new
     // parameter); and the head must not fall as the reverse flow grows (dh/dv <= 0 for v < 0, on the
@@ -553,10 +561,10 @@ pressure, while the pump itself takes any medium. Both are in
 <code>BaseClasses.PumpCharacteristics.FourQuadrant</code>.</p>
 <h4>Options not offered</h4>
 <ul>
-<li><code>exposeState_a</code>, <code>exposeState_b</code>: the pump holds its fluid at the
-<code>port_b</code> pressure without a pressure state of its own, so it has no state to expose. Put a
-volume next to the pump instead; a set pressure at a port is <code>pressure_a</code> or
-<code>pressure_b</code>.</li>
+<li><code>exposeState_a</code>, <code>exposeState_b</code>: with <code>V</code> = 0 the pump has no
+pressure state; with <code>V</code> &gt; 0 the pressure of the fluid it holds, at <code>port_b</code>,
+is a state. Put a flow element (a resistance or a pipe) between the pump and a volume, not the volume
+directly. A set pressure at a port is <code>pressure_a</code> or <code>pressure_b</code>.</li>
 <li>Heat port and trace-substance port: the energy balance has no heat term and the pump stores no
 trace substances.</li>
 <li>Built-in check valve: the map already gives a stopped or reversed pump its resistance, and an ideal

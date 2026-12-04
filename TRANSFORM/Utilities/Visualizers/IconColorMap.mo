@@ -10,10 +10,9 @@ model IconColorMap
           constrainedby Modelica.Mechanics.MultiBody.Interfaces.partialColorMap
       "Function defining the color map"
             annotation(choicesAllMatching=true, Dialog(enable=showColors,tab="Visualization",group="Color Coding"));
-  // The color as Modelica.Mechanics.MultiBody.Visualizers.Colors.scalarToColor computes it, with the
-  // index inside noEvent: a tool that inlines that function can otherwise make a state event at every
-  // color change, also with showColors = false.
-  Real dynColor[3] = colorMapData_[1 + noEvent(integer((n_colors - 1)*(max(val_min, min(val, val_max)) - val_min)/(val_max - val_min))), :];
+  // Event-free: Modelica.Mechanics.MultiBody.Visualizers.Colors.scalarToColor makes a state event at
+  // every color change in a tool that inlines it, also with showColors = false.
+  Real dynColor[3] = TRANSFORM.Utilities.Visualizers.Functions.scalarToColor(val, val_min, val_max, colorMapData_);
 protected
   final parameter Real colorMapData_[n_colors,3]=colorMap(n_colors)
     "Color map table; a named parameter so that OpenModelica can generate code for it (#109)";

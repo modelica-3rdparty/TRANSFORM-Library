@@ -5,6 +5,7 @@ Pump_Controlled
 Pump_Mechanical
 Pump
 Pump_wShaft
+Pump_FourQuadrant
 SteamTurbine
 BaseClasses
 Turbine_SinglePhase

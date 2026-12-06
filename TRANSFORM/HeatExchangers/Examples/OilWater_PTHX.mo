@@ -54,8 +54,8 @@ model OilWater_PTHX
         th_wall=0.0001,
         nV=10,
         nR=3),
-    energyDynamics={Modelica.Fluid.Types.Dynamics.SteadyStateInitial,Modelica.Fluid.Types.Dynamics.SteadyStateInitial,
-        Modelica.Fluid.Types.Dynamics.SteadyStateInitial},
+    energyDynamics={Modelica.Fluid.Types.Dynamics.FixedInitial,Modelica.Fluid.Types.Dynamics.FixedInitial,
+        Modelica.Fluid.Types.Dynamics.FixedInitial},
     redeclare model HeatTransfer_shell =
         Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface.Nus (
          use_LambdaState=false, lambda0=0.625),

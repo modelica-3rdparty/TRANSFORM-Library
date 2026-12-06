@@ -46,8 +46,8 @@ model OilWater_PCHX
     T_b_start_tube=tube_outlet.T,
     p_a_start_shell=shell_outlet.p + 100,
     nParallel=30,
-    energyDynamics={Modelica.Fluid.Types.Dynamics.SteadyStateInitial,Modelica.Fluid.Types.Dynamics.SteadyStateInitial,
-        Modelica.Fluid.Types.Dynamics.SteadyStateInitial},
+    energyDynamics={Modelica.Fluid.Types.Dynamics.FixedInitial,Modelica.Fluid.Types.Dynamics.FixedInitial,
+        Modelica.Fluid.Types.Dynamics.FixedInitial},
     redeclare model HeatTransfer_shell =
         Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface.Nus (
          use_LambdaState=false, lambda0=0.625),

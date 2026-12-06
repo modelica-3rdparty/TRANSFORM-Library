@@ -55,8 +55,8 @@ model OilWater_CTHX
     T_a_start_tube=tube_inlet.T,
     T_b_start_tube=tube_outlet.T,
     p_a_start_shell=shell_outlet.p + 100,
-    energyDynamics={Modelica.Fluid.Types.Dynamics.SteadyStateInitial,Modelica.Fluid.Types.Dynamics.SteadyStateInitial,
-        Modelica.Fluid.Types.Dynamics.SteadyStateInitial},
+    energyDynamics={Modelica.Fluid.Types.Dynamics.FixedInitial,Modelica.Fluid.Types.Dynamics.FixedInitial,
+        Modelica.Fluid.Types.Dynamics.FixedInitial},
     redeclare model HeatTransfer_tube =
         TRANSFORM.Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface.Nus_SinglePhase_2Region,
     redeclare model HeatTransfer_shell =

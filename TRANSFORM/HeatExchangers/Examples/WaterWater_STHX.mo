@@ -91,6 +91,7 @@ equation
     experiment(
       StopTime=1000,
       __Dymola_NumberOfIntervals=1000,
+      Tolerance=1e-06,
       __Dymola_Algorithm="Esdirk45a"),
     __Dymola_experimentSetupOutput,
     Documentation(info="<html>

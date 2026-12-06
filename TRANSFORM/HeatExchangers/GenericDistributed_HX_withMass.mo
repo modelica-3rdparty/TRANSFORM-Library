@@ -659,7 +659,8 @@ model GenericDistributed_HX_withMass
   parameter Boolean showName=true "= true to show the component name on the icon" annotation (Dialog(tab="Visualization"));
   extends TRANSFORM.Utilities.Visualizers.IconColorMap(showColors=systemTF.showColors, val_min=systemTF.val_min,val_max=systemTF.val_max, val=shell.summary.T_effective);
   input Real val_tube = tube.summary.T_effective "Color map input variable" annotation(Dialog(tab="Visualization",group="Color Coding",enable=showColors));
-  Real dynColor_tube[3] = Modelica.Mechanics.MultiBody.Visualizers.Colors.scalarToColor(val_tube, val_min, val_max, colorMapData_);
+  Real dynColor_tube[3] = TRANSFORM.Utilities.Visualizers.Functions.scalarToColor(val_tube, val_min, val_max, colorMapData_)
+    "Color of the tube side, computed as dynColor";
 
   parameter SI.Density ds_reference[geometry.nR,geometry.nV]=Material_wall.density(
       Material_wall.setState_T(Ts_start_wall))

@@ -85,9 +85,6 @@ model Pump_FourQuadrant
   parameter SI.Power W_curve[size(V_flow_curve, 1)]=fill(0, size(V_flow_curve, 1))
     "User curve: shaft power at V_flow_curve"
     annotation (Dialog(group="Map data", enable=use_curve and use_powerCurve));
-  final parameter SI.Power W_curve_nominal=if use_curve and use_powerCurve then
-      Modelica.Math.Vectors.interpolate(V_flow_curve, W_curve, V_flow_nominal) else 0
-    "Shaft power of W_curve at the rated flow (use_powerCurve)";
   parameter SI.Angle theta_band_a=theta_0 - pi/2
     "Band below the user arc over which its offset from the reference set fades to 0 (default: to zero speed, theta = pi/2)"
     annotation (Dialog(group="Map data", enable=use_curve));
@@ -358,6 +355,9 @@ protected
   final parameter Real dH1=dWHu1 - dWHr1 "Head slope mismatch at the arc end";
   final parameter Real dB0=dWBu0 - dWBr0 "Torque slope mismatch at the arc start";
   final parameter Real dB1=dWBu1 - dWBr1 "Torque slope mismatch at the arc end";
+  final parameter SI.Power W_curve_nominal=if use_curve and use_powerCurve then
+      Modelica.Math.Vectors.interpolate(V_flow_curve, W_curve, V_flow_nominal) else 0
+    "Shaft power of W_curve at the rated flow (use_powerCurve)";
 
 equation
   assert(eta_nominal > 0,

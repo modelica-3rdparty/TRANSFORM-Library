@@ -14,7 +14,10 @@ model NaturalCirculation
     energyDynamics=Modelica.Fluid.Types.Dynamics.FixedInitial,
     p_b_start=100000,
     redeclare model HeatTransfer =
-        ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface.Nus_SinglePhase_2Region)
+        ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface.Nus_SinglePhase_2Region,
+    redeclare model FlowModel =
+        TRANSFORM.Fluid.ClosureRelations.PressureLoss.Models.DistributedPipe_1D.SinglePhase_Developed_2Region_NumStable
+        (useUpstreamScheme=false))
     annotation (Placement(transformation(
         extent={{-10,-10},{10,10}},
         rotation=90,
@@ -34,7 +37,10 @@ model NaturalCirculation
     energyDynamics=Modelica.Fluid.Types.Dynamics.FixedInitial,
     p_a_start=100000,
     redeclare model HeatTransfer =
-        ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface.Nus_SinglePhase_2Region)
+        ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface.Nus_SinglePhase_2Region,
+    redeclare model FlowModel =
+        TRANSFORM.Fluid.ClosureRelations.PressureLoss.Models.DistributedPipe_1D.SinglePhase_Developed_2Region_NumStable
+        (useUpstreamScheme=false))
     annotation (Placement(transformation(
         extent={{10,10},{-10,-10}},
         rotation=90,
@@ -140,5 +146,6 @@ equation
     experiment(
       StopTime=1000,
       __Dymola_NumberOfIntervals=1000,
+      Tolerance=1e-06,
       __Dymola_Algorithm="Esdirk45a"));
 end NaturalCirculation;

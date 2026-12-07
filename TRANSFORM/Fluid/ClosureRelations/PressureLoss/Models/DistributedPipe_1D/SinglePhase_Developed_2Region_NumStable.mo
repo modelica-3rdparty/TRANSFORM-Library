@@ -55,6 +55,9 @@ model SinglePhase_Developed_2Region_NumStable
        then true else false
     "= true if the pressure loss is continuous around zero flow" annotation (
       Dialog(tab="Advanced", group="Nominal Conditions"), Evaluate=true);
+  parameter Boolean useUpstreamScheme=true
+    "= false to average upstream and downstream properties across flow segments"
+    annotation (Dialog(tab="Advanced"), Evaluate=true);
   SI.DynamicViscosity mus[nFM];
   SI.DynamicViscosity mus_a[nFM]=if use_mu_nominal then fill(mu_nominal, nFM)
        else mediaProps[1:nFM].mu;
@@ -93,7 +96,39 @@ equation
       m_flows[i],
       m_flow_small);
   end for;
-  if continuousFlowReversal then
+  if not useUpstreamScheme then
+    // mean density and viscosity of the two neighbouring volumes in friction and
+    // static head: no switch at zero flow, so no regularization band is needed
+    if from_dp then
+      for i in 1:nFM loop
+        m_flows[i] = homotopy(actual=
+          TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.TubesAndConduits.SinglePhase.LaminarTurbulent_MSLDetailed.dp_MFLOW(
+          IN_con[i],
+          TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.TubesAndConduits.SinglePhase.LaminarTurbulent_MSLDetailed.dp_IN_var(
+            rho_a=0.5*(ds_a[i] + ds_b[i]),
+            rho_b=0.5*(ds_a[i] + ds_b[i]),
+            mu_a=0.5*(mus_a[i] + mus_b[i]),
+            mu_b=0.5*(mus_a[i] + mus_b[i])),
+          dps_fg[i] - g_n*dheights[i]*0.5*(ds_a[i] + ds_b[i]),
+          dp_small/(nFM)), simplified=m_flow_nominal/max(abs(dp_nominal), dp_small)*(dps_fg[i] - g_n*
+          dheights[i]*d_nominal));
+      end for;
+    else
+      for i in 1:nFM loop
+        dps_fg[i] = homotopy(actual=
+          TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.TubesAndConduits.SinglePhase.LaminarTurbulent_MSLDetailed.dp_DP(
+          IN_con[i],
+          TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.TubesAndConduits.SinglePhase.LaminarTurbulent_MSLDetailed.dp_IN_var(
+            rho_a=0.5*(ds_a[i] + ds_b[i]),
+            rho_b=0.5*(ds_a[i] + ds_b[i]),
+            mu_a=0.5*(mus_a[i] + mus_b[i]),
+            mu_b=0.5*(mus_a[i] + mus_b[i])),
+          m_flows[i],
+          m_flow_small) + g_n*dheights[i]*0.5*(ds_a[i] + ds_b[i]), simplified=
+          max(abs(dp_nominal), dp_small)/m_flow_nominal*m_flows[i] + g_n*dheights[i]*d_nominal);
+      end for;
+    end if;
+  elseif continuousFlowReversal then
     // simple regularization
     if from_dp then
       // and not dp_is_zero then
@@ -138,5 +173,8 @@ equation
   end if;
     annotation (Dialog(tab="Advanced", group="Nominal Conditions",enable=false),
               Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>By default (useUpstreamScheme = true) friction and static head use the properties of the upstream volume. With useUpstreamScheme = false they use the mean density and viscosity of the two neighbouring volumes, so the pressure drop stays smooth through zero flow; use it for natural circulation and for low or reversing flow with a static head. The name and description are those of Modelica.Fluid's pipe flow models, but here allowFlowReversal = false does not override it.</p>
+</html>"));
 end SinglePhase_Developed_2Region_NumStable;

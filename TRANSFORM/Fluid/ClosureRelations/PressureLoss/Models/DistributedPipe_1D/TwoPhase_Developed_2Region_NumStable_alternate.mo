@@ -233,6 +233,6 @@ equation
               Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>By default (useUpstreamScheme = true) friction and static head use the properties of the upstream volume. With useUpstreamScheme = false they use the mean density and viscosity of the two neighbouring volumes, so the pressure drop stays smooth through zero flow; use it for natural circulation and for low or reversing flow with a static head.</p>
+<p>By default (useUpstreamScheme = true) friction and static head use the properties of the upstream volume. With useUpstreamScheme = false they use the mean density and viscosity of the two neighbouring volumes, and also the mean saturation densities and viscosities and the mean quality, so the pressure drop stays smooth through zero flow; use it for natural circulation and for low or reversing flow with a static head. The name and description are those of Modelica.Fluid's pipe flow models, but here allowFlowReversal = false does not override it.</p>
 </html>"));
 end TwoPhase_Developed_2Region_NumStable_alternate;

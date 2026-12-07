@@ -20,9 +20,9 @@ model SinglePhase_ReynoldsRelation_NumStable
     mu_b=mus_b)
     annotation (Placement(transformation(extent={{-60,20},{-40,40}})));
   //Reynolds Relation parameters
-  parameter Real A;
-  parameter Real B;
-  parameter Real C;
+  parameter Real A "Constant part of the loss coefficient fL/D+K = A + B*Re^(-C) of each flow segment";
+  parameter Real B "Factor of the Reynolds number dependent part of fL/D+K of each flow segment";
+  parameter Real C "Exponent of the Reynolds number in fL/D+K (C < 2)";
   // Parameters
   parameter SI.AbsolutePressure dp_nominal(start=1, fixed=false)
     "Nominal pressure loss (only for nominal models)" annotation (Dialog(tab="Advanced", group="Nominal Conditions", enable=false));

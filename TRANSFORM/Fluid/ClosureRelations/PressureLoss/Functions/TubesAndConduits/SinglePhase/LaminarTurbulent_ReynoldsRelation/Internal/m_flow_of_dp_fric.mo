@@ -18,7 +18,7 @@ protected
     "Average cross area";
   SI.DynamicViscosity mu "Upstream viscosity";
   SI.Density rho "Upstream density";
-  Real fLDplusK "Loss coefficient";
+  Real fLDplusK_Re2 "Modified loss coefficient";
   SI.ReynoldsNumber Re "Reynolds number";
   Real dRe_ddp "dRe/ddp";
   Real aux1;
@@ -32,11 +32,11 @@ algorithm
     mu  := IN_var.mu_b;
   end if;
   // Positive mass flow rate
-  fLDplusK := abs(dp_fric)*2*diameter*diameter*rho/(mu*mu);
-  aux1:=(2*diameter^2*rho)/(mu^2);
-  // Determine Re and dRe/ddp under the assumption of laminar flow
-  Re := ((fLDplusK-IN_con.A)/IN_con.B)^(-1/IN_con.C);
-  dRe_ddp := -aux1/(IN_con.C*IN_con.B)*((fLDplusK-IN_con.A)/IN_con.B)^(-1/IN_con.C-1);
+  aux1 := (2*diameter^2*rho)/(mu^2);
+  fLDplusK_Re2 := abs(dp_fric)*aux1;
+  // Determine Re and dRe/ddp: solve fLDplusK_Re2 = A*Re^2 + B*Re^(2-C)
+  Re := Re_of_fLDplusK_Re2(fLDplusK_Re2, IN_con.A, IN_con.B, IN_con.C);
+  dRe_ddp := Re_of_fLDplusK_Re2_der(fLDplusK_Re2, IN_con.A, IN_con.B, IN_con.C, aux1);
   // Determine mass flow rate
   m_flow := crossArea/diameter*mu*(if dp_fric >= 0 then Re else -Re);
   // Determine derivative of mass flow rate with dp_fric

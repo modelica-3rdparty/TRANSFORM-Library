@@ -20,14 +20,14 @@ protected
   SI.DynamicViscosity mu "Upstream viscosity";
   SI.Density rho "Upstream density";
   SI.ReynoldsNumber Re "Reynolds number";
-  Real fLDplusK "Loss coefficient";
+  Real fLDplusK_Re2 "Modified loss coefficient";
 algorithm
-  // Determine upstream density, upstream viscosity, and lambda2
+  // Determine upstream density, upstream viscosity, and modified loss coefficient
   rho := if dp >= 0 then IN_var.rho_a else IN_var.rho_b;
   mu := if dp >= 0 then IN_var.mu_a else IN_var.mu_b;
-  fLDplusK := abs(dp)*2*diameter*diameter*rho/(mu*mu);
-  // Determine Re under the assumption of laminar flow
-  Re := ((fLDplusK - IN_con.A)/IN_con.B)^(-1/IN_con.C);
+  fLDplusK_Re2 := abs(dp)*2*diameter*diameter*rho/(mu*mu);
+  // Determine Re: solve fLDplusK_Re2 = A*Re^2 + B*Re^(2-C)
+  Re := Internal.Re_of_fLDplusK_Re2(fLDplusK_Re2, IN_con.A, IN_con.B, IN_con.C);
   // Determine mass flow rate
   M_FLOW := crossArea/diameter*mu*(if dp >= 0 then Re else -Re);
   annotation (smoothOrder=1, Documentation(info="<html>

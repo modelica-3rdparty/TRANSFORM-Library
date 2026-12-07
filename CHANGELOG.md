@@ -30,6 +30,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Changed
 
+- `Fluid.Machines`: the package page now has a "Choosing" table: for each pump class, the data it takes, what it computes, the flow and speed it covers, how it is driven, and when to choose it. Documentation only.
+
 - `PartialDistributedFlow` and `PartialDistributedMassFlow` of `DiscritizedModels.BaseClasses.Dimensions_{1,2,3}` have new inputs and parameters for the shape of the volumes and the exposed states (`exposeState_a*`, `exposeState_b*`, `closedDim_*`, `faceAreas_*`, `dlengths_*`, `Vs`), all with defaults, passed by `Conduction_*D` and `HMTransfer_*D`. The defaults of the areas, lengths and volumes are -1, which cannot be real: `ParabolicFlux` and `ParabolicFluxMass` stop with a message if the shape is not given, and the other flow models do not use it. A flow model that extends the base class needs no change unless it already declares one of these names. A flow model used as `ConductionModel` or `DiffusionModel` that does not extend the base class must add them, or extend it.
 
 - `CONTRIBUTING.md` and the conversion guard: removing a deprecated class means listing it in `TRANSFORM/Resources/Scripts/Conversion/Removed_<version>.txt`; the guard accepts a class missing since the last release only if that list names it or a package holding it (`Removed_1.4.0.txt` lists this release's removals).

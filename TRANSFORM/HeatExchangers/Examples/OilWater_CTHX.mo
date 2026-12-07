@@ -55,8 +55,8 @@ model OilWater_CTHX
     T_a_start_tube=tube_inlet.T,
     T_b_start_tube=tube_outlet.T,
     p_a_start_shell=shell_outlet.p + 100,
-    energyDynamics={Modelica.Fluid.Types.Dynamics.SteadyStateInitial,Modelica.Fluid.Types.Dynamics.SteadyStateInitial,
-        Modelica.Fluid.Types.Dynamics.SteadyStateInitial},
+    energyDynamics={Modelica.Fluid.Types.Dynamics.FixedInitial,Modelica.Fluid.Types.Dynamics.FixedInitial,
+        Modelica.Fluid.Types.Dynamics.FixedInitial},
     redeclare model HeatTransfer_tube =
         TRANSFORM.Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface.Nus_SinglePhase_2Region,
     redeclare model HeatTransfer_shell =
@@ -81,8 +81,9 @@ model OilWater_CTHX
     x2=if STHX.counterCurrent == true then Modelica.Math.Vectors.reverse(STHX.shell.summary.xpos_norm) else STHX.shell.summary.xpos_norm)
     annotation (Placement(transformation(extent={{-96,-92},{-46,-48}})));
   TRANSFORM.Utilities.ErrorAnalysis.UnitTests
-                                    unitTests(n=4, x={STHX.tube.mediums[2].p,
-        STHX.shell.mediums[2].p,STHX.tube.mediums[2].h,STHX.shell.mediums[2].h})
+                                    unitTests(n=6, x={STHX.tube.mediums[2].p,
+        STHX.shell.mediums[2].p,STHX.tube.mediums[2].h,STHX.shell.mediums[2].h,
+        STHX.tube.mediums[STHX.geometry.nV].T,STHX.shell.mediums[STHX.geometry.nV].T})
     annotation (Placement(transformation(extent={{80,80},{100,100}})));
 equation
   alphaAvg_shell =sum(STHX.shell.heatTransfer.alphas)/STHX.geometry.nV;

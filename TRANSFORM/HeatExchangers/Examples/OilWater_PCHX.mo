@@ -46,8 +46,8 @@ model OilWater_PCHX
     T_b_start_tube=tube_outlet.T,
     p_a_start_shell=shell_outlet.p + 100,
     nParallel=30,
-    energyDynamics={Modelica.Fluid.Types.Dynamics.SteadyStateInitial,Modelica.Fluid.Types.Dynamics.SteadyStateInitial,
-        Modelica.Fluid.Types.Dynamics.SteadyStateInitial},
+    energyDynamics={Modelica.Fluid.Types.Dynamics.FixedInitial,Modelica.Fluid.Types.Dynamics.FixedInitial,
+        Modelica.Fluid.Types.Dynamics.FixedInitial},
     redeclare model HeatTransfer_shell =
         Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface.Nus (
          use_LambdaState=false, lambda0=0.625),
@@ -73,8 +73,9 @@ model OilWater_PCHX
     x2=if STHX.counterCurrent == true then Modelica.Math.Vectors.reverse(STHX.shell.summary.xpos_norm) else STHX.shell.summary.xpos_norm)
     annotation (Placement(transformation(extent={{-96,-92},{-46,-48}})));
   TRANSFORM.Utilities.ErrorAnalysis.UnitTests
-                                    unitTests(n=4, x={STHX.tube.mediums[2].p,
-        STHX.shell.mediums[2].p,STHX.tube.mediums[2].h,STHX.shell.mediums[2].h})
+                                    unitTests(n=6, x={STHX.tube.mediums[2].p,
+        STHX.shell.mediums[2].p,STHX.tube.mediums[2].h,STHX.shell.mediums[2].h,
+        STHX.tube.mediums[STHX.geometry.nV].T,STHX.shell.mediums[STHX.geometry.nV].T})
     annotation (Placement(transformation(extent={{80,80},{100,100}})));
 equation
   connect(shell_inlet.ports[1], STHX.port_a_shell) annotation (Line(points={{39,20},

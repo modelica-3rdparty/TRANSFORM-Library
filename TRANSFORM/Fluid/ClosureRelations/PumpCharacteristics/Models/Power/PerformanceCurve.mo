@@ -12,8 +12,11 @@ model PerformanceCurve   "Cubic spline of a characteristic curve of power vs. vo
       y=W_curve,
       ensureMonotonicity=TRANSFORM.Math.isMonotonic(x=W_curve, strict=false))
     "Spline tangents at the support points (precomputed once for analytic derivative)";
+  parameter Boolean useDensityScaling=false
+    "= true: power also scales with the density ratio Medium.density(state)/d_nominal (affinity law)"
+    annotation (Evaluate=true);
 equation
-  W = homotopy(affinityLaw*
+  W = homotopy((if useDensityScaling then Medium.density(state)/d_nominal else 1)*affinityLaw*
     TRANSFORM.Math.PerformanceCurve(
           V_flow/(diameter/diameter_nominal)^n_D,
           V_flow_curve,
@@ -34,6 +37,10 @@ equation
 where <code>affinityLaw = (N/N_nominal)&sup3; (diameter/diameter_nominal)^(n_D + 2)</code> as expected
 from the power-affinity relation. A <code>homotopy</code> fallback gives a linear power-vs-flow expression
 during initialisation.</p>
+
+<p>With <code>useDensityScaling = true</code> the power is also multiplied by
+<code>Medium.density(state)/d_nominal</code> (the affinity law for a fluid of another density); the
+initialisation expression is not.</p>
 
 <p>The spline tangents <code>d_curve</code> are computed once as a <code>final parameter</code>
 and passed to

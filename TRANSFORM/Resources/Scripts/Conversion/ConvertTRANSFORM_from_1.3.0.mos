@@ -16,3 +16,20 @@ convertClass("TRANSFORM.Fluid.ClosureRelations.PumpCharacteristics.Models.Head.P
 // Models.Monitoring held no classes.
 convertClass("TRANSFORM.Fluid.ClosureRelations.PumpCharacteristics.Models.Monitoring",
              "TRANSFORM.Obsolete.Fluid.ClosureRelations.PumpCharacteristics.Models.Monitoring");
+// Copies of other classes; they go in 1.5.0.
+convertClass("TRANSFORM.Fluid.ClosureRelations.PumpCharacteristics.Functions.PerformanceCurve",
+             "TRANSFORM.Math.PerformanceCurve");
+convertClass("TRANSFORM.Fluid.ClosureRelations.PumpCharacteristics.Functions.PerformanceCurve_der",
+             "TRANSFORM.Math.PerformanceCurve_der");
+convertClass("TRANSFORM.Fluid.Machines.BaseClasses.TurbineCharacteristics.Efficiency.PartialEfficiencyChar",
+             "TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.Efficiency.PartialEfficiencyChar");
+convertClass("TRANSFORM.Fluid.Machines.BaseClasses.TurbineCharacteristics.Efficiency.Constant",
+             "TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.Efficiency.Constant");
+convertClass("TRANSFORM.Fluid.Machines.BaseClasses.TurbineCharacteristics.Efficiency.QuadraticCurve",
+             "TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.Efficiency.QuadraticCurve");
+convertClass("TRANSFORM.Fluid.Machines.BaseClasses.TurbineCharacteristics.Efficiency.QuadraticCurve_table",
+             "TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.Efficiency.QuadraticCurve_table");
+convertClass("TRANSFORM.Fluid.Machines.BaseClasses.TurbineCharacteristics.Efficiency.Examples.Constant_Test",
+             "TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.Efficiency.Examples.Constant_Test");
+convertClass("TRANSFORM.Fluid.Machines.BaseClasses.TurbineCharacteristics.Efficiency.Examples.QuadraticCurve_Test",
+             "TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.Efficiency.Examples.QuadraticCurve_Test");

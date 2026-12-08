@@ -16,7 +16,7 @@ model PerformanceCurve
   Real s(start=V_flow_start/unit_V_flow)
     "Curvilinear abscissa for the flow curve in parametric form (either volume flow rate or head)";
   final parameter SI.Height head_start=
-      Functions.PerformanceCurve(
+      TRANSFORM.Math.PerformanceCurve(
       V_flow_start,
       V_flow_curve,
       head_curve,
@@ -36,19 +36,19 @@ equation
   end if;
   if checkValve then
     head = homotopy(if s > 0 then affinityLaw*
-      TRANSFORM.Fluid.ClosureRelations.PumpCharacteristics.Functions.PerformanceCurve(
+      TRANSFORM.Math.PerformanceCurve(
             V_flow/r_D_flow,
             V_flow_curve,
             head_curve,
             d_curve,
             N/N_nominal) else affinityLaw*
-      TRANSFORM.Fluid.ClosureRelations.PumpCharacteristics.Functions.PerformanceCurve(
+      TRANSFORM.Math.PerformanceCurve(
             0,
             V_flow_curve,
             head_curve,
             d_curve,
             N/N_nominal) - s*unit_head, N/N_nominal*(
-      TRANSFORM.Fluid.ClosureRelations.PumpCharacteristics.Functions.PerformanceCurve(
+      TRANSFORM.Math.PerformanceCurve(
             0,
             V_flow_curve,
             head_curve,
@@ -56,13 +56,13 @@ equation
             N/N_nominal) + head_start*V_flow));
   else
     head = homotopy(affinityLaw*
-      TRANSFORM.Fluid.ClosureRelations.PumpCharacteristics.Functions.PerformanceCurve(
+      TRANSFORM.Math.PerformanceCurve(
             V_flow/r_D_flow,
             V_flow_curve,
             head_curve,
             d_curve,
             N/N_nominal), affinityLaw*(
-      TRANSFORM.Fluid.ClosureRelations.PumpCharacteristics.Functions.PerformanceCurve(
+      TRANSFORM.Math.PerformanceCurve(
             0,
             V_flow_curve,
             head_curve,
@@ -87,7 +87,7 @@ parameter time from the same curve.</p>
 
 <p>The spline tangents <code>d_curve</code> are computed once as a <code>final parameter</code>
 and passed to
-<a href=\"modelica://TRANSFORM.Fluid.ClosureRelations.PumpCharacteristics.Functions.PerformanceCurve\">Functions.PerformanceCurve</a>
+<a href=\"modelica://TRANSFORM.Math.PerformanceCurve\">Math.PerformanceCurve</a>
 on every call (including the <code>head_start</code> parameter evaluation). This keeps
 <code>splineDerivatives</code> out of the time-derivative chain and enables analytic Jacobians.</p>
 </html>"));

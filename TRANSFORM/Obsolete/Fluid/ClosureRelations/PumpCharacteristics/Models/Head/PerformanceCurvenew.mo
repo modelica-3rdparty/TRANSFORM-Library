@@ -37,7 +37,7 @@ equation
   end if;
   if checkValve then
     V_flow = if s > 0 then affinityLaw_flow*
-      TRANSFORM.Fluid.ClosureRelations.PumpCharacteristics.Functions.PerformanceCurve(
+      TRANSFORM.Math.PerformanceCurve(
             head/affinityLaw_head,
             head_curve,
             V_flow_curve,
@@ -45,7 +45,7 @@ equation
             1) else 0;
   else
     V_flow = affinityLaw_flow*
-      TRANSFORM.Fluid.ClosureRelations.PumpCharacteristics.Functions.PerformanceCurve(
+      TRANSFORM.Math.PerformanceCurve(
             head/affinityLaw_head,
             head_curve,
             V_flow_curve,

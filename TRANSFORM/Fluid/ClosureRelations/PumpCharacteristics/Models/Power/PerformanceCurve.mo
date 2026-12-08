@@ -14,13 +14,13 @@ model PerformanceCurve   "Cubic spline of a characteristic curve of power vs. vo
     "Spline tangents at the support points (precomputed once for analytic derivative)";
 equation
   W = homotopy(affinityLaw*
-    TRANSFORM.Fluid.ClosureRelations.PumpCharacteristics.Functions.PerformanceCurve(
+    TRANSFORM.Math.PerformanceCurve(
           V_flow/(diameter/diameter_nominal)^n_D,
           V_flow_curve,
           W_curve,
           d_curve,
           N/N_nominal), N/N_nominal*V_flow/(V_flow_start)*
-    TRANSFORM.Fluid.ClosureRelations.PumpCharacteristics.Functions.PerformanceCurve(
+    TRANSFORM.Math.PerformanceCurve(
           V_flow_start,
           V_flow_curve,
           W_curve,
@@ -37,7 +37,7 @@ during initialisation.</p>
 
 <p>The spline tangents <code>d_curve</code> are computed once as a <code>final parameter</code>
 and passed to
-<a href=\"modelica://TRANSFORM.Fluid.ClosureRelations.PumpCharacteristics.Functions.PerformanceCurve\">Functions.PerformanceCurve</a>,
+<a href=\"modelica://TRANSFORM.Math.PerformanceCurve\">Math.PerformanceCurve</a>,
 keeping <code>splineDerivatives</code> out of the time-derivative chain.</p>
 </html>"));
 end PerformanceCurve;

@@ -15,6 +15,9 @@ model PerformanceCurve   "Cubic spline of a characteristic curve of power vs. vo
   parameter Boolean useHomotopy=false
     "= true: initialization may start from a power linear in flow (homotopy)"
     annotation (Evaluate=true);
+protected
+  final parameter SI.VolumeFlowRate V_flow_start_h=max(abs(V_flow_start), 1e-5)
+    "Start flow of the homotopy start-up form, not 0 (as in Pump)";
 
 equation
   // The curve function is called with a relative speed of 1: affinityLaw_flow already scales
@@ -24,8 +27,8 @@ equation
     V_flow_curve,
     W_curve,
     d_curve,
-    1), N/N_nominal*V_flow/V_flow_start*Math.PerformanceCurve(
-    V_flow_start,
+    1), N/N_nominal*V_flow/V_flow_start_h*Math.PerformanceCurve(
+    V_flow_start_h,
     V_flow_curve,
     W_curve,
     d_curve,
@@ -45,7 +48,7 @@ scaled by the affinity laws: the curve is read at <code>V_flow/affinityLaw_flow<
 <code>Medium.density(state)/d_nominal</code>.</p>
 <p>With <code>useHomotopy = true</code> the power is written with <code>homotopy</code>: a tool that
 initializes by homotopy starts from a power linear in flow,
-<code>N/N_nominal*V_flow/V_flow_start*f(V_flow_start)</code>, which needs <code>V_flow_start</code>
-other than 0. The result after initialization is the same.</p>
+<code>N/N_nominal*V_flow/V_flow_start*f(V_flow_start)</code>, with <code>V_flow_start</code> at least
+1e-5 m3/s, as in <code>Pump</code>. The result after initialization is the same.</p>
 </html>"));
 end PerformanceCurve;

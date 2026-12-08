@@ -118,6 +118,7 @@ partial model PartialPump "Base model for centrifugal pumps"
     final impellerScaling=impellerScaling,
     final diameter_nominal=diameter_nominal,
     final W_nominal=W_nominal,
+    final d_nominal=d_nominal,
     final m_flow=m_flow)
     annotation (Placement(transformation(extent={{-56,84},{-44,96}})));
   replaceable model EfficiencyChar =

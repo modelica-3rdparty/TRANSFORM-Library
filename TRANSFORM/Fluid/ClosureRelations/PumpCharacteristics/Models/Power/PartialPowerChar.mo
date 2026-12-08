@@ -4,6 +4,11 @@ partial model PartialPowerChar
   extends PartialCharacteristic;
   parameter SI.Power W_nominal "Power consumption" annotation (Dialog(
         tab="Internal Interface", group="Nominal Operating Parameters"));
+  parameter SI.Density d_nominal=Medium.density_phX(
+      Medium.p_default,
+      Medium.h_default,
+      Medium.X_default) "Nominal density" annotation (Dialog(
+        tab="Internal Interface", group="Nominal Operating Parameters"));
   input SI.MassFlowRate m_flow;
   SI.Power W "Power consumption";
 equation

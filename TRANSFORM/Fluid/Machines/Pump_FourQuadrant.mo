@@ -270,7 +270,7 @@ model Pump_FourQuadrant
   Real alpha(start=1) "Relative speed omega/omega_nominal";
   Real v(start=m_flow_start/nParallel/d_nominal/V_flow_nominal) "Relative flow V_flow/V_flow_nominal";
   Real s_cv(start=max(0, m_flow_start/nParallel/d_nominal/V_flow_nominal))
-    "With checkValve: relative flow v where > 0; where <= 0, the closed valve's pressure as a fraction of the rated head (0 without checkValve)";
+    "With checkValve: open (> 0), the relative flow v; closed (<= 0), minus the head the valve holds over head_nominal*(diameter/diameter_nominal)^2; 0 without checkValve";
   Real gamma "Density ratio d/d_nominal";
   SI.Angle theta "Suter angle pi + atan2(v, alpha)";
   SI.Angle theta_c "theta clamped to the user arc";
@@ -367,6 +367,9 @@ protected
 equation
   assert(eta_nominal > 0,
     "Pump_FourQuadrant: eta_nominal must be > 0 (from a user curve: its efficiency or shaft power at the rated flow)");
+  // Closed, the flow is exactly 0, and without storage (V = 0) the enthalpy rise divides by m_flow_small there
+  assert(not checkValve or m_flow_small > 0,
+    "Pump_FourQuadrant: with checkValve = true, m_flow_small must be > 0 (the closed valve holds the flow at exactly 0)");
   if use_curve then
     assert(n >= 2, "Pump_FourQuadrant: the user curve needs at least 2 points");
     assert(not use_powerCurve or W_curve_nominal > 0,
@@ -444,7 +447,7 @@ equation
   h = degradation.h;
   beta = degradation.beta;
 
-  // Check valve (as Pump): one curve parameter s_cv for both states, so the switch is an event on
+  // Check valve (as Modelica.Fluid.Machines.BaseClasses.PartialPump): one curve parameter s_cv for both states, so the switch is an event on
   // s_cv and no equation changes; closed, the flow is 0 and the valve takes the difference between
   // the outlet pressure and the shut-off head
   if checkValve then
@@ -569,7 +572,10 @@ cannot reach the outlet pressure then holds zero flow, and the valve takes the d
 outlet pressure and the pump's head at zero flow. The valve opens and closes at events (the solver
 stops and restarts there). A pump that turns against the closed valve still takes shaft power; with a
 fluid volume <code>V</code> all of it heats the fluid the pump holds. For a check valve with a
-resistance of its own, put one in series (<code>TRANSFORM.Fluid.Valves.CheckValve</code>).</p>
+resistance of its own, put one in series (<code>TRANSFORM.Fluid.Valves.CheckValve</code>). A flow or
+pressure set point (<code>controlType</code> <code>m_flow</code>, <code>dp</code>, <code>pressure_a</code>
+or <code>pressure_b</code>) must be one the closed valve allows, with no reverse flow; otherwise the
+solve fails.</p>
 <h4>Density</h4>
 <p>The flow, the head-to-pressure conversion and gamma use the density at the discharge pressure with
 the inlet's enthalpy and composition, as Modelica.Fluid's pumps. For a liquid this differs from the

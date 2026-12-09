@@ -224,6 +224,9 @@ model Pump_FourQuadrant
   parameter SI.MassFlowRate m_flow_small(min=0)=0.01*m_flow_nominal
     "Without storage (V = 0) the enthalpy rise is regularized where |m_flow| is below this value"
     annotation (Dialog(tab="Advanced"));
+  parameter Boolean checkValve=false
+    "= true: no reverse flow; a pump that cannot reach the outlet pressure holds zero flow"
+    annotation (Evaluate=true, Dialog(group="Drive"));
 
   // ---------------------------------------------------------------- degradation and monitoring
   replaceable model Degradation =
@@ -266,6 +269,8 @@ model Pump_FourQuadrant
   SI.Torque tau_f "Friction torque (0 without shaft)";
   Real alpha(start=1) "Relative speed omega/omega_nominal";
   Real v(start=m_flow_start/nParallel/d_nominal/V_flow_nominal) "Relative flow V_flow/V_flow_nominal";
+  Real s_cv(start=max(0, m_flow_start/nParallel/d_nominal/V_flow_nominal))
+    "With checkValve: open (> 0), the relative flow v; closed (<= 0), minus the head the valve holds over head_nominal*(diameter/diameter_nominal)^2; 0 without checkValve";
   Real gamma "Density ratio d/d_nominal";
   SI.Angle theta "Suter angle pi + atan2(v, alpha)";
   SI.Angle theta_c "theta clamped to the user arc";
@@ -362,6 +367,9 @@ protected
 equation
   assert(eta_nominal > 0,
     "Pump_FourQuadrant: eta_nominal must be > 0 (from a user curve: its efficiency or shaft power at the rated flow)");
+  // Closed, the flow is exactly 0, and without storage (V = 0) the enthalpy rise divides by m_flow_small there
+  assert(not checkValve or m_flow_small > 0,
+    "Pump_FourQuadrant: with checkValve = true, m_flow_small must be > 0 (the closed valve holds the flow at exactly 0)");
   if use_curve then
     assert(n >= 2, "Pump_FourQuadrant: the user curve needs at least 2 points");
     assert(not use_powerCurve or W_curve_nominal > 0,
@@ -439,7 +447,16 @@ equation
   h = degradation.h;
   beta = degradation.beta;
 
-  head = h*head_nominal*(diameter/diameter_nominal)^2;
+  // Check valve (as Modelica.Fluid.Machines.BaseClasses.PartialPump): one curve parameter s_cv for both states, so the switch is an event on
+  // s_cv and no equation changes; closed, the flow is 0 and the valve takes the difference between
+  // the outlet pressure and the shut-off head
+  if checkValve then
+    v = if s_cv > 0 then s_cv else 0;
+    head = (h - (if s_cv > 0 then 0 else s_cv))*head_nominal*(diameter/diameter_nominal)^2;
+  else
+    s_cv = 0;
+    head = h*head_nominal*(diameter/diameter_nominal)^2;
+  end if;
   dp = d*Modelica.Constants.g_n*head;
   tau_hyd = beta*tau_nominal*(diameter/diameter_nominal)^(n_D + 2);
 
@@ -548,6 +565,17 @@ seal losses at rated speed; a default friction would count them twice. Set the f
 low-speed data, such as a coast-down test. With a user curve, <code>curveIncludesFriction</code> then
 takes the friction at rated speed out of the curve, so that the shaft power at rated speed stays the
 curve's. Without friction, a tripped pump that nothing else holds keeps turning, slower and slower.</p>
+<h4>Check valve</h4>
+<p>By default the pump has no check valve: the map gives a stopped or reversed pump its resistance.
+With <code>checkValve</code> an ideal check valve inside the pump stops all reverse flow. A pump that
+cannot reach the outlet pressure then holds zero flow, and the valve takes the difference between the
+outlet pressure and the pump's head at zero flow. The valve opens and closes at events (the solver
+stops and restarts there). A pump that turns against the closed valve still takes shaft power; with a
+fluid volume <code>V</code> all of it heats the fluid the pump holds. For a check valve with a
+resistance of its own, put one in series (<code>TRANSFORM.Fluid.Valves.CheckValve</code>). A flow or
+pressure set point (<code>controlType</code> <code>m_flow</code>, <code>dp</code>, <code>pressure_a</code>
+or <code>pressure_b</code>) must be one the closed valve allows, with no reverse flow; otherwise the
+solve fails.</p>
 <h4>Density</h4>
 <p>The flow, the head-to-pressure conversion and gamma use the density at the discharge pressure with
 the inlet's enthalpy and composition, as Modelica.Fluid's pumps. For a liquid this differs from the
@@ -567,9 +595,6 @@ is a state. Put a flow element (a resistance or a pipe) between the pump and a v
 directly. A set pressure at a port is <code>pressure_a</code> or <code>pressure_b</code>.</li>
 <li>Heat port and trace-substance port: the energy balance has no heat term and the pump stores no
 trace substances.</li>
-<li>Built-in check valve: the map already gives a stopped or reversed pump its resistance, and an ideal
-check valve inside the pump makes events at every flow reversal. Put a check valve in series
-(<code>TRANSFORM.Fluid.Valves.CheckValve</code>) where the plant has one.</li>
 </ul>
 </html>"));
 end Pump_FourQuadrant;

@@ -74,7 +74,8 @@ partial model PartialPump_Simple
   SI.PressureDifference dp(start=p_b_start-p_a_start) "Pressure change";
   SI.MassFlowRate m_flow(start=m_flow_start) "Mass flow rate";
   Medium.SpecificEnthalpy dh_ideal "Ideal enthalpy change";
-  Medium.SpecificEnthalpy dh "Actual enthalpy change";
+  Medium.SpecificEnthalpy dh
+    "Enthalpy rise of the pump itself (with V > 0, heat and inflow through the optional ports excluded)";
   SI.Power W "Pumping power required";
   SI.Power W_ideal=dh_ideal*m_flow "Ideal pumping power required";
   SI.Power Ub "Energy balance";
@@ -173,6 +174,14 @@ protected
   SItf.ExtraProperty dC[Medium.nC]=if use_TraceMassPort and not V > 0 then mC_flow_internal/(
     nParallel*noEvent(if abs(m_flow) >= m_flow_band then abs(m_flow) else (m_flow^2/m_flow_band
      + m_flow_band)/2)) else zeros(Medium.nC) "Trace substance rise from traceMassPort (V = 0)";
+  // With storage the held fluid's rise also carries the heat from heatPort and what enters
+  // through fluidPorts; dh leaves this out, so that eta_is = dh_ideal/dh is the pump's own. Per
+  // unit of flow through the pump, regularized as dh_Q; 0 without the ports. An outflow through a
+  // fluid port leaves at medium.h and adds nothing.
+  Medium.SpecificEnthalpy dh_ports=if (use_HeatPort or use_FluidPorts) and V > 0 then (
+    Q_flow_internal + H_flow_fluidPorts - m_flow_fluidPorts*medium.h)/(nParallel*noEvent(if abs(
+    m_flow) >= m_flow_band then abs(m_flow) else (m_flow^2/m_flow_band + m_flow_band)/2)) else 0
+    "Rise of the held fluid from heatPort and fluidPorts (V > 0), left out of dh";
   SItf.ExtraPropertyExtrinsic mC_scaled[Medium.nC]
     "Trace substances held, scaled by Medium.C_nominal for the integration";
 
@@ -357,7 +366,7 @@ equation
     port_a.h_outflow = medium.h;
     port_b.h_outflow = medium.h;
     dh = medium.h - noEvent(if port_a.m_flow >= 0 then inStream(port_a.h_outflow) else inStream(port_b.h_outflow))
-      "Rise over the inlet, an output only";
+       - dh_ports "Rise over the inlet less that from the optional ports, an output only";
     port_a.Xi_outflow = medium.Xi;
     port_b.Xi_outflow = medium.Xi;
     port_a.C_outflow = C;
@@ -407,7 +416,7 @@ equation
           fillColor={255,255,255})}),
     Documentation(info="<html>
 <p>Base class of <code>TurboPump</code>, <code>TurboPump_homologouscurves</code>, <code>Pump_Controlled</code>, <code>Pump_Mechanical</code> and <code>Pump_FourQuadrant</code>: a pump, or a group of <code>nParallel</code> identical pumps, between two fluid ports, with mass and energy balances and the enthalpy rise <code>dh</code>; the extending classes add the characteristics that give the pressure rise, the shaft power <code>W</code> and the efficiency <code>eta_is</code>. Without a volume (<code>V = 0</code>, the default) the pump holds no fluid and the extending class gives <code>dh</code>; with <code>V &gt; 0</code> the fluid held in the pump (<code>medium</code>, at the <code>port_b</code> pressure, with the medium's own states) has mass, energy, composition and trace-substance balances and the fluid leaves at its state (enthalpy <code>h_V</code>, composition <code>medium.Xi</code>, trace substances <code>C</code>).</p>
-<p>Optional ports, all off by default: <code>use_HeatPort</code> adds <code>heatPort</code>, <code>use_TraceMassPort</code> adds <code>traceMassPort</code> (in moles, with the molar masses <code>MMs</code>) and <code>use_FluidPorts</code> adds <code>nFluidPorts</code> extra fluid ports <code>fluidPorts</code>. With <code>V &gt; 0</code> the heat and trace substances go into the held fluid, the ports show its temperature and concentration, and the extra fluid ports are at its state, with their flows in its balances; connect each extra fluid port to one component. The extra fluid ports need <code>V &gt; 0</code>. With <code>V = 0</code> the heat and trace substances go into the fluid leaving, whose temperature and concentration the ports show; below the extending class's <code>m_flow_small</code> they are regularized as the shaft power is, and <code>Q_lost</code> and <code>mC_lost</code> report what the flow does not carry (0 with <code>V &gt; 0</code>).</p>
+<p>Optional ports, all off by default: <code>use_HeatPort</code> adds <code>heatPort</code>, <code>use_TraceMassPort</code> adds <code>traceMassPort</code> (in moles, with the molar masses <code>MMs</code>) and <code>use_FluidPorts</code> adds <code>nFluidPorts</code> extra fluid ports <code>fluidPorts</code>. With <code>V &gt; 0</code> the heat and trace substances go into the held fluid, the ports show its temperature and concentration, and the extra fluid ports are at its state, with their flows in its balances; connect each extra fluid port to one component. <code>dh</code>, and so <code>eta_is</code>, is the pump's own enthalpy rise: the heat from <code>heatPort</code> and what enters through the extra fluid ports are left out. The extra fluid ports need <code>V &gt; 0</code>. With <code>V = 0</code> the heat and trace substances go into the fluid leaving, whose temperature and concentration the ports show; below the extending class's <code>m_flow_small</code> they are regularized as the shaft power is, and <code>Q_lost</code> and <code>mC_lost</code> report what the flow does not carry (0 with <code>V &gt; 0</code>).</p>
 </html>", revisions="<html>
 <ul>
 <li><i>20 Apr 2005</i>

@@ -1,6 +1,6 @@
 within TRANSFORM.Fluid.Machines.BaseClasses;
 partial model PartialTurboPump
-  extends PartialPump_Simple;
+  extends PartialPump_Simple(final m_flow_band=m_flow_small);
 
   Modelica.Mechanics.Rotational.Interfaces.Flange_a shaft annotation (Placement(
         transformation(extent={{-10,50},{10,70}}, rotation=0),
@@ -51,7 +51,7 @@ partial model PartialTurboPump
   SI.Acceleration g_n = Modelica.Constants.g_n;
 
   parameter SI.MassFlowRate m_flow_small(min=0)=0.01*m_flow_nominal
-    "Without storage (V = 0) the enthalpy rise is regularized where |m_flow| is below this value; 0 for none (dh is then singular at zero flow)"
+    "Without storage (V = 0) the enthalpy rise and the heat and trace substances of the optional ports are regularized where |m_flow| is below this value; 0 for none (dh is then singular at zero flow)"
     annotation (Dialog(tab="Advanced"));
 
 equation

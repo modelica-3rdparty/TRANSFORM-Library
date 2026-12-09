@@ -1,7 +1,7 @@
 within TRANSFORM.Fluid.Machines.BaseClasses;
 partial model PartialPump_nom
   extends PartialPump_Simple(final allowFlowReversal=not
-        flowChar.checkValve);
+        flowChar.checkValve, final m_flow_band=m_flow_small);
 
   import         Modelica.Units.NonSI;
 
@@ -102,7 +102,7 @@ partial model PartialPump_nom
       /d_start;
 
   parameter SI.MassFlowRate m_flow_small(min=0)=0.01*m_flow_nominal
-    "Without storage (V = 0) and with use_powerCharacteristic = true the enthalpy rise is regularized where |m_flow| is below this value; 0 for none (dh is then singular at zero flow)"
+    "Without storage (V = 0) and with use_powerCharacteristic = true the enthalpy rise is regularized where |m_flow| is below this value, and with V = 0 the heat and trace substances of the optional ports; 0 for none (dh is then singular at zero flow)"
     annotation (Dialog(tab="Advanced"));
 
   NonSI.AngularVelocity_rpm N(start=N_nominal) "Shaft rotational speed";

@@ -358,23 +358,23 @@ model GenericPipe_MultiTransferSurface
   parameter Integer iVs[:]=fill(1, 0)
     "Volume of each side fluid port, e.g., {2,5,5}; empty = no side ports"
     annotation (Dialog(group="Side Fluid Ports"), Evaluate=true);
-  final parameter Integer nPorts_V=size(iVs, 1) "Number of side fluid ports";
+  final parameter Integer nFluidPorts=size(iVs, 1) "Number of side fluid ports";
   // A zero-size array, not a conditional connector with a protected twin: a twin connected
   // to the public port would be a second outside connector and its stream variables would
   // then be set by the connection, clashing with h_outflow below. A conditional connector would
   // also silently drop a connection left behind when iVs is emptied, and would leave the check
   // below for a port connected twice nothing to look at.
-  Interfaces.FluidPort_State ports_V[nPorts_V](redeclare each package Medium = Medium)
+  Interfaces.FluidPort_State fluidPorts[nFluidPorts](redeclare each package Medium = Medium)
     "Side fluid ports at the volume states"
     annotation (Placement(visible=size(iVs, 1) > 0, transformation(extent={{30,50},{50,70}}),
         iconTransformation(extent={{30,40},{50,60}})));
-  SI.MassFlowRate m_flows_ports_V[nPorts_V]
+  SI.MassFlowRate m_flows_fluidPorts[nFluidPorts]
     "Mass flow rates in through each side port, per parallel component";
-  SI.HeatFlowRate H_flows_ports_V[nPorts_V]
+  SI.HeatFlowRate H_flows_fluidPorts[nFluidPorts]
     "Enthalpy flow rates in through each side port, per parallel component";
-  SI.MassFlowRate mXi_flows_ports_V[nPorts_V,Medium.nXi]
+  SI.MassFlowRate mXi_flows_fluidPorts[nFluidPorts,Medium.nXi]
     "Species mass flow rates in through each side port, per parallel component";
-  SItf.ExtraPropertyFlowRate mC_flows_ports_V[nPorts_V,Medium.nC]
+  SItf.ExtraPropertyFlowRate mC_flows_fluidPorts[nFluidPorts,Medium.nC]
     "Trace substance flow rates in through each side port, per parallel component";
   SI.Force Fs_V[nV] "Axial momentum flow rates of the side flows that leave, per parallel component";
   SI.MassFlowRate m_flows_V[nV]
@@ -396,7 +396,7 @@ protected
   SI.Temperature[nFM + 1] Ts_wallFM(start=Ts_wallFM_start)
     "Mean wall temperatures of heat transfer surface";
   SI.Velocity[nFM + 1] vsFM "Mean velocities in flow segments";
-  final parameter Integer iVs_lim[nPorts_V]={max(1, min(nV, iVs[q])) for q in 1:nPorts_V}
+  final parameter Integer iVs_lim[nFluidPorts]={max(1, min(nV, iVs[q])) for q in 1:nFluidPorts}
     "iVs limited to 1:nV, so that the check below, not the subscript, reports an entry outside" annotation (Evaluate=true);
   SI.Force[nFM] Fs_sideFM "Axial momentum flow rates of the side flows in flow segments";
   final parameter Integer iF=if exposeState_a then 1 else 0 "Flow model i is at face i + iF";
@@ -417,62 +417,62 @@ equation
   end for;
   // Only while a side port draws, so that a short backflow at the start does not stop the run. m_flows, not port_a.m_flow
   // and port_b.m_flow: Dymola uses the limits of those as facts and drops the test.
-  if nPorts_V > 0 then
+  if nFluidPorts > 0 then
     assert(allowFlowReversal or sum(noEvent(min(m_flows_V[i], 0)) for i in 1:nV) > -flowModel.m_flow_small or (m_flows[1] > -flowModel.m_flow_small and m_flows[nV + 1] > -flowModel.m_flow_small),
       "Reverting flow occurs at port_a or port_b of a pipe with side ports although allowFlowReversal is false: a side port draws more than the pipe receives");
   end if;
   // Side fluid ports. Each check in its own loop, so that Dymola's message shows only the check that failed.
-  for q in 1:nPorts_V loop
+  for q in 1:nFluidPorts loop
     assert(iVs[q] >= 1 and iVs[q] <= nV, "
 each entry of iVs shall be the number of a volume of the pipe, from 1 to nV.
 ");
   end for;
   // Only one connection allowed to a port to avoid unwanted ideal mixing
-  for q in 1:nPorts_V loop
-    assert(cardinality(ports_V[q]) <= 1, "
-each ports_V[q] of the pipe shall at most be connected to one component.
+  for q in 1:nFluidPorts loop
+    assert(cardinality(fluidPorts[q]) <= 1, "
+each fluidPorts[q] of the pipe shall at most be connected to one component.
 If two or more connections are present, ideal mixing takes
 place with these connections, outside the volume, which is usually
 not the intention of the modeller. Add another entry to iVs for
 another port on that volume.
 ");
   end for;
-  for q in 1:nPorts_V loop
-    ports_V[q].p = mediums[iVs_lim[q]].p;
-    ports_V[q].h_outflow = mediums[iVs_lim[q]].h;
-    ports_V[q].Xi_outflow = mediums[iVs_lim[q]].Xi;
-    ports_V[q].C_outflow = Cs[iVs_lim[q], :];
-    m_flows_ports_V[q] = ports_V[q].m_flow/nParallel;
-    H_flows_ports_V[q] = semiLinear(
-      ports_V[q].m_flow,
-      inStream(ports_V[q].h_outflow),
+  for q in 1:nFluidPorts loop
+    fluidPorts[q].p = mediums[iVs_lim[q]].p;
+    fluidPorts[q].h_outflow = mediums[iVs_lim[q]].h;
+    fluidPorts[q].Xi_outflow = mediums[iVs_lim[q]].Xi;
+    fluidPorts[q].C_outflow = Cs[iVs_lim[q], :];
+    m_flows_fluidPorts[q] = fluidPorts[q].m_flow/nParallel;
+    H_flows_fluidPorts[q] = semiLinear(
+      fluidPorts[q].m_flow,
+      inStream(fluidPorts[q].h_outflow),
       mediums[iVs_lim[q]].h)/nParallel;
     // inStream element by element: Dymola rejects inStream of a whole Xi_outflow or C_outflow
     // vector of an element of this connector array, empty or not.
     for k in 1:Medium.nXi loop
-      mXi_flows_ports_V[q, k] = semiLinear(
-        ports_V[q].m_flow,
-        inStream(ports_V[q].Xi_outflow[k]),
+      mXi_flows_fluidPorts[q, k] = semiLinear(
+        fluidPorts[q].m_flow,
+        inStream(fluidPorts[q].Xi_outflow[k]),
         mediums[iVs_lim[q]].Xi[k])/nParallel;
     end for;
     for k in 1:Medium.nC loop
-      mC_flows_ports_V[q, k] = semiLinear(
-        ports_V[q].m_flow,
-        inStream(ports_V[q].C_outflow[k]),
+      mC_flows_fluidPorts[q, k] = semiLinear(
+        fluidPorts[q].m_flow,
+        inStream(fluidPorts[q].C_outflow[k]),
         Cs[iVs_lim[q], k])/nParallel;
     end for;
   end for;
   // Sum of the side ports of each volume, zero for a volume without one
   for i in 1:nV loop
-    m_flows_V[i] = sum(if iVs[q] == i then m_flows_ports_V[q] else 0 for q in 1:nPorts_V);
-    H_flows_V[i] = sum(if iVs[q] == i then H_flows_ports_V[q] else 0 for q in 1:nPorts_V);
-    mXi_flows_V[i, :] = {sum(if iVs[q] == i then mXi_flows_ports_V[q, k] else 0 for q in 1:nPorts_V) for k in 1:Medium.nXi};
-    mC_flows_V[i, :] = {sum(if iVs[q] == i then mC_flows_ports_V[q, k] else 0 for q in 1:nPorts_V) for k in 1:Medium.nC};
+    m_flows_V[i] = sum(if iVs[q] == i then m_flows_fluidPorts[q] else 0 for q in 1:nFluidPorts);
+    H_flows_V[i] = sum(if iVs[q] == i then H_flows_fluidPorts[q] else 0 for q in 1:nFluidPorts);
+    mXi_flows_V[i, :] = {sum(if iVs[q] == i then mXi_flows_fluidPorts[q, k] else 0 for q in 1:nFluidPorts) for k in 1:Medium.nXi};
+    mC_flows_V[i, :] = {sum(if iVs[q] == i then mC_flows_fluidPorts[q, k] else 0 for q in 1:nFluidPorts) for k in 1:Medium.nC};
   end for;
   // A flow that leaves through a side port takes the axial momentum of its volume with it; one that enters brings none.
   // Half of it belongs to each flow model at the volume, all of it at an end volume whose state is exposed at the port.
   for i in 1:nV loop
-    Fs_V[i] = sum(if iVs[q] == i then semiLinear(m_flows_ports_V[q], 0, vs[i]) else 0 for q in 1:nPorts_V);
+    Fs_V[i] = sum(if iVs[q] == i then semiLinear(m_flows_fluidPorts[q], 0, vs[i]) else 0 for q in 1:nFluidPorts);
   end for;
   if useLumpedPressure then
     if nFM == 1 then
@@ -922,9 +922,9 @@ another port on that volume.
 <h4>Mass and Energy balances</h4>
 <p>The mass and energy balances are inherited from <a href=\"modelica://Modelica.Fluid.Interfaces.PartialDistributedVolume\">Interfaces.PartialDistributedVolume</a>. One total mass and one energy balance is formed across each segment according to the finite volume approach. Substance mass balances are added if the medium contains more than one component. </p>
 <p>An extending model needs to define the geometry and the difference in heights between the flow segments (static head).</p>
-<p>The list <code>iVs</code> gives the pipe side fluid ports: <code>ports_V[q]</code> is a port on volume <code>iVs[q]</code> and adds its mass, energy, species and trace flows to the balances of that volume. For example, <code>iVs = {2,5,5}</code> gives one port on volume 2 and two on volume 5; a volume may appear more than once, in any order. With the default, an empty list (<code>fill(1, 0)</code>), the pipe has no side ports. A port carries its volume's state: its pressure is the volume's pressure <code>mediums[iVs[q]].p</code> (at the volume's center, except for an end volume whose state is exposed at <code>port_a</code> or <code>port_b</code>, where it is that port's pressure), and fluid leaving through it has the volume's enthalpy, composition and trace substances. A side port has no resistance of its own; connect one (e.g., a resistance or valve) between the port and a component that also sets a pressure. As at <code>port_a</code> and <code>port_b</code>, the port's flow is that of all <code>nParallel</code> components together.</p>
-<p>Make one connection per side port, and add an entry to <code>iVs</code> for another connection to the same volume. Several connections to one port would form a junction outside the volume, where fluid can pass from one to the other without entering the volume; the model does not translate then. The check sees only connections made to the side port itself, not a further component connected to the port of the one that is connected there. A pipe model that passes the ports on to its own <code>ports_V</code> should repeat the check with <code>cardinality(ports_V[q]) &lt;= 2</code>: the connection to the inner pipe counts as one, and the inner pipe sees only that one.</p>
-<p>The length of <code>iVs</code> is the number of ports, and the port number is the position in the list, so check the connections when the list changes: with an entry removed or inserted, the later ports belong to other volumes. For an optional port, let a parameter choose between a list and an empty list, and connect the whole array <code>ports_V</code>, or a conditional component (its connection goes with it; Dymola then prints a message about indexing an empty matrix, without effect).</p>
+<p>The list <code>iVs</code> gives the pipe side fluid ports: <code>fluidPorts[q]</code> is a port on volume <code>iVs[q]</code> and adds its mass, energy, species and trace flows to the balances of that volume. For example, <code>iVs = {2,5,5}</code> gives one port on volume 2 and two on volume 5; a volume may appear more than once, in any order. With the default, an empty list (<code>fill(1, 0)</code>), the pipe has no side ports. A port carries its volume's state: its pressure is the volume's pressure <code>mediums[iVs[q]].p</code> (at the volume's center, except for an end volume whose state is exposed at <code>port_a</code> or <code>port_b</code>, where it is that port's pressure), and fluid leaving through it has the volume's enthalpy, composition and trace substances. A side port has no resistance of its own; connect one (e.g., a resistance or valve) between the port and a component that also sets a pressure. As at <code>port_a</code> and <code>port_b</code>, the port's flow is that of all <code>nParallel</code> components together.</p>
+<p>Make one connection per side port, and add an entry to <code>iVs</code> for another connection to the same volume. Several connections to one port would form a junction outside the volume, where fluid can pass from one to the other without entering the volume; the model does not translate then. The check sees only connections made to the side port itself, not a further component connected to the port of the one that is connected there. A pipe model that passes the ports on to its own <code>fluidPorts</code> should repeat the check with <code>cardinality(fluidPorts[q]) &lt;= 2</code>: the connection to the inner pipe counts as one, and the inner pipe sees only that one.</p>
+<p>The length of <code>iVs</code> is the number of ports, and the port number is the position in the list, so check the connections when the list changes: with an entry removed or inserted, the later ports belong to other volumes. For an optional port, let a parameter choose between a list and an empty list, and connect the whole array <code>fluidPorts</code>, or a conditional component (its connection goes with it; Dymola then prints a message about indexing an empty matrix, without effect).</p>
 <p>A flow that enters through a side port brings no axial momentum; one that leaves takes the axial momentum of its volume with it. Only with dynamic momentum (<code>momentumDynamics</code> not <code>SteadyState</code>) does this change the pressure along the pipe. The velocities <code>vs</code> are the mean of the flows at the two ends of the volume.</p>
 <p>With <code>useLumpedPressure = true</code> the volumes between two pressure nodes share one pressure, so a side port there has that pressure, not the pressure at its volume's center.</p>
 <p>With <code>allowFlowReversal = false</code> a run stops if the side ports draw more than the pipe receives, that is, if the flow at <code>port_a</code> or <code>port_b</code> reverses while the side ports of a volume together draw. A flow that reverses through a side port, as in a vertical pipe closed at one end, does not stop it. At a volume inside the pipe the flow model's own check stops the run first.</p>

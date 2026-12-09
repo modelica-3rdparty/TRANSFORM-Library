@@ -26,7 +26,7 @@ model InjectAndDrawOff_nParallel_Test
     "Mass in minus out minus stored, over stored, parallel pipes";
   SItf.NonDim energyError=(E_net - (U - U_0))/max(abs(U - U_0), 1)
     "Energy in minus out minus stored, over stored, parallel pipes";
-  SItf.NonDim drawOffRatio=pipe_n.ports_V[2].m_flow/pipe_1.ports_V[2].m_flow
+  SItf.NonDim drawOffRatio=pipe_n.fluidPorts[2].m_flow/pipe_1.fluidPorts[2].m_flow
     "Draw-off port flow, parallel pipes over one pipe";
   SItf.NonDim drawOffRatio_perPipe=pipe_n.m_flows_V[4]/pipe_1.m_flows_V[4]
     "Draw-off flow into one of the parallel pipes over that of the single pipe";
@@ -140,19 +140,19 @@ initial equation
   m_0 = m;
   U_0 = U;
 equation
-  der(m_net) = pipe_n.port_a.m_flow + pipe_n.port_b.m_flow + sum(pipe_n.ports_V.m_flow);
+  der(m_net) = pipe_n.port_a.m_flow + pipe_n.port_b.m_flow + sum(pipe_n.fluidPorts.m_flow);
   der(E_net) = pipe_n.port_a.m_flow*actualStream(pipe_n.port_a.h_outflow) + pipe_n.port_b.m_flow*
-    actualStream(pipe_n.port_b.h_outflow) + sum(pipe_n.ports_V[i].m_flow*actualStream(pipe_n.ports_V[i].h_outflow)
-    for i in 1:pipe_n.nPorts_V) + pipe_n.nParallel*sum(pipe_n.Wb_flows);
+    actualStream(pipe_n.port_b.h_outflow) + sum(pipe_n.fluidPorts[i].m_flow*actualStream(pipe_n.fluidPorts[i].h_outflow)
+    for i in 1:pipe_n.nFluidPorts) + pipe_n.nParallel*sum(pipe_n.Wb_flows);
   connect(main_1.ports[1], pipe_1.port_a)
     annotation (Line(points={{-60,30},{-20,30}}, color={0,127,255}));
   connect(pipe_1.port_b, outlet_1.ports[1])
     annotation (Line(points={{20,30},{60,30}}, color={0,127,255}));
   connect(m_flow_injectRamp_1.y, inject_1.m_flow_in)
     annotation (Line(points={{-79,70},{-70,70},{-70,78},{-60,78}}, color={0,0,127}));
-  connect(inject_1.ports[1], pipe_1.ports_V[1])
+  connect(inject_1.ports[1], pipe_1.fluidPorts[1])
     annotation (Line(points={{-40,70},{8,70},{8,40}}, color={0,127,255}));
-  connect(pipe_1.ports_V[2], drawOffResistance_1.port_a)
+  connect(pipe_1.fluidPorts[2], drawOffResistance_1.port_a)
     annotation (Line(points={{8,40},{8,55},{20,55},{20,70},{33,70}}, color={0,127,255}));
   connect(drawOffResistance_1.port_b, drawOff_1.ports[1])
     annotation (Line(points={{47,70},{70,70}}, color={0,127,255}));
@@ -162,9 +162,9 @@ equation
     annotation (Line(points={{20,-50},{60,-50}}, color={0,127,255}));
   connect(m_flow_injectRamp_n.y, inject_n.m_flow_in)
     annotation (Line(points={{-79,-10},{-70,-10},{-70,-2},{-60,-2}}, color={0,0,127}));
-  connect(inject_n.ports[1], pipe_n.ports_V[1])
+  connect(inject_n.ports[1], pipe_n.fluidPorts[1])
     annotation (Line(points={{-40,-10},{8,-10},{8,-40}}, color={0,127,255}));
-  connect(pipe_n.ports_V[2], drawOffResistance_n.port_a)
+  connect(pipe_n.fluidPorts[2], drawOffResistance_n.port_a)
     annotation (Line(points={{8,-40},{8,-25},{20,-25},{20,-10},{33,-10}}, color={0,127,255}));
   connect(drawOffResistance_n.port_b, drawOff_n.ports[1])
     annotation (Line(points={{47,-10},{70,-10}}, color={0,127,255}));

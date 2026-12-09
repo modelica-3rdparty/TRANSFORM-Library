@@ -169,7 +169,7 @@ model GenericPipe_withWall
     geometry.nSurfaces - 1] if geometry.nSurfaces > 1
     annotation (Placement(transformation(extent={{20,-80},{40,-60}}),
         iconTransformation(extent={{20,-10},{40,10}})));
-  Interfaces.FluidPort_State ports_V[size(iVs, 1)](redeclare each package Medium = Medium)
+  Interfaces.FluidPort_State fluidPorts[size(iVs, 1)](redeclare each package Medium = Medium)
     "Side fluid ports at the volume states"
     annotation (Placement(visible=size(iVs, 1) > 0, transformation(extent={{-6,-110},{14,-90}}),
         iconTransformation(extent={{30,40},{50,60}})));
@@ -177,15 +177,15 @@ equation
   // Only one connection allowed to a port to avoid unwanted ideal mixing. The connection to the inner pipe
   // counts as one, and the inner pipe's own check sees only that one.
   for q in 1:size(iVs, 1) loop
-    assert(cardinality(ports_V[q]) <= 2, "
-each ports_V[q] of the pipe shall at most be connected to one component.
+    assert(cardinality(fluidPorts[q]) <= 2, "
+each fluidPorts[q] of the pipe shall at most be connected to one component.
 If two or more connections are present, ideal mixing takes
 place with these connections, outside the volume, which is usually
 not the intention of the modeller. Add another entry to iVs for
 another port on that volume.
 ");
   end for;
-  connect(ports_V, pipe.ports_V)
+  connect(fluidPorts, pipe.fluidPorts)
     annotation (Line(points={{4,-100},{4,-75}}, color={0,127,255}));
   connect(port_a, pipe.port_a) annotation (Line(
       points={{-100,0},{-60,0},{-60,-80},{-10,-80}},
@@ -218,7 +218,7 @@ another port on that volume.
     annotation (Line(points={{30,-70},{0,-70},{0,-75}}, color={191,0,0}));
   annotation (defaultComponentName="pipe",
   Documentation(info="<html>
-<p>A <a href=\"modelica://TRANSFORM.Fluid.Pipes.GenericPipe_MultiTransferSurface\">GenericPipe_MultiTransferSurface</a> inside a cylindrical wall (<code>Conduction_2D</code>), the wall's inner face joined to the fluid's first heat transfer surface. The side fluid ports <code>ports_V</code> (<code>iVs</code>, the volume of each port) and the heat conduction in the fluid (<code>FluidConduction</code>) are those of the inner pipe, as described on its page.</p>
+<p>A <a href=\"modelica://TRANSFORM.Fluid.Pipes.GenericPipe_MultiTransferSurface\">GenericPipe_MultiTransferSurface</a> inside a cylindrical wall (<code>Conduction_2D</code>), the wall's inner face joined to the fluid's first heat transfer surface. The side fluid ports <code>fluidPorts</code> (<code>iVs</code>, the volume of each port) and the heat conduction in the fluid (<code>FluidConduction</code>) are those of the inner pipe, as described on its page.</p>
 </html>"),
   Icon(coordinateSystem(preserveAspectRatio=false), graphics={
         Ellipse(

@@ -75,22 +75,22 @@ initial equation
   m_0 = m;
   U_0 = U;
 equation
-  der(m_net) = pipe.port_a.m_flow + pipe.port_b.m_flow + sum(pipe.ports_V.m_flow);
+  der(m_net) = pipe.port_a.m_flow + pipe.port_b.m_flow + sum(pipe.fluidPorts.m_flow);
   der(E_net) = pipe.port_a.m_flow*actualStream(pipe.port_a.h_outflow) + pipe.port_b.m_flow*
-    actualStream(pipe.port_b.h_outflow) + sum(pipe.ports_V[i].m_flow*actualStream(pipe.ports_V[i].h_outflow)
-    for i in 1:pipe.nPorts_V) + pipe.nParallel*sum(pipe.Wb_flows);
+    actualStream(pipe.port_b.h_outflow) + sum(pipe.fluidPorts[i].m_flow*actualStream(pipe.fluidPorts[i].h_outflow)
+    for i in 1:pipe.nFluidPorts) + pipe.nParallel*sum(pipe.Wb_flows);
   connect(main.ports[1], pipe.port_a)
     annotation (Line(points={{-60,0},{-20,0}}, color={0,127,255}));
   connect(pipe.port_b, outlet.ports[1])
     annotation (Line(points={{20,0},{60,0}}, color={0,127,255}));
   connect(m_flow_sideRamp.y, side.m_flow_in)
     annotation (Line(points={{-79,60},{-70,60},{-70,68},{-60,68}}, color={0,0,127}));
-  connect(side.ports[1], pipe.ports_V[1])
+  connect(side.ports[1], pipe.fluidPorts[1])
     annotation (Line(points={{-40,60},{8,60},{8,10}}, color={0,127,255}));
   annotation (experiment(StopTime=200, Tolerance=1e-08), Documentation(info="<html>
-<p>A horizontal pipe of five volumes carries 1 kg/s of water at 300 K. The flow at its side port on volume 3 (<code>pipe.ports_V[1]</code>) ramps from 0.4 kg/s leaving the pipe to 0.4 kg/s of water at 350 K entering it, between 10 s and 110 s. While the flow leaves, it leaves at the state of volume 3; once it enters, it brings the source's enthalpy.</p>
+<p>A horizontal pipe of five volumes carries 1 kg/s of water at 300 K. The flow at its side port on volume 3 (<code>pipe.fluidPorts[1]</code>) ramps from 0.4 kg/s leaving the pipe to 0.4 kg/s of water at 350 K entering it, between 10 s and 110 s. While the flow leaves, it leaves at the state of volume 3; once it enters, it brings the source's enthalpy.</p>
 <h4>What to look at</h4>
-<p><code>pipe.ports_V[1].m_flow</code> passes through zero at 60 s without an event. <code>massError</code> and <code>energyError</code> compare what entered through all ports (and the work term <code>pipe.Wb_flows</code>) with what the pipe stored, over both flow directions. At the end the outlet volume's specific enthalpy is the flow-weighted mix of the main flow and the side flow, <code>h_mix</code>.</p>
+<p><code>pipe.fluidPorts[1].m_flow</code> passes through zero at 60 s without an event. <code>massError</code> and <code>energyError</code> compare what entered through all ports (and the work term <code>pipe.Wb_flows</code>) with what the pipe stored, over both flow directions. At the end the outlet volume's specific enthalpy is the flow-weighted mix of the main flow and the side flow, <code>h_mix</code>.</p>
 <h4>Expected results</h4>
 <table border=\"1\" cellspacing=\"0\" cellpadding=\"2\">
 <tr><th>Quantity</th><th>Variable</th><th>Reference</th></tr>

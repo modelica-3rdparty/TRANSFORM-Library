@@ -87,24 +87,24 @@ initial equation
   m_0 = m;
   U_0 = U;
 equation
-  der(m_net) = pipe.port_a.m_flow + pipe.port_b.m_flow + sum(pipe.ports_V.m_flow);
+  der(m_net) = pipe.port_a.m_flow + pipe.port_b.m_flow + sum(pipe.fluidPorts.m_flow);
   der(E_net) = pipe.port_a.m_flow*actualStream(pipe.port_a.h_outflow) + pipe.port_b.m_flow*
-    actualStream(pipe.port_b.h_outflow) + sum(pipe.ports_V[i].m_flow*actualStream(pipe.ports_V[i].h_outflow)
-    for i in 1:pipe.nPorts_V) + pipe.nParallel*sum(pipe.Wb_flows);
+    actualStream(pipe.port_b.h_outflow) + sum(pipe.fluidPorts[i].m_flow*actualStream(pipe.fluidPorts[i].h_outflow)
+    for i in 1:pipe.nFluidPorts) + pipe.nParallel*sum(pipe.Wb_flows);
   connect(main.ports[1], pipe.port_a)
     annotation (Line(points={{-60,0},{-20,0}}, color={0,127,255}));
   connect(pipe.port_b, outlet.ports[1])
     annotation (Line(points={{20,0},{60,0}}, color={0,127,255}));
   connect(m_flow_injectRamp.y, inject.m_flow_in)
     annotation (Line(points={{-79,60},{-70,60},{-70,68},{-60,68}}, color={0,0,127}));
-  connect(inject.ports[1], pipe.ports_V[1])
+  connect(inject.ports[1], pipe.fluidPorts[1])
     annotation (Line(points={{-40,60},{8,60},{8,9}}, color={0,127,255}));
-  connect(pipe.ports_V[2], drawOffResistance.port_a)
+  connect(pipe.fluidPorts[2], drawOffResistance.port_a)
     annotation (Line(points={{8,11},{8,40},{20,40},{20,60},{33,60}}, color={0,127,255}));
   connect(drawOffResistance.port_b, drawOff.ports[1])
     annotation (Line(points={{47,60},{70,60}}, color={0,127,255}));
   annotation (experiment(StopTime=100, Tolerance=1e-08), Documentation(info="<html>
-<p>A horizontal pipe of five volumes carries 1 kg/s of water at 300 K. Volume 3 has two side ports (<code>iVs = {3,3}</code>). From 10 s to 20 s an injection through the first, <code>pipe.ports_V[1]</code>, ramps up to 0.5 kg/s of water at 350 K. The second, <code>pipe.ports_V[2]</code>, is drawn off through a linear resistance to a lower pressure.</p>
+<p>A horizontal pipe of five volumes carries 1 kg/s of water at 300 K. Volume 3 has two side ports (<code>iVs = {3,3}</code>). From 10 s to 20 s an injection through the first, <code>pipe.fluidPorts[1]</code>, ramps up to 0.5 kg/s of water at 350 K. The second, <code>pipe.fluidPorts[2]</code>, is drawn off through a linear resistance to a lower pressure.</p>
 <h4>What to look at</h4>
 <p>The injected water mixes with the main flow in volume 3 and the draw-off takes water from that mix, so at steady state the specific enthalpies of volume 3 and of the water drawn off both equal <code>h_mix</code>, which the example computes from the parameters. With the injection and the draw-off on one side port, the draw-off would take injected water that never entered the pipe. <code>massError</code> and <code>energyError</code> compare what entered through all ports (and the work term <code>pipe.Wb_flows</code>) with what the pipe stored.</p>
 <h4>Expected results</h4>

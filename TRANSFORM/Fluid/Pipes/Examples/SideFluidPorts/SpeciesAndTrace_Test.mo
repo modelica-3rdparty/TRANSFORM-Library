@@ -121,30 +121,30 @@ initial equation
   mC_0 = mC;
   U_0 = U;
 equation
-  der(m_net) = pipe.port_a.m_flow + pipe.port_b.m_flow + sum(pipe.ports_V.m_flow);
+  der(m_net) = pipe.port_a.m_flow + pipe.port_b.m_flow + sum(pipe.fluidPorts.m_flow);
   der(mXi_net) = pipe.port_a.m_flow*actualStream(pipe.port_a.Xi_outflow) + pipe.port_b.m_flow*
-    actualStream(pipe.port_b.Xi_outflow) + {sum(pipe.ports_V[i].m_flow*actualStream(pipe.ports_V[i].Xi_outflow[k])
-    for i in 1:pipe.nPorts_V) for k in 1:Medium.nXi};
+    actualStream(pipe.port_b.Xi_outflow) + {sum(pipe.fluidPorts[i].m_flow*actualStream(pipe.fluidPorts[i].Xi_outflow[k])
+    for i in 1:pipe.nFluidPorts) for k in 1:Medium.nXi};
   der(mC_net) = pipe.port_a.m_flow*actualStream(pipe.port_a.C_outflow) + pipe.port_b.m_flow*
-    actualStream(pipe.port_b.C_outflow) + {sum(pipe.ports_V[i].m_flow*actualStream(pipe.ports_V[i].C_outflow[k])
-    for i in 1:pipe.nPorts_V) for k in 1:Medium.nC};
+    actualStream(pipe.port_b.C_outflow) + {sum(pipe.fluidPorts[i].m_flow*actualStream(pipe.fluidPorts[i].C_outflow[k])
+    for i in 1:pipe.nFluidPorts) for k in 1:Medium.nC};
   der(E_net) = pipe.port_a.m_flow*actualStream(pipe.port_a.h_outflow) + pipe.port_b.m_flow*
-    actualStream(pipe.port_b.h_outflow) + sum(pipe.ports_V[i].m_flow*actualStream(pipe.ports_V[i].h_outflow)
-    for i in 1:pipe.nPorts_V) + pipe.nParallel*sum(pipe.Wb_flows);
+    actualStream(pipe.port_b.h_outflow) + sum(pipe.fluidPorts[i].m_flow*actualStream(pipe.fluidPorts[i].h_outflow)
+    for i in 1:pipe.nFluidPorts) + pipe.nParallel*sum(pipe.Wb_flows);
   connect(main.ports[1], pipe.port_a)
     annotation (Line(points={{-60,0},{-20,0}}, color={0,127,255}));
   connect(pipe.port_b, outlet.ports[1])
     annotation (Line(points={{20,0},{60,0}}, color={0,127,255}));
   connect(m_flow_injectRamp.y, inject.m_flow_in)
     annotation (Line(points={{-79,60},{-70,60},{-70,68},{-60,68}}, color={0,0,127}));
-  connect(inject.ports[1], pipe.ports_V[1])
+  connect(inject.ports[1], pipe.fluidPorts[1])
     annotation (Line(points={{-40,60},{8,60},{8,10}}, color={0,127,255}));
-  connect(pipe.ports_V[2], drawOffResistance.port_a)
+  connect(pipe.fluidPorts[2], drawOffResistance.port_a)
     annotation (Line(points={{8,10},{8,40},{20,40},{20,60},{33,60}}, color={0,127,255}));
   connect(drawOffResistance.port_b, drawOff.ports[1])
     annotation (Line(points={{47,60},{70,60}}, color={0,127,255}));
   annotation (experiment(StopTime=30, Tolerance=1e-08), Documentation(info="<html>
-<p>A horizontal pipe of five volumes carries 0.01 kg/s of a six-species gas with two trace substances. From 2 s to 4 s an injection into volume 2 (<code>pipe.ports_V[1]</code>) ramps up to 0.005 kg/s of gas of another composition and trace content, and volume 4 (<code>pipe.ports_V[2]</code>) is drawn off through a linear resistance to a lower pressure.</p>
+<p>A horizontal pipe of five volumes carries 0.01 kg/s of a six-species gas with two trace substances. From 2 s to 4 s an injection into volume 2 (<code>pipe.fluidPorts[1]</code>) ramps up to 0.005 kg/s of gas of another composition and trace content, and volume 4 (<code>pipe.fluidPorts[2]</code>) is drawn off through a linear resistance to a lower pressure.</p>
 <h4>What to look at</h4>
 <p>At steady state the composition and trace substances of volume 5 (the outlet) are the flow-weighted mix of the main and injected flows, <code>X_mix</code> and <code>C_mix</code>, computed from the parameters. <code>speciesErrors</code>, <code>traceErrors</code>, <code>massError</code> and <code>energyError</code> compare what entered through all ports with what the pipe stored, for each species and trace substance, the total mass and the energy.</p>
 <h4>Expected results</h4>

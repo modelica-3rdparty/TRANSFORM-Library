@@ -119,8 +119,10 @@ partial model PartialPump_Simple
   parameter Boolean use_TraceMassPort=false
     "= true to add a trace-substance port (traceMassPort)"
     annotation (Evaluate=true, Dialog(tab="Advanced", group="Optional ports"));
-  parameter SI.MolarMass MMs[Medium.nC]=fill(1, Medium.nC)
-    "Trace substances molar mass"
+  // Unitless as in the volumes (SimpleVolume): C is per kg of fluid, so with a molar mass unit the
+  // port's equations fail Dymola's pedantic unit check
+  parameter Real MMs[Medium.nC]=fill(1, Medium.nC)
+    "Conversion from fluid mass-specific value to moles (e.g., molar mass [kg/mol] or Avogadro's number [atoms/mol])"
     annotation (Dialog(tab="Advanced", group="Optional ports", enable=use_TraceMassPort));
   parameter Boolean use_FluidPorts=false
     "= true to add extra fluid ports at the fluid held in the pump (fluidPorts); needs V > 0"

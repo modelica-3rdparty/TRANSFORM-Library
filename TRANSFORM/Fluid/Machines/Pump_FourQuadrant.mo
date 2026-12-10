@@ -1,12 +1,14 @@
 within TRANSFORM.Fluid.Machines;
 model Pump_FourQuadrant
   "Pump with a four-quadrant (Suter-form) map: head and shaft torque at any flow and speed"
-  // The body (ports, mass and energy balance, optional volume V, nParallel, start values) is
-  // PartialPump_Simple, extended unchanged, for any medium. NPSHa is in the optional Monitoring
-  // part (FourQuadrant.Monitoring.NPSH), which alone needs a two-phase medium.
+  // The body (ports, mass and energy balance, optional volume V, optional ports, nParallel, start
+  // values) is PartialPump_Simple, for any medium; it takes m_flow_small as its regularization
+  // band. NPSHa is in the optional Monitoring part (FourQuadrant.Monitoring.NPSH), which alone
+  // needs a two-phase medium.
   extends TRANSFORM.Fluid.Machines.BaseClasses.PartialPump_Simple(
     m_flow_start=nParallel*m_flow_nominal,
-    p_b_start=p_a_start + dp_nominal);
+    p_b_start=p_a_start + dp_nominal,
+    final m_flow_band=m_flow_small);
   import Modelica.Constants.pi;
   import NonSI = Modelica.Units.NonSI;
   import Functions =
@@ -222,7 +224,7 @@ model Pump_FourQuadrant
     annotation (Dialog(group="Drive", enable=not use_shaft and not use_port));
 
   parameter SI.MassFlowRate m_flow_small(min=0)=0.01*m_flow_nominal
-    "Without storage (V = 0) the enthalpy rise is regularized where |m_flow| is below this value"
+    "Without storage (V = 0) the enthalpy rise and the heat and trace substances of the optional ports are regularized where |m_flow| is below this value"
     annotation (Dialog(tab="Advanced"));
   parameter Boolean checkValve=false
     "= true: no reverse flow; a pump that cannot reach the outlet pressure holds zero flow"
@@ -587,14 +589,19 @@ two-phase inlet; the default changes nothing. <code>Monitoring</code> computes v
 read; <code>Monitoring.NPSH</code> gives <code>monitoring.NPSHa</code> for media with a saturation
 pressure, while the pump itself takes any medium. Both are in
 <code>BaseClasses.PumpCharacteristics.FourQuadrant</code>.</p>
+<h4>Optional ports</h4>
+<p>All off by default: a heat port (<code>use_HeatPort</code>), a trace-substance port
+(<code>use_TraceMassPort</code>) and extra fluid ports at the fluid held in the pump
+(<code>use_FluidPorts</code>, which needs <code>V &gt; 0</code>). Without a volume the heat and trace
+substances go into the fluid leaving and are regularized below <code>m_flow_small</code>;
+<code>Q_lost</code> and <code>mC_lost</code> report what the flow does not carry. They are described in
+<code>BaseClasses.PartialPump_Simple</code>.</p>
 <h4>Options not offered</h4>
 <ul>
 <li><code>exposeState_a</code>, <code>exposeState_b</code>: with <code>V</code> = 0 the pump has no
 pressure state; with <code>V</code> &gt; 0 the pressure of the fluid it holds, at <code>port_b</code>,
 is a state. Put a flow element (a resistance or a pipe) between the pump and a volume, not the volume
 directly. A set pressure at a port is <code>pressure_a</code> or <code>pressure_b</code>.</li>
-<li>Heat port and trace-substance port: the energy balance has no heat term and the pump stores no
-trace substances.</li>
 </ul>
 </html>"));
 end Pump_FourQuadrant;

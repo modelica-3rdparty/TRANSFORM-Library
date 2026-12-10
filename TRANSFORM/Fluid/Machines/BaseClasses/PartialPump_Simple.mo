@@ -74,7 +74,8 @@ partial model PartialPump_Simple
   SI.PressureDifference dp(start=p_b_start-p_a_start) "Pressure change";
   SI.MassFlowRate m_flow(start=m_flow_start) "Mass flow rate";
   Medium.SpecificEnthalpy dh_ideal "Ideal enthalpy change";
-  Medium.SpecificEnthalpy dh "Actual enthalpy change";
+  Medium.SpecificEnthalpy dh
+    "Enthalpy rise of the pump itself (with V > 0, heat and inflow through the optional ports excluded)";
   SI.Power W "Pumping power required";
   SI.Power W_ideal=dh_ideal*m_flow "Ideal pumping power required";
   SI.Power Ub "Energy balance";
@@ -104,12 +105,151 @@ partial model PartialPump_Simple
   SI.InternalEnergy U "Internal energy of the fluid held in the pump";
   SI.Power W_lost
     "Shaft power not given to the fluid where the enthalpy rise is regularized (V = 0); 0 with V > 0";
+  SI.Mass mXi[Medium.nXi] "Species masses of the fluid held in the pump";
+  SItf.ExtraProperty C[Medium.nC](each stateSelect=StateSelect.prefer, start=C_start)
+    "Trace substances of the fluid held in the pump, mass-specific (V > 0); C_start without storage";
+  SItf.ExtraPropertyExtrinsic mC[Medium.nC] "Trace substances of the fluid held in the pump";
+  SI.HeatFlowRate Q_lost
+    "Heat from heatPort not given to the fluid where the flow is regularized (V = 0); 0 with V > 0";
+  SItf.ExtraPropertyFlowRate mC_lost[Medium.nC]
+    "Trace substances from traceMassPort not given to the fluid where the flow is regularized (V = 0); 0 with V > 0";
+
+  // Optional ports
+  parameter Boolean use_HeatPort=false "= true to add a heat port (heatPort)"
+    annotation (Evaluate=true, Dialog(tab="Advanced", group="Optional ports"));
+  parameter Boolean use_TraceMassPort=false
+    "= true to add a trace-substance port (traceMassPort)"
+    annotation (Evaluate=true, Dialog(tab="Advanced", group="Optional ports"));
+  // Unitless as in the volumes (SimpleVolume): C is per kg of fluid, so with a molar mass unit the
+  // port's equations fail Dymola's pedantic unit check
+  parameter Real MMs[Medium.nC]=fill(1, Medium.nC)
+    "Conversion from fluid mass-specific value to moles (e.g., molar mass [kg/mol] or Avogadro's number [atoms/mol])"
+    annotation (Dialog(tab="Advanced", group="Optional ports", enable=use_TraceMassPort));
+  parameter Boolean use_FluidPorts=false
+    "= true to add extra fluid ports at the fluid held in the pump (fluidPorts); needs V > 0"
+    annotation (Evaluate=true, Dialog(tab="Advanced", group="Optional ports"));
+  parameter Integer nFluidPorts=0 "Number of extra fluid ports"
+    annotation(Dialog(connectorSizing=true));
+  HeatAndMassTransfer.Interfaces.HeatPort_State heatPort(T=if V > 0 then medium.T else
+        Modelica.Fluid.Utilities.regStep(m_flow,
+        Medium.temperature(Medium.setState_phX(port_b.p, port_b.h_outflow, port_b.Xi_outflow)),
+        Medium.temperature(Medium.setState_phX(port_a.p, port_a.h_outflow, port_a.Xi_outflow)),
+        m_flow_band), Q_flow=Q_flow_internal) if use_HeatPort
+    "Heat into the fluid held in the pump (V > 0) or into the fluid leaving it (V = 0)"
+    annotation (Placement(transformation(extent={{-10,-70},{10,-50}}),
+        iconTransformation(extent={{-10,-70},{10,-50}})));
+  HeatAndMassTransfer.Interfaces.MolePort_State traceMassPort(
+    nC=Medium.nC,
+    C=(if V > 0 then C .* medium.d else Modelica.Fluid.Utilities.regStep(m_flow,
+      port_b.C_outflow .* Medium.density(Medium.setState_phX(port_b.p, port_b.h_outflow,
+      port_b.Xi_outflow)),
+      port_a.C_outflow .* Medium.density(Medium.setState_phX(port_a.p, port_a.h_outflow,
+      port_a.Xi_outflow)),
+      m_flow_band)) ./ MMs,
+    n_flow=mC_flow_internal ./ MMs) if use_TraceMassPort
+    "Trace substances into the fluid held in the pump (V > 0) or into the fluid leaving it (V = 0)"
+    annotation (Placement(transformation(extent={{30,-50},{50,-30}}),
+        iconTransformation(extent={{30,-50},{50,-30}})));
+  Interfaces.FluidPort_State fluidPorts[nFluidPorts](redeclare each package Medium = Medium)
+    if use_FluidPorts
+    "extra fluid ports at the fluid held in the pump"
+    annotation (Placement(transformation(extent={{-50,-50},{-30,-30}}),
+        iconTransformation(extent={{-50,-50},{-30,-30}})));
 
   parameter Boolean showName = true "= true to show the component name on the icon" annotation(Dialog(tab="Visualization"));
+protected
+  parameter SI.MassFlowRate m_flow_band(min=0)=0
+    "Without storage (V = 0) the heat and trace substances of the optional ports are regularized where |m_flow| is below this value; the extending classes set it to their m_flow_small";
+  SI.HeatFlowRate Q_flow_internal "Heat flow rate in through heatPort (0 without it)";
+  SItf.ExtraPropertyFlowRate mC_flow_internal[Medium.nC]
+    "Trace substance flow rates in through traceMassPort (0 without it)";
+  // Rises without storage: |m_flow| below m_flow_band is replaced by the C1 quadratic
+  // >= m_flow_band/2 that the extending classes use for the shaft power, so they stay finite at
+  // zero flow. They are 0 when the port is off, and the bound is written inline, not as a
+  // variable of its own: such a variable, though unused, moved an OpenModelica result with the
+  // ports off (TRANSFORMTest's Pump_FourQuadrant_PumpingSystem).
+  Medium.SpecificEnthalpy dh_Q=if use_HeatPort and not V > 0 then Q_flow_internal/(nParallel*
+    noEvent(if abs(m_flow) >= m_flow_band then abs(m_flow) else (m_flow^2/m_flow_band +
+    m_flow_band)/2)) else 0 "Enthalpy rise from heatPort (V = 0)";
+  SItf.ExtraProperty dC[Medium.nC]=if use_TraceMassPort and not V > 0 then mC_flow_internal/(
+    nParallel*noEvent(if abs(m_flow) >= m_flow_band then abs(m_flow) else (m_flow^2/m_flow_band
+     + m_flow_band)/2)) else zeros(Medium.nC) "Trace substance rise from traceMassPort (V = 0)";
+  // With storage the held fluid's rise also carries the heat from heatPort and what enters
+  // through fluidPorts; dh leaves this out, so that eta_is = dh_ideal/dh is the pump's own. Per
+  // unit of flow through the pump, regularized as dh_Q; 0 without the ports. An outflow through a
+  // fluid port leaves at medium.h and adds nothing.
+  Medium.SpecificEnthalpy dh_ports=if (use_HeatPort or use_FluidPorts) and V > 0 then (
+    Q_flow_internal + H_flow_fluidPorts - m_flow_fluidPorts*medium.h)/(nParallel*noEvent(if abs(
+    m_flow) >= m_flow_band then abs(m_flow) else (m_flow^2/m_flow_band + m_flow_band)/2)) else 0
+    "Rise of the held fluid from heatPort and fluidPorts (V > 0), left out of dh";
+  SItf.ExtraPropertyExtrinsic mC_scaled[Medium.nC]
+    "Trace substances held, scaled by Medium.C_nominal for the integration";
+
+  // The fluid ports are conditional, so they appear in connect equations only. They are
+  // connected to a conditional FluidPortsState, which sets them to the held fluid's state and
+  // sums what flows in; the sums reach the balances through protected inputs, set to 0 without the
+  // ports (Modelica.Fluid's pattern for conditional inputs). An array of one adapter per port is
+  // not used: Dymola does not translate a zero-sized array of models (nFluidPorts = 0).
+  model FluidPortsState
+    "Fluid ports at a given state, with the sums of the mass, enthalpy, species and trace flows in through them"
+    replaceable package Medium = Modelica.Media.Interfaces.PartialMedium
+      "Medium in the component";
+    parameter Integer nPorts=0 "Number of ports";
+    Interfaces.FluidPort_State ports[nPorts](redeclare each package Medium = Medium);
+    input SI.AbsolutePressure p "Pressure at the ports";
+    input Medium.SpecificEnthalpy h "Specific enthalpy of the fluid leaving through the ports";
+    input Medium.MassFraction Xi[Medium.nXi]
+      "Mass fractions of the fluid leaving through the ports";
+    input SItf.ExtraProperty C[Medium.nC]
+      "Trace substances of the fluid leaving through the ports";
+    Modelica.Blocks.Interfaces.RealOutput m_flow(unit="kg/s")
+      "Mass flow rate in through the ports";
+    Modelica.Blocks.Interfaces.RealOutput H_flow(unit="W")
+      "Enthalpy flow rate in through the ports";
+    Modelica.Blocks.Interfaces.RealOutput mXi_flow[Medium.nXi](each unit="kg/s")
+      "Species mass flow rates in through the ports";
+    Modelica.Blocks.Interfaces.RealOutput mC_flow[Medium.nC](each unit="1/s")
+      "Trace substance flow rates in through the ports";
+  equation
+    for i in 1:nPorts loop
+      ports[i].p = p;
+      ports[i].h_outflow = h;
+      ports[i].Xi_outflow = Xi;
+      ports[i].C_outflow = C;
+    end for;
+    m_flow = sum(ports[i].m_flow for i in 1:nPorts);
+    H_flow = sum(semiLinear(ports[i].m_flow, inStream(ports[i].h_outflow), h) for i in 1:nPorts);
+    mXi_flow = {sum(semiLinear(ports[i].m_flow, inStream(ports[i].Xi_outflow[k]), Xi[k]) for i in
+      1:nPorts) for k in 1:Medium.nXi};
+    mC_flow = {sum(semiLinear(ports[i].m_flow, inStream(ports[i].C_outflow[k]), C[k]) for i in
+      1:nPorts) for k in 1:Medium.nC};
+  end FluidPortsState;
+  FluidPortsState fluidPortsState(
+    redeclare package Medium = Medium,
+    nPorts=nFluidPorts,
+    p=medium.p,
+    h=medium.h,
+    Xi=medium.Xi,
+    C=C) if use_FluidPorts;
+  Modelica.Blocks.Interfaces.RealInput m_flow_fluidPorts(unit="kg/s")
+    "Mass flow rate in through fluidPorts (0 without them)";
+  Modelica.Blocks.Interfaces.RealInput H_flow_fluidPorts(unit="W")
+    "Enthalpy flow rate in through fluidPorts (0 without them)";
+  Modelica.Blocks.Interfaces.RealInput mXi_flow_fluidPorts[Medium.nXi](each unit="kg/s")
+    "Species mass flow rates in through fluidPorts (0 without them)";
+  Modelica.Blocks.Interfaces.RealInput mC_flow_fluidPorts[Medium.nC](each unit="1/s")
+    "Trace substance flow rates in through fluidPorts (0 without them)";
 initial equation
   // The pressure of the held fluid is port_b's, set by the circuit, so it has no initial equation;
-  // the held fluid starts at T_b_start (use_T_start = true) or at h_b_start
+  // the held fluid starts at T_b_start (use_T_start = true) or at h_b_start, X_start and C_start
   if V > 0 then
+    if massDynamics == Dynamics.FixedInitial then
+      medium.Xi = X_start[1:Medium.nXi];
+      C = C_start;
+    elseif massDynamics == Dynamics.SteadyStateInitial then
+      der(medium.Xi) = zeros(Medium.nXi);
+      der(mC) = zeros(Medium.nC);
+    end if;
     if energyDynamics == Dynamics.FixedInitial then
       if Medium.ThermoStates == IndependentVariables.ph or Medium.ThermoStates ==
           IndependentVariables.phX then
@@ -140,26 +280,58 @@ equation
   // Pressure relations
   dp = port_b.p - port_a.p;
 
+  // Optional ports
+  if not use_HeatPort then
+    Q_flow_internal = 0;
+  end if;
+  if not use_TraceMassPort then
+    mC_flow_internal = zeros(Medium.nC);
+  end if;
+  assert(not use_FluidPorts or V > 0,
+    "use_FluidPorts = true needs a fluid volume, V > 0: the extra fluid ports (fluidPorts) are at the fluid held in the pump");
+  connect(fluidPorts, fluidPortsState.ports);
+  connect(fluidPortsState.m_flow, m_flow_fluidPorts);
+  connect(fluidPortsState.H_flow, H_flow_fluidPorts);
+  connect(fluidPortsState.mXi_flow, mXi_flow_fluidPorts);
+  connect(fluidPortsState.mC_flow, mC_flow_fluidPorts);
+  if not use_FluidPorts then
+    m_flow_fluidPorts = 0;
+    H_flow_fluidPorts = 0;
+    mXi_flow_fluidPorts = zeros(Medium.nXi);
+    mC_flow_fluidPorts = zeros(Medium.nC);
+  end if;
+
   // Mass balance equations
+  mXi = m*medium.Xi;
+  mC = m*C;
+  mC = mC_scaled .* Medium.C_nominal;
   if V > 0 then
-    // The stored fluid is at the port_b pressure; Xi and C pass through without storage
+    // The stored fluid is at the port_b pressure, with its own composition and trace substances
     medium.p = port_b.p;
-    medium.Xi = X_start[1:Medium.nXi];
     m = V*medium.d;
     U = m*medium.u;
     if massDynamics == Dynamics.SteadyState then
-      port_a.m_flow + port_b.m_flow = 0;
+      port_a.m_flow + port_b.m_flow + m_flow_fluidPorts = 0;
+      zeros(Medium.nXi) = port_a.m_flow*actualStream(port_a.Xi_outflow) + port_b.m_flow*
+        actualStream(port_b.Xi_outflow) + mXi_flow_fluidPorts;
+      zeros(Medium.nC) = port_a.m_flow*actualStream(port_a.C_outflow) + port_b.m_flow*
+        actualStream(port_b.C_outflow) + mC_flow_internal + mC_flow_fluidPorts;
     else
-      der(m) = port_a.m_flow + port_b.m_flow;
+      der(m) = port_a.m_flow + port_b.m_flow + m_flow_fluidPorts;
+      der(mXi) = port_a.m_flow*actualStream(port_a.Xi_outflow) + port_b.m_flow*
+        actualStream(port_b.Xi_outflow) + mXi_flow_fluidPorts;
+      der(mC_scaled) = (port_a.m_flow*actualStream(port_a.C_outflow) + port_b.m_flow*
+        actualStream(port_b.C_outflow) + mC_flow_internal + mC_flow_fluidPorts) ./ Medium.C_nominal;
     end if;
   else
     // Not used without storage: fixed at the start values, apart from the ports
     medium.p = p_b_start;
     medium.h = h_b_start;
     medium.Xi = X_start[1:Medium.nXi];
+    C = C_start;
     m = 0;
     U = 0;
-    port_a.m_flow + port_b.m_flow = 0;
+    port_a.m_flow + port_b.m_flow + m_flow_fluidPorts = 0;
   end if;
 
   // Enthalpy relations (the efficiency eta_is is defined in the extending classes)
@@ -167,7 +339,8 @@ equation
 
   // Energy balance
   Ub = port_a.m_flow*actualStream(port_a.h_outflow) + port_b.m_flow*
-    actualStream(port_b.h_outflow) + W*nParallel;
+    actualStream(port_b.h_outflow) + W*nParallel + Q_flow_internal - Q_lost +
+    H_flow_fluidPorts;
   if V > 0 then
     if energyDynamics == Dynamics.SteadyState then
       0 = Ub;
@@ -175,10 +348,16 @@ equation
       der(U) = Ub;
     end if;
     W_lost = 0;
+    Q_lost = 0;
+    mC_lost = zeros(Medium.nC);
   else
     // The extending classes give dh, regularized near zero flow (Ub then equals W_lost) or
-    // from the exact balance 0 = Ub
+    // from the exact balance 0 = Ub; the heat and trace substances of the optional ports go
+    // into the fluid leaving, regularized in the same way
     W_lost = W*nParallel - abs(m_flow)*nParallel*dh;
+    Q_lost = if use_HeatPort then Q_flow_internal - abs(m_flow)*nParallel*dh_Q else 0;
+    mC_lost = if use_TraceMassPort then mC_flow_internal - abs(m_flow)*nParallel*dC else zeros(
+      Medium.nC);
   end if;
 
   // Fluid Port Boundary Conditions
@@ -187,15 +366,19 @@ equation
     port_a.h_outflow = medium.h;
     port_b.h_outflow = medium.h;
     dh = medium.h - noEvent(if port_a.m_flow >= 0 then inStream(port_a.h_outflow) else inStream(port_b.h_outflow))
-      "Rise over the inlet, an output only";
+       - dh_ports "Rise over the inlet less that from the optional ports, an output only";
+    port_a.Xi_outflow = medium.Xi;
+    port_b.Xi_outflow = medium.Xi;
+    port_a.C_outflow = C;
+    port_b.C_outflow = C;
   else
-    port_a.h_outflow = inStream(port_b.h_outflow) + dh;
-    port_b.h_outflow = inStream(port_a.h_outflow) + dh;
+    port_a.h_outflow = inStream(port_b.h_outflow) + dh + dh_Q;
+    port_b.h_outflow = inStream(port_a.h_outflow) + dh + dh_Q;
+    port_a.Xi_outflow = inStream(port_b.Xi_outflow);
+    port_b.Xi_outflow = inStream(port_a.Xi_outflow);
+    port_a.C_outflow = inStream(port_b.C_outflow) + dC;
+    port_b.C_outflow = inStream(port_a.C_outflow) + dC;
   end if;
-  port_a.Xi_outflow = inStream(port_b.Xi_outflow);
-  port_a.C_outflow = inStream(port_b.C_outflow);
-  port_b.Xi_outflow = inStream(port_a.Xi_outflow);
-  port_b.C_outflow = inStream(port_a.C_outflow);
 
   annotation (
     defaultComponentName="pump",
@@ -232,7 +415,8 @@ equation
           fillPattern=FillPattern.HorizontalCylinder,
           fillColor={255,255,255})}),
     Documentation(info="<html>
-<p>Base class of <code>TurboPump</code>, <code>TurboPump_homologouscurves</code>, <code>Pump_Controlled</code> and <code>Pump_Mechanical</code>: a pump, or a group of <code>nParallel</code> identical pumps, between two fluid ports, with mass and energy balances and the enthalpy rise <code>dh</code>; the extending classes add the characteristics that give the pressure rise, the shaft power <code>W</code> and the efficiency <code>eta_is</code>. Without a volume (<code>V = 0</code>, the default) the pump holds no fluid and the extending class gives <code>dh</code>; with <code>V &gt; 0</code> the fluid held in the pump (<code>medium</code>, at the <code>port_b</code> pressure, with the medium's own states) has mass and energy balances and the fluid leaves at its enthalpy <code>h_V</code>.</p>
+<p>Base class of <code>TurboPump</code>, <code>TurboPump_homologouscurves</code>, <code>Pump_Controlled</code>, <code>Pump_Mechanical</code> and <code>Pump_FourQuadrant</code>: a pump, or a group of <code>nParallel</code> identical pumps, between two fluid ports, with mass and energy balances and the enthalpy rise <code>dh</code>; the extending classes add the characteristics that give the pressure rise, the shaft power <code>W</code> and the efficiency <code>eta_is</code>. Without a volume (<code>V = 0</code>, the default) the pump holds no fluid and the extending class gives <code>dh</code>; with <code>V &gt; 0</code> the fluid held in the pump (<code>medium</code>, at the <code>port_b</code> pressure, with the medium's own states) has mass, energy, composition and trace-substance balances and the fluid leaves at its state (enthalpy <code>h_V</code>, composition <code>medium.Xi</code>, trace substances <code>C</code>).</p>
+<p>Optional ports, all off by default: <code>use_HeatPort</code> adds <code>heatPort</code>, <code>use_TraceMassPort</code> adds <code>traceMassPort</code> (in moles, with the molar masses <code>MMs</code>) and <code>use_FluidPorts</code> adds <code>nFluidPorts</code> extra fluid ports <code>fluidPorts</code>. With <code>V &gt; 0</code> the heat and trace substances go into the held fluid, the ports show its temperature and concentration, and the extra fluid ports are at its state, with their flows in its balances; connect each extra fluid port to one component. <code>dh</code>, and so <code>eta_is</code>, is the pump's own enthalpy rise: the heat from <code>heatPort</code> and what enters through the extra fluid ports are left out. The extra fluid ports need <code>V &gt; 0</code>. With <code>V = 0</code> the heat and trace substances go into the fluid leaving, whose temperature and concentration the ports show; below the extending class's <code>m_flow_small</code> they are regularized as the shaft power is, and <code>Q_lost</code> and <code>mC_lost</code> report what the flow does not carry (0 with <code>V &gt; 0</code>).</p>
 </html>", revisions="<html>
 <ul>
 <li><i>20 Apr 2005</i>

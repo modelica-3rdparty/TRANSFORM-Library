@@ -74,7 +74,8 @@ model Pressurizer
     "Spray mass flow rate that joins the vapor";
   SI.MassFlowRate W_liqSpray
     "Spray mass flow rate that joins the liquid";
-  SI.EnthalpyFlowRate H_cSpray "Enthalpy flow rate of vapor condensed by the spray";
+  SI.EnthalpyFlowRate H_cSpray
+    "Enthalpy flow rate of vapor condensed by the spray, as it joins the liquid";
   SI.EnthalpyFlowRate H_vapSpray
     "Enthalpy flow rate of spray that joins the vapor";
   SI.EnthalpyFlowRate H_liqSpray
@@ -133,7 +134,7 @@ equation
   Hb_flow_vapor = W_eBulk*h_gsat
                     - W_cBulk*h_fsat
                     + W_steam*h_steam
-                    - H_cSpray + H_vapSpray
+                    - W_cSpray*h_vapor + H_vapSpray
                     - W_vl*h_gsat;
   Qb_flow_vapor = vaporHeater.Q_flow - Q_vl + Q_wv;
   Wb_flow_vapor =  -p*der(V_vapor);
@@ -317,7 +318,7 @@ equation
 <p>Pressurizer with a liquid and a vapor region that share one pressure but not one temperature, so it can follow a fast insurge or outsurge. <code>Pressurizer_Simple</code> keeps both phases saturated, and <code>Pressurizer_withWall</code> adds the heat capacity of the wall.</p>
 <h4>Assumptions and limits</h4>
 <ul>
-<li>Spray reaches saturation as it enters: there is no delay for the fall of the droplets.</li>
+<li>Spray reaches saturation as it enters: there is no delay for the fall of the droplets. Subcooled spray takes the heat for this from vapor, which condenses and joins the liquid with it.</li>
 <li>The medium has to be without species or trace substances, as the model has no balance for them.</li>
 </ul>
 <h4>Use</h4>

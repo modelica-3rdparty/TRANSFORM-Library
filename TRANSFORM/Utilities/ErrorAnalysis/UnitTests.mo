@@ -26,7 +26,7 @@ block UnitTests
   Real[n] Error_abs "Absolute error (x - x_reference)";
   SItf.NonDim[n] Error_rel "Relative error (x - x_reference)/x_reference";
   Boolean allPassed(start=true)
-    "= true while Error_rms has stayed below errorExpected";
+    "= false once Error_rms has risen to errorExpected during the run";
 protected
   Real passedTest(start=0) "1 if Error_rms < errorExpected, 0 if not, 2 if not checked";
 equation

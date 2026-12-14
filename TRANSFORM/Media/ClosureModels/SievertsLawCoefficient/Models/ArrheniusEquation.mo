@@ -40,7 +40,7 @@ equation
     Icon(coordinateSystem(preserveAspectRatio=false)),
     Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Sieverts' law coefficient that depends on temperature by <code>kSs = kS0*exp(-(deltaH/(R*T))^beta)</code>. The exponent <code>beta</code> acts on the whole ratio <code>deltaH/(R*T)</code>. With <code>use_RecordData = true</code>, <code>iTable</code> picks a row of this table for each substance: The temperature range of the data is not checked.</p>
+<p>Sieverts' law coefficient that depends on temperature by <code>kSs = kS0*exp(-(deltaH/(R*T))^beta)</code>. The exponent <code>beta</code> acts on the whole ratio <code>deltaH/(R*T)</code>. With <code>use_RecordData = true</code>, <code>iTable</code> picks a row of the table below for each substance. The temperature range of the data is not checked.</p>
 <table border=\"1\" cellspacing=\"0\" cellpadding=\"2\">
 <tr><th>Index</th><th>Substance and material</th><th>kS0 [mol/(m3.Pa^0.5)]</th><th>deltaH [J/mol]</th><th>Source</th></tr>
 <tr><td>1</td><td>H2_304SS</td><td>0.758</td><td>15700</td><td>[Tanabe1984]</td></tr>

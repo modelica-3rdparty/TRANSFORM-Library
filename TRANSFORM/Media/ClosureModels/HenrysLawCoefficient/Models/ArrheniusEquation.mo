@@ -35,7 +35,7 @@ equation
     Icon(coordinateSystem(preserveAspectRatio=false)),
     Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Henry's law coefficient that depends on temperature by <code>kHs = kH0*exp(-(Ea/(R*T))^beta)</code>. The exponent <code>beta</code> acts on the whole ratio <code>Ea/(R*T)</code>. With <code>use_RecordData = true</code>, <code>iTable</code> picks a row of this table for each substance: The temperature range of the data is not checked.</p>
+<p>Henry's law coefficient that depends on temperature by <code>kHs = kH0*exp(-(Ea/(R*T))^beta)</code>. The exponent <code>beta</code> acts on the whole ratio <code>Ea/(R*T)</code>. With <code>use_RecordData = true</code>, <code>iTable</code> picks a row of the table below for each substance. The temperature range of the data is not checked.</p>
 <table border=\"1\" cellspacing=\"0\" cellpadding=\"2\">
 <tr><th>Index</th><th>Substance and material</th><th>kH0 [mol/(m3.Pa)]</th><th>Ea [J/mol]</th><th>Source</th></tr>
 <tr><td>1</td><td>H2_FLiNaK</td><td>3.98e-07</td><td>-34400</td><td>[Stempien2015, Eq. 2.14, p. 72]</td></tr>

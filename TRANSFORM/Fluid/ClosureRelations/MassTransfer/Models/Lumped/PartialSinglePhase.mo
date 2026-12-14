@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.ClosureRelations.MassTransfer.Models.Lumped;
-partial model PartialSinglePhase
+partial model PartialSinglePhase "Base mass transfer model for single phase flow"
 extends PartialMassTransfer(
      final flagIdeal=0);
   TRANSFORM.Media.BaseProperties1Phase medium(redeclare package Medium =

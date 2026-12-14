@@ -1,10 +1,10 @@
 within TRANSFORM.Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D;
-model Alphas "Specify Heat Transfer Coefficient (alpha)"
+model Alphas "User specified | Heat transfer coefficient alpha"
   extends PartialSinglePhase;
   input SI.CoefficientOfHeatTransfer alpha0=0 "Coefficient of heat transfer"
     annotation (Dialog(group="Inputs"));
   input SI.CoefficientOfHeatTransfer alphas0[nHT]=fill(alpha0, nHT)
-    "if non-uniform then set" annotation (Dialog(group="Inputs"));
+    "Coefficient of heat transfer per segment, if non-uniform" annotation (Dialog(group="Inputs"));
 equation
   alphas = alphas0;
   //Nus = alphas.*dimensions./mediums_film.lambda;

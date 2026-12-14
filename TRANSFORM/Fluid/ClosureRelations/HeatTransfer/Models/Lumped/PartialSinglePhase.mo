@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.ClosureRelations.HeatTransfer.Models.Lumped;
-partial model PartialSinglePhase
+partial model PartialSinglePhase "Base heat transfer model for single phase flow"
 extends PartialHeatTransfer_setQ_flows;
   TRANSFORM.Media.BaseProperties1Phase mediaProps(redeclare package Medium =
         Medium, state=state) "Bulk fluid properties"

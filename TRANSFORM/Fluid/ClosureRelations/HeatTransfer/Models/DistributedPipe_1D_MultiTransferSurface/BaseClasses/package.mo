@@ -1,3 +1,3 @@
 within TRANSFORM.Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface;
-package BaseClasses
+package BaseClasses "Correlation models for Nus_SinglePhase_2Region_modelBased"
 end BaseClasses;

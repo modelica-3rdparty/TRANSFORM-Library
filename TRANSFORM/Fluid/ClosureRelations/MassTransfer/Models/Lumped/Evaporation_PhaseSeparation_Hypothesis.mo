@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.ClosureRelations.MassTransfer.Models.Lumped;
-model Evaporation_PhaseSeparation_Hypothesis
+model Evaporation_PhaseSeparation_Hypothesis "Phase separation | Bubbles at the Stokes velocity"
   extends PartialTwoPhase;
   /*
   Source:

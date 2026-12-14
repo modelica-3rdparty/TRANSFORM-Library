@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface;
-model Nus_SinglePhase_2Region "Specify Nus | Single Phase | 2 Region - Laminar & Turbulent"
+model Nus_SinglePhase_2Region "User specified Nu | Single phase | 2 regions: laminar, turbulent"
   extends PartialSinglePhase;
   input SI.NusseltNumber[nHT,nSurfaces] Nus_lam={{4.36 for j in 1:nSurfaces} for i in 1:nHT} "Laminar Nusselt number"
     annotation (Dialog(group="Inputs"));

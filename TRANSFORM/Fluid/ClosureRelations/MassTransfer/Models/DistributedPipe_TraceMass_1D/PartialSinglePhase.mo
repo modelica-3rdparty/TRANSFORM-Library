@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.ClosureRelations.MassTransfer.Models.DistributedPipe_TraceMass_1D;
-partial model PartialSinglePhase
+partial model PartialSinglePhase "Base trace mass transfer model for single phase flow"
 extends PartialMassTransfer_setn_flows;
   TRANSFORM.Media.BaseProperties1Phase[nMT] mediums(redeclare package Medium =
         Medium, state=states) "Bulk fluid properties"

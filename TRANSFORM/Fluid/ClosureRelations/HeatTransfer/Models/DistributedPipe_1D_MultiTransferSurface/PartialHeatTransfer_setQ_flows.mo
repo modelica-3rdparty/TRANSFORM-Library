@@ -1,27 +1,27 @@
 within TRANSFORM.Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface;
-partial model PartialHeatTransfer_setQ_flows
+partial model PartialHeatTransfer_setQ_flows "Base model of convection, added resistance and radiation"
   extends PartialHeatTransfer_setT(final flagIdeal=0);
   import Modelica.Constants.sigma;
-  parameter Boolean use_RadHT=false "=true to turn on radiative heat transfer"
+  parameter Boolean use_RadHT=false "= true to add radiation between wall and fluid"
     annotation (Evaluate=true,Dialog(tab="Advanced",group="Inputs"));
   input SI.Emissivity epsilon=1 "Emissivity"
     annotation (Dialog(tab="Advanced",group="Inputs", enable=use_RadHT));
   input SI.Emissivity epsilons[nHT,nSurfaces]=fill(
       epsilon,
       nHT,
-      nSurfaces) "if non-uniform then set"
+      nSurfaces) "Emissivity per segment and surface, if non-uniform"
     annotation (Dialog(tab="Advanced",group="Inputs", enable=use_RadHT));
-  input SI.ThermalResistance R_add = 0 "Additional thermal resistance in addition to convection (i.e., U = 1/(R_add+1/hA))" annotation (Dialog(tab="Advanced",group="Inputs"));
+  input SI.ThermalResistance R_add = 0 "Added resistance of each segment, in series with convection" annotation (Dialog(tab="Advanced",group="Inputs"));
   input SI.ThermalResistance Rs_add[nHT,nSurfaces] = fill(
       R_add,
       nHT,
-      nSurfaces) "if non-uniform then set" annotation (Dialog(tab="Advanced",group="Inputs"));
+      nSurfaces) "Added resistance per segment and surface, if non-uniform" annotation (Dialog(tab="Advanced",group="Inputs"));
   //SI.ThermalResistance R[nHT,nSurfaces] "Radiative heat resistance";
   SI.HeatFlowRate Q_flows_radHT[nHT,nSurfaces]
-    "Radiation heat transfer flow rate";
+    "Radiation heat flow rate into the fluid";
   SI.HeatFlowRate Qs_add[nHT,nSurfaces]=zeros(nHT, nSurfaces)
-    "Additional sources of heat transfer";
-  SI.ThermalConductance UA[nHT,nSurfaces] "Overall heat transfer coefficient";
+    "Added heat flow rate into the fluid";
+  SI.ThermalConductance UA[nHT,nSurfaces] "Conductance of convection and added resistance";
 equation
   //R = 1/(surfaceArea*sigma*epsilon*(port_a.T^2+port_b.T^2)*(port_a.T + port_b.T));
   //port_a.Q_flow = (port_a.T - port_b.T)/R;
@@ -48,5 +48,14 @@ equation
     end for;
   end for;
   annotation (defaultComponentName="heatTransfer",Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Base of every model in this package except <code>Ideal</code>. It turns the heat transfer coefficient of the chosen model into the heat flow between wall and fluid.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>Reynolds number, Prandtl number and fluid properties are those of the bulk fluid. A correlation that needs a property at the wall temperature takes it from <code>states_wall</code>.</li>
+<li><code>R_add</code> belongs to one segment and one surface: divide a resistance per area, such as a fouling factor, by <code>surfaceAreas</code> of that segment, not by the area of the whole pipe.</li>
+<li>Radiation is exchanged with the fluid at its bulk temperature, not with another surface. <code>CF</code> and <code>R_add</code> do not act on it.</li>
+</ul>
+</html>"));
 end PartialHeatTransfer_setQ_flows;

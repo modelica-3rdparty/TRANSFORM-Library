@@ -1,18 +1,18 @@
 within TRANSFORM.Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface;
-partial model PartialHeatTransfer_setT "Base model"
-  parameter Real nParallel=1 "Number of parallel components" annotation(Dialog(tab="Internal Interface"));
+partial model PartialHeatTransfer_setT "Base heat transfer model without a transfer equation"
+  parameter Real nParallel=1 "# of parallel components" annotation(Dialog(tab="Internal Interface"));
 
   replaceable package Medium = Modelica.Media.Water.StandardWater constrainedby Modelica.Media.Interfaces.PartialMedium
                                             "Medium in the component"
     annotation (choicesAllMatching=true, Dialog(tab="Internal Interface"));
-  parameter Integer nHT=1 "Number of heat transfer segments"
+  parameter Integer nHT=1 "# of heat transfer segments"
     annotation (Dialog(tab="Internal Interface"));
-  parameter Integer nSurfaces=1 "Number of heat transfer surfaces"
+  parameter Integer nSurfaces=1 "# of heat transfer surfaces"
   annotation (Dialog(tab="Internal Interface"));
-  parameter Integer flagIdeal = 0 "Flag for models to handle ideal boundary" annotation (Dialog(tab="Internal Interface"));
+  parameter Integer flagIdeal = 0 "= 1 if the wall is at the fluid state, else 0" annotation (Dialog(tab="Internal Interface"));
   input Medium.ThermodynamicState states[nHT] "Thermodynamic state of fluid"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
-  input SI.Velocity vs[nHT] "Fluid Velocity"
+  input SI.Velocity vs[nHT] "Fluid velocity"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
   input SI.Diameter dimensions[nHT]
     "Characteristic dimension (e.g. hydraulic diameter)"
@@ -20,20 +20,20 @@ partial model PartialHeatTransfer_setT "Base model"
   input SI.Area crossAreas[nHT] "Cross sectional flow area"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
   input SI.Length dlengths[nHT]
-    "Characteristic length of heat transfer segment"
+    "Flow length of each segment"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
   input SI.Height roughnesses[nHT] "Average height of surface asperities"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
   input SI.Area surfaceAreas[nHT,nSurfaces] "Surface area for heat transfer"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
-  parameter SI.Temperature Ts_start[nHT] annotation (Dialog(tab="Internal Interface", group="Initialization"));
+  parameter SI.Temperature Ts_start[nHT] "Start fluid temperature of each segment" annotation (Dialog(tab="Internal Interface", group="Initialization"));
   parameter SI.ReynoldsNumber Re_lam(max=Re_turb) = 2300 "Laminar transition Reynolds number" annotation(Dialog(tab="Advanced"));
   parameter SI.ReynoldsNumber Re_turb(min=Re_lam) = 4000 "Turbulent transition Reynolds number" annotation(Dialog(tab="Advanced"));
-  input SItf.NonDim CF=1.0 "Correction Factor: Q = CF*alpha*A*dT" annotation(Dialog(tab="Advanced",group="Inputs"));
+  input SItf.NonDim CF=1.0 "Correction factor on the convective heat flow rate" annotation(Dialog(tab="Advanced",group="Inputs"));
   input SItf.NonDim CFs[nHT,nSurfaces]=fill(
       CF,
       nHT,
-      nSurfaces) "if non-uniform then set"  annotation(Dialog(tab="Advanced",group="Inputs"));
+      nSurfaces) "Correction factor per segment and surface, if non-uniform"  annotation(Dialog(tab="Advanced",group="Inputs"));
 
   // One call per element, not one vectorized call over [nHT,nSurfaces] with X_default passed whole.
   // OpenModelica 1.27.1 got the vectorized call wrong for any medium: it miscounted its equations
@@ -41,7 +41,7 @@ partial model PartialHeatTransfer_setT "Base model"
   // compile (IncompressibleFluidNetwork) or failed at start-up (OilWater_PTHX). Same values.
   Medium.ThermodynamicState states_wall[nHT,nSurfaces] = {{Medium.setState_pTX(
     Medium.pressure(states[i]), Ts_wall[i, j], Medium.X_default) for j in 1:nSurfaces}
-    for i in 1:nHT};
+    for i in 1:nHT} "Fluid states at the wall temperatures";
 
   //parameter Boolean use_Ts_film = false "=true for Ts_film = 0.5*(Ts_wall + Ts_fluid) else Ts_fluid" annotation(Dialog(tab="Advanced"));
   SI.Temperature Ts_fluid[nHT] = Medium.temperature(states) "Fluid temperature";
@@ -63,9 +63,9 @@ partial model PartialHeatTransfer_setT "Base model"
 //   SI.Length xs[nHT] "Position of local heat transfer calculation";
   SI.CoefficientOfHeatTransfer alphas[nHT,nSurfaces] "Coefficient of heat transfer";
   SI.NusseltNumber Nus[nHT,nSurfaces] "Nusselt number";
-  SI.HeatFlowRate Q_flows[nHT,nSurfaces] = heatPorts.Q_flow/nParallel "Heat flow rate";
+  SI.HeatFlowRate Q_flows[nHT,nSurfaces] = heatPorts.Q_flow/nParallel "Heat flow rate into the fluid, one parallel component";
 
-  HeatAndMassTransfer.Interfaces.HeatPort_Flow heatPorts[nHT,nSurfaces] annotation (Placement(
+  HeatAndMassTransfer.Interfaces.HeatPort_Flow heatPorts[nHT,nSurfaces] "Heat ports at the wall" annotation (Placement(
         transformation(extent={{90,-10},{110,10}}), iconTransformation(extent={{
             90,-10},{110,10}})));
 protected

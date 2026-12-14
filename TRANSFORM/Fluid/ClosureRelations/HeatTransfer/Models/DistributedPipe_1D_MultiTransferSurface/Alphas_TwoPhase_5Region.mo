@@ -1,17 +1,17 @@
 within TRANSFORM.Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface;
 model Alphas_TwoPhase_5Region
-  "Specify alphas | Two Phase | 5 Regions - 1P Liquid Laminar & Turbulent, 2P, 1P Vapor Laminar & Turbulent"
+  "User specified alpha | Two phase | 5 regions: laminar and turbulent liquid, boiling, laminar and turbulent vapor"
   extends PartialTwoPhase;
   input SI.CoefficientOfHeatTransfer[nHT,nSurfaces] alpha_SinglePhaseLiquid_lam=
      {{mediaProps[i].lambda/dimensions[i]*4.36 for j in 1:nSurfaces} for i in 1:nHT}
-    "Laminar coefficient of heat transfer - Liquid Phase"
+    "Laminar coefficient of heat transfer in the liquid region"
     annotation (Dialog(group="Inputs"));
   input SI.CoefficientOfHeatTransfer[nHT,nSurfaces]
     alpha_SinglePhaseLiquid_turb={{mediaProps[i].lambda/dimensions[i]*
       TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.SinglePhase.InternalFlow.Nu_DittusBoelter(
       Res[i],
       Prs[i]) for j in 1:nSurfaces} for i in 1:nHT}
-    "Turbulent coefficient of heat transfer - Liquid Phase"
+    "Turbulent coefficient of heat transfer in the liquid region"
     annotation (Dialog(group="Inputs"));
   input SI.CoefficientOfHeatTransfer[nHT,nSurfaces] alpha_TwoPhaseSaturated={{
       HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.TwoPhase.NucleateBoiling.alpha_Chen_TubeFlow(
@@ -29,18 +29,18 @@ model Alphas_TwoPhase_5Region
       Delta_Tsat=Ts_wall[i, j] - mediaProps[i].sat.Tsat,
       Delta_psat=Medium.saturationPressure(Ts_wall[i, j]) - mediaProps[i].p)
       for j in 1:nSurfaces} for i in 1:nHT}
-    "Coefficient of heat transfer - Saturated Two Phase"
+    "Coefficient of heat transfer in the boiling region"
     annotation (Dialog(group="Inputs"));
   input SI.CoefficientOfHeatTransfer[nHT,nSurfaces] alpha_SinglePhaseVapor_lam=
       {{mediaProps[i].lambda/dimensions[i]*4.36 for j in 1:nSurfaces} for i in 1:nHT}
-    "Laminar coefficient of heat transfer - Vapor Phase"
+    "Laminar coefficient of heat transfer in the vapor region"
     annotation (Dialog(group="Inputs"));
   input SI.CoefficientOfHeatTransfer[nHT,nSurfaces] alpha_SinglePhaseVapor_turb=
      {{mediaProps[i].lambda/dimensions[i]*
       TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.SinglePhase.InternalFlow.Nu_DittusBoelter(
       Res[i],
       Prs[i]) for j in 1:nSurfaces} for i in 1:nHT}
-    "Turbulent coefficient of heat transfer - Vapor Phase"
+    "Turbulent coefficient of heat transfer in the vapor region"
     annotation (Dialog(group="Inputs"));
   input SI.Length[nHT,nSurfaces] L_char=transpose({dimensions for i in 1:nSurfaces})
     "Characteristic dimension for calculation of Nu"
@@ -49,13 +49,13 @@ model Alphas_TwoPhase_5Region
       for i in 1:nSurfaces}) "Thermal conductivity for calculation of Nu"
     annotation (Dialog(group="Inputs"));
   input Real HT_width[2]={0.02,0.02}
-   "Smooth transition width"
+   "Half width of each transition, in units of Var_smooth"
    annotation (Dialog(tab="Advanced",group="Inputs"));
   input Real HT_smooth[2]={0,0.9}
-   "Smooth value for transition between regions with phase transition"
+   "Value of Var_smooth at each transition between regions"
    annotation (Dialog(tab="Advanced",group="Inputs"));
   input Real Var_smooth[nHT]=mediaProps.alphaV
-    "Variable for smoothing between regions with phase transition"
+    "Variable that decides the region"
     annotation (Dialog(tab="Advanced",group="Inputs"));
 protected
   SI.CoefficientOfHeatTransfer[nHT,nSurfaces] alpha_SinglePhase_Liquid;
@@ -91,5 +91,8 @@ equation
   end for;
   Nus = alphas .* L_char ./ lambda;
   annotation (defaultComponentName="heatTransfer",Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>As <code>Alphas_TwoPhase_3Region</code>, with a laminar and a turbulent coefficient for both liquid and vapor, so heat still flows between wall and fluid when the flow stops. The limits given there for the critical heat flux and for Chen's correlation hold here too.</p>
+</html>"));
 end Alphas_TwoPhase_5Region;

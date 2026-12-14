@@ -1,7 +1,7 @@
 within TRANSFORM.Fluid.ClosureRelations.MassTransfer.Models.Lumped;
-partial model PartialMassTransfer
+partial model PartialMassTransfer "Base model of mass flow between liquid and vapor"
   extends TRANSFORM.Fluid.Interfaces.Records.Medium_fluidInternal;
-  parameter Integer flagIdeal = 0 "Flag for models to handle ideal mass transfer" annotation (Dialog(tab="Internal Interface"));
+  parameter Integer flagIdeal = 0 "= 1 for ideal mass transfer, else 0" annotation (Dialog(tab="Internal Interface"));
   input Medium.ThermodynamicState state "Thermodynamic state"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
    parameter SI.ReynoldsNumber Re_lam(max=Re_turb) = 2300

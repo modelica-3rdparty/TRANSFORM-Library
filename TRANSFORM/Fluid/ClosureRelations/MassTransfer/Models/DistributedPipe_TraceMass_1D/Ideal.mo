@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.ClosureRelations.MassTransfer.Models.DistributedPipe_TraceMass_1D;
-model Ideal
+model Ideal "Ideal | Wall at the fluid concentration"
   extends PartialIdeal;
 equation
   Cs_fluid = Cs_wall;

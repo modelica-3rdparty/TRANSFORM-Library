@@ -1,14 +1,14 @@
 within TRANSFORM.Fluid.ClosureRelations.HeatTransfer.Models.Lumped;
-partial model PartialHeatTransfer_setT "Base model"
+partial model PartialHeatTransfer_setT "Base heat transfer model without a transfer equation"
   extends TRANSFORM.Fluid.Interfaces.Records.Medium_fluidInternal;
-  parameter Real nParallel=1 "Number of parallel components" annotation(Dialog(tab="Internal Interface"));
-  parameter Integer flagIdeal = 0 "Flag for models to handle ideal boundary" annotation (Dialog(tab="Internal Interface"));
-  parameter Integer nSurfaces=1 "Number of heat transfer surfaces"
+  parameter Real nParallel=1 "# of parallel components" annotation(Dialog(tab="Internal Interface"));
+  parameter Integer flagIdeal = 0 "= 1 if the wall is at the fluid state, else 0" annotation (Dialog(tab="Internal Interface"));
+  parameter Integer nSurfaces=1 "# of heat transfer surfaces"
   annotation (Dialog(tab="Internal Interface"));
   input Medium.ThermodynamicState state
     "Thermodynamic state of fluid"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
-  input SI.Velocity v "Fluid Velocity"
+  input SI.Velocity v "Fluid velocity"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
   input SI.Diameter dimension
     "Characteristic dimension (e.g. hydraulic diameter)"
@@ -19,11 +19,11 @@ partial model PartialHeatTransfer_setT "Base model"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
   parameter SI.ReynoldsNumber Re_lam(max=Re_turb) = 2300 "Laminar transition Reynolds number" annotation(Dialog(tab="Advanced"));
   parameter SI.ReynoldsNumber Re_turb(min=Re_lam) = 4000 "Turbulent transition Reynolds number" annotation(Dialog(tab="Advanced"));
-  parameter SItf.NonDim CF=1.0 "Correction Factor: Q = CF*alpha*A*dT" annotation(Dialog(tab=
+  parameter SItf.NonDim CF=1.0 "Correction factor on the convective heat flow rate" annotation(Dialog(tab=
           "Advanced"));
   parameter SItf.NonDim CFs[nSurfaces]=fill(
       CF,
-      nSurfaces) "if non-uniform then set"  annotation(Dialog(tab=
+      nSurfaces) "Correction factor per surface, if non-uniform"  annotation(Dialog(tab=
           "Advanced"));
 //   parameter Boolean use_T_film=false
 //     "=true for T_film = 0.5*(T_wall + T_fluid) else T_fluid"                                         annotation(Dialog(tab=
@@ -47,8 +47,8 @@ partial model PartialHeatTransfer_setT "Base model"
 //     "Prandtl number with properties evaluated at film temperature";
   SI.CoefficientOfHeatTransfer alphas[nSurfaces] "Coefficient of heat transfer";
   SI.NusseltNumber Nus[nSurfaces] "Nusselt number";
-  SI.HeatFlowRate Q_flows[nSurfaces]=heatPorts.Q_flow/nParallel "Heat flow rate";
-  HeatAndMassTransfer.Interfaces.HeatPort_Flow heatPorts[nSurfaces] annotation (
+  SI.HeatFlowRate Q_flows[nSurfaces]=heatPorts.Q_flow/nParallel "Heat flow rate into the fluid, one parallel component";
+  HeatAndMassTransfer.Interfaces.HeatPort_Flow heatPorts[nSurfaces] "Heat ports at the wall" annotation (
      Placement(transformation(extent={{90,-10},{110,10}}), iconTransformation(
           extent={{90,-10},{110,10}})));
 protected

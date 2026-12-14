@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.ClosureRelations.MassTransfer.Models.DistributedPipe_TraceMass_1D;
-partial model PartialMassTransfer_setn_flows
+partial model PartialMassTransfer_setn_flows "Base model of trace mass convection"
   extends PartialMassTransfer_setC(final flagIdeal = 0);
 equation
   for i in 1:nMT loop

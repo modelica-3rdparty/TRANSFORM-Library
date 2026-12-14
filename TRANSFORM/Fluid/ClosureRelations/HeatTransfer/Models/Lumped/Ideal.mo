@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.ClosureRelations.HeatTransfer.Models.Lumped;
-model Ideal
+model Ideal "Ideal | Wall at the fluid temperature"
   extends PartialIdeal;
 equation
   for i in 1:nSurfaces loop

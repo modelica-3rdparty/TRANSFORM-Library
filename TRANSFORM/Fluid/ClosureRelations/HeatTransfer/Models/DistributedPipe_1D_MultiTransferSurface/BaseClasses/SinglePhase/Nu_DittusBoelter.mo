@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface.BaseClasses.SinglePhase;
-model Nu_DittusBoelter "Dittus-Boelter"
+model Nu_DittusBoelter "Dittus Boelter | Turbulent | A*Re^alpha*Pr^beta"
   extends PartialHeatTransferCorrelation;
 
   input Real A = 0.023 "Multiplication value" annotation(Dialog(group="Inputs"));

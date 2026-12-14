@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.ClosureRelations.MassTransfer.Models.DistributedPipe_TraceMass_1D_MultiTransferSurface;
-model Shs "Specify Sherwood Number (Sh)"
+model Shs "User specified | Sherwood number Sh"
   import TRANSFORM.Math.fillArray_2D;
   extends PartialSinglePhase;
   input SItf.SherwoodNumber Sh0[nC]=fill(7.54, nC)
@@ -7,17 +7,17 @@ model Shs "Specify Sherwood Number (Sh)"
   input SItf.SherwoodNumber Shs0[nMT,nSurfaces,nC]=fillArray_2D(
       Sh0,
       nMT,
-      nSurfaces) "if non-uniform then set"
+      nSurfaces) "Sherwood number per segment and surface, if non-uniform"
     annotation (Dialog(group="Inputs"));
   parameter Boolean use_DefaultDimension=true
-    "= false to set characteristic dimension else from geometry model"
+    "= true to use the geometry's dimension, false dimensions0"
     annotation (Dialog(group="Inputs"));
   input SI.Length dimension0=0 "Characteristic dimension" annotation (Dialog(
         group="Inputs", enable=not use_DefaultDimension));
   input SI.Length dimensions0[nMT,nSurfaces]=fill(
       dimension0,
       nMT,
-      nSurfaces) "if non-uniform then set" annotation (Dialog(group="Inputs",
+      nSurfaces) "Characteristic dimension per segment and surface, if non-uniform" annotation (Dialog(group="Inputs",
         enable=not use_DefaultDimension));
   SI.Length[nMT,nSurfaces] L_char "Characteristic length";
 equation

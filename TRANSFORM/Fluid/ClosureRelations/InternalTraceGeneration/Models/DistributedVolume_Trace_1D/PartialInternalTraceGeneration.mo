@@ -1,27 +1,27 @@
 within TRANSFORM.Fluid.ClosureRelations.InternalTraceGeneration.Models.DistributedVolume_Trace_1D;
-partial model PartialInternalTraceGeneration
+partial model PartialInternalTraceGeneration "Base model of trace substance generation in the fluid"
   replaceable package Medium = Modelica.Media.Water.StandardWater
     constrainedby Modelica.Media.Interfaces.PartialMedium "Medium properties"
     annotation (choicesAllMatching=true, Dialog(tab="Internal Interface"));
-  parameter Integer nV(min=1) = 1 "Number of discrete volumes"
+  parameter Integer nV(min=1) = 1 "# of discrete volumes"
     annotation (Dialog(tab="Internal Interface"));
   input Medium.ThermodynamicState[nV] states "Volume thermodynamic state"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
-  input SItf.ExtraProperty Cs[nV,Medium.nC] "Trace mass-specific value  in volumes"
+  input SItf.ExtraProperty Cs[nV,Medium.nC] "Trace substance mass-specific value in each volume"
     annotation (Dialog(group="Inputs", tab="Internal Interface"));
   input SI.Volume Vs[nV]
-    "Volumes"
+    "Fluid volumes of one parallel component"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
   input SI.Diameter dimensions[nV]
     "Characteristic dimension (e.g. hydraulic diameter)"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
-  input SI.Area crossAreas[nV] "Volumes cross sectional area"
+  input SI.Area crossAreas[nV] "Flow cross section of each volume"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
   input SI.Length dlengths[nV]
-    "Volumes length"
+    "Flow length of each volume"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
   // Variables defined by model
-  output SItf.ExtraPropertyFlowRate mC_flows[nV,Medium.nC] "Internal mass generation"
+  output SItf.ExtraPropertyFlowRate mC_flows[nV,Medium.nC] "Generation rate in each volume, all parallel pipes together"
     annotation (Dialog(
       group="Outputs",
       tab="Internal Interface",

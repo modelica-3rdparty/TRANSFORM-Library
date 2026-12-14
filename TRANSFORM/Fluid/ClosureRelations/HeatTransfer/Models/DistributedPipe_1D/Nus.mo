@@ -1,25 +1,25 @@
 within TRANSFORM.Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D;
-model Nus "Specify Nusselt Number (Nu)"
+model Nus "User specified | Nusselt number Nu"
   extends PartialSinglePhase;
   input SI.NusseltNumber Nu0=7.54 "Nusselt number"
     annotation (Dialog(group="Inputs"));
-  input SI.NusseltNumber Nus0[nHT]=fill(Nu0, nHT) "if non-uniform then set"
+  input SI.NusseltNumber Nus0[nHT]=fill(Nu0, nHT) "Nusselt number per segment, if non-uniform"
     annotation (Dialog(group="Inputs"));
   parameter Boolean use_DefaultDimension=true
-    "= false to set characteristic dimension else from geometry model"
+    "= true to use the geometry's dimension, false dimensions0"
     annotation (Dialog(group="Inputs"));
   input SI.Length dimension0=0 "Characteristic dimension" annotation (Dialog(
         group="Inputs", enable=not use_DefaultDimension));
   input SI.Length dimensions0[nHT]=fill(dimension0, nHT)
-    "if non-uniform then set" annotation (Dialog(group="Inputs",
+    "Characteristic dimension per segment, if non-uniform" annotation (Dialog(group="Inputs",
         enable=not use_DefaultDimension));
   parameter Boolean use_LambdaState=true
-    "= false to set thermal conductivity else from film state"
+    "= true to use the conductivity of the fluid, false lambdas0"
     annotation (Dialog(group="Inputs"));
   parameter SI.ThermalConductivity lambda0=0 "Thermal conductivity"
     annotation (Dialog(group="Inputs", enable=not use_LambdaState));
   input SI.ThermalConductivity lambdas0[nHT]=fill(lambda0, nHT)
-    "if non-uniform then set"
+    "Thermal conductivity per segment, if non-uniform"
     annotation (Dialog(group="Inputs", enable=not use_LambdaState));
   SI.Length[nHT] L_char "Characteristic length";
   SI.ThermalConductivity[nHT] lambdas "Thermal conductivity";

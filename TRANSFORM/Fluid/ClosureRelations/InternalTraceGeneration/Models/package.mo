@@ -1,4 +1,4 @@
 within TRANSFORM.Fluid.ClosureRelations.InternalTraceGeneration;
-package Models
+package Models "Trace substance generation models"
   extends Icons.ModelPackage;
 end Models;

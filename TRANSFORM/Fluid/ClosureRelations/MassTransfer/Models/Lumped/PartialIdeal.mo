@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.ClosureRelations.MassTransfer.Models.Lumped;
-partial model PartialIdeal
+partial model PartialIdeal "Base model of ideal mass transfer"
 extends PartialMassTransfer(
      final flagIdeal=1);
   TRANSFORM.Media.BaseProperties1Phase medium(redeclare package Medium =

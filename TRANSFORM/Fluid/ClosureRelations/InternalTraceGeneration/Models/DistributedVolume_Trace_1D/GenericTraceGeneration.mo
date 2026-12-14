@@ -1,11 +1,11 @@
 within TRANSFORM.Fluid.ClosureRelations.InternalTraceGeneration.Models.DistributedVolume_Trace_1D;
-model GenericTraceGeneration
+model GenericTraceGeneration "User specified | Trace substance generation in each volume"
   import TRANSFORM.Math.fillArray_1D;
   extends PartialInternalTraceGeneration;
-  input SItf.ExtraPropertyFlowRate mC_gen[Medium.nC]=zeros(Medium.nC) "Mass generation"  annotation(Dialog(group=
+  input SItf.ExtraPropertyFlowRate mC_gen[Medium.nC]=zeros(Medium.nC) "Generation rate in each volume, all parallel pipes together"  annotation(Dialog(group=
           "Inputs"));
   input SItf.ExtraPropertyFlowRate mC_gens[nV,Medium.nC]=fillArray_1D(mC_gen, nV)
-    "if non-uniform then set mC_gens"
+    "Trace substance generated in each volume, if non-uniform"
     annotation (Dialog(group="Inputs"));
 equation
   for ic in 1:Medium.nC loop

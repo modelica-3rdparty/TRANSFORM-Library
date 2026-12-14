@@ -1,4 +1,4 @@
 within TRANSFORM.Fluid.ClosureRelations;
-package InternalTraceGeneration
+package InternalTraceGeneration "Generation of trace substances in the fluid"
     extends Icons.VariantsPackage;
 end InternalTraceGeneration;

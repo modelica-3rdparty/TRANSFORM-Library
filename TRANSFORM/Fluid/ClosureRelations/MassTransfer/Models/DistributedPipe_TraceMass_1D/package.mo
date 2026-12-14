@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.ClosureRelations.MassTransfer.Models;
-package DistributedPipe_TraceMass_1D
+package DistributedPipe_TraceMass_1D "Trace mass transfer, pipe segments with one surface"
   extends Icons.VariantsPackage;
 
   extends Icons.ObsoleteModel;

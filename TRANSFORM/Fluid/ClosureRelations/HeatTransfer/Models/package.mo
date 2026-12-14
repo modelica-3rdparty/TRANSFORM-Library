@@ -1,4 +1,4 @@
 within TRANSFORM.Fluid.ClosureRelations.HeatTransfer;
-package Models
+package Models "Heat transfer models"
   extends Icons.ModelPackage;
 end Models;

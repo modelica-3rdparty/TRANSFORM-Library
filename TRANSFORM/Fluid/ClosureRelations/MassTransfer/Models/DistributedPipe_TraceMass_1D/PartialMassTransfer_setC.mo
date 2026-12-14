@@ -1,44 +1,44 @@
 within TRANSFORM.Fluid.ClosureRelations.MassTransfer.Models.DistributedPipe_TraceMass_1D;
-partial model PartialMassTransfer_setC "Base model"
-  parameter Real nParallel=1 "Number of parallel components" annotation(Dialog(tab="Internal Interface"));
+partial model PartialMassTransfer_setC "Base trace mass transfer model without a transfer equation"
+  parameter Real nParallel=1 "# of parallel components" annotation(Dialog(tab="Internal Interface"));
   replaceable package Medium = Modelica.Media.Air.MoistAir constrainedby Modelica.Media.Interfaces.PartialMedium
                                             "Medium in the component"
     annotation (choicesAllMatching=true, Dialog(tab="Internal Interface"));
-  parameter Integer nMT=1 "Number of mass transfer segments"
+  parameter Integer nMT=1 "# of mass transfer segments"
     annotation (Dialog(tab="Internal Interface"));
-  parameter Integer flagIdeal = 0 "Flag for models to handle ideal boundary" annotation (Dialog(tab="Internal Interface"));
+  parameter Integer flagIdeal = 0 "= 1 if the wall is at the fluid state, else 0" annotation (Dialog(tab="Internal Interface"));
   input Medium.ThermodynamicState states[nMT] "Thermodynamic state of fluid"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
   input SI.Temperature Ts_wall[nMT] "Wall temperature"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
   input SItf.ExtraProperty CsM_fluid[nMT,Medium.nC]
-    "Fluid trace substance mass fraction"
+    "Trace substance mass-specific value in the fluid"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
-  input SI.Velocity vs[nMT] "Fluid Velocity"
+  input SI.Velocity vs[nMT] "Fluid velocity"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
   input SI.Diameter dimensions[nMT]
     "Characteristic dimension (e.g. hydraulic diameter)"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
   input SI.Area crossAreas[nMT] "Cross sectional flow area"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
-  input SI.Length dlengths[nMT] "Characteristic length of transfer segment"
+  input SI.Length dlengths[nMT] "Flow length of each segment"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
   input SI.Height roughnesses[nMT] "Average height of surface asperities"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
   input SI.Area surfaceAreas[nMT] "Surface area for transfer"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
   parameter SItf.ExtraProperty CsM_start[nMT,Medium.nC]
-    "Initial Trace substance mass-specific value"
+    "Start trace substance mass-specific value"
     annotation (Dialog(tab="Internal Interface", group="Initialization"));
   parameter SI.MolarMass MMs[Medium.nC]=fill(1, Medium.nC)
-    "Trace substances molar mass";
+    "Molar mass of each trace substance";
   replaceable model DiffusionCoeff =
       TRANSFORM.Media.ClosureModels.MassDiffusionCoefficient.Models.GenericCoefficient
     constrainedby TRANSFORM.Media.ClosureModels.MassDiffusionCoefficient.Models.PartialMassDiffusionCoefficient
-    "Diffusion Coefficient" annotation (Dialog(group="Closure Models"),
+    "Diffusion coefficient of the trace substances" annotation (Dialog(group="Closure Models"),
       choicesAllMatching=true);
   DiffusionCoeff diffusionCoeff[nMT](each final nC=Medium.nC, final T=Ts_fluid)
-    "Diffusion Coefficient" annotation (Placement(transformation(extent={{-78,
+    "Diffusion coefficient of the trace substances" annotation (Placement(transformation(extent={{-78,
             82},{-62,98}}, rotation=0)));
   parameter SI.ReynoldsNumber Re_lam(max=Re_turb) = 2300
     "Laminar transition Reynolds number" annotation (Dialog(tab="Advanced"));
@@ -46,19 +46,19 @@ partial model PartialMassTransfer_setC "Base model"
     "Turbulent transition Reynolds number" annotation (Dialog(tab="Advanced"));
   SI.Temperature Ts_fluid[nMT]=Medium.temperature(states) "Fluid temperature";
   SI.Concentration Cs_fluid[nMT,Medium.nC]
-    "Fluid trace substance  concentration";
+    "Trace substance concentration in the fluid";
   SI.Concentration Cs_wall[nMT,Medium.nC]=massPorts.C
-    "Wall trace substance  concentration";
+    "Trace substance concentration at the wall";
   SI.MassFlowRate m_flows[nMT] "Fluid mass flow rate";
   SI.ReynoldsNumber Res[nMT] "Reynolds number";
   SI.SchmidtNumber Scs[nMT,Medium.nC] "Schmidt number";
-  SI.Length xs[nMT] "Position of local mass transfer calculation";
+  SI.Length xs[nMT] "Distance of each segment center from the flow inlet";
   SItf.CoefficientOfMassTransfer alphasM[nMT,Medium.nC]
     "Coefficient of mass transfer";
   SItf.SherwoodNumber Shs[nMT,Medium.nC] "Sherwood number";
-  SI.MolarFlowRate nC_flows[nMT,Medium.nC]= massPorts.n_flow/nParallel "Molar flow rate";
-  SItf.ExtraPropertyFlowRate mC_flows[nMT,Medium.nC] "Mass flow rate";
-  HeatAndMassTransfer.Interfaces.MolePort_Flow massPorts[nMT](each nC=Medium.nC)
+  SI.MolarFlowRate nC_flows[nMT,Medium.nC]= massPorts.n_flow/nParallel "Molar flow rate into the fluid, one parallel component";
+  SItf.ExtraPropertyFlowRate mC_flows[nMT,Medium.nC] "Trace substance flow rate into the fluid, one parallel component";
+  HeatAndMassTransfer.Interfaces.MolePort_Flow massPorts[nMT](each nC=Medium.nC) "Trace substance ports at the wall"
     annotation (Placement(transformation(extent={{90,-10},{110,10}}),
         iconTransformation(extent={{90,-10},{110,10}})));
 protected

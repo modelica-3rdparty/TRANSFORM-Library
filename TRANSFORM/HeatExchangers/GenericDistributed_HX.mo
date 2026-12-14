@@ -704,6 +704,7 @@ equation
 </ul>
 <h4>Use</h4>
 <ul>
+<li>The lengths of the two sides may differ, and nothing checks that the two geometries fit together.</li>
 <li><code>counterCurrent = true</code> gives counter flow when both sides flow from <code>port_a</code> to <code>port_b</code>. If one side flows backward, it gives parallel flow.</li>
 <li>One exchanger is one shell with <code>nTubes</code> tubes; <code>nParallel</code> counts exchangers. The port flows are those of all exchangers.</li>
 <li>The shell wall is not included. To add one, set <code>nSurfaces_shell = 2</code> in the geometry, give the second surface the area of the shell, and connect a wall such as <a href=\"modelica://TRANSFORM.HeatExchangers.Components.WallAndInsulationHX\">WallAndInsulationHX</a> to <code>heatPorts_addShell</code>.</li>

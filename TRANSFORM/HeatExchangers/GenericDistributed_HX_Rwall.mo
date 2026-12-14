@@ -324,7 +324,7 @@ model GenericDistributed_HX_Rwall
     "= true to take port properties for flow models from the volumes"
     annotation (Dialog(tab="Advanced", group="Tube Side"), Evaluate=true);
   parameter Boolean adiabaticDims[2]={false,false}
-    "= true to turn off wall conduction in direction {radial, axial}"
+    "Not used in this model"
     annotation (Dialog(tab="Advanced", group="Tube Wall"));
   TRANSFORM.HeatAndMassTransfer.BoundaryConditions.Heat.CounterFlow counterFlow(
       counterCurrent=counterCurrent, n=geometry.nV) "Pairs the wall with the shell volumes in reverse or the same order" annotation (Placement(

@@ -519,7 +519,7 @@ model GenericDistributed_HX_withMass
         i, 1]*tube.geometry.surfaceAreas[i, 1] for i in 1:tube.nV})*tube.nParallel
         /tube.nV)) "Convenience quantities for analysis and visualization"
     annotation (Placement(transformation(extent={{80,-100},{100,-80}})));
-  parameter Integer nC=0 "# of trace substances transferred through the wall" annotation(Dialog(tab="Trace Mass Transfer"),Evaluate=true);
+  parameter Integer nC=0 "# of trace substances transferred through the wall, at most the number in either medium" annotation(Dialog(tab="Trace Mass Transfer"),Evaluate=true);
   parameter Boolean use_TraceMassTransfer_shell=false
     "= true to transfer trace substances between shell fluid and wall"
      annotation (Dialog(tab="Trace Mass Transfer",group="Shell"));
@@ -908,6 +908,7 @@ equation
 <p>A <a href=\"modelica://TRANSFORM.HeatExchangers.GenericDistributed_HX\">GenericDistributed_HX</a> in which trace substances also pass from one fluid to the other by diffusion through the tube wall. The notes there on the wall shape, the flow arrangement, <code>nParallel</code> and the shell wall hold here too.</p>
 <h4>Use</h4>
 <ul>
+<li>Set <code>use_TraceMassTransfer_shell</code> and <code>use_TraceMassTransfer_tube</code> to true: by default no trace substance passes to the wall.</li>
 <li>Set <code>nC</code> and give both transfer models a list <code>iC</code> of <code>nC</code> substances. Entry j of the two lists is the same substance in the wall, so both must have the same order.</li>
 <li>The wall counts a substance in moles, the fluids carry it per mass of fluid. Set <code>MMs</code> in both transfer models to convert between them.</li>
 <li><code>Ka</code>, <code>Kb</code> and <code>nb</code> of each side set the step in concentration between fluid and wall, as explained on <a href=\"modelica://TRANSFORM.HeatAndMassTransfer.Resistances.Mass.SolubilityInterface\">SolubilityInterface</a>. Without them the concentration is the same on both sides.</li>

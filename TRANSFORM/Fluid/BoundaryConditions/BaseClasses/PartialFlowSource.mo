@@ -31,7 +31,7 @@ of the modeller. Increase nPorts to add an additional port.
      ports[i].Xi_outflow = medium.Xi;
   end for;
   annotation (defaultComponentName="boundary", Documentation(info="<html>
-<p>Base of the mass flow sources. As in <a href=\"modelica://TRANSFORM.Fluid.BoundaryConditions.BaseClasses.PartialSource\">PartialSource</a> all ports give off the fluid of one state, <code>medium</code>, but its pressure comes from the connected component. The extending class sets the sum of the port flows.</p>
+<p>Base of the mass flow sources. As in <a href=\"modelica://TRANSFORM.Fluid.BoundaryConditions.BaseClasses.PartialSource\">PartialSource</a> all ports give off the fluid of one state, <code>medium</code>, but its pressure comes from the connected component. The extending class sets the sum of the port flows; only one port may carry flow.</p>
 </html>"),
     Icon(graphics={
         Text(

@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.ClosureRelations.Geometry.Models.DistributedVolume_1D.HeatExchanger;
-model PrintedCircuitHX "Printed circuit heat exchanger | One repeating unit"
+model PrintedCircuitHX "Printed circuit heat exchanger | One unit of channels"
   // wall thickness is based of squishing the channels to rectangles and then
   // taking the average of the remaining heights
   input SI.Length length=1.0 "Channel length"
@@ -46,6 +46,6 @@ equation
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>One repeating unit, as in <code>CompactPlateHX</code>, with channels that are half circles in the faces of the plates. The wall between the two sides gets the average plate thickness that the channels leave, times <code>CF_th_wall</code>.</p><p><img src=\"modelica://TRANSFORM/Resources/Images/Information/Geometry_PrintedCircuitHX.jpg\"/></p>
+<p>One unit, as in <code>CompactPlateHX</code>, with channels that are half circles in the faces of the plates. The wall between the two sides gets the average plate thickness that the channels leave, times <code>CF_th_wall</code>.</p><p><img src=\"modelica://TRANSFORM/Resources/Images/Information/Geometry_PrintedCircuitHX.jpg\"/></p>
 </html>"));
 end PrintedCircuitHX;

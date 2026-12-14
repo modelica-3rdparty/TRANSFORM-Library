@@ -54,6 +54,6 @@ equation
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Base of the pipe flow models: the momentum balance between two neighboring volumes, with pressure, friction, static head, minor losses and the momentum carried by the flow. An extending model gives friction and static head together as <code>dps_fg</code>.</p><h4>Use</h4><ul><li><code>Ks_ab</code> and <code>Ks_ba</code> refer to the velocity in the volume that the flow comes from.</li><li>The minor losses start at zero and follow the flow with a lag, so a steady-state start is found without them.</li></ul>
+<p>Base of the pipe flow models: the momentum balance between two neighboring volumes, with pressure, friction, static head, minor losses and the momentum carried by the flow. An extending model gives friction and static head together as <code>dps_fg</code>.</p><h4>Use</h4><ul><li><code>Ks_ab</code> and <code>Ks_ba</code> refer to the velocity in the volume that the flow leaves (upstream).</li><li>The minor losses start at zero and follow the flow with a lag, so a steady-state start is found without them.</li></ul>
 </html>"));
 end PartialMomentumBalance;

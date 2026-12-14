@@ -11,7 +11,7 @@ function dp_DP "Pressure drop as a function of mass flow rate"
   input SI.MassFlowRate m_flow "Mass flow rate"
     annotation (Dialog(group="Input"));
   input SI.MassFlowRate m_flow_small=0.01
-    "Regularization of zero flow if |m_flow| < m_flow_small";
+    "Not used; friction is smooth through zero flow";
   //Outputs
   output SI.Pressure DP "Pressure drop (port_a.p - port_b.p)";
 protected

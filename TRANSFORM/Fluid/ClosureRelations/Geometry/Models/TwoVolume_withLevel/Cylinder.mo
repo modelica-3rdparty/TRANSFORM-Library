@@ -34,6 +34,6 @@ equation
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p><code>level</code> is counted from the bottom, <code>level_meas</code> from <code>level_0</code>, which is the middle of the cylinder unless given: <code>level_meas</code> is then zero in a half-full vessel and negative below that.</p>
+<p><code>level</code> is counted from the bottom, <code>level_meas</code> from <code>level_0</code>, which is the mid-height of the cylinder unless given: <code>level_meas</code> is then zero in a half-full vessel and negative below that.</p>
 </html>"));
 end Cylinder;

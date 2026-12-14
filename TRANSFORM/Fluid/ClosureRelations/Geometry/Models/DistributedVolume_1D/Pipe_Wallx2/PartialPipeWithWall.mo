@@ -3,7 +3,7 @@ partial model PartialPipeWithWall "Base geometry model of an inner and an outer 
   parameter Integer nR(min=1) = 1 "# of radial nodes in the inner wall";
   parameter Integer nR_2(min=1) = 1 "# of radial nodes in the outer wall";
   parameter Integer nZ(min=1) = 1 "# of axial nodes in a wall";
-  input SI.Length r_inner "Inner radius of the inner wall, from the area of surface 1 unless given"
+  input SI.Length r_inner "Inner radius of the inner wall, from the transfer area unless given"
     annotation (Dialog(group="Inputs: Wall"));
   input SI.Length ths_wall[nZ] "Inner wall thickness at each axial node; or give drs"
     annotation (Dialog(group="Inputs: Wall"));

@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.ClosureRelations.Geometry.Models.DistributedVolume_1D.HeatExchanger;
-model CompactPlateHX "Compact plate heat exchanger | One repeating unit"
+model CompactPlateHX "Compact plate heat exchanger | One unit of channels"
   input SI.Length height_tube=0.01 "Height of a tube channel"
     annotation (Dialog(group="Inputs"));
   input SI.Length height_shell=height_tube "Height of a shell channel"
@@ -70,6 +70,6 @@ model CompactPlateHX "Compact plate heat exchanger | One repeating unit"
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>One repeating unit of the heat exchanger, a stack of channels in the order of <code>plateStructure</code>; the number of units is <code>nParallel</code> of the heat exchanger.</p>
+<p>One unit of the heat exchanger, a stack of channels in the order of <code>plateStructure</code>; the number of units is <code>nParallel</code> of the heat exchanger. Heat passes between the channels of a unit only, not through its outer faces to the next unit.</p>
 </html>"));
 end CompactPlateHX;

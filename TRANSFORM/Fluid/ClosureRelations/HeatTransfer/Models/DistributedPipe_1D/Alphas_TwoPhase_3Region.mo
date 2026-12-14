@@ -40,7 +40,7 @@ model Alphas_TwoPhase_3Region "User specified alpha | Two phase | 3 regions: liq
    "Half width of each transition, in units of Var_smooth"
    annotation (Dialog(tab="Advanced",group="Inputs"));
   input Real HT_smooth[3]={0,0.5,0.9}
-   "Value of Var_smooth at each transition between regions"
+   "Value of Var_smooth at the change to boiling [1] and to vapor [3]"
    annotation (Dialog(tab="Advanced",group="Inputs"));
   input Real Var_smooth[nHT]=mediaProps.alphaV
     "Variable that decides the region"

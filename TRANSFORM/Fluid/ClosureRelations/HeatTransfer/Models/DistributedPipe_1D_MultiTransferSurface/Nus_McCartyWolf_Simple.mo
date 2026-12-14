@@ -44,7 +44,7 @@ equation
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>As <code>Nus_DittusBoelter_Simple</code>, with a factor for the ratio of wall to bulk temperature, for gas that is heated strongly. It is not limited to turbulent flow either and gives no heat transfer at zero flow.</p>
+<p>As <code>Nus_DittusBoelter_Simple</code>, with a factor for the ratio of wall to bulk temperature, for gas that is heated strongly. What is said there about laminar and zero flow holds here too.</p>
 <h4>Assumptions and limits</h4>
 <p>The experiments were made with hydrogen and helium in smooth heated tubes, at bulk Reynolds numbers from 4000 to 1500000 and temperature ratios from 1.6 to 11.1 [McCarthy1960, abstract].</p>
 <h4>References</h4>

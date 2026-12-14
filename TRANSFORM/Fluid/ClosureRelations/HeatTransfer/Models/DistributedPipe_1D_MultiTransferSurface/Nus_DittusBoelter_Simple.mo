@@ -34,6 +34,6 @@ equation
   annotation (defaultComponentName="heatTransfer",Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>The Dittus-Boelter form for turbulent pipe flow, with your own factor and exponents. It is used at every Reynolds number and gives no heat transfer at zero flow. Where the flow can be laminar or stop, use <code>Nus_SinglePhase_2Region</code>.</p>
+<p>The Dittus-Boelter form for turbulent pipe flow, with your own factor and exponents. It is used at every Reynolds number and gives no heat transfer at zero flow. With an added resistance (<code>R_add</code>) the run can stop there. Where the flow can be laminar or stop, use <code>Nus_SinglePhase_2Region</code>.</p>
 </html>"));
 end Nus_DittusBoelter_Simple;

@@ -78,7 +78,11 @@ equation
 <ul>
 <li>There is no critical heat flux: the boiling coefficient holds up to the change to vapor, however high the heat flux. <code>Alphas_TwoPhase_3Region_CHFtransition</code> has that limit.</li>
 <li>The liquid and the vapor coefficient are turbulent at every Reynolds number and go to zero with the flow. Use <code>Alphas_TwoPhase_5Region</code> where the flow is laminar or can stop.</li>
-<li>The boiling coefficient is Chen's correlation, made for vertical flow of nonmetallic fluids below the critical heat flux, at qualities of about 1 to 70 % [Chen1962, p. 3 and 16]. For other cases, set <code>alpha_TwoPhaseSaturated</code>.</li>
+<li>The boiling coefficient is based on Chen's correlation, which was made for vertical flow of nonmetallic fluids below the critical heat flux, at qualities of about 1 to 70 % [Chen1962, p. 3 and 16]. For other cases, set <code>alpha_TwoPhaseSaturated</code>.</li>
+</ul>
+<h4>Use</h4>
+<ul>
+<li><code>HT_smooth[1]</code> is the middle of the change from liquid to boiling. Set it to <code>HT_width[1]</code> or more to give liquid its own coefficient; with the default 0, liquid gets the mean of the two.</li>
 </ul>
 <h4>References</h4>
 <p>[Chen1962] Chen, J. C. <i>A Correlation for Boiling Heat Transfer to Saturated Fluids in Convective Flow</i>. Brookhaven National Laboratory, BNL-6672, 1962. https://doi.org/10.2172/4636495</p>

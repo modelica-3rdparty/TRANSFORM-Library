@@ -95,7 +95,7 @@ equation
 <h4>Use</h4>
 <ul>
 <li>The change to the post-CHF coefficient happens at a given void fraction, <code>HT_smooth[3]</code>, not at a critical heat flux.</li>
-<li>The change to vapor is at <code>HT_smooth[2]</code>. The post-CHF coefficient acts only between the two, so <code>HT_smooth[2]</code> has to be the larger one.</li>
+<li>The change to vapor is at <code>HT_smooth[2]</code>. The post-CHF coefficient acts only between the two, so set <code>HT_smooth[2]</code> to the larger value; with the defaults it is the smaller one and the post-CHF coefficient has almost no effect.</li>
 </ul>
 </html>"));
 end Alphas_TwoPhase_4Region;

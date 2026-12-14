@@ -42,7 +42,7 @@ model BoilerDrum "Boiler drum model with separate liquid and vapor states"
     annotation (Evaluate=true, Dialog(tab="Advanced"));
   input SI.Density d_wall=0 "Density of wall" annotation (Dialog(group="Inputs"));
   input SI.SpecificHeatCapacity cp_wall= 0 "Wall specific heat capacity" annotation (Dialog(group="Inputs"));
-  input Real eta_sep=1.0 "Riser steam quality is 1 - (d_vapor/d_liquid)^eta_sep" annotation (Dialog(group="Inputs Mass Transfer"));
+  input Real eta_sep=1.0 "Separated steam quality is 1 - (d_vapor/d_liquid)^eta_sep" annotation (Dialog(group="Inputs Mass Transfer"));
   input SI.Time tau_eBulk=15 "Time constant of bulk evaporation"
     annotation (Dialog(group="Inputs Mass Transfer"));
   input SI.Time tau_cBulk=15 "Time constant of bulk condensation"

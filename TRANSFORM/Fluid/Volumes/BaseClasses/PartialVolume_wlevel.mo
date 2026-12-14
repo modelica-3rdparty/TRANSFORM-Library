@@ -180,9 +180,13 @@ equation
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
 <p>Base of the volumes that have a liquid level and one fluid state, such as <code>Condenser</code> and <code>Deaerator</code>. <code>PartialTwoVolume_wlevel</code>, the base of <code>BoilerDrum</code>, gives the liquid and the vapor a state each.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>In <code>Condenser</code>, <code>Condenser2</code> and <code>Deaerator</code>, only the liquid is counted: the vapor above it holds no mass or energy.</li>
+</ul>
 <h4>Use</h4>
 <ul>
-<li><code>energyDynamics=FixedInitial</code> fixes the level at <code>level_start</code>, not a temperature: <code>T_start</code> and <code>h_start</code> are only guesses for the solver.</li>
+<li><code>energyDynamics=FixedInitial</code> fixes the level at <code>level_start</code>, and <code>massDynamics=FixedInitial</code> the pressure at <code>p_start</code>. No option fixes a temperature: <code>T_start</code> and <code>h_start</code> are only guesses for the solver.</li>
 <li>In <code>Condenser</code> and <code>Deaerator</code>, <code>level_start</code> counts from the bottom of the vessel, while <code>geometry.level_meas</code> counts from <code>geometry.level_0</code>.</li>
 </ul>
 </html>"));

@@ -59,7 +59,7 @@ equation
   enthalpy_usedfor_inlet = actualStream(port_a.h_outflow);
 
   annotation (defaultComponentName="separator", Documentation(info="<html>
-<p>Steam volume that takes the fraction <code>eta_sep</code> of the liquid in the steam flow out through <code>port_Liquid</code>, and sends the steam out of <code>port_b</code> with only the rest of that liquid. In <code>Separator</code> the steam leaves at the mixed state of the volume; <code>port_Liquid</code> works the same way in both.</p>
+<p>Steam volume that takes the fraction <code>eta_sep</code> of the liquid in the steam flow out through <code>port_Liquid</code>, and sends the steam out of <code>port_b</code> with only the rest of that liquid. In <code>Separator</code> the steam leaves at the mixed state of the volume; <code>port_Liquid</code> works as in <code>Separator_2phaseOnly</code>: only the larger of two inflows is separated, and the run stops when the volume is all liquid.</p>
 <h4>Use</h4>
 <ul>
 <li>Let the steam enter at <code>port_a</code> and leave at <code>port_b</code>: fluid that flows out of <code>port_a</code> is not dried.</li>

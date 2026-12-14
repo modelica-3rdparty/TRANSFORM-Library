@@ -62,7 +62,7 @@ model ExpansionTank "Expansion tank model with cover gas and two ports"
     h_outflow(start=h_start),
     p(start=Medium.density(Medium.setState_phX(p_start, h_start))*g_n*
           level_start + p_start))
-    "Fluid port a at the tank bottom"
+    "Fluid port a at the tank bottom (design inlet)"
     annotation (Placement(transformation(extent={{-90,-70},{-50,-30}}, rotation=
            0), iconTransformation(extent={{-80,-70},{-60,-50}})));
   TRANSFORM.Fluid.Interfaces.FluidPort_State port_b(
@@ -71,7 +71,7 @@ model ExpansionTank "Expansion tank model with cover gas and two ports"
     h_outflow(start=h_start),
     p(start=Medium.density(Medium.setState_phX(p_start, h_start))*g_n*
           level_start + p_start))
-    "Fluid port b at the tank bottom"
+    "Fluid port b at the tank bottom (design outlet)"
     annotation (Placement(transformation(extent={{50,-70},{90,-30}}, rotation=0),
         iconTransformation(extent={{60,-70},{80,-50}})));
   parameter Boolean use_HeatPort = false "= true to add a heat port" annotation(Dialog(tab="Advanced",group="Heat Transfer"),Evaluate=true);
@@ -195,7 +195,7 @@ equation
 <h4>Assumptions and limits</h4>
 <ul>
 <li>The cover gas is not modeled: a rising level does not compress it, and <code>p_surface</code> keeps the value it is given.</li>
-<li>The tank has no height: the level can rise without end or fall below zero, with no message.</li>
+<li>The tank has no height and no check for an empty tank: the level can rise without end. With <code>V0</code> above zero it can also fall below zero, with no message; with <code>V0=0</code> the solver fails when the tank runs empty.</li>
 </ul>
 <h4>Use</h4>
 <p>When a port connects directly to a component that holds a pressure (a volume, or a pipe end that exposes its state), that pressure ties the tank's level and temperature to it, and a tool keeps only some of them as states. With a free start (<code>massDynamics=DynamicFreeInitial</code>), the tank may then start from the other component's start pressure instead of its own start values. Start the tank with <code>massDynamics=FixedInitial</code> and that component with <code>massDynamics=DynamicFreeInitial</code>, or join the two through a flow resistance.</p>

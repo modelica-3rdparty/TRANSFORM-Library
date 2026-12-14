@@ -64,7 +64,7 @@ model ExpansionTank_1Port "Expansion tank model with cover gas and one port"
           p_start,
           h_start,
           X_start))*g_n*(level_start + dheight) + p_start))
-    "Fluid port below the tank bottom by dheight"
+    "Fluid port below the tank bottom by dheight (design inlet)"
     annotation (Placement(transformation(extent={{-20,-100},{20,-60}}, rotation=
            0), iconTransformation(extent={{-10,-94},{10,-74}})));
   parameter Boolean use_HeatPort = false "= true to add a heat port" annotation(Dialog(tab="Advanced",group="Heat Transfer"),Evaluate=true);

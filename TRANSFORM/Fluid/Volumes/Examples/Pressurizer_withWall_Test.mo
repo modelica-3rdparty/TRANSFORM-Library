@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Volumes.Examples;
-model Pressurizer_withWall_Test "Pressurizer on a reactor coolant loop during start-up"
+model Pressurizer_withWall_Test "Pressurizer on a reactor coolant loop"
   extends TRANSFORM.Icons.Example;
   // massDynamics and energyDynamics = FixedInitial: a steady-state start (from
   // system.energyDynamics) has more than one solution here. OpenModelica could not start

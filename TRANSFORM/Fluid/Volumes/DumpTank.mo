@@ -5,13 +5,13 @@ model DumpTank "Tank model with cover gas, filled at the liquid surface"
   TRANSFORM.Fluid.Interfaces.FluidPort_State port_a(
     redeclare package Medium = Medium,
     m_flow(min=if allowFlowReversal then -Modelica.Constants.inf else 0))
-    "Fluid port a at the liquid surface"
+    "Fluid port a at the liquid surface (design inlet)"
     annotation (Placement(transformation(extent={{-20,60},{20,100}}, rotation=0),
         iconTransformation(extent={{-10,74},{10,94}})));
   TRANSFORM.Fluid.Interfaces.FluidPort_State port_b(
     redeclare package Medium = Medium,
     m_flow(max=if allowFlowReversal then +Modelica.Constants.inf else 0))
-    "Fluid port b at the tank bottom"
+    "Fluid port b at the tank bottom (design outlet)"
     annotation (Placement(transformation(extent={{-20,-100},{20,-60}}, rotation=
            0), iconTransformation(extent={{-10,-94},{10,-74}})));
   parameter SI.Area A "Cross-sectional area";

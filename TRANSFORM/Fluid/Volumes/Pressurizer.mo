@@ -1,24 +1,24 @@
 within TRANSFORM.Fluid.Volumes;
 model Pressurizer
-  "internal pressurizer region two phase drum model with 3 fluid ports and 4 heat ports"
+  "Pressurizer model with separate liquid and vapor states"
   extends TRANSFORM.Fluid.Volumes.BaseClasses.BaseDrum.PartialDrum2Phase(V_total=drumType.V_total_parameter);
   /* General */
   replaceable model DrumType =
     TRANSFORM.Fluid.Volumes.BaseClasses.BaseDrum.DrumTypes.PartialDrumType
-    "1. Select model 2. Set parameters (Total volume must match V_total)"
+    "Vessel shape, which also sets the total volume"
     annotation(choicesAllMatching=true, Dialog(group="Geometry"));
-  DrumType drumType(Vfrac_liquid=Vfrac_liquid,V_liquid=V_liquid,V_vapor=V_vapor);
+  DrumType drumType(Vfrac_liquid=Vfrac_liquid,V_liquid=V_liquid,V_vapor=V_vapor) "Vessel level and surface areas";
   /* Constitutive/Closure Models*/
   replaceable model BulkEvaporation =
       TRANSFORM.Fluid.Volumes.BaseClasses.BaseDrum.Evaporation.PartialBulkEvaporation
     "Vapor bubble transport from liquid to vapor phase"
     annotation(choicesAllMatching=true, Dialog(group="Closure Models: 1. Select Model 2. Set parameters"));
-  BulkEvaporation bulkEvaporation(x=x_abs_liquid,m=rho_liquid*V_liquid);
+  BulkEvaporation bulkEvaporation(x=x_abs_liquid,m=rho_liquid*V_liquid) "Bubbles that leave the liquid region";
   replaceable model BulkCondensation =
       TRANSFORM.Fluid.Volumes.BaseClasses.BaseDrum.Condensation.PartialBulkCondensation
     "Liquid droplet transport from vapor to liquid phase"
     annotation(choicesAllMatching=true, Dialog(group="Closure Models: 1. Select Model 2. Set parameters"));
-  BulkCondensation bulkCondensation(x=x_abs_vapor,m=rho_vapor*V_vapor);
+  BulkCondensation bulkCondensation(x=x_abs_vapor,m=rho_vapor*V_vapor) "Droplets that leave the vapor region";
   replaceable model MassTransfer_VL =
       TRANSFORM.Fluid.Volumes.BaseClasses.BaseDrum.PhaseInterface.PartialPhase_m_flow
     "Vapor-liquid interface mass transport coefficient"
@@ -26,92 +26,92 @@ model Pressurizer
   MassTransfer_VL massTransfer_VL(
     redeclare final package Medium = Medium,
     state_liquid=state_liquid,
-    state_vapor=state_vapor);
+    state_vapor=state_vapor) "Mass transport at the liquid surface";
   replaceable model HeatTransfer_VL =
       TRANSFORM.Fluid.Volumes.BaseClasses.BaseDrum.PhaseInterface.PartialPhase_alpha
-    "Vapor-liquid interface heet transfer coefficient"
+    "Vapor-liquid interface heat transfer coefficient"
     annotation(choicesAllMatching=true, Dialog(group="Closure Models: 1. Select Model 2. Set parameters"));
   HeatTransfer_VL heatTransfer_VL(
     redeclare final package Medium = Medium,
     state_liquid=state_liquid,
-    state_vapor=state_vapor);
+    state_vapor=state_vapor) "Heat transfer at the liquid surface";
   replaceable model HeatTransfer_WL =
-      TRANSFORM.Fluid.Volumes.BaseClasses.BaseDrum.HeatTransfer.PartialHeatTransfer
-    "Wall-vapor heat transfer coefficient"
-    annotation(choicesAllMatching=true, Dialog(group="Closure Models: 1. Select Model 2. Set parameters"));
-  HeatTransfer_WL heatTransfer_WL(
-    redeclare final package Medium = Medium,
-    state=state_liquid);
-  replaceable model HeatTransfer_WV =
       TRANSFORM.Fluid.Volumes.BaseClasses.BaseDrum.HeatTransfer.PartialHeatTransfer
     "Wall-liquid heat transfer coefficient"
     annotation(choicesAllMatching=true, Dialog(group="Closure Models: 1. Select Model 2. Set parameters"));
+  HeatTransfer_WL heatTransfer_WL(
+    redeclare final package Medium = Medium,
+    state=state_liquid) "Heat transfer from wall to liquid";
+  replaceable model HeatTransfer_WV =
+      TRANSFORM.Fluid.Volumes.BaseClasses.BaseDrum.HeatTransfer.PartialHeatTransfer
+    "Wall-vapor heat transfer coefficient"
+    annotation(choicesAllMatching=true, Dialog(group="Closure Models: 1. Select Model 2. Set parameters"));
   HeatTransfer_WV heatTransfer_WV(
     redeclare final package Medium = Medium,
-    state=state_vapor);
+    state=state_vapor) "Heat transfer from wall to vapor";
   /* Redefiniation of Port Parameters */
-  SI.MassFlowRate W_surge "Mass flowrate of surgePort";
+  SI.MassFlowRate W_surge "Mass flow rate at surgePort";
   SI.SpecificEnthalpy h_surge "Specific enthalpy of surgePort";
-  SI.MassFlowRate W_steam "Mass flowrate of steamPort";
+  SI.MassFlowRate W_steam "Mass flow rate at steamPort";
   SI.SpecificEnthalpy h_steam "Specific enthalpy of steamPort";
-  SI.MassFlowRate W_spray "Mass flowrate of sprayPort";
+  SI.MassFlowRate W_spray "Mass flow rate at sprayPort";
   SI.SpecificEnthalpy h_spray "Specific enthalpy of sprayPort";
   /* Constitutive Parameters */
   // Geometry
-  SI.Height level = drumType.level "Measured fluid level";
+  SI.Height level = drumType.level "Liquid level above the vessel bottom";
   SI.Area A_surfaceWTotal = drumType.A_surfaceWTotal
     "Total inner wall surface area of pressurizer";
   SI.Area A_surfaceWL = drumType.A_surfaceWL "Wall-Liquid interfacial area";
   SI.Area A_surfaceWV = drumType.A_surfaceWV "Wall-Vapor interfacial area";
   SI.Area A_surfaceVL = drumType.A_surfaceVL "Vapor-Liquid interfacial area";
   // Bulk Behavior
-  SI.MassFlowRate W_cBulk "Mass flowrate of bulk condensation";
-  SI.MassFlowRate W_eBulk "Mass flowrate of bulk evaporation";
+  SI.MassFlowRate W_cBulk "Mass flow rate of bulk condensation";
+  SI.MassFlowRate W_eBulk "Mass flow rate of bulk evaporation";
   // Spray
   SI.QualityFactor x_th_spray "Thermodynamic quality of sprayPort";
-  SI.MassFlowRate W_cSpray "Mass flowrate of condensate from sprayPort";
+  SI.MassFlowRate W_cSpray "Mass flow rate of vapor condensed by the spray";
   SI.MassFlowRate W_vapSpray
-    "Mass flowrate of of liquid after heat/mass balance from sprayPort";
+    "Spray mass flow rate that joins the vapor";
   SI.MassFlowRate W_liqSpray
-    "Mass flowrate of of liquid after heat/mass balance from sprayPort";
-  SI.EnthalpyFlowRate H_cSpray "Mass flowrate of condensate from sprayPort";
+    "Spray mass flow rate that joins the liquid";
+  SI.EnthalpyFlowRate H_cSpray "Enthalpy flow rate of vapor condensed by the spray";
   SI.EnthalpyFlowRate H_vapSpray
-    "Mass flowrate of of liquid after heat/mass balance from sprayPort";
+    "Enthalpy flow rate of spray that joins the vapor";
   SI.EnthalpyFlowRate H_liqSpray
-    "Mass flowrate of of liquid after heat/mass balance from sprayPort";
+    "Enthalpy flow rate of spray that joins the liquid";
   // Vapor-Liquid Interface
-  SI.MassFlowRate W_vl "Mass flowrate from vapor-liquid interface model";
-  SI.Power Q_vl "Heat transfer at vapor-liquid interface";
+  SI.MassFlowRate W_vl "Mass flow rate from vapor to liquid at the surface";
+  SI.Power Q_vl "Heat flow rate from vapor to liquid at the surface";
   // Wall-Liquid/Vapor Interfaces
-  SI.Power Q_wl "Heat transfer at wall-liquid surface";
-  SI.Power Q_wv "Heat transfer at wall-vapor surface";
+  SI.Power Q_wl "Heat flow rate from the wall to the liquid";
+  SI.Power Q_wv "Heat flow rate from the wall to the vapor";
   /* Additional Parameters */
   SI.QualityFactor x_th_liquid "Thermodynamic quality of liquid region";
   SI.QualityFactor x_abs_liquid "Absolute quality of liquid region";
   SI.QualityFactor x_th_vapor "Thermodynamic quality of vapor region";
-  SI.QualityFactor x_abs_vapor "Absolute quality of liquid region";
+  SI.QualityFactor x_abs_vapor "Absolute quality of vapor region";
   Interfaces.FluidPort_State            surgePort(
     p(start=p_start),
     redeclare package Medium = Medium,
-    m_flow(min=if allowFlowReversal then -Modelica.Constants.inf else 0))
+    m_flow(min=if allowFlowReversal then -Modelica.Constants.inf else 0)) "Surge line port at the vessel bottom"
     annotation (Placement(transformation(extent={{-18,-116},{16,-82}},rotation=0)));
   Interfaces.FluidPort_State            sprayPort(
     p(start=p_start),
     redeclare package Medium = Medium,
-    m_flow(min=if allowFlowReversal then -Modelica.Constants.inf else 0))
+    m_flow(min=if allowFlowReversal then -Modelica.Constants.inf else 0)) "Spray port in the vapor region"
     annotation (Placement(transformation(extent={{-77,83},{-43,117}},   rotation=0)));
   Interfaces.FluidPort_State            steamPort(
     p(start=p_start),
     redeclare package Medium = Medium,
-    m_flow(max=if allowFlowReversal then +Modelica.Constants.inf else 0))
+    m_flow(max=if allowFlowReversal then +Modelica.Constants.inf else 0)) "Steam port for relief and safety valves"
     annotation (Placement(transformation(extent={{42,82},{78,118}},rotation=0)));
-  Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_a vaporHeater
+  Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_a vaporHeater "Heat port at the vapor temperature"
     annotation (Placement(transformation(extent={{-110,30},{-90,50}})));
-  Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_a liquidHeater
+  Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_a liquidHeater "Heat port for the heaters, at the liquid temperature"
     annotation (Placement(transformation(extent={{-110,-50},{-90,-30}})));
-  Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_a heatPort_WV
+  Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_a heatPort_WV "Heat port at the wall in contact with vapor"
     annotation (Placement(transformation(extent={{90,30},{110,50}})));
-  Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_a heatPort_WL
+  Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_a heatPort_WL "Heat port at the wall in contact with liquid"
     annotation (Placement(transformation(extent={{90,-50},{110,-30}})));
 equation
   assert(abs(V_total - drumType.V_total) < 0.001, "Total volumes don't equate, check that V_total is equal to the volume calculated from the drum type geometry parameters");
@@ -314,19 +314,16 @@ equation
           fillPattern=FillPattern.Solid,
           lineColor={0,0,0})}),
     Documentation(info="<html>
-<p>Spray stream is assumed to be saturated liquid. This means there is no equation for condensing due to spray.... this was causing solver problems... Should be addressed.</p>
-<p><br>This model describes the cylindrical drum of a drum boiler, without assuming thermodynamic equilibrium between the liquid and vapour holdups. Connectors are provided for surgePort inlet, steamPort outlet, downcomer outlet, riser inlet, and blowdown outlet. </p>
-<p>The model is based on dynamic mass and energy balance equations of the liquid volume and vapour volume inside the drum. Mass and energy tranfer between the two phases is provided by bulk condensation and surface condensation of the vapour phase, and by bulk boiling of the liquid phase. Additional energy transfer can take place at the surface if the steamPort is superheated. </p>
-<p>The riser flowrate is separated before entering the drum, at the vapour pressure. The (saturated) liquid fraction goes into the liquid volume; the (wet) vapour fraction goes into the vapour volume, vith a steamPort quality depending on the liquid/vapour density ratio and on the <code><span style=\"font-family: Courier New,courier;\">avr</span></code> parameter. </p>
-<p>The enthalpy of the liquid going to the downcomer is computed by assuming that a fraction of the total mass flowrate (<code><span style=\"font-family: Courier New,courier;\">afd</span></code>) comes directly from the surgePort inlet. The pressure at the downcomer connector is equal to the vapour pressure plus the liquid head. </p>
-<p>The metal wall dynamics is taken into account, assuming uniform temperature. Heat transfer takes place between the metal wall and the liquid phase, vapour phase, and external atmosphere, the corresponding heat transfer coefficients being <code><span style=\"font-family: Courier New,courier;\">gl</span></code>, <code><span style=\"font-family: Courier New,courier;\">gv</span></code>, and <code><span style=\"font-family: Courier New,courier;\">gext</span></code>. </p>
-<p>The drum level is referenced to the centreline. </p>
-<p>The start values of drum pressure, liquid specific enthalpy, vapour specific enthalpy, and metal wall temperature can be specified by setting the parameters <code><span style=\"font-family: Courier New,courier;\">p_start</span></code>, <code><span style=\"font-family: Courier New,courier;\">h_liquid_start</span></code>, <code><span style=\"font-family: Courier New,courier;\">h_vapor_start</span></code>, <code><span style=\"font-family: Courier New,courier;\">Tmstart</span></code> </p>
-<h4>Modelling options</h4>
-<p>The following options are available to specify the orientation of the cylindrical drum: </p>
+<p>Pressurizer with a liquid and a vapor region that share one pressure but not one temperature, so it can follow a fast insurge or outsurge. <code>Pressurizer_Simple</code> keeps both phases saturated, and <code>Pressurizer_withWall</code> adds the heat capacity of the wall.</p>
+<h4>Assumptions and limits</h4>
 <ul>
-<li><code><span style=\"font-family: Courier New,courier;\">DrumOrientation = 0</span></code>: horizontal axis. </li>
-<li><code><span style=\"font-family: Courier New,courier;\">DrumOrientation = 1</span></code>: vertical axis. </li>
+<li>Spray reaches saturation as it enters: there is no delay for the fall of the droplets.</li>
+<li>The medium has to be without species or trace substances, as the model has no balance for them.</li>
+</ul>
+<h4>Use</h4>
+<ul>
+<li>The closure models with a constant coefficient exchange nothing until that coefficient is given a value.</li>
+<li>Connect <code>heatPort_WL</code> and <code>heatPort_WV</code> even when their heat transfer coefficient is zero. Left open, the wall temperature there is undetermined and the run fails.</li>
 </ul>
 </html>",
         revisions="<htm_liquid>

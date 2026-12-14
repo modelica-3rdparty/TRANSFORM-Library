@@ -1,12 +1,12 @@
 within TRANSFORM.Fluid.Volumes.BaseClasses;
-partial model PartialVolume_wlevel "Base class for volume models"
+partial model PartialVolume_wlevel "Base fluid volume model with a liquid level"
   import Modelica.Fluid.Types.Dynamics;
   import Modelica.Media.Interfaces.Choices.IndependentVariables;
   replaceable package Medium = Modelica.Media.Water.StandardWater
     constrainedby Modelica.Media.Interfaces.PartialMedium "Medium properties"
     annotation (choicesAllMatching=true);
   // Inputs provided to the volume model
-  SI.Volume V(min=0) "Volume";// annotation (Dialog(group="Inputs"));
+  SI.Volume V(min=0) "Liquid volume";// annotation (Dialog(group="Inputs"));
   // Initialization
   parameter Dynamics energyDynamics=Dynamics.DynamicFreeInitial
     "Formulation of energy balances"
@@ -19,10 +19,10 @@ partial model PartialVolume_wlevel "Base class for volume models"
   parameter Dynamics traceDynamics=massDynamics
     "Formulation of trace substance balances"
     annotation (Evaluate=true, Dialog(tab="Advanced", group="Dynamics"));
-  parameter SI.Height level_start=0.1 annotation(Dialog(tab="Initialization"));
+  parameter SI.Height level_start=0.1 "Start liquid level" annotation(Dialog(tab="Initialization"));
   parameter Medium.AbsolutePressure p_start=Medium.p_default "Pressure" annotation (
      Dialog(tab="Initialization", group="Start Value: Absolute Pressure"));
-  parameter Boolean use_T_start=true "Use T_start if true, otherwise h_start"
+  parameter Boolean use_T_start=true "= true to start from T_start, false from h_start"
     annotation (Evaluate=true, Dialog(tab="Initialization", group=
           "Start Value: Temperature"));
   parameter Medium.Temperature T_start=Medium.T_default "Temperature" annotation (
@@ -43,7 +43,7 @@ partial model PartialVolume_wlevel "Base class for volume models"
       group="Start Value: Species Mass Fraction",
       enable=Medium.nXi > 0));
   parameter SItf.ExtraProperty C_start[Medium.nC]=fill(0, Medium.nC)
-    "Mass-Specific value" annotation (Dialog(
+    "Mass-specific value" annotation (Dialog(
       tab="Initialization",
       group="Start Value: Trace Substances",
       enable=Medium.nC > 0));
@@ -75,7 +75,7 @@ partial model PartialVolume_wlevel "Base class for volume models"
           X_start[1:Medium.nXi]) else Medium.density_phX(
           p_start,
           h_start,
-          X_start[1:Medium.nXi])));
+          X_start[1:Medium.nXi]))) "Fluid properties in the volume";
   // Total quantities
   input SI.Height level(start=level_start) "Liquid level" annotation(Dialog(group="Inputs"));
   SI.Mass m "Mass";
@@ -88,16 +88,16 @@ partial model PartialVolume_wlevel "Base class for volume models"
   SItf.ExtraProperty C[Medium.nC](each stateSelect=StateSelect.prefer, start=C_start)
     "Trace substance mass-specific value";
   // Mass Balance
-  SI.MassFlowRate mb "Mass flow rate source/sinks within volumes";
+  SI.MassFlowRate mb "Net mass flow rate into the volume";
   // Energy Balance
   SI.HeatFlowRate Ub
-    "Energy source/sinks within volumes (e.g., ohmic heating, external convection)";
+    "Net energy flow rate into the volume";
   // Species Balance
   SI.MassFlowRate mXib[Medium.nXi]
-    "Species mass flow rates source/sinks within volumes";
+    "Net species mass flow rates into the volume";
   // Trace Balance
   SItf.ExtraPropertyFlowRate mCb[Medium.nC]
-    "Trace flow rate source/sinks within volumes (e.g., chemical reactions, external convection)";
+    "Net trace substance flow rates into the volume";
 protected
   parameter Boolean initialize_p=not Medium.singleState
     "= true to set up initial equations for pressure";
@@ -177,5 +177,13 @@ equation
     mC = mC_scaled.*Medium.C_nominal;
   end if;
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Base of the volumes that have a liquid level and one fluid state, such as <code>Condenser</code> and <code>Deaerator</code>. <code>PartialTwoVolume_wlevel</code>, the base of <code>BoilerDrum</code>, gives the liquid and the vapor a state each.</p>
+<h4>Use</h4>
+<ul>
+<li><code>energyDynamics=FixedInitial</code> fixes the level at <code>level_start</code>, not a temperature: <code>T_start</code> and <code>h_start</code> are only guesses for the solver.</li>
+<li>In <code>Condenser</code> and <code>Deaerator</code>, <code>level_start</code> counts from the bottom of the vessel, while <code>geometry.level_meas</code> counts from <code>geometry.level_0</code>.</li>
+</ul>
+</html>"));
 end PartialVolume_wlevel;

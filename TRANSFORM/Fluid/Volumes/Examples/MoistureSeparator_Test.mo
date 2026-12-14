@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Volumes.Examples;
-model MoistureSeparator_Test
+model MoistureSeparator_Test "Moisture separator with wet steam driven by pressure"
 
   extends TRANSFORM.Icons.Example;
 

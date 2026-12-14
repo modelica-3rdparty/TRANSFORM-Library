@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Volumes.ClosureModels.MassTransfer.Condensation;
-model PhaseSeparation_TerminalVelocity
+model PhaseSeparation_TerminalVelocity "Phase separation | Delay of droplets at terminal velocity"
   extends TRANSFORM.Fluid.Volumes.ClosureModels.MassTransfer.Condensation.PartialBulkCondensation;
   /*
   Source:
@@ -8,7 +8,7 @@ model PhaseSeparation_TerminalVelocity
   input SI.Volume V_fluid "Volume of fluid" annotation(Dialog(group="Inputs"));
   input SI.Length L_c "Average distance bubbles/drop travel" annotation(Dialog(group="Inputs"));
   parameter SI.Velocity v_drop = 0.79248 "Velocity of bubbles/droplets (default = terminal velocity)";
-   Modelica.Blocks.Nonlinear.VariableDelay delay(delayMax=Modelica.Constants.inf)
+   Modelica.Blocks.Nonlinear.VariableDelay delay(delayMax=Modelica.Constants.inf) "Delay for the droplet travel time"
      annotation (Placement(transformation(extent={{-10,-8},{10,12}})));
   SI.MassFlowRate m_flow_noDelay "Mass flow rate with no time delay";
 protected

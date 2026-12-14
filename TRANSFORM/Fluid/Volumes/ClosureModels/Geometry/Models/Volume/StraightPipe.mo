@@ -1,15 +1,15 @@
 within TRANSFORM.Fluid.Volumes.ClosureModels.Geometry.Models.Volume;
-model StraightPipe
+model StraightPipe "Straight pipe | Constant cross section"
   parameter SI.Length length = 1.0 "Length for flow models"
     annotation (Dialog(group="General"));
   parameter Boolean use_Dimension=true
-    "=true to specify characteristic dimension"
+    "= true to use dimension, false crossArea and perimeter"
    annotation(Dialog(group="General"), Evaluate=true);
   parameter SI.Length dimension = if use_Dimension then 0.0 else 4*crossArea/perimeter "Characteristic dimension, used if use_Dimension = true"
    annotation (Dialog(group="General", enable=use_Dimension));
-  parameter SI.Area crossArea = pi*dimension*dimension/4 "Cross-sectional flow areas"
+  parameter SI.Area crossArea = pi*dimension*dimension/4 "Cross-sectional flow area"
    annotation (Dialog(group="General", enable=not use_Dimension));
-  parameter SI.Length perimeter=4*crossArea/dimension "Wetted perimeters"
+  parameter SI.Length perimeter=4*crossArea/dimension "Wetted perimeter"
    annotation (Dialog(group="General", enable=not use_Dimension));
   parameter SI.Height roughness = 2.5e-5 "Average heights of surface asperities"
     annotation (Dialog(group="General"));

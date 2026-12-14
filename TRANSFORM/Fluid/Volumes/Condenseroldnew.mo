@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Volumes;
-model Condenseroldnew
+model Condenseroldnew "Condenser model with a hotwell and a geometry model"
   // Geometry Model
   replaceable model Geometry =
       TRANSFORM.Fluid.ClosureRelations.Geometry.Models.TwoVolume_withLevel.withInternals.Cylinder_wInternalPipe
@@ -29,7 +29,7 @@ model Condenseroldnew
 //     h_start=Medium.bubbleEnthalpy(Medium.setSat_p(p_start)));
   import Modelica.Fluid.Types.Dynamics;
   parameter Dynamics energyDynamicsWall=Dynamics.FixedInitial
-    "Formulation of energy balances"
+    "Formulation of tube wall energy balance"
     annotation (Dialog(tab="Initialization", group="Dynamics"));
   import Modelica.Constants.pi;
   replaceable package CoolMedium = Modelica.Media.Water.StandardWater
@@ -41,7 +41,7 @@ model Condenseroldnew
     annotation (Dialog(tab="General", group="Geometry"));
   parameter SI.Length length=5 "Shell cylinder length (along tubes)"
     annotation (Dialog(tab="General", group="Geometry"));
-  parameter Integer N_tubes=1000 "Total number of parallel tubes"
+  parameter Integer N_tubes=1000 "# of parallel tubes"
     annotation (Dialog(tab="General", group="Geometry - cooling tubes"));
   parameter SI.Length tubelength=length "Effective tubelength (single tube)"
     annotation (Dialog(tab="General", group="Geometry - cooling tubes"));
@@ -56,7 +56,7 @@ model Condenseroldnew
   final parameter SI.Area surfaceArea_inner=N_tubes*pi*tubelength*d_inner
     "Inner heat transfer area (total)";
   final parameter SI.Area surfaceArea_outer=N_tubes*pi*tubelength*d_outer
-    "Inner heat transfer area (total)";
+    "Outer heat transfer area (total)";
   final parameter SI.Area Afreeflow=tubelength*(diameter - d_outer*sqrt(N_tubes))
     "Outer free flow area";
   replaceable package MaterialWall =
@@ -65,9 +65,9 @@ model Condenseroldnew
       choicesAllMatching=true);
   final parameter SI.Length level_max=if DrumOrientation == 0 then diameter
        else length
-    "Maximum possible level (relative to the condenser bottom outlet)";
+    "Highest level above the shell bottom";
   final parameter SI.Length level_min=min(-V_hotwell/A_hotwell, -1e-5)
-    "Minimum possible Level (relative to the condenser bottom outlet)";
+    "Lowest level, at the hotwell bottom (negative)";
   constant SI.Area Aunit=1.0 "Unit area to match units of levels and volumes";
   parameter SI.CoefficientOfHeatTransfer alpha=1
     "Convection heat transfer coefficient";
@@ -79,10 +79,10 @@ model Condenseroldnew
           CoolMedium.specificEnthalpy(CoolMedium.setState_pTX(
           2e5,
           Twall_start - 5,
-          CoolMedium.X_default))));
+          CoolMedium.X_default)))) "Coolant state at drain_cool";
   SI.Volume V_liquid(start=V_hotwell + level_start*Aunit) "Liquid volume";
-  SI.Power Q_cool "Total power to cooling water";
-  SI.MassFlowRate m_flow "Total mass flowrate";
+  SI.Power Q_cool "Heat flow rate to the coolant";
+  SI.MassFlowRate m_flow "Steam mass flow rate into the shell";
   SI.Temperature Tcool_in "Cooling water inlet temperature";
   SI.Temperature Tcool_out "Cooling water outlet temperature";
   Modelica.Units.NonSI.Temperature_degC dT_lm
@@ -92,38 +92,38 @@ model Condenseroldnew
     th=(d_outer - d_inner)/2,
     surfaceArea=N_tubes*pi*tubelength*(d_inner + d_outer)/2,
     energyDynamics=energyDynamicsWall,
-    redeclare package Material = MaterialWall)
+    redeclare package Material = MaterialWall) "Tube wall"
                                        annotation (Placement(transformation(
         origin={0,10},
         extent={{-10,10},{10,-10}},
         rotation=180)));
   Interfaces.FluidPort_State feed(redeclare package Medium = Medium)
-    "portSteam_a" annotation (Placement(transformation(extent={{-80,60},{-60,80}}),
+    "Steam inlet port at the shell pressure" annotation (Placement(transformation(extent={{-80,60},{-60,80}}),
         iconTransformation(extent={{-80,60},{-60,80}})));
   Interfaces.FluidPort_Flow drain_cool(redeclare package Medium = CoolMedium)
-    "portCoolant_b" annotation (Placement(transformation(extent={{100,-30},{120,
+    "Coolant outlet port" annotation (Placement(transformation(extent={{100,-30},{120,
             -10}}),iconTransformation(extent={{100,-30},{120,-10}})));
   Interfaces.FluidPort_Flow feed_cool(redeclare package Medium = CoolMedium)
-    "portCoolant_a"
+    "Coolant inlet port"
     annotation (Placement(transformation(extent={{100,30},{120,50}}),
         iconTransformation(extent={{100,30},{120,50}})));
   Interfaces.FluidPort_State drain(redeclare package Medium = Medium)
-    "portSteam_b" annotation (Placement(transformation(extent={{-10,-110},{10,-90}}),
+    "Condensate drain port at the hotwell bottom" annotation (Placement(transformation(extent={{-10,-110},{10,-90}}),
         iconTransformation(extent={{-10,-110},{10,-90}})));
   HeatAndMassTransfer.BoundaryConditions.Heat.Temperature T_cool(each use_port=
-        true)
+        true) "Mean coolant temperature for the tube heat transfer"
     annotation (Placement(transformation(extent={{55,2.5},{40,17.5}})));
   Modelica.Blocks.Sources.RealExpression T_coolant(y=tubeWall.material.T -
-        dT_lm) annotation (Placement(transformation(extent={{80,0},{60,20}})));
+        dT_lm) "Wall temperature minus the log mean difference" annotation (Placement(transformation(extent={{80,0},{60,20}})));
   HeatAndMassTransfer.Resistances.Heat.Convection heatRes_outer(surfaceArea=
-        surfaceArea_outer, alpha=alpha) annotation (Placement(transformation(
+        surfaceArea_outer, alpha=alpha) "Convection from the shell fluid to the tubes" annotation (Placement(transformation(
         extent={{-10,10},{10,-10}},
         rotation=180,
         origin={-25,10})));
   HeatAndMassTransfer.BoundaryConditions.Heat.Temperature T_shell(each use_port=
-       true)
+       true) "Shell fluid temperature for the tube heat transfer"
     annotation (Placement(transformation(extent={{-55,2.5},{-40,17.5}})));
-  Modelica.Blocks.Sources.RealExpression T_condenser(y=medium.T)
+  Modelica.Blocks.Sources.RealExpression T_condenser(y=medium.T) "Shell fluid temperature"
     annotation (Placement(transformation(extent={{-80,0},{-60,20}})));
   HeatAndMassTransfer.Resistances.Heat.ConvectionMedia heatRes_inner(
     dimensions={d_inner},
@@ -134,10 +134,10 @@ model Condenseroldnew
         heatRes_inner.port_b.T),
     m_flows={feed_cool.m_flow/N_tubes},
     dlengths={tubelength},
-    surfaceAreas={surfaceArea_inner})
+    surfaceAreas={surfaceArea_inner}) "Convection from the tubes to the coolant"
     annotation (Placement(transformation(extent={{13,0},{33,20}})));
   Media.BaseProperties2Phase mediaProps(redeclare package Medium = Medium,
-      state=medium.state)
+      state=medium.state) "Two-phase properties of the shell fluid"
     annotation (Placement(transformation(extent={{-100,-100},{-80,-80}})));
 equation
   assert(medium.p > 1000, "Condenser pressure is too low, check liquid level.");

@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Volumes;
-model Deaeratorold
+model Deaeratorold "Deaerator model with a heat port and built-in dimensions"
   import Modelica.Constants.pi;
   extends TRANSFORM.Fluid.Volumes.BaseClasses.PartialVolume_wlevel(
     redeclare replaceable package Medium =
@@ -11,7 +11,7 @@ model Deaeratorold
     h_start=Medium.bubbleEnthalpy(Medium.setSat_p(p_start)));
   input SI.Acceleration g_n=Modelica.Constants.g_n "Gravitational acceleration"
     annotation (Dialog(tab="Advanced", group="Inputs"));
-  constant SI.Pressure p_crit=Medium.fluidConstants[1].criticalPressure;
+  constant SI.Pressure p_crit=Medium.fluidConstants[1].criticalPressure "Critical pressure";
   parameter SI.Length rint=0 "Internal radius"
     annotation (Dialog(group="Geometry"));
   parameter SI.Length rext=0 "External radius"
@@ -24,13 +24,13 @@ model Deaeratorold
   final parameter SI.Length level_min=if DrumOrientation == 0 then -rint else -
       L/2 "Minimum possible level (relative to the centerline)";
   SI.Volume V_liquid(start=pi*rint^2*L/2) "Liquid volume";
-  Interfaces.FluidPort_State feed(redeclare package Medium = Medium)
+  Interfaces.FluidPort_State feed(redeclare package Medium = Medium) "Feed port at the vessel pressure"
     annotation (Placement(transformation(extent={{-80,60},{-60,80}}),
         iconTransformation(extent={{-80,60},{-60,80}})));
-  Interfaces.FluidPort_State steam(redeclare package Medium = Medium)
+  Interfaces.FluidPort_State steam(redeclare package Medium = Medium) "Steam port at the vessel pressure"
     annotation (Placement(transformation(extent={{60,60},{80,80}}),
         iconTransformation(extent={{60,60},{80,80}})));
-  Interfaces.FluidPort_State drain(redeclare package Medium = Medium)
+  Interfaces.FluidPort_State drain(redeclare package Medium = Medium) "Liquid drain port"
     annotation (Placement(transformation(extent={{-10,-90},{10,-70}}),
         iconTransformation(extent={{-10,-90},{10,-70}})));
   BaseClasses.Summary_Deaerator summary(
@@ -51,9 +51,9 @@ model Deaeratorold
     Q_loss=0,
     m=m) "Convenience quantities for analysis and visualization" annotation (Placement(transformation(extent={{80,-100},{100,-80}})));
   Media.BaseProperties2Phase mediaProps(redeclare package Medium = Medium,
-      state=medium.state)
+      state=medium.state) "Two-phase properties of the fluid"
     annotation (Placement(transformation(extent={{-100,-100},{-80,-80}})));
-  HeatAndMassTransfer.Interfaces.HeatPort_State heatPort annotation (Placement(
+  HeatAndMassTransfer.Interfaces.HeatPort_State heatPort "Heat port at the fluid temperature" annotation (Placement(
         transformation(extent={{90,-10},{110,10}}), iconTransformation(extent={
             {90,-10},{110,10}})));
   // Visualization

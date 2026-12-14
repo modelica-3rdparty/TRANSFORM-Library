@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Volumes.BaseClasses.BaseDrum;
-partial model PartialDrum2Phase "partial two phase drum model"
+partial model PartialDrum2Phase "Base drum model with separate liquid and vapor states"
   import Modelica.Fluid.Types;
   import Modelica.Fluid.Types.Dynamics;
   outer Modelica.Fluid.System system "System properties";
@@ -11,7 +11,7 @@ partial model PartialDrum2Phase "partial two phase drum model"
   parameter SI.Volume V_total "Total volume (liquid + vapor)" annotation(Dialog(group="Geometry"));
   /* Assumptions */
   parameter Boolean allowFlowReversal=system.allowFlowReversal
-    "= true to allow flow reversal, false restrics to design direction"
+    "= true to allow flow reversal, false restricts to design direction"
     annotation(Dialog(tab="Assumptions"));
   parameter Types.Dynamics energyDynamics=system.energyDynamics
     "Formulation of energy balance"
@@ -29,17 +29,17 @@ partial model PartialDrum2Phase "partial two phase drum model"
     "Liquid specific enthalpy start value"
     annotation (Dialog(tab="Initialization"));
   parameter SI.SpecificEnthalpy h_vapor_start=Medium.dewEnthalpy(Medium.setSat_p(p_start))
-    "Vapour specific enthalpy start value"
+    "Vapor specific enthalpy start value"
     annotation (Dialog(tab="Initialization"));
   SI.Pressure p(start=p_start, stateSelect=StateSelect.prefer)
     "Surface pressure";
   SI.Volume V_vapor(start=(1-Vfrac_liquid_start)*V_total)
-    "Volume occupied by vapour";
+    "Volume occupied by vapor";
   SI.Volume V_liquid(start=Vfrac_liquid_start*V_total)
     "Volume occupied by liquid";
   SItf.NonDim Vfrac_liquid(start=Vfrac_liquid_start,
       stateSelect=StateSelect.prefer)
-    "Fractional of total volume occupied by liquid";
+    "Fraction of total volume occupied by liquid";
   Medium.ThermodynamicState state_liquid = Medium.setState_ph(p,h_liquid)
     "Liquid state";
   SI.Density rho_liquid = Medium.density(state_liquid) "Liquid density";
@@ -241,20 +241,7 @@ equation
           fillPattern=FillPattern.Solid,
           lineColor={0,0,0})}),
     Documentation(info="<html>
-<p>Spray stream is assumed to be saturated liquid. This means there is no equation for condensing due to spray.... this was causing solver problems... Should be addressed.</p>
-<p><br>This model describes the cylindrical drum of a drum boiler, without assuming thermodynamic equilibrium between the liquid and vapour holdups. Connectors are provided for surgePort inlet, steamPort outlet, downcomer outlet, riser inlet, and blowdown outlet. </p>
-<p>The model is based on dynamic mass and energy balance equations of the liquid volume and vapour volume inside the drum. Mass and energy tranfer between the two phases is provided by bulk condensation and surface condensation of the vapour phase, and by bulk boiling of the liquid phase. Additional energy transfer can take place at the surface if the steamPort is superheated. </p>
-<p>The riser flowrate is separated before entering the drum, at the vapour pressure. The (saturated) liquid fraction goes into the liquid volume; the (wet) vapour fraction goes into the vapour volume, vith a steamPort quality depending on the liquid/vapour density ratio and on the <code><span style=\"font-family: Courier New,courier;\">avr</span></code> parameter. </p>
-<p>The enthalpy of the liquid going to the downcomer is computed by assuming that a fraction of the total mass flowrate (<code><span style=\"font-family: Courier New,courier;\">afd</span></code>) comes directly from the surgePort inlet. The pressure at the downcomer connector is equal to the vapour pressure plus the liquid head. </p>
-<p>The metal wall dynamics is taken into account, assuming uniform temperature. Heat transfer takes place between the metal wall and the liquid phase, vapour phase, and external atmosphere, the corresponding heat transfer coefficients being <code><span style=\"font-family: Courier New,courier;\">gl</span></code>, <code><span style=\"font-family: Courier New,courier;\">gv</span></code>, and <code><span style=\"font-family: Courier New,courier;\">gext</span></code>. </p>
-<p>The drum level is referenced to the centreline. </p>
-<p>The start values of drum pressure, liquid specific enthalpy, vapour specific enthalpy, and metal wall temperature can be specified by setting the parameters <code><span style=\"font-family: Courier New,courier;\">p_start</span></code>, <code><span style=\"font-family: Courier New,courier;\">h_liquid_start</span></code>, <code><span style=\"font-family: Courier New,courier;\">h_vapor_start</span></code>, <code><span style=\"font-family: Courier New,courier;\">Tmstart</span></code> </p>
-<h4>Modelling options</h4>
-<p>The following options are available to specify the orientation of the cylindrical drum: </p>
-<ul>
-<li><code><span style=\"font-family: Courier New,courier;\">DrumOrientation = 0</span></code>: horizontal axis. </li>
-<li><code><span style=\"font-family: Courier New,courier;\">DrumOrientation = 1</span></code>: vertical axis. </li>
-</ul>
+<p>Base of <code>Pressurizer</code>: the mass and energy balances of a liquid and a vapor region that share one pressure and together fill the fixed volume <code>V_total</code>. An extending class gives the mass, enthalpy, heat and work flows into each region.</p>
 </html>",
         revisions="<htm_liquid>
 <ul>

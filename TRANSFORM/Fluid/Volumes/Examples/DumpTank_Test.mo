@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Volumes.Examples;
-model DumpTank_Test
+model DumpTank_Test "Tank filled at the surface, drained at the bottom"
    replaceable package Medium = Modelica.Media.Water.StandardWater (extraPropertiesNames={"CO2"},
          C_nominal={1.519E-1});
   extends TRANSFORM.Icons.Example;

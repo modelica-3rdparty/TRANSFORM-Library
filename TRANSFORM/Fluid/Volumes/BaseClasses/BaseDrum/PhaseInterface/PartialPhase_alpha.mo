@@ -1,6 +1,6 @@
 within TRANSFORM.Fluid.Volumes.BaseClasses.BaseDrum.PhaseInterface;
 partial model PartialPhase_alpha
-  "heat transfer coefficient at the phase interface"
+  "Base heat transfer model at the liquid surface"
   replaceable package Medium =
       Modelica.Media.Interfaces.PartialMedium "Medium in the component"
     annotation(Dialog(tab="Internal Interface",enable=false));

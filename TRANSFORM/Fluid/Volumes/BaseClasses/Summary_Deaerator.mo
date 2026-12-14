@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Volumes.BaseClasses;
-record Summary_Deaerator
+record Summary_Deaerator "Summary variables of a deaerator"
   extends TRANSFORM.Icons.Record;
   Modelica.Units.SI.Temperature T_gas "Gas temperature"
     annotation (Dialog);
@@ -24,13 +24,13 @@ record Summary_Deaerator
   Modelica.Units.SI.MassFlowRate m_flow_out_condensate
     "Mass flow rate of outgoing condensate" annotation (Dialog);
   Modelica.Units.SI.Length level
-    "Liquid level (relative to the condenser bottom outlet)"
+    "Measured liquid level"
     annotation (Dialog);
   Modelica.Units.SI.Length level_max
-    "Maximum possible level (relative to the condenser bottom outlet)"
+    "Highest measured level"
     annotation (Dialog);
   Modelica.Units.SI.Length level_min
-    "Minimum possible Level (relative to the condenser bottom outlet)"
+    "Lowest measured level"
     annotation (Dialog);
   Modelica.Units.SI.Mass m "Total fluid mass" annotation (Dialog);
   Real x "Mass fraction of vapor in the fluid volume"

@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Volumes;
-model ExpansionTank "Expansion tank with cover gas"
+model ExpansionTank "Expansion tank model with cover gas and two ports"
   extends TRANSFORM.Fluid.Interfaces.Records.Medium_fluid;
   //   package Medium = Modelica.Media.Water.StandardWater (extraPropertiesNames={"CO2"},
   //         C_nominal={1.519E-1});
@@ -10,13 +10,13 @@ model ExpansionTank "Expansion tank with cover gas"
   parameter Boolean allowFlowReversal=true
     "= true to allow flow reversal, false restricts to design direction"
     annotation (Dialog(tab="Advanced"));
-  parameter SI.Pressure p_start = 1e5 annotation(Dialog(tab="Initialization"));
+  parameter SI.Pressure p_start = 1e5 "Start pressure" annotation(Dialog(tab="Initialization"));
   parameter SI.Length level_start "Start level"
     annotation (Dialog(tab="Initialization"));
-  parameter Boolean use_T_start=true annotation (Dialog(tab="Initialization"));
-  parameter SI.Temperature T_start=293.15
+  parameter Boolean use_T_start=true "= true to start from T_start, false from h_start" annotation (Dialog(tab="Initialization"));
+  parameter SI.Temperature T_start=293.15 "Start temperature"
     annotation (Dialog(tab="Initialization",enable=use_T_start));
-  parameter SI.SpecificEnthalpy h_start = Medium.specificEnthalpy_pTX(p_start,T_start,X_start)
+  parameter SI.SpecificEnthalpy h_start = Medium.specificEnthalpy_pTX(p_start,T_start,X_start) "Start specific enthalpy"
     annotation (Dialog(tab="Initialization",enable=not use_T_start));
   parameter Dynamics massDynamics=Dynamics.DynamicFreeInitial
     "Formulation of mass balances"
@@ -30,11 +30,11 @@ model ExpansionTank "Expansion tank with cover gas"
       group="Start Value: Species Mass Fraction",
       enable=Medium.nXi > 0));
   parameter SItf.ExtraProperty C_start[Medium.nC]=fill(0, Medium.nC)
-    "Mass-Specific value" annotation (Dialog(
+    "Mass-specific value" annotation (Dialog(
       tab="Initialization",
       group="Start Value: Trace Substances",
       enable=Medium.nC > 0));
-  constant Real g_n=Modelica.Constants.g_n;
+  constant Real g_n=Modelica.Constants.g_n "Gravitational acceleration";
   Medium.ThermodynamicState state_liquid "Thermodynamic state of the liquid";
   SI.Length level(start=level_start, stateSelect=StateSelect.prefer)
     "Liquid level";
@@ -52,17 +52,17 @@ model ExpansionTank "Expansion tank with cover gas"
     "Trace substance mass-specific value";
   // Species Balance
   SI.MassFlowRate mXib[Medium.nXi]
-    "Species mass flow rates source/sinks within volumes";
+    "Net species mass flow rates into the tank";
   // Trace Balance
   SItf.ExtraPropertyFlowRate mCb[Medium.nC]
-    "Trace flow rate source/sinks within volumes (e.g., chemical reactions, external convection)";
+    "Net trace substance flow rates into the tank";
   TRANSFORM.Fluid.Interfaces.FluidPort_State port_a(
     redeclare package Medium = Medium,
     m_flow(min=if allowFlowReversal then -Modelica.Constants.inf else 0),
     h_outflow(start=h_start),
     p(start=Medium.density(Medium.setState_phX(p_start, h_start))*g_n*
           level_start + p_start))
-    "Fluid connector a (positive design flow direction is from port_a to port_b)"
+    "Fluid port a at the tank bottom"
     annotation (Placement(transformation(extent={{-90,-70},{-50,-30}}, rotation=
            0), iconTransformation(extent={{-80,-70},{-60,-50}})));
   TRANSFORM.Fluid.Interfaces.FluidPort_State port_b(
@@ -71,25 +71,25 @@ model ExpansionTank "Expansion tank with cover gas"
     h_outflow(start=h_start),
     p(start=Medium.density(Medium.setState_phX(p_start, h_start))*g_n*
           level_start + p_start))
-    "Fluid connector b (positive design flow direction is from port_a to port_b)"
+    "Fluid port b at the tank bottom"
     annotation (Placement(transformation(extent={{50,-70},{90,-30}}, rotation=0),
         iconTransformation(extent={{60,-70},{80,-50}})));
-  parameter Boolean use_HeatPort = false "=true to toggle heat port" annotation(Dialog(tab="Advanced",group="Heat Transfer"),Evaluate=true);
+  parameter Boolean use_HeatPort = false "= true to add a heat port" annotation(Dialog(tab="Advanced",group="Heat Transfer"),Evaluate=true);
   input SI.HeatFlowRate Q_gen=0 "Internal heat generation" annotation(Dialog(tab="Advanced",group="Heat Transfer"));
-  parameter Boolean use_TraceMassPort = false "=true to toggle trace mass port" annotation(Dialog(tab="Advanced",group="Trace Mass Transfer"),Evaluate=true);
+  parameter Boolean use_TraceMassPort = false "= true to add a trace mass port" annotation(Dialog(tab="Advanced",group="Trace Mass Transfer"),Evaluate=true);
   parameter Real MMs[Medium.nC]=fill(1, Medium.nC)
-    "Conversion from fluid mass-specific value to moles (e.g., molar mass [kg/mol] or Avogadro's number [atoms/mol])"
+    "Molar mass [kg/mol], or atoms per mole if C counts atoms"
     annotation (Dialog(tab="Advanced",group="Trace Mass Transfer", enable=use_TraceMassPort));
   input SItf.ExtraPropertyFlowRate mC_gen[Medium.nC]=fill(0,Medium.nC) "Internal trace mass generation"
     annotation (Dialog(tab="Advanced",group="Trace Mass Transfer"));
   HeatAndMassTransfer.Interfaces.HeatPort_State heatPort(T=Medium.temperature(state_liquid), Q_flow=
-        Q_flow_internal)                                                                      if use_HeatPort
+        Q_flow_internal)                                                                      if use_HeatPort "Heat port at the liquid temperature"
     annotation (Placement(transformation(extent={{-10,-94},{10,-74}}),
         iconTransformation(extent={{-10,-94},{10,-74}})));
   HeatAndMassTransfer.Interfaces.MolePort_State traceMassPort(
     nC=Medium.nC,
     C=C .* Medium.density(state_liquid) ./ MMs,
-    n_flow=mC_flow_internal ./ MMs)                                                                                            if use_TraceMassPort
+    n_flow=mC_flow_internal ./ MMs)                                                                                            if use_TraceMassPort "Trace substance port at the liquid concentration"
     annotation (Placement(transformation(extent={{30,-86},{50,-66}}),
         iconTransformation(extent={{30,-86},{50,-66}})));
   // Visualization
@@ -191,6 +191,13 @@ equation
                                      Diagram(coordinateSystem(
           preserveAspectRatio=true, extent={{-100,-100},{100,100}})),
     Documentation(info="<html>
+<p>Liquid tank under a cover gas, with both ports at its bottom. <code>ExpansionTank_1Port</code> has one port, and <code>DumpTank</code> is filled at the liquid surface.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>The cover gas is not modeled: a rising level does not compress it, and <code>p_surface</code> keeps the value it is given.</li>
+<li>The tank has no height: the level can rise without end or fall below zero, with no message.</li>
+</ul>
+<h4>Use</h4>
 <p>When a port connects directly to a component that holds a pressure (a volume, or a pipe end that exposes its state), that pressure ties the tank's level and temperature to it, and a tool keeps only some of them as states. With a free start (<code>massDynamics=DynamicFreeInitial</code>), the tank may then start from the other component's start pressure instead of its own start values. Start the tank with <code>massDynamics=FixedInitial</code> and that component with <code>massDynamics=DynamicFreeInitial</code>, or join the two through a flow resistance.</p>
 </html>"));
 end ExpansionTank;

@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Volumes.ClosureModels.MassTransfer.Evaporation;
-partial model PartialBulkEvaporation
+partial model PartialBulkEvaporation "Base bubble transport model"
   // Parameters
   replaceable package Medium =
     Modelica.Media.Water.StandardWater
@@ -10,7 +10,7 @@ partial model PartialBulkEvaporation
   input Medium.ThermodynamicState state
     "Thermodynamic state" annotation(Dialog(tab="Internal Interface"));
   Media.BaseProperties2Phase medium2(redeclare package Medium = Medium, state=
-       state)
+       state) "Two-phase properties at state"
     annotation (Placement(transformation(extent={{-100,-100},{-80,-80}})));
   SI.MassFlowRate m_flow "Mass flow rate of vapor bubbles";
   annotation (Icon(graphics={Ellipse(

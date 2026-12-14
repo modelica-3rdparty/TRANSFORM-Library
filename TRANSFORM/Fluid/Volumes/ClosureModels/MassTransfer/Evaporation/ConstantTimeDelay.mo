@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Volumes.ClosureModels.MassTransfer.Evaporation;
-model ConstantTimeDelay
+model ConstantTimeDelay "Constant time | Vapor mass in the liquid over tau"
   extends TRANSFORM.Fluid.Volumes.ClosureModels.MassTransfer.Evaporation.PartialBulkEvaporation;
   input SI.Mass m "Mass of region" annotation(Dialog(group="Inputs"));
   parameter SI.Time tau = 1e6 "Time constant for bubble/droplet transport";

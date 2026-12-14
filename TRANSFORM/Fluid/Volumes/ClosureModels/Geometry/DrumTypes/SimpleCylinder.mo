@@ -1,9 +1,9 @@
 within TRANSFORM.Fluid.Volumes.ClosureModels.Geometry.DrumTypes;
-model SimpleCylinder "Straight Cylinder"
+model SimpleCylinder "Cylinder | Flat bottom | Flat top"
   extends TRANSFORM.Fluid.Volumes.ClosureModels.Geometry.DrumTypes.PartialDrumType;
   parameter SI.Length r_1 "Region 1 radius" annotation(Dialog(group="Region 1: Cylinder"));
   parameter SI.Height h_1 "Region 1 height" annotation(Dialog(group="Region 1: Cylinder"));
-  SI.Area A_1c = pi*r_1^2 "Region 1 cross liquid/vapor surface area";
+  SI.Area A_1c = pi*r_1^2 "Region 1 cross section";
   SI.Volume V_1 = A_1c*h_1 "Region 1 volume";
   SI.Area A_1w = 2*pi*r_1*h_1 "Region 1 total wall surface area";
   SI.Height  height_total = h_1 "Total vessel height";

@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Volumes;
-model Condenser
+model Condenser "Shell-and-tube condenser model with a liquid level"
   import TRANSFORM.Types.Dynamics;
   import Modelica.Constants.pi;
   extends BaseClasses.Icon_TwoVolume;
@@ -23,7 +23,7 @@ model Condenser
              or p_start > Medium.fluidConstants[1].criticalPressure) then 1
              else 2)));
   parameter Dynamics energyDynamicsWall=Dynamics.DynamicFreeInitial
-    "Formulation of energy balances"
+    "Formulation of tube wall energy balance"
     annotation (Dialog(tab="Advanced", group="Dynamics"));
   replaceable package Medium_coolant = Modelica.Media.Water.StandardWater
     constrainedby Modelica.Media.Interfaces.PartialMedium "Cooling medium"
@@ -33,10 +33,10 @@ model Condenser
                                             "Coolant wall material properties"
     annotation (choicesAllMatching=true);
   parameter Boolean steamSpaceOutflow=false
-    "true: reverse flow out of portSteamFeed carries the steam-space enthalpy (saturated vapour while two-phase, the bulk state once superheated) instead of the bulk mixture h. Opt-in: the default keeps every existing model bit-identical"
+    "= true to send vapor out of portSteamFeed, false the mixture"
     annotation (Dialog(tab="Advanced"));
   input SI.CoefficientOfHeatTransfer alphaInt_WExt=1
-    "Heat transfer coeffient for coolant wall outer surface and the condenser fluid state"
+    "Heat transfer coefficient at the outside of the tubes"
     annotation (Dialog(group="Inputs Heat Transfer"));
   input SI.Acceleration g_n=Modelica.Constants.g_n "Gravitational acceleration"
     annotation (Dialog(tab="Advanced", group="Inputs"));
@@ -47,31 +47,31 @@ model Condenser
   parameter SI.Temperature T_start_coolant=T_start_wall - 5
     "Coolant start temperature"
     annotation (Dialog(tab="Initialization", group="Coolant"));
-  parameter SI.Temperature X_start_coolant[Medium_coolant.nX] = Medium_coolant.X_default "Coolant start temperature" annotation(Dialog(tab="Initialization",group="Coolant"));
+  parameter SI.Temperature X_start_coolant[Medium_coolant.nX] = Medium_coolant.X_default "Coolant start mass fractions" annotation(Dialog(tab="Initialization",group="Coolant"));
   parameter SItf.ExtraProperty C_start_coolant[Medium_coolant.nC]=fill(0, Medium_coolant.nC)
-    "Mass-Specific value" annotation (Dialog(
+    "Mass-specific value" annotation (Dialog(
       tab="Initialization",
       group="Coolant",
       enable=Medium_coolant.nC > 0));
-  parameter Boolean exposeState_a_coolant = true "=false to use resistance between port and volume" annotation(Dialog(tab="Advanced",group="Inputs Coolant"),Evaluate=true);
-  parameter Boolean exposeState_b_coolant = false "=false to use resistance between port and volume" annotation(Dialog(tab="Advanced",group="Inputs Coolant"),Evaluate=true);
+  parameter Boolean exposeState_a_coolant = true "= true to expose state at portCoolant_a, false to add a resistance" annotation(Dialog(tab="Advanced",group="Inputs Coolant"),Evaluate=true);
+  parameter Boolean exposeState_b_coolant = false "= true to expose state at portCoolant_b, false to add a resistance" annotation(Dialog(tab="Advanced",group="Inputs Coolant"),Evaluate=true);
   input SItf.HydraulicResistance R_a_coolant=1
     "Hydraulic resistance at portCoolant_a" annotation(Dialog(tab="Advanced",group="Inputs Coolant",enable=not exposeState_a_coolant));
   input SItf.HydraulicResistance R_b_coolant=1
     "Hydraulic resistance at portCoolant_b" annotation(Dialog(tab="Advanced",group="Inputs Coolant",enable= not exposeState_b_coolant));
-  Interfaces.FluidPort_State portSteamFeed(redeclare package Medium = Medium)
+  Interfaces.FluidPort_State portSteamFeed(redeclare package Medium = Medium) "Steam inlet port at the shell pressure"
     annotation (Placement(transformation(extent={{-80,60},{-60,80}}),
         iconTransformation(extent={{-80,60},{-60,80}})));
   Interfaces.FluidPort_Flow portCoolant_b(redeclare package Medium =
-        Medium_coolant)
+        Medium_coolant) "Coolant outlet port"
     annotation (Placement(transformation(extent={{100,-30},{120,-10}}),
         iconTransformation(extent={{100,-30},{120,-10}})));
   Interfaces.FluidPort_State portCoolant_a(
                                           redeclare package Medium =
-        Medium_coolant)
+        Medium_coolant) "Coolant inlet port"
     annotation (Placement(transformation(extent={{100,30},{120,50}}),
         iconTransformation(extent={{100,30},{120,50}})));
-  Interfaces.FluidPort_State portFluidDrain(redeclare package Medium = Medium)
+  Interfaces.FluidPort_State portFluidDrain(redeclare package Medium = Medium) "Condensate drain port at the shell bottom"
     annotation (Placement(transformation(extent={{-10,-88},{10,-68}}),
         iconTransformation(extent={{-10,-88},{10,-68}})));
   TRANSFORM.HeatAndMassTransfer.Volumes.SimpleWall tubeWall(
@@ -79,21 +79,21 @@ model Condenser
     th=geometry.th_tube,
     surfaceArea=(geometry.surfaceAreaInt_WInt + geometry.surfaceAreaInt_WExt)/2,
     energyDynamics=energyDynamicsWall,
-    redeclare package Material = MaterialWall) annotation (Placement(
+    redeclare package Material = MaterialWall) "Tube wall" annotation (Placement(
         transformation(
         origin={0,10},
         extent={{-10,10},{10,-10}},
         rotation=180)));
   HeatAndMassTransfer.Resistances.Heat.Convection heatRes_outer(surfaceArea=
-        geometry.surfaceAreaInt_WExt, alpha=alphaInt_WExt) annotation (
+        geometry.surfaceAreaInt_WExt, alpha=alphaInt_WExt) "Convection from the shell fluid to the tubes" annotation (
       Placement(transformation(
         extent={{-10,10},{10,-10}},
         rotation=180,
         origin={-25,10})));
   HeatAndMassTransfer.BoundaryConditions.Heat.Temperature T_shell(each use_port=
-       true)
+       true) "Shell fluid temperature for the tube heat transfer"
     annotation (Placement(transformation(extent={{-55,2.5},{-40,17.5}})));
-  Modelica.Blocks.Sources.RealExpression T_condenser(y=medium.T)
+  Modelica.Blocks.Sources.RealExpression T_condenser(y=medium.T) "Shell fluid temperature"
     annotation (Placement(transformation(extent={{-80,0},{-60,20}})));
   HeatAndMassTransfer.Resistances.Heat.ConvectionMedia heatRes_inner(
     dimensions={geometry.r_tube_inner*2},
@@ -103,10 +103,10 @@ model Condenser
     m_flows={portCoolant_a.m_flow/geometry.nTubes},
     dlengths={geometry.length_tube},
     surfaceAreas={geometry.surfaceAreaInt_WInt},
-    states={volume_coolant.medium.state})
+    states={volume_coolant.medium.state}) "Convection from the tubes to the coolant"
     annotation (Placement(transformation(extent={{13,0},{33,20}})));
   Media.BaseProperties2Phase mediaProps(redeclare package Medium = Medium,
-      state=medium.state)
+      state=medium.state) "Two-phase properties of the shell fluid"
     annotation (Placement(transformation(extent={{-100,-100},{-80,-80}})));
   MixingVolume volume_coolant(
     use_HeatPort=true,
@@ -120,19 +120,19 @@ model Condenser
     redeclare model Geometry =
         ClosureRelations.Geometry.Models.LumpedVolume.Cylinder (length=geometry.length_tube,
           crossArea=geometry.nTubes*pi*geometry.r_tube_inner^2),
-    energyDynamics=energyDynamics)
+    energyDynamics=energyDynamics) "Coolant in the tubes"
                              annotation (Placement(transformation(
         extent={{10,10},{-10,-10}},
         rotation=90,
         origin={60,10})));
   FittingsAndResistances.SpecifiedResistance resistance_a(redeclare package Medium =
-               Medium_coolant, R=R_a_coolant) if not exposeState_a_coolant
+               Medium_coolant, R=R_a_coolant) if not exposeState_a_coolant "Flow resistance at portCoolant_a"
                                     annotation (Placement(transformation(
         extent={{10,-10},{-10,10}},
         rotation=90,
         origin={60,30})));
   FittingsAndResistances.SpecifiedResistance resistance_b(redeclare package Medium =
-               Medium_coolant, R=R_b_coolant) if not exposeState_b_coolant
+               Medium_coolant, R=R_b_coolant) if not exposeState_b_coolant "Flow resistance at portCoolant_b"
                                     annotation (Placement(transformation(
         extent={{10,-10},{-10,10}},
         rotation=90,
@@ -263,9 +263,17 @@ equation
           lineColor={0,0,0},
           fillColor={85,170,255},
           fillPattern=FillPattern.Solid)}),
-    Documentation(info="<html><ul>
-<li>As the liquid level goes to zero, the drain enthalpy will approach the mixed volume enthalpy. This will most often result in too low pressure, and is protected with an assert(p&GT;1000 Pa).</li>
-<li>The drum liquid level should not be too large, an assert is triggered when the condenser gets full.</li>
+    Documentation(info="<html>
+<p>Shell-and-tube condenser with a liquid level: steam that enters at <code>portSteamFeed</code> condenses on tubes with coolant inside and leaves as liquid at <code>portFluidDrain</code>. The pressure follows from the heat that the coolant takes out; <code>IdealCondenser</code> fixes the pressure and has no coolant.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>The coolant in the tubes is one mixed volume: its outlet temperature drives the heat transfer, not a log mean temperature difference. This gives too little heat transfer when the coolant warms up much.</li>
+</ul>
+<h4>Use</h4>
+<ul>
+<li>Always set <code>alphaInt_WExt</code>. No correlation computes it, and its default is only a placeholder that lets almost nothing condense.</li>
+<li>Set <code>steamSpaceOutflow=true</code> if the flow at <code>portSteamFeed</code> can reverse, as after a turbine trip. Otherwise the fluid drawn there has the enthalpy of the whole shell, which is mostly liquid.</li>
+<li><code>BaseClasses.PartialVolume_wlevel</code> says what the start options fix.</li>
 </ul>
 </html>"),
     Diagram(coordinateSystem(preserveAspectRatio=false, extent={{-100,-100},{100,

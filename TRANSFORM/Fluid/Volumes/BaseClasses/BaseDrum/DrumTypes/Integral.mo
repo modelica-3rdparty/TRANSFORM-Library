@@ -1,19 +1,19 @@
 within TRANSFORM.Fluid.Volumes.BaseClasses.BaseDrum.DrumTypes;
-model Integral "Integral: Two cylinders with a spherical cap"
+model Integral "Two cylinders | Flat bottom | Hemispherical top"
   extends TRANSFORM.Fluid.Volumes.BaseClasses.BaseDrum.DrumTypes.PartialDrumType(
     final V_total_parameter=pi*r_1^2*h_1+pi*r_2^2*h_2+0.5*4/3*pi*r_3^3);
   parameter SI.Length r_1 "Region 1 radius" annotation(Dialog(group="Region 1: Bottom Cylinder"));
-  parameter SI.Height h_1 "Region 2 height" annotation(Dialog(group="Region 1: Bottom Cylinder"));
+  parameter SI.Height h_1 "Region 1 height" annotation(Dialog(group="Region 1: Bottom Cylinder"));
   parameter SI.Length r_2 "Region 2 radius" annotation(Dialog(group="Region 2: Middle Cylinder"));
   parameter SI.Height h_2 "Region 2 height" annotation(Dialog(group="Region 2: Middle Cylinder"));
   parameter SI.Length r_3 "Region 3 radius" annotation(Dialog(group="Region 3: Top Spherical Cap"));
 protected
-  SI.Area A_1c = pi*r_1^2 "Region 1 cross liquid/vapor surface area";
-  SI.Area A_2c = pi*r_2^2 "Region 2 cross liquid/vapor surface area";
+  SI.Area A_1c = pi*r_1^2 "Region 1 cross section";
+  SI.Area A_2c = pi*r_2^2 "Region 2 cross section";
   SI.Volume V_1 = A_1c*h_1 "Region 1 volume";
   SI.Volume V_2 = A_2c*h_2 "Region 2 volume";
   SI.Volume V_3 = 0.5*4/3*pi*r_3^3 "Region 3 volume";
-  SI.Area A_1w = 0 "Region 3 total wall surface area"; //2*pi*r_1*h_1
+  SI.Area A_1w = 0 "Region 1 total wall surface area (not counted)"; //2*pi*r_1*h_1
   SI.Area A_2w = 2*pi*r_2*h_2 "Region 2 total wall surface area";
   SI.Area A_3w = 0.5*4*pi*r_3^2 "Region 3 total wall surface area";
 algorithm
@@ -63,10 +63,6 @@ algorithm
           points={{0,-100},{0,100}},
           color={0,0,0},
           pattern=LinePattern.Dash)}), Documentation(info="<html>
-<p><span style=\"font-family: MS Shell Dlg 2;\">An integral pressurizer geometry with one spherical caps and middle and bottom cylindrical sections.</span></p>
-<p><span style=\"font-family: MS Shell Dlg 2;\">Neither the wall surface area in the bottom cylinder nor the bottom area of middle cylinder contribute to</span></p>
-<p><span style=\"font-family: MS Shell Dlg 2;\">the overall wall surface area. This is because as it currently stands, the model that uses this assumes that</span></p>
-<p><span style=\"font-family: MS Shell Dlg 2;\">there is no heat transfer at these surfaces. The surface area is therefore only the area that contributes</span></p>
-<p><span style=\"font-family: MS Shell Dlg 2;\">to heat exchange.</span></p>
+<p>Vessel with two cylinders of different radius and a hemispherical cap, for a pressurizer that is part of the reactor vessel. The wall of the lower cylinder is not counted in the wall areas, so no heat passes through it.</p>
 </html>"));
 end Integral;

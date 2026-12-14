@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Volumes.ClosureModels.Geometry.Models.Volume.Examples;
-model StraightPipe_Test
+model StraightPipe_Test "Straight pipe geometry against independent calculations"
   extends Icons.Example;
   extends TRANSFORM.Fluid.Volumes.ClosureModels.Geometry.Models.Volume.Examples.PartialGeometryTest(
     dimensions_Exp=0.3,

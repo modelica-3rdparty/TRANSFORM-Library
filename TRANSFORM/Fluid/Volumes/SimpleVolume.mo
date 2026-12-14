@@ -1,10 +1,10 @@
 within TRANSFORM.Fluid.Volumes;
-model SimpleVolume
+model SimpleVolume "Well-mixed fluid volume model with two ports"
 
-    Interfaces.FluidPort_State port_a(redeclare package Medium = Medium)
+    Interfaces.FluidPort_State port_a(redeclare package Medium = Medium) "Fluid port a, below port_b by geometry.dheight"
       annotation (Placement(transformation(extent={{-70,-10},{-50,10}}),
           iconTransformation(extent={{-70,-10},{-50,10}})));
-    Interfaces.FluidPort_State port_b(redeclare package Medium = Medium)
+    Interfaces.FluidPort_State port_b(redeclare package Medium = Medium) "Fluid port b, above port_a by geometry.dheight"
       annotation (Placement(transformation(extent={{50,-10},{70,10}}),
           iconTransformation(extent={{50,-10},{70,10}})));
     extends BaseClasses.PartialVolume(
@@ -28,14 +28,14 @@ model SimpleVolume
 
     input SI.Acceleration g_n=Modelica.Constants.g_n "Gravitational acceleration"
       annotation (Dialog(tab="Advanced", group="Inputs"));
-    parameter Boolean use_HeatPort=false "=true to toggle heat port"
+    parameter Boolean use_HeatPort=false "= true to add a heat port"
       annotation (Dialog(tab="Advanced", group="Heat Transfer"), Evaluate=true);
     input SI.HeatFlowRate Q_gen=0 "Internal heat generation"
       annotation (Dialog(tab="Advanced", group="Heat Transfer"));
-    parameter Boolean use_TraceMassPort=false "=true to toggle trace mass port"
+    parameter Boolean use_TraceMassPort=false "= true to add a trace mass port"
       annotation (Dialog(tab="Advanced", group="Trace Mass Transfer"), Evaluate=true);
     parameter Real MMs[Medium.nC]=fill(1, Medium.nC)
-      "Conversion from fluid mass-specific value to moles (e.g., molar mass [kg/mol] or Avogadro's number [atoms/mol])" annotation (Dialog(
+      "Molar mass [kg/mol], or atoms per mole if C counts atoms" annotation (Dialog(
         tab="Advanced",
         group="Trace Mass Transfer",
         enable=use_TraceMassPort));
@@ -44,13 +44,13 @@ model SimpleVolume
       annotation (Dialog(tab="Advanced", group="Trace Mass Transfer"));
 
     HeatAndMassTransfer.Interfaces.HeatPort_State heatPort(T=medium.T, Q_flow=
-          Q_flow_internal) if use_HeatPort
+          Q_flow_internal) if use_HeatPort "Heat port at the fluid temperature"
       annotation (Placement(transformation(extent={{-10,-70},{10,-50}}),
           iconTransformation(extent={{-10,-70},{10,-50}})));
     HeatAndMassTransfer.Interfaces.MolePort_State traceMassPort(
       nC=Medium.nC,
       C=C .* medium.d ./ MMs,
-      n_flow=mC_flow_internal ./ MMs) if use_TraceMassPort
+      n_flow=mC_flow_internal ./ MMs) if use_TraceMassPort "Trace substance port at the fluid concentration"
       annotation (Placement(transformation(extent={{30,-50},{50,-30}}),
           iconTransformation(extent={{30,-50},{50,-30}})));
 
@@ -87,5 +87,8 @@ equation
           textColor={0,0,255},
           textString="%name",
           visible=DynamicSelect(true, showName))}),
-    Diagram(coordinateSystem(preserveAspectRatio=false)));
+    Diagram(coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Well-mixed fluid volume with two ports and no flow resistance. The pressure in the volume is the one at mid-height: the ports differ from it by the static head over half of <code>geometry.dheight</code>. <code>SimpleVolume_1Port</code> has one port, <code>MixingVolume</code> takes any number of connections, and <code>BaseClasses.PartialVolume</code> holds what the volumes share.</p>
+</html>"));
 end SimpleVolume;

@@ -1,3 +1,3 @@
 within TRANSFORM.Fluid.Volumes.ClosureModels.Geometry;
-package Models
+package Models "Flow path geometries divided into nodes"
 end Models;

@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Volumes.Examples;
-model MixingVolume_Test
+model MixingVolume_Test "Mixing volumes with steady, varying and reversing flows"
   extends TRANSFORM.Icons.Example;
   MixingVolume volume(redeclare package Medium =
         Modelica.Media.Water.StandardWater, redeclare model Geometry =

@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Volumes.Examples;
-model Condenser_Test
+model Condenser_Test "Condenser with a step up in coolant flow"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
   TRANSFORM.Fluid.Volumes.Condenser cond(

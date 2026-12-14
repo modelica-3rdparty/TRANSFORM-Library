@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Volumes.ClosureModels.MassTransfer.PhaseInterface;
-model ConstantHeatTransferCoefficient
+model ConstantHeatTransferCoefficient "Constant heat transfer coefficient"
   extends TRANSFORM.Fluid.Volumes.ClosureModels.MassTransfer.PhaseInterface.PartialPhase_alpha;
   parameter SI.CoefficientOfHeatTransfer alpha0 = 0 "Heat transfer coefficient";
 equation

@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Volumes.ClosureModels.MassTransfer.Condensation;
-partial model PartialBulkCondensation
+partial model PartialBulkCondensation "Base droplet transport model"
   // Parameters
   replaceable package Medium =
     Modelica.Media.Water.StandardWater
@@ -10,9 +10,9 @@ partial model PartialBulkCondensation
   input Medium.ThermodynamicState state
     "Thermodynamic state" annotation(Dialog(tab="Internal Interface"));
   Media.BaseProperties2Phase medium2(redeclare package Medium = Medium, state=
-        state)
+        state) "Two-phase properties at state"
     annotation (Placement(transformation(extent={{-100,-100},{-80,-80}})));
-  SI.MassFlowRate m_flow "Mass flow rate of vapor bubbles";
+  SI.MassFlowRate m_flow "Mass flow rate of liquid droplets";
   annotation (Icon(graphics={Ellipse(
           extent={{100,100},{-100,-100}},
           lineColor={0,0,0},

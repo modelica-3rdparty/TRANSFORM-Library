@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Volumes.BaseClasses;
-partial model PartialVolume_wlevelold "Base class for volume models"
+partial model PartialVolume_wlevelold "Base fluid volume model with a level and a total volume"
   import Modelica.Fluid.Types.Dynamics;
   import Modelica.Media.Interfaces.Choices.IndependentVariables;
   replaceable package Medium = Modelica.Media.Water.StandardWater
@@ -19,10 +19,10 @@ partial model PartialVolume_wlevelold "Base class for volume models"
   parameter Dynamics traceDynamics=massDynamics
     "Formulation of trace substance balances"
     annotation (Evaluate=true, Dialog(tab="Advanced", group="Dynamics"));
-  parameter SI.Height level_start=0.1 annotation(Dialog(tab="Initialization"));
+  parameter SI.Height level_start=0.1 "Start liquid level" annotation(Dialog(tab="Initialization"));
   parameter Medium.AbsolutePressure p_start=Medium.p_default "Pressure" annotation (
      Dialog(tab="Initialization", group="Start Value: Absolute Pressure"));
-  parameter Boolean use_T_start=true "Use T_start if true, otherwise h_start"
+  parameter Boolean use_T_start=true "= true to start from T_start, false from h_start"
     annotation (Evaluate=true, Dialog(tab="Initialization", group=
           "Start Value: Temperature"));
   parameter Medium.Temperature T_start=Medium.T_default "Temperature" annotation (
@@ -43,7 +43,7 @@ partial model PartialVolume_wlevelold "Base class for volume models"
       group="Start Value: Species Mass Fraction",
       enable=Medium.nXi > 0));
   parameter SItf.ExtraProperty C_start[Medium.nC]=fill(0, Medium.nC)
-    "Mass-Specific value" annotation (Dialog(
+    "Mass-specific value" annotation (Dialog(
       tab="Initialization",
       group="Start Value: Trace Substances",
       enable=Medium.nC > 0));
@@ -57,9 +57,9 @@ partial model PartialVolume_wlevelold "Base class for volume models"
           X_start[1:Medium.nXi])),
     Xi(start=X_start[1:Medium.nXi]),
     phase(start = if (h_start < Medium.bubbleEnthalpy(Medium.setSat_p(p_start)) or h_start > Medium.dewEnthalpy(Medium.setSat_p(p_start)) or p_start >
-             Medium.fluidConstants[1].criticalPressure) then 1 else 2));
+             Medium.fluidConstants[1].criticalPressure) then 1 else 2)) "Fluid properties in the volume";
   // Total quantities
-  SI.Height level(start=level_start);
+  SI.Height level(start=level_start) "Liquid level";
   SI.Mass m "Mass";
   SI.InternalEnergy U "Internal energy";
   SI.Mass mXi[Medium.nXi] "Species mass";
@@ -70,16 +70,16 @@ partial model PartialVolume_wlevelold "Base class for volume models"
   SItf.ExtraProperty C[Medium.nC](each stateSelect=StateSelect.prefer, start=C_start)
     "Trace substance mass-specific value";
   // Mass Balance
-  SI.MassFlowRate mb "Mass flow rate source/sinks within volumes";
+  SI.MassFlowRate mb "Net mass flow rate into the volume";
   // Energy Balance
   SI.HeatFlowRate Ub
-    "Energy source/sinks within volumes (e.g., ohmic heating, external convection)";
+    "Net energy flow rate into the volume";
   // Species Balance
   SI.MassFlowRate mXib[Medium.nXi]
-    "Species mass flow rates source/sinks within volumes";
+    "Net species mass flow rates into the volume";
   // Trace Balance
   SItf.ExtraPropertyFlowRate mCb[Medium.nC]
-    "Trace flow rate source/sinks within volumes (e.g., chemical reactions, external convection)";
+    "Net trace substance flow rates into the volume";
 protected
   parameter Boolean initialize_p=not Medium.singleState
     "= true to set up initial equations for pressure";

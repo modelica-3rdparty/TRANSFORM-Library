@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Volumes.BaseClasses;
-model Icon_TwoVolume
+model Icon_TwoVolume "Icon of a vessel with a liquid and a vapor region"
   extends TRANSFORM.Fluid.Interfaces.Records.Visualization_showName;
   annotation (Icon(coordinateSystem(preserveAspectRatio=false), graphics={
         Polygon(

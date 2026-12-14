@@ -1,7 +1,7 @@
 within TRANSFORM.Fluid.Volumes.BaseClasses;
 partial model PartialVolume
-    "Base class for volume models"
-  outer TRANSFORM.Fluid.SystemTF systemTF;
+    "Base fluid volume model"
+  outer TRANSFORM.Fluid.SystemTF systemTF "System properties";
   import Modelica.Fluid.Types.Dynamics;
   import Modelica.Media.Interfaces.Choices.IndependentVariables;
   replaceable package Medium = Modelica.Media.Interfaces.PartialMedium
@@ -22,7 +22,7 @@ partial model PartialVolume
     annotation (Evaluate=true, Dialog(tab="Advanced", group="Dynamics"));
   parameter SI.AbsolutePressure p_start=Medium.p_default "Pressure" annotation (
      Dialog(tab="Initialization", group="Start Value: Absolute Pressure"));
-  parameter Boolean use_T_start=true "Use T_start if true, otherwise h_start"
+  parameter Boolean use_T_start=true "= true to start from T_start, false from h_start"
     annotation (Evaluate=true, Dialog(tab="Initialization", group=
           "Start Value: Temperature"));
   parameter SI.Temperature T_start=Medium.T_default "Temperature" annotation (
@@ -43,7 +43,7 @@ partial model PartialVolume
       group="Start Value: Species Mass Fraction",
       enable=Medium.nXi > 0));
   parameter SItf.ExtraProperty C_start[Medium.nC]=fill(0, Medium.nC)
-    "Mass-Specific value" annotation (Dialog(
+    "Mass-specific value" annotation (Dialog(
       tab="Initialization",
       group="Start Value: Trace Substances",
       enable=Medium.nC > 0));
@@ -66,7 +66,7 @@ partial model PartialVolume
           X_start[1:Medium.nXi]) else Medium.density_phX(
           p_start,
           h_start,
-          X_start[1:Medium.nXi])));
+          X_start[1:Medium.nXi]))) "Fluid properties in the volume";
   // Total quantities
   SI.Mass m "Mass";
   SI.InternalEnergy U "Internal energy";
@@ -79,16 +79,16 @@ partial model PartialVolume
   SItf.ExtraProperty C[Medium.nC](each stateSelect=StateSelect.prefer, start=C_start)
     "Trace substance mass-specific value";
   // Mass Balance
-  SI.MassFlowRate mb=0 "Mass flow rate source/sinks within volumes";
+  SI.MassFlowRate mb=0 "Net mass flow rate into the volume";
   // Energy Balance
   SI.HeatFlowRate Ub=0
-    "Energy source/sinks within volumes (e.g., ohmic heating, external convection)";
+    "Net energy flow rate into the volume";
   // Species Balance
   SI.MassFlowRate mXib[Medium.nXi]=zeros(Medium.nXi)
-    "Species mass flow rates source/sinks within volumes";
+    "Net species mass flow rates into the volume";
   // Trace Balance
   SItf.ExtraPropertyFlowRate mCb[Medium.nC]=zeros(Medium.nC)
-    "Trace flow rate source/sinks within volumes (e.g., chemical reactions, external convection)";
+    "Net trace substance flow rates into the volume";
 
   parameter Boolean showName = true "= true to show the component name on the icon" annotation(Dialog(tab="Visualization"));
   extends TRANSFORM.Utilities.Visualizers.IconColorMap(showColors=systemTF.showColors, val_min=systemTF.val_min,val_max=systemTF.val_max, val=medium.T);
@@ -184,5 +184,12 @@ equation
     mC = mC_scaled .* Medium.C_nominal;
   end if;
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Base of the lumped fluid volumes: one well-mixed fluid state in the volume <code>V</code>, with storage of mass, energy, species and trace substances. An extending class sets <code>V</code>, the port equations and the net flow rates <code>mb</code>, <code>Ub</code>, <code>mXib</code> and <code>mCb</code>; one that it leaves out is zero.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>The energy balance has no work term for a <code>V</code> that changes during a run.</li>
+</ul>
+</html>"));
 end PartialVolume;

@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Volumes.ClosureModels.MassTransfer.Evaporation.Examples.Verification;
-model PhaseSeparationHypothesis_Test
+model PhaseSeparationHypothesis_Test "Bubble transport at one state"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
   package Medium=Modelica.Media.Water.StandardWater;

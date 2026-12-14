@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Volumes;
-model BoilerDrum
+model BoilerDrum "Boiler drum model with separate liquid and vapor states"
   import Modelica.Fluid.Types.Dynamics;
   extends BaseClasses.Icon_TwoVolume;
   // Geometry Model
@@ -31,18 +31,18 @@ model BoilerDrum
             Medium.dewEnthalpy(Medium.setSat_p(p_vapor_start)) or p_vapor_start >
             Medium.fluidConstants[1].criticalPressure) then 1 else 2)));
   parameter SI.Length portPosition_downcomer = geometry.level_0
-    "Position of downcomer port. Static head = 0 when position >= level"
+    "Downcomer port height (no head if above the level)"
     annotation (Dialog(group="Port position", tab="Advanced"));
   parameter SI.Length portPosition_riser=0
-    "Position of riser port. Static head = 0 when position >= level"
+    "Riser port height (no head if above the level)"
     annotation (Dialog(group="Port position", tab="Advanced"));
-  parameter Boolean use_VaporHeatPort=false "Enable heat connector to vapor"
+  parameter Boolean use_VaporHeatPort=false "= true to add a heat port to the vapor region"
     annotation (Evaluate=true, Dialog(tab="Advanced"));
-  parameter Boolean use_LiquidHeatPort=false "Enable heat connector to liquid"
+  parameter Boolean use_LiquidHeatPort=false "= true to add a heat port to the liquid region"
     annotation (Evaluate=true, Dialog(tab="Advanced"));
   input SI.Density d_wall=0 "Density of wall" annotation (Dialog(group="Inputs"));
   input SI.SpecificHeatCapacity cp_wall= 0 "Wall specific heat capacity" annotation (Dialog(group="Inputs"));
-  input Real eta_sep=1.0 "Phase separation efficiency coefficient" annotation (Dialog(group="Inputs Mass Transfer"));
+  input Real eta_sep=1.0 "Riser steam quality is 1 - (d_vapor/d_liquid)^eta_sep" annotation (Dialog(group="Inputs Mass Transfer"));
   input SI.Time tau_eBulk=15 "Time constant of bulk evaporation"
     annotation (Dialog(group="Inputs Mass Transfer"));
   input SI.Time tau_cBulk=15 "Time constant of bulk condensation"
@@ -72,16 +72,16 @@ model BoilerDrum
   SI.Temperature Twall(start=Twall_start) "Wall temperature";
   Real x_abs_riser "Steam quality of the fluid from the risers";
   SI.SpecificEnthalpy h_riser "Specific enthalpy of fluid from the risers";
-  SI.MassFlowRate m_flow_riser "Mass flowrate from the risers";
+  SI.MassFlowRate m_flow_riser "Mass flow rate from the risers";
   SI.SpecificEnthalpy h_riserSepVap
     "Specific enthalpy of vapor from the risers after separation";
   SI.SpecificEnthalpy h_riserSepLiq
     "Specific enthalpy of liquid from the risers after separation";
-  SI.MassFlowRate m_flow_riser_liquid "Mass flowrate of liquid from the risers";
-  SI.MassFlowRate m_flow_riser_vapor "Mass flowrate of vapor from the risers";
-  SI.MassFlowRate m_flow_cBulk "Mass flowrate of bulk condensation";
-  SI.MassFlowRate m_flow_cSurface "Mass flowrate of surface condensation";
-  SI.MassFlowRate m_flow_eBulk "Mass flowrate of bulk evaporation";
+  SI.MassFlowRate m_flow_riser_liquid "Riser flow that joins the liquid region";
+  SI.MassFlowRate m_flow_riser_vapor "Riser flow that joins the vapor region";
+  SI.MassFlowRate m_flow_cBulk "Mass flow rate of bulk condensation";
+  SI.MassFlowRate m_flow_cSurface "Mass flow rate of surface condensation";
+  SI.MassFlowRate m_flow_eBulk "Mass flow rate of bulk evaporation";
   SI.HeatFlowRate Q_flow_WV "Heat flow from the wall to the vapor";
   SI.HeatFlowRate Q_flow_VL "Heat flow from the vapor to the liquid";
   SI.HeatFlowRate Q_flow_WL "Heat flow from the wall to the liquid";
@@ -91,19 +91,19 @@ model BoilerDrum
   Interfaces.FluidPort_State feedwaterPort(
     p(start=p_vapor_start),
     h_outflow(start=h_liquid_start),
-    redeclare package Medium = Medium) annotation (Placement(transformation(
+    redeclare package Medium = Medium) "Feedwater port at the vapor pressure" annotation (Placement(transformation(
           extent={{90,-10},{110,10}},   rotation=0), iconTransformation(extent={{90,-10},
             {110,10}})));
   Interfaces.FluidPort_State steamPort(
     p(start=p_vapor_start),
     h_outflow(start=h_vapor_start),
-    redeclare package Medium = Medium) annotation (Placement(transformation(
+    redeclare package Medium = Medium) "Steam outlet port" annotation (Placement(transformation(
           extent={{60,64},{80,84}}, rotation=0), iconTransformation(extent={{60,
             66},{80,86}})));
   Interfaces.FluidPort_State riserPort(
     p(start=p_vapor_start),
     h_outflow(start=h_liquid_start),
-    redeclare package Medium = Medium) annotation (Placement(transformation(
+    redeclare package Medium = Medium) "Port for the mixture from the risers" annotation (Placement(transformation(
         origin={-70,-72},
         extent={{-10,-10},{10,10}},
         rotation=0), iconTransformation(
@@ -113,7 +113,7 @@ model BoilerDrum
   Interfaces.FluidPort_State downcomerPort(
     p(start=p_vapor_start),
     h_outflow(start=h_liquid_start),
-    redeclare package Medium = Medium) annotation (Placement(transformation(
+    redeclare package Medium = Medium) "Port for the liquid to the downcomers" annotation (Placement(transformation(
         origin={70,-74},
         extent={{-10,-10},{10,10}},
         rotation=0), iconTransformation(
@@ -123,7 +123,7 @@ model BoilerDrum
   Interfaces.FluidPort_State blowdownPort(
     p(start=p_vapor_start),
     h_outflow(start=h_liquid_start),
-    redeclare package Medium = Medium) annotation (Placement(transformation(
+    redeclare package Medium = Medium) "Blowdown port at the vapor pressure" annotation (Placement(transformation(
         origin={0,-74},
         extent={{-10,-10},{10,10}},
         rotation=0), iconTransformation(
@@ -131,18 +131,18 @@ model BoilerDrum
         rotation=270,
         origin={0,-80})));
   HeatAndMassTransfer.Interfaces.HeatPort_State heatPort_liquid(T=medium_liquid.T,
-      Q_flow=Q_external_liquid)                    if use_LiquidHeatPort
+      Q_flow=Q_external_liquid)                    if use_LiquidHeatPort "Heat port at the liquid temperature"
     annotation (Placement(transformation(extent={{60,-50},{80,-30}}),
         iconTransformation(extent={{63,-48},{77,-34}})));
   HeatAndMassTransfer.Interfaces.HeatPort_State heatPort_vapor(T=medium_vapor.T,
-      Q_flow=Q_external_vapor) if use_VaporHeatPort annotation (Placement(
+      Q_flow=Q_external_vapor) if use_VaporHeatPort "Heat port at the vapor temperature" annotation (Placement(
         transformation(extent={{60,30},{80,50}}), iconTransformation(extent={{63,
             32},{77,46}})));
   Media.BaseProperties2Phase mediaProps_vapor(redeclare package Medium = Medium,
-      state=medium_vapor.state)
+      state=medium_vapor.state) "Two-phase properties of the vapor region"
     annotation (Placement(transformation(extent={{-100,-80},{-80,-60}})));
   Media.BaseProperties2Phase mediaProps_liquid(redeclare package Medium =
-        Medium, state=medium_liquid.state)
+        Medium, state=medium_liquid.state) "Two-phase properties of the liquid region"
     annotation (Placement(transformation(extent={{-100,-100},{-80,-80}})));
 protected
   SI.HeatFlowRate Q_external_vapor;
@@ -255,5 +255,14 @@ equation
           fillColor={135,135,135},
           fillPattern=FillPattern.VerticalCylinder)}),
                                             Diagram(coordinateSystem(
-          preserveAspectRatio=false)));
+          preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Boiler drum with a liquid and a vapor region that share one pressure but not one temperature. Wet steam separated from the riser flow joins the vapor, and the rest of that flow joins the liquid. <code>Pressurizer</code> is the two-region vessel with a surge line and spray.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>The riser flow has to be wetter than the steam separated from it. If it is drier, more steam joins the vapor than the risers bring, and the difference is taken from the liquid.</li>
+<li>Species carried through the ports are ignored, so the medium has to be a single species.</li>
+<li><code>feedwaterPort</code> and <code>blowdownPort</code> are at the vapor pressure: the liquid head is not added there.</li>
+</ul>
+</html>"));
 end BoilerDrum;

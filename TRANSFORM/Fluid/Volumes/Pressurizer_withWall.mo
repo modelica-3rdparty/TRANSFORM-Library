@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Volumes;
-model Pressurizer_withWall
+model Pressurizer_withWall "Pressurizer model with a wall at one temperature"
   import Modelica.Fluid.Types;
   import Modelica.Fluid.Types.Dynamics;
   outer Modelica.Fluid.System system "System properties";
@@ -13,7 +13,7 @@ model Pressurizer_withWall
   parameter SI.Volume V_wall "Volume of pressurizer wall";
   replaceable model DrumType =
     TRANSFORM.Fluid.Volumes.BaseClasses.BaseDrum.DrumTypes.PartialDrumType
-    "1. Select model 2. Set parameters (Total volume must match V_total)"
+    "Vessel shape, which also sets the total volume"
     annotation(choicesAllMatching=true, Dialog(group="Geometry"));
   /* Constitutive/Closure Models*/
   replaceable model BulkEvaporation =
@@ -30,19 +30,19 @@ model Pressurizer_withWall
     annotation(choicesAllMatching=true, Dialog(group="Closure Models: 1. Select Model 2. Set parameters"));
   replaceable model HeatTransfer_VL =
       TRANSFORM.Fluid.Volumes.BaseClasses.BaseDrum.PhaseInterface.PartialPhase_alpha
-    "Vapor-liquid interface heet transfer coefficient"
+    "Vapor-liquid interface heat transfer coefficient"
     annotation(choicesAllMatching=true, Dialog(group="Closure Models: 1. Select Model 2. Set parameters"));
   replaceable model HeatTransfer_WL =
       TRANSFORM.Fluid.Volumes.BaseClasses.BaseDrum.HeatTransfer.PartialHeatTransfer
-    "Wall-vapor heat transfer coefficient"
+    "Wall-liquid heat transfer coefficient"
     annotation(choicesAllMatching=true, Dialog(group="Closure Models: 1. Select Model 2. Set parameters"));
   replaceable model HeatTransfer_WV =
       TRANSFORM.Fluid.Volumes.BaseClasses.BaseDrum.HeatTransfer.PartialHeatTransfer
-    "Wall-liquid heat transfer coefficient"
+    "Wall-vapor heat transfer coefficient"
     annotation(choicesAllMatching=true, Dialog(group="Closure Models: 1. Select Model 2. Set parameters"));
   /* Assumptions */
   parameter Boolean allowFlowReversal=system.allowFlowReversal
-    "= true to allow flow reversal, false restrics to design direction"
+    "= true to allow flow reversal, false restricts to design direction"
     annotation(Dialog(tab="Assumptions"));
   parameter Types.Dynamics energyDynamics=system.energyDynamics
     "Formulation of energy balance"
@@ -60,7 +60,7 @@ model Pressurizer_withWall
     "Liquid specific enthalpy start value"
     annotation (Dialog(tab="Initialization"));
   parameter SI.SpecificEnthalpy h_vapor_start=Medium.dewEnthalpy(Medium.setSat_p(p_start))
-    "Vapour specific enthalpy start value"
+    "Vapor specific enthalpy start value"
     annotation (Dialog(tab="Initialization"));
   TRANSFORM.Fluid.Volumes.Pressurizer drum2Phase(
     Vfrac_liquid_start=Vfrac_liquid_start,
@@ -77,25 +77,25 @@ model Pressurizer_withWall
     redeclare model HeatTransfer_WV = HeatTransfer_WV,
     allowFlowReversal=allowFlowReversal,
     energyDynamics=energyDynamics,
-    massDynamics=massDynamics)
+    massDynamics=massDynamics) "Liquid and vapor regions"
     annotation (Placement(transformation(extent={{-26,-30},{26,30}})));
   Interfaces.FluidPort_State            sprayPort(redeclare package Medium =
-        Medium)
+        Medium) "Spray port in the vapor region"
     annotation (Placement(transformation(extent={{-70,90},{-50,110}})));
   Interfaces.FluidPort_State            reliefPort(redeclare package Medium =
-        Medium)
+        Medium) "Steam port for relief and safety valves"
     annotation (Placement(transformation(extent={{50,90},{70,110}})));
   Interfaces.FluidPort_State            surgePort(redeclare package Medium =
-        Medium)
+        Medium) "Surge line port at the vessel bottom"
     annotation (Placement(transformation(extent={{-10,-110},{10,-90}})));
   Modelica.Thermal.HeatTransfer.Components.HeatCapacitor Capacitance_wall(C=
-        cp_wall*rho_wall*V_wall)
+        cp_wall*rho_wall*V_wall) "Heat capacity of the wall"
     annotation (Placement(transformation(extent={{50,0},{70,20}})));
-  Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_b heatTransfer_wall
+  Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_b heatTransfer_wall "Heat port at the wall temperature"
     annotation (Placement(transformation(extent={{90,-10},{110,10}})));
-  Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_a liquidHeater
+  Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_a liquidHeater "Heat port for the heaters, at the liquid temperature"
     annotation (Placement(transformation(extent={{-110,-50},{-90,-30}})));
-  Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_a vaporHeater
+  Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_a vaporHeater "Heat port at the vapor temperature"
     annotation (Placement(transformation(extent={{-110,30},{-90,50}})));
 equation
   connect(sprayPort, drum2Phase.sprayPort) annotation (Line(points={{-60,100},{-60,
@@ -255,5 +255,12 @@ equation
           pattern=LinePattern.None,
           lineColor={0,0,0},
           origin={-52,75},
-          rotation=30)}));
+          rotation=30)}),
+    Documentation(info="<html>
+<p><code>Pressurizer</code> with the heat capacity of its wall. The wall has one temperature and touches both the liquid and the vapor, so it carries heat from one to the other with no resistance of its own.</p>
+<h4>Use</h4>
+<ul>
+<li>No parameter sets the wall's start temperature. Set it with a modifier, as in <code>Capacitance_wall(T(start=600, fixed=true))</code>; otherwise the wall starts near room temperature and cools the fluid.</li>
+</ul>
+</html>"));
 end Pressurizer_withWall;

@@ -1,16 +1,16 @@
 within TRANSFORM.Electrical.PowerConverters;
-model Generator_Basic "Boundary condition generator for a shaft connector with no electical power connector"
-  Modelica.Mechanics.Rotational.Interfaces.Flange_a shaft annotation (Placement(
+model Generator_Basic "Generator that holds a shaft at a fixed speed"
+  Modelica.Mechanics.Rotational.Interfaces.Flange_a shaft "Shaft that drives the generator" annotation (Placement(
         transformation(extent={{-110,-10},{-90,10}}, rotation=0),
         iconTransformation(extent={{-111,-11},{-91,9}})));
-  SI.Angle phi(start=0,fixed=true) "Absolute rotation angle of component";
-  SI.AngularVelocity omega_m "Absolute angular velocity of component (= der(phi))";
+  SI.Angle phi(start=0,fixed=true) "Rotation angle of the shaft";
+  SI.AngularVelocity omega_m "Angular velocity of the shaft";
   SI.AngularAcceleration a
-    "Absolute angular acceleration of component (= der(w))";
-  parameter Real efficiency=0.99 "Constant generator efficiency";
+    "Angular acceleration of the shaft, 0";
+  parameter Real efficiency=0.99 "Electrical power per mechanical power";
   parameter SI.AngularVelocity omega_nominal=50*2*3.14
-    "Fixed angular mechanical flange velocity";
-  Modelica.Units.SI.Power power "Generated power";
+    "Fixed speed of the shaft";
+  Modelica.Units.SI.Power power "Electrical power generated";
 equation
   // Assumes that the rotational inertia rotates with a fixed speed, i.e. the acceleration is 0
   power =shaft.tau*omega_m*efficiency;
@@ -35,8 +35,6 @@ equation
               textColor={0,0,0},
               textString="G")}),
     Documentation(info="<html>
-<p>This model describes the conversion between mechanical power and electrical power in an ideal synchronous generator. 
-The frequency in the electrical connector is the e.m.f. of generator.
-<p>It is possible to consider the generator inertia in the model, by setting the parameter <tt>J > 0</tt>. 
+<p>Holds a shaft at the fixed speed <code>omega_nominal</code> and calculates the electrical power from the torque of the shaft. It has no electrical port; <a href=\"modelica://TRANSFORM.Electrical.PowerConverters.Generator\">Generator</a> has one.</p>
 </html>"));
 end Generator_Basic;

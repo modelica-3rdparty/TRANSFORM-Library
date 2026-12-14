@@ -1,6 +1,6 @@
 within TRANSFORM.Nuclear.ReactorKinetics.Data.PrecursorGroups;
 record precursorGroups_6_TRACEdefault
-  "Default delayed-neutron groups from TRACE Manual Table 9-1"
+  "6 groups | TRACE Manual Table 9-1, shortest-lived first"
   extends PartialPrecursorGroup(
   extraPropertiesNames=TRANSFORM.Utilities.Strings.fillNumString(6,"PreGroup"),
   C_nominal=fill(1e14, nC),

@@ -1,7 +1,7 @@
 within TRANSFORM.Fluid.ClosureRelations.Geometry.Models.PipeLossResistance;
 model Circle "Circle or characteristic average dimension"
   parameter Boolean use_Dimension=true
-    "=true to specify characteristic dimension else cross-sectional area and wetted perimeter"
+    "= true to use dimension_avg, false crossArea_avg and perimeter_avg"
     annotation (Evaluate=true);
   input SI.Length dimension_avg=0.01
     "Characteristic dimension (e.g., hydraulic diameter)"

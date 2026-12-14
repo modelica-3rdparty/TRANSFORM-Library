@@ -3,16 +3,16 @@ function m_flow_of_dp_fric
   "Calculate mass flow rate as a function of pressure drop"
   extends Modelica.Icons.Function;
   //input records
-  input dp_IN_con IN_con "Input record for function dp_overall_MFLOW"
+  input dp_IN_con IN_con "Geometry and constants of the friction relation"
     annotation (Dialog(group="Constant inputs"));
-  input dp_IN_var IN_var "Input record for function dp_overall_MFLOW"
+  input dp_IN_var IN_var "Fluid properties at both ports"
     annotation (Dialog(group="Variable inputs"));
   input SI.Pressure dp_fric
     "Pressure loss due to friction (dp = port_a.p - port_b.p)";
   input SI.ReynoldsNumber Re1 "Boundary between laminar regime and transition";
   input SI.ReynoldsNumber Re2
     "Boundary between transition and turbulent regime";
-  input Real Delta "Relative IN_con.roughness";
+  input Real Delta "Relative roughness";
   //Outputs
   output SI.MassFlowRate m_flow;
   output Real dm_flow_ddp_fric "Derivative of mass flow rate with dp_fric";

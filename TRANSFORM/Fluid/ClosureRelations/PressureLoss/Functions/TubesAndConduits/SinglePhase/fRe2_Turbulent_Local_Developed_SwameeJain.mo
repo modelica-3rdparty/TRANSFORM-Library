@@ -1,6 +1,6 @@
 within TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.TubesAndConduits.SinglePhase;
-function fRe2_Turbulent_Local_Developed_SwameeJain
-  input SI.ReynoldsNumber Re "Reynolds Number";
+function fRe2_Turbulent_Local_Developed_SwameeJain "f*Re^2 | Turbulent | Local | Fully developed | Swamee-Jain"
+  input SI.ReynoldsNumber Re "Reynolds number";
   input SI.Length dimension "Hydraulic diameter";
   input SI.Length roughness "Average height of surface asperities";
   output SItf.NonDim fRe2 "Friction factor*Re^2";

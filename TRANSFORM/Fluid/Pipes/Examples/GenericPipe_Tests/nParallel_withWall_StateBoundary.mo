@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Pipes.Examples.GenericPipe_Tests;
-model nParallel_withWall_StateBoundary
+model nParallel_withWall_StateBoundary "One and ten parallel walled pipes with given outer temperature and concentration"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
   package Medium=Modelica.Media.Water.StandardWater(extraPropertiesNames={"Tritium"});

@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.FittingsAndResistances;
-model PipeLoss
+model PipeLoss "Pipe pressure loss model without a fluid volume"
   extends TRANSFORM.Icons.UnderConstruction;
   extends TRANSFORM.Fluid.FittingsAndResistances.BaseClasses.PartialResistancenew;
   //   parameter Boolean use_Dimension=true
@@ -38,15 +38,15 @@ model PipeLoss
   SI.ReynoldsNumber Re "Reynolds number";
   SItf.NonDim K "Minor loss coefficient";
   SI.Velocity v_a "Velocity at port_a";
-  SI.Velocity v_b "Velocity at port_a";
-  Real fRe2_lam;
-  Real fRe2_turb;
-  Real fRe2;
-  SI.PressureDifference dp_K;
-  SI.PressureDifference dp_f;
-  SI.PressureDifference dp_g;
-  SI.Density db=Medium.density(state_b);
-  SI.Density da=Medium.density(state_a);
+  SI.Velocity v_b "Velocity at port_b";
+  Real fRe2_lam "Laminar friction factor*Re^2";
+  Real fRe2_turb "Turbulent friction factor*Re^2";
+  Real fRe2 "Friction factor*Re^2";
+  SI.PressureDifference dp_K "Minor pressure loss";
+  SI.PressureDifference dp_f "Friction pressure loss";
+  SI.PressureDifference dp_g "Pressure change from the density difference of the ports";
+  SI.Density db=Medium.density(state_b) "Density at port_b";
+  SI.Density da=Medium.density(state_a) "Density at port_a";
 equation
   Re = 4.0*abs(m_flow)/(Modelica.Constants.pi*geometry.dimension*
     Medium.dynamicViscosity(state));

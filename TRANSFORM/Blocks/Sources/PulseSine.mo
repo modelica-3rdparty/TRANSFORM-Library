@@ -1,5 +1,5 @@
 within TRANSFORM.Blocks.Sources;
-block PulseSine "Generate sine pulse signal of type Real"
+block PulseSine "Positive half waves of a sine, offset in between"
   import Modelica.Constants.pi;
   parameter Real amplitude=1 "Amplitude of sine wave";
   parameter SI.Frequency f(start=1) "Frequency of sine wave";

@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Models.Utilities.Internal.GroeneveldCorrectionFactors;
-function K_1 "Diameter Effect Factor"
+function K_1 "Diameter effect factor"
   input SI.Length D_hyd "Hydraulic diameter of subchannel";
   output Real K "Correction factor";
 algorithm

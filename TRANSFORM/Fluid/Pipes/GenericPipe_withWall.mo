@@ -1,9 +1,9 @@
 within TRANSFORM.Fluid.Pipes;
-model GenericPipe_withWall
+model GenericPipe_withWall "Pipe model with one cylindrical wall, 2-D conduction"
   import Modelica.Fluid.Types.Dynamics;
   import TRANSFORM.Math.linspace_2Dedge;
   import TRANSFORM.Math.linspaceRepeat_2Dedge;
-  outer TRANSFORM.Fluid.SystemTF systemTF;
+  outer TRANSFORM.Fluid.SystemTF systemTF "System properties";
   //extends TRANSFORM.Fluid.Pipes.ClosureModels.Geometry.PipeWithWallIcons;
   // Geometry Model
   replaceable model Geometry =
@@ -21,8 +21,8 @@ model GenericPipe_withWall
   replaceable package Material =
       TRANSFORM.Media.Solids.SS316                     constrainedby TRANSFORM.Media.Interfaces.Solids.PartialAlloy
     "Wall material properties" annotation (choicesAllMatching=true);
-  parameter Boolean counterCurrent=false "Swap wall vector order";
-  parameter Boolean use_HeatTransferOuter=false "= true to use outer wall heat port" annotation (Dialog(group="Heat Transfer"));
+  parameter Boolean counterCurrent=false "= true to reverse the order of heatPorts along the pipe";
+  parameter Boolean use_HeatTransferOuter=false "= true to add heat ports at the outer wall, false adiabatic" annotation (Dialog(group="Heat Transfer"));
   parameter Integer iVs[:]=fill(1, 0)
     "Volume of each side fluid port, e.g., {2,5,5}; empty = no side ports"
     annotation (Dialog(group="Side Fluid Ports"), Evaluate=true);
@@ -33,7 +33,7 @@ model GenericPipe_withWall
     "Heat conduction in the fluid between neighboring volumes" annotation (Dialog(group="Heat Transfer"),
       choicesAllMatching=true);
   final parameter Integer nVs[2](each min=1) = {geometry.nR,geometry.nZ}
-    "Number of discrete volumes";
+    "# of wall volumes {radial, axial}";
   // Initialization: Wall
   parameter Dynamics energyDynamics_wall=Dynamics.DynamicFreeInitial
     "Formulation of energy balances"
@@ -47,18 +47,18 @@ model GenericPipe_withWall
       nVs[2]) "Temperature" annotation (Dialog(
         tab="Initialization: Wall", group="Start Value: Temperature"));
   parameter SI.Temperature T_a1_start=Material.T_reference
-    "Temperature at port a1" annotation (Dialog(tab="Initialization: Wall",
+    "Temperature at the inner face of the wall" annotation (Dialog(tab="Initialization: Wall",
         group="Start Value: Temperature"));
-  parameter SI.Temperature T_b1_start=T_a1_start "Temperature at port b1"
+  parameter SI.Temperature T_b1_start=T_a1_start "Temperature at the outer face of the wall"
     annotation (Dialog(tab="Initialization: Wall", group="Start Value: Temperature"));
   parameter SI.Temperature T_a2_start=Material.T_reference
-    "Temperature at port a2" annotation (Dialog(tab="Initialization: Wall",
+    "Temperature at the port_a end of the wall" annotation (Dialog(tab="Initialization: Wall",
         group="Start Value: Temperature"));
-  parameter SI.Temperature T_b2_start=T_a2_start "Temperature at port b2"
+  parameter SI.Temperature T_b2_start=T_a2_start "Temperature at the port_b end of the wall"
     annotation (Dialog(tab="Initialization: Wall", group="Start Value: Temperature"));
   // Advanced
   parameter Boolean exposeState_outerWall=false
-    "=true, T is calculated at outer wall else Q_flow" annotation (Dialog(group=
+    "= true to define T at the outer wall, false to define Q_flow" annotation (Dialog(group=
          "Model Structure", tab="Advanced"));
   replaceable model InternalHeatModel_wall =
       TRANSFORM.HeatAndMassTransfer.DiscritizedModels.BaseClasses.Dimensions_2.GenericHeatGeneration
@@ -105,7 +105,7 @@ model GenericPipe_withWall
     lumpPressureAt=lumpPressureAt,
     redeclare model Geometry = Geometry,
     calc_Wb=calc_Wb,
-    iVs=iVs)
+    iVs=iVs) "Fluid in the pipe"
     annotation (Placement(transformation(extent={{-10,-90},{10,-70}})));
   HeatAndMassTransfer.DiscritizedModels.Conduction_2D wall(
     redeclare package Material = Material,
@@ -129,16 +129,16 @@ model GenericPipe_withWall
     exposeState_b1=exposeState_outerWall,
     exposeState_a2=exposeState_a,
     exposeState_b2=exposeState_b,
-    exposeState_a1=if pipe.heatTransfer.flagIdeal == 1 then false else true)
+    exposeState_a1=if pipe.heatTransfer.flagIdeal == 1 then false else true) "Pipe wall"
                                                            annotation (
       Placement(transformation(
         extent={{-10,10},{10,-10}},
         rotation=90,
         origin={0,-20})));
-  Interfaces.FluidPort_Flow port_a(redeclare package Medium = Medium)
+  Interfaces.FluidPort_Flow port_a(redeclare package Medium = Medium) "Fluid port a (design inlet)"
     annotation (Placement(transformation(extent={{-110,-10},{-90,10}}),
         iconTransformation(extent={{-110,-10},{-90,10}})));
-  Interfaces.FluidPort_Flow port_b(redeclare package Medium = Medium)
+  Interfaces.FluidPort_Flow port_b(redeclare package Medium = Medium) "Fluid port b (design outlet)"
     annotation (Placement(transformation(extent={{90,-10},{110,10}}),
         iconTransformation(extent={{90,-10},{110,10}})));
   HeatAndMassTransfer.BoundaryConditions.Heat.Adiabatic adiabatic_a[geometry.nR]
@@ -155,7 +155,7 @@ model GenericPipe_withWall
         extent={{-10,-10},{10,10}},
         rotation=90,
         origin={0,18})));
-  HeatAndMassTransfer.Interfaces.HeatPort_Flow heatPorts[geometry.nZ] if use_HeatTransferOuter
+  HeatAndMassTransfer.Interfaces.HeatPort_Flow heatPorts[geometry.nZ] if use_HeatTransferOuter "Heat ports at the outer face of the wall"
     annotation (Placement(transformation(extent={{-10,34},{10,54}}),
         iconTransformation(extent={{-10,40},{10,60}})));
   HeatAndMassTransfer.BoundaryConditions.Heat.Adiabatic adiabatic_inner[
@@ -163,10 +163,10 @@ model GenericPipe_withWall
     annotation (Placement(transformation(extent={{60,-62},{40,-42}})));
   // Visualization
   parameter Boolean showName = true "= true to show the component name on the icon" annotation(Dialog(tab="Visualization"));
-  parameter Boolean showDesignFlowDirection = true annotation(Dialog(tab="Visualization"));
+  parameter Boolean showDesignFlowDirection = true "= false to hide the flow direction arrow" annotation(Dialog(tab="Visualization"));
   extends TRANSFORM.Utilities.Visualizers.IconColorMap(showColors=systemTF.showColors, val_min=systemTF.val_min,val_max=systemTF.val_max, val=pipe.summary.T_effective);
   HeatAndMassTransfer.Interfaces.HeatPort_Flow heatPorts_add[geometry.nZ,
-    geometry.nSurfaces - 1] if geometry.nSurfaces > 1
+    geometry.nSurfaces - 1] if geometry.nSurfaces > 1 "Heat ports of the fluid's further surfaces"
     annotation (Placement(transformation(extent={{20,-80},{40,-60}}),
         iconTransformation(extent={{20,-10},{40,10}})));
   Interfaces.FluidPort_State fluidPorts[size(iVs, 1)](redeclare each package Medium = Medium)
@@ -219,6 +219,12 @@ another port on that volume.
   annotation (defaultComponentName="pipe",
   Documentation(info="<html>
 <p>A <a href=\"modelica://TRANSFORM.Fluid.Pipes.GenericPipe_MultiTransferSurface\">GenericPipe_MultiTransferSurface</a> inside a cylindrical wall (<code>Conduction_2D</code>), the wall's inner face joined to the fluid's first heat transfer surface. The side fluid ports <code>fluidPorts</code> (<code>iVs</code>, the volume of each port) and the heat conduction in the fluid (<code>FluidConduction</code>) are those of the inner pipe, as described on its page.</p>
+<h4>Use</h4>
+<ul>
+<li>The <code>heatPorts</code> are on the outer face of the wall, and their heat flow is that of all <code>nParallel</code> pipes together.</li>
+<li>The start temperatures of the wall do not follow those of the fluid: set them too. With one radial node in a wall of several volumes, only the values at the two ends, <code>T_a2_start</code> and <code>T_b2_start</code>, are used.</li>
+<li>The two ends of the wall are adiabatic: no heat flows along the wall into the next pipe.</li>
+</ul>
 </html>"),
   Icon(coordinateSystem(preserveAspectRatio=false), graphics={
         Ellipse(

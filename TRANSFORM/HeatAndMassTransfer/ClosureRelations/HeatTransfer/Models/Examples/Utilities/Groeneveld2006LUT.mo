@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Models.Examples.Utilities;
-model Groeneveld2006LUT
+model Groeneveld2006LUT "Critical heat flux read from the Groeneveld 2006 table"
   extends TRANSFORM.Icons.Example;
   SDF.NDTable q(
     nin=3,

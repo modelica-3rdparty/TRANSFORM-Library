@@ -1,19 +1,19 @@
 within TRANSFORM.Fluid.BoundaryConditions;
 model Boundary_pT
-  "Boundary with prescribed pressure, temperature, composition and trace substances"
+  "Fluid boundary model with prescribed pressure and temperature"
   import Modelica.Media.Interfaces.Choices.IndependentVariables;
   extends BaseClasses.PartialSource;
   parameter Boolean use_p_in = false
-    "Get the pressure from the input connector"
+    "= true to take the pressure from p_in, false from p"
     annotation(Evaluate=true, HideResult=true, choices(checkBox=true));
   parameter Boolean use_T_in= false
-    "Get the temperature from the input connector"
+    "= true to take the temperature from T_in, false from T"
     annotation(Evaluate=true, HideResult=true, choices(checkBox=true));
   parameter Boolean use_X_in = false
-    "Get the composition from the input connector"
+    "= true to take the composition from X_in, false from X"
     annotation(Evaluate=true, HideResult=true, choices(checkBox=true));
   parameter Boolean use_C_in = false
-    "Get the trace substances from the input connector"
+    "= true to take the trace substances from C_in, false from C"
     annotation(Evaluate=true, HideResult=true, choices(checkBox=true));
   parameter Medium.AbsolutePressure p = Medium.p_default
     "Fixed value of pressure"
@@ -127,23 +127,6 @@ equation
           textColor={0,0,0},
           textString="T")}),
     Documentation(info="<html>
-<p>
-Defines prescribed values for boundary conditions:
-</p>
-<ul>
-<li> Prescribed boundary pressure.</li>
-<li> Prescribed boundary temperature.</li>
-<li> Boundary composition (only for multi-substance or trace-substance flow).</li>
-</ul>
-<p>If <code>use_p_in</code> is false (default option), the <code>p</code> parameter
-is used as boundary pressure, and the <code>p_in</code> input connector is disabled; if <code>use_p_in</code> is true, then the <code>p</code> parameter is ignored, and the value provided by the input connector is used instead.</p>
-<p>The same thing goes for the temperature, composition and trace substances.</p>
-<p>
-Note, that boundary temperature,
-mass fractions and trace substances have only an effect if the mass flow
-is from the boundary into the port. If mass is flowing from
-the port into the boundary, the boundary definitions,
-with exception of boundary pressure, do not have an effect.
-</p>
+<p>Fluid boundary at a set pressure and temperature, for single phase fluid. When the temperature, the composition and the trace substances have an effect, and what to connect, is on the page of <a href=\"modelica://TRANSFORM.Fluid.BoundaryConditions\">BoundaryConditions</a>.</p>
 </html>"));
 end Boundary_pT;

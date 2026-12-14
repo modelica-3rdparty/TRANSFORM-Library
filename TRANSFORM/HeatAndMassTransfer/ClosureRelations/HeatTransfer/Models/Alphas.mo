@@ -1,10 +1,10 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Models;
-model Alphas "Specify Heat Transfer Coefficient"
+model Alphas "User specified | Heat transfer coefficient alpha"
   extends TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Models.PartialSinglePhase;
   input SI.CoefficientOfHeatTransfer alpha0=0 "Coefficient of heat transfer"
     annotation (Dialog(group="Inputs"));
   input SI.CoefficientOfHeatTransfer alphas0[nHT]=fill(alpha0, nHT)
-    "If non-uniform then set" annotation (Dialog(group="Inputs"));
+    "Coefficient of heat transfer per segment, if non-uniform" annotation (Dialog(group="Inputs"));
 equation
   alphas = alphas0;
   Nus = alphas.*dimensions./mediums_film.lambda;

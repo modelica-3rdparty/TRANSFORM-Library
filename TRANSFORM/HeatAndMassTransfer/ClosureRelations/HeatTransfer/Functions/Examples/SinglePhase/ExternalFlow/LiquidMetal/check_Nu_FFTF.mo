@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.Examples.SinglePhase.ExternalFlow.LiquidMetal;
-model check_Nu_FFTF
+model check_Nu_FFTF "FFTF correlation for liquid metals against Reynolds number"
   extends TRANSFORM.Icons.Example;
   parameter SI.PrandtlNumber Pr = 1.5 "Prandtl number";
   parameter Real PDratio = 1.2 "Tube Pitch to Diameter ratio";

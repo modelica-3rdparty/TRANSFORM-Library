@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.ClosureRelations.PressureLoss.Models.DistributedPipe_1D;
-partial model PartialSinglePhase
+partial model PartialSinglePhase "Base pipe flow model for single-phase media"
   extends PartialMomentumBalance;
   TRANSFORM.Media.BaseProperties1Phase mediaProps[nFM + 1](redeclare package Medium =
                Medium, state=states) "Bulk fluid properties"

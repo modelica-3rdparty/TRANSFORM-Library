@@ -1,18 +1,18 @@
 within TRANSFORM.Utilities.Diagnostics.BaseClasses;
-block PartialInputCheck "Assert when condition is violated"
+block PartialInputCheck "Base block of a check of two signals"
   extends Modelica.Blocks.Icons.Block;
   parameter Modelica.Units.SI.Time startTime=0
-    "Start time for activating the assert";
+    "Time from the start of the run until the check begins";
   parameter Real threshold(min=0) = 1E-2
-    "Threshold for equality comparison";
-  parameter String message = "Inputs differ by more than threShold";
-  Modelica.Blocks.Interfaces.RealInput u1 "Value to check"
+    "Threshold for the difference of the inputs";
+  parameter String message = "Inputs differ by more than threShold" "Text shown when the check fails";
+  Modelica.Blocks.Interfaces.RealInput u1 "First value to check"
        annotation (Placement(transformation(extent={{-140,40},{-100,80}})));
-  Modelica.Blocks.Interfaces.RealInput u2 "Value to check"
+  Modelica.Blocks.Interfaces.RealInput u2 "Second value to check"
        annotation (Placement(transformation(extent={{-140,-80},{-100,-40}})));
 protected
   parameter Modelica.Units.SI.Time t0(fixed=false)
-    "Simulation start time";
+    "Time at which the check begins";
 initial equation
   t0 = time + startTime;
   annotation (Icon(graphics={Text(

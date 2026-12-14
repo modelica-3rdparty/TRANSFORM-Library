@@ -1,14 +1,14 @@
 within TRANSFORM.Fluid.Pipes.BaseClasses;
-partial model PartialTwoPortPipe
+partial model PartialTwoPortPipe "Base class for pipes with two fluid ports"
   extends TRANSFORM.Fluid.Interfaces.Records.Medium_fluid;
   parameter Boolean allowFlowReversal=true
     "= true to allow flow reversal, false restricts to design direction (port_a -> port_b)"
     annotation (Dialog(tab="Assumptions"), Evaluate=true);
   parameter Boolean exposeState_a=true
-    "= true then the component sets p internally else m_flow"
+    "= true to define p at port_a, false to define m_flow"
     annotation (Dialog(tab="Advanced", group="Model Structure"));
   parameter Boolean exposeState_b=false
-    "= true then the component sets p internally else m_flow"
+    "= true to define p at port_b, false to define m_flow"
     annotation (Dialog(tab="Advanced", group="Model Structure"));
   parameter Boolean showDesignFlowDirection=true
     "= false to hide the flow direction arrow"
@@ -19,14 +19,14 @@ partial model PartialTwoPortPipe
     redeclare package Medium = Medium,
     m_flow(min=if allowFlowReversal then -Modelica.Constants.inf else 0),
     h_outflow(start=Medium.h_default))
-    "Fluid connector a (positive design flow direction is from port_a to port_b)"
+    "Fluid port a (design inlet)"
     annotation (Placement(transformation(extent={{-110,-10},{-90,10}}, rotation=
            0)));
   TRANSFORM.Fluid.Interfaces.FluidPort_Flow port_b(
     redeclare package Medium = Medium,
     m_flow(max=if allowFlowReversal then +Modelica.Constants.inf else 0),
     h_outflow(start=Medium.h_default))
-    "Fluid connector b (positive design flow direction is from port_a to port_b)"
+    "Fluid port b (design outlet)"
     annotation (Placement(transformation(extent={{110,-10},{90,10}}, rotation=0),
         iconTransformation(extent={{110,-10},{90,10}})));
   annotation (Icon(coordinateSystem(preserveAspectRatio=false), graphics={

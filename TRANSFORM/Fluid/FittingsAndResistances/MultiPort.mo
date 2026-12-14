@@ -1,6 +1,6 @@
 within TRANSFORM.Fluid.FittingsAndResistances;
 model MultiPort
-  "Multiply a port; useful if multiple connections shall be made to a port exposing a state"
+  "Split one port into several, without a volume"
   function positiveMax
     extends Modelica.Icons.Function;
     input Real x;
@@ -12,18 +12,18 @@ model MultiPort
   replaceable package Medium=Modelica.Media.Interfaces.PartialMedium annotation(choicesAllMatching);
   // Ports
   parameter Integer nPorts_b=0
-    "Number of outlet ports (mass is distributed evenly between the outlet ports"
+    "# of connections at ports_b"
     annotation(Dialog(connectorSizing=true));
   Modelica.Fluid.Interfaces.FluidPort_a port_a(
-    redeclare package Medium=Medium)
+    redeclare package Medium=Medium) "Fluid port to the component that exposes a state"
     annotation (Placement(transformation(extent={{-50,-10},{-30,10}})));
   Modelica.Fluid.Interfaces.FluidPorts_b ports_b[nPorts_b](
-    redeclare each package Medium=Medium)
+    redeclare each package Medium=Medium) "Fluid ports to the connected components"
     annotation (Placement(transformation(extent={{30,40},{50,-40}})));
   Medium.MassFraction ports_b_Xi_inStream[nPorts_b,Medium.nXi]
-    "inStream mass fractions at ports_b";
+    "Mass fractions arriving at ports_b";
   Medium.ExtraProperty ports_b_C_inStream[nPorts_b,Medium.nC]
-    "inStream extra properties at ports_b";
+    "Trace substances arriving at ports_b";
 
   parameter Boolean showName=false "= true to show the component name on the icon" annotation (Dialog(tab="Visualization"));
 equation
@@ -83,15 +83,7 @@ of the modeller. Increase nPorts_b to add an additional port.
           textString="%name",
           visible=DynamicSelect(true, showName))}),
                           Documentation(info="<html>
-<p>
-This model is useful if multiple connections shall be made to a port of a volume model exposing a state,
-like a pipe with ModelStructure av_vb.
-The mixing is shifted into the volume connected to port_a and the result is propagated back to each ports_b.
-</p>
-<p>
-If multiple connections were directly made to the volume,
-then ideal mixing would take place in the connection set, outside the volume. This is normally not intended.
-</p>
+<p>Joins several components to one port that exposes a state, such as that of a pipe with <code>exposeState_b = true</code>, at one common pressure. While all of them feed the volume, their flows mix inside it. If they were connected directly to the volume's port, they would mix outside the volume, in the connection, which is normally not intended.</p>
 </html>"),
     Diagram(coordinateSystem(extent={{-60,-60},{60,60}})));
 end MultiPort;

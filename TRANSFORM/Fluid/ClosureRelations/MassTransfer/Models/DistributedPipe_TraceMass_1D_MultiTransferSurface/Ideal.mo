@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.ClosureRelations.MassTransfer.Models.DistributedPipe_TraceMass_1D_MultiTransferSurface;
-model Ideal
+model Ideal "Ideal | Wall at the fluid concentration"
   extends PartialIdeal;
 equation
   for i in 1:nMT loop

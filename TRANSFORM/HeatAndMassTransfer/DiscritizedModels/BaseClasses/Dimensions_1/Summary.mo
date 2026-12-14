@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.DiscritizedModels.BaseClasses.Dimensions_1;
-record Summary
+record Summary "Convenience quantities of a discretized solid"
   extends Icons.Record;
   SI.Temperature T_effective "Unit cell mass averaged temperature"
     annotation (Dialog(group="Inputs"));

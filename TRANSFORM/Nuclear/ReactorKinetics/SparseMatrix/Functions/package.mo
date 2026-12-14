@@ -1,3 +1,3 @@
 within TRANSFORM.Nuclear.ReactorKinetics.SparseMatrix;
-package Functions
+package Functions "Start value functions, under construction"
 end Functions;

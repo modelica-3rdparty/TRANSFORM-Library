@@ -1,9 +1,9 @@
 within TRANSFORM.Media.ClosureModels.SievertsLawCoefficient.Models;
-model GenericCoefficient
+model GenericCoefficient "Sieverts' law | User defined"
 extends PartialSievertsLawCoefficient;
-  input Real kS0=0 "Sievert's Law Coefficient [mol/(m3.Pa^(0.5)]"
+  input Real kS0=0 "Sieverts' law coefficient [mol/(m3.Pa^0.5)]"
     annotation (Dialog(group="Inputs"));
-  input Real kSs0[nC]=fill(kS0,nC) "Sievert's Law Coefficient [mol/(m3.Pa^(0.5)]"
+  input Real kSs0[nC]=fill(kS0,nC) "Sieverts' law coefficient of each substance [mol/(m3.Pa^0.5)]"
     annotation (Dialog(group="Inputs"));
 equation
   kSs = kSs0;

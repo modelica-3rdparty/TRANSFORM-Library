@@ -1,8 +1,8 @@
 within TRANSFORM.Nuclear.ReactorKinetics.Functions;
 function Initial_powerBased_powerHistory
-  "Determines the initial neutron precursor power-based concentration and decay heat based on power history"
+  "Precursor power and decay heat energy after a power history"
   // Source: TRACE Manual
-  input SI.Power[:,2] history "Power history up to simulation time=0, [t,Q]";
+  input SI.Power[:,2] history "Power history up to the start of the run, rows of {time, power}";
   input SItf.InverseTime[:] lambdas
     "Decay constants for each precursor group";
   input SItf.NonDim[size(lambdas, 1)] alphas
@@ -10,26 +10,26 @@ function Initial_powerBased_powerHistory
   input SItf.NonDim Beta "Effective delayed neutron fraction";
   input SI.Time Lambda "Prompt neutron generation time";
   input SItf.InverseTime[:] lambdas_dh
-    "Decay constants for each group";
+    "Decay constant of each decay heat group";
   input SItf.NonDim efs[size(lambdas_dh, 1)]
-    "Decay-heat fraction of fission power";
-  input Boolean includeDH = false "=true if power history includes decay heat";
+    "Fraction of fission power into each decay heat group";
+  input Boolean includeDH = false "= true if the power history includes decay heat";
   input SI.Power[size(lambdas, 1)] Cs_0=fill(0, size(lambdas, 1))
-    "Precursor concentration at history time = 0";
+    "Precursor amounts at the first point of the history";
   input SI.Energy[size(lambdas_dh, 1)] Es_0=fill(0, size(lambdas_dh, 1))
-    "Decay-heat concentration at history time = 0";
-  output SI.Power[size(lambdas, 1)] Cs;
-  output SI.Energy[size(lambdas_dh, 1)] Es;
+    "Decay heat energy at the first point of the history";
+  output SI.Power[size(lambdas, 1)] Cs "Precursor amounts expressed as power at the last point";
+  output SI.Energy[size(lambdas_dh, 1)] Es "Decay heat energy of each group at the last point";
 protected
   Integer nT=size(history, 1) "# of time history points";
-  Integer nI=size(lambdas, 1) "# of delayed-neutron precursors groups";
-  Integer nDH=size(lambdas_dh, 1) "# of decay-heat groups";
+  Integer nI=size(lambdas, 1) "# of delayed neutron precursor groups";
+  Integer nDH=size(lambdas_dh, 1) "# of decay heat groups";
   Real betas[nI]=alphas*Beta;
   // Element by element, not history[:, 1]: OpenModelica 1.27.1 passes an empty history
   // (fill(0, 0, 2), the default in the point-kinetics models) as a 1-D {}, and the
   // slice then stops the simulation at start-up. Same values.
   Real t[nT]={history[i, 1] for i in 1:nT} "Time";
-  Real Q_total[nT]={history[i, 2] for i in 1:nT} "Total Power (fission + decay)";
+  Real Q_total[nT]={history[i, 2] for i in 1:nT} "Total power (fission + decay)";
   Real Q_fission[nT] "Fission power";
   // Each interval: power linear from P0 at its start to P1 at its end, over dt
   Real dt;

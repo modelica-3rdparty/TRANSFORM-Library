@@ -1,24 +1,24 @@
 within TRANSFORM.Media.ClosureModels.HenrysLawCoefficient.Models;
-model ArrheniusEquation "Arrhenius equation y = A*exp(-(Ea/RT)^b)"
+model ArrheniusEquation "Henry's law | Arrhenius | kH0*exp(-(Ea/(R*T))^beta)"
   extends PartialHenrysLawCoefficient;
-  parameter Boolean use_RecordData=true "=true then use predefined data";
+  parameter Boolean use_RecordData=true "= true to use rows of data, false to enter coefficients";
   parameter Integer iTable[nC]=fill(1, nC)
-    "Index of pre-defined values in data table: See Info page."
+    "Row of data for each substance, listed on the info page"
     annotation (Dialog(enable=use_RecordData));
   parameter SItf.HenrysLawCoefficient kH0=0 "Pre-exponential factor"
     annotation (Dialog(enable=not use_RecordData));
   parameter SItf.HenrysLawCoefficient kHs0[nC]=fill(kH0, nC)
-    "if non-uniform then set" annotation (Dialog(enable=not use_RecordData));
+    "Pre-exponential factor of each substance" annotation (Dialog(enable=not use_RecordData));
   parameter SI.MolarEnergy Ea=0 "Activation energy"
     annotation (Dialog(enable=not use_RecordData));
-  parameter SI.MolarEnergy Eas[nC]=fill(Ea, nC) "if non-uniform then set"
+  parameter SI.MolarEnergy Eas[nC]=fill(Ea, nC) "Activation energy of each substance"
     annotation (Dialog(enable=not use_RecordData));
   parameter SI.MolarHeatCapacity R=Modelica.Constants.R
     "Universal gas constant";
-  parameter Real beta=1.0 "Correction factor";
-  parameter Real betas[nC]=fill(beta, nC) "if non-uniform then set";
+  parameter Real beta=1.0 "Exponent of Ea/(R*T)";
+  parameter Real betas[nC]=fill(beta, nC) "Exponent of Ea/(R*T) for each substance";
   TRANSFORM.Blocks.DataTable data(table=[3.98e-07,-34400])
-    "Col 1 = kH0; Col 2 = Ea"
+    "Coefficients, column 1 = kH0, column 2 = Ea [J/mol]"
     annotation (Placement(transformation(extent={{-10,-10},{10,10}})));
 equation
   if use_RecordData then
@@ -35,26 +35,12 @@ equation
     Icon(coordinateSystem(preserveAspectRatio=false)),
     Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>This model returns the coefficient kHs using the equation:</p>
-<p>kHs = kH0*exp(-Ea/(R*T)^b)</p>
-<p>If pre-defined data parameters are to be used then specify the row number of the desired substance(s).</p>
-<p>Below is the definition associated with each entry of the dataTable:</p>
-<table cellspacing=\"2\" cellpadding=\"0\" border=\"1\"><tr>
-<td style=\"background-color: #11d200\"><p align=\"center\"><b><span style=\"font-family: Arial,Helvetica,sans-serif; color: #ffffff; background-color: #11d200;\">Index</span></b></p></td>
-<td style=\"background-color: #11d200\"><p align=\"center\"><b><span style=\"font-family: Arial,Helvetica,sans-serif; color: #ffffff; background-color: #11d200;\">Description</span></b></p></td>
-<td style=\"background-color: #11d200\"><p align=\"center\"><b><span style=\"font-family: Arial,Helvetica,sans-serif; color: #ffffff; background-color: #11d200;\">kH0 [mol/(m3.Pa)]</span></b></p></td>
-<td style=\"background-color: #11d200\"><p align=\"center\"><b><span style=\"font-family: Arial,Helvetica,sans-serif; color: #ffffff; background-color: #11d200;\">Ea [J/mol]</span></b></p></td>
-<td style=\"background-color: #11d200\"><p align=\"center\"><b><span style=\"font-family: Arial,Helvetica,sans-serif; color: #ffffff; background-color: #11d200;\">Source</span></b></p></td>
-</tr>
-<tr>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">1</span></p></td>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">H2_FLiNaK</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">3.98e-7</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">-3.44e4</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">1. Eq. 2.14, pg. 72</span></p></td>
-</tr>
+<p>Henry's law coefficient that depends on temperature by <code>kHs = kH0*exp(-(Ea/(R*T))^beta)</code>. The exponent <code>beta</code> acts on the whole ratio <code>Ea/(R*T)</code>. With <code>use_RecordData = true</code>, <code>iTable</code> picks a row of the table below for each substance. The temperature range of the data is not checked.</p>
+<table border=\"1\" cellspacing=\"0\" cellpadding=\"2\">
+<tr><th>Index</th><th>Substance and material</th><th>kH0 [mol/(m3.Pa)]</th><th>Ea [J/mol]</th><th>Source</th></tr>
+<tr><td>1</td><td>H2_FLiNaK</td><td>3.98e-07</td><td>-34400</td><td>[Stempien2015, Eq. 2.14, p. 72]</td></tr>
 </table>
-<p><br><br>Source:</p>
-<p><br>1. Stempien thesis</p>
+<h4>References</h4>
+<p>[Stempien2015] Stempien, J. D. <i>Tritium Transport, Corrosion, and Fuel Performance Modeling in the Fluoride Salt-Cooled High-Temperature Reactor (FHR)</i>. PhD thesis, Massachusetts Institute of Technology, 2015. http://hdl.handle.net/1721.1/103727.</p>
 </html>"));
 end ArrheniusEquation;

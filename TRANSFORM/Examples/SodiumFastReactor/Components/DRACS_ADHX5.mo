@@ -1,8 +1,8 @@
 within TRANSFORM.Examples.SodiumFastReactor.Components;
-model DRACS_ADHX5
+model DRACS_ADHX5 "Sodium loop that rejects decay heat to air"
 replaceable package Medium =
       TRANSFORM.Media.Fluids.Sodium.ConstantPropertyLiquidSodium
-    "Primary heat system medium" annotation(choicesAllMatching=true);
+    "Decay heat removal loop medium" annotation(choicesAllMatching=true);
  replaceable package Medium_Ambient =
       Modelica.Media.Air.DryAirNasa
     "Ambient medium" annotation(choicesAllMatching=true);

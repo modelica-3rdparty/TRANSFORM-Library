@@ -1,3 +1,3 @@
 within TRANSFORM.Fluid.ClosureRelations.PumpCharacteristics.Models;
-package Efficiency
+package Efficiency "Pump efficiency characteristics"
 end Efficiency;

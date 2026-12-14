@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Volumes.BaseClasses.BaseDrum.DrumTypes.Examples;
-model SimpleCylinder
+model SimpleCylinder "Vessel shape with a varying liquid volume"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
   SItf.NonDim Vfrac_liquid=variableVfrac_liquid.y;

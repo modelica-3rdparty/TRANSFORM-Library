@@ -1,6 +1,6 @@
 within TRANSFORM.Electrical.Interfaces;
 connector ElectricalPowerPort_State
-  "Electrical power connector at state/non-flow port"
+  "Electrical port of a component that sets the frequency"
   extends TRANSFORM.Electrical.Interfaces.ElectricalPowerPort;
   annotation (defaultComponentName="port_b",
               Diagram(coordinateSystem(preserveAspectRatio=false, extent={{-100,
@@ -24,6 +24,6 @@ connector ElectricalPowerPort_State
         fillColor={255,255,255},
         fillPattern=FillPattern.Solid)}),
   Documentation(info="<html>
-<p><span style=\"font-family: MS Shell Dlg 2;\">Temporary connector until decision on how to exchange &QUOT;electrical power&QUOT;.... Want to specify V and I? what about 2 phase or 3 phase...</span></p>
+<p><a href=\"modelica://TRANSFORM.Electrical.Interfaces.ElectricalPowerPort_Flow\">ElectricalPowerPort_Flow</a> with the look of a component that sets the frequency. The sign of the power and the rule for connections are described there.</p>
 </html>"));
 end ElectricalPowerPort_State;

@@ -1,14 +1,14 @@
 within TRANSFORM.Fluid.TraceComponents;
-model TraceDecayAdsorberBed
+model TraceDecayAdsorberBed "Adsorber bed model with decay of the trace substances"
   extends TRANSFORM.Icons.UnderConstruction;
   import TRANSFORM.Units.Conversions.Functions.Time_s.from_hr;
   import TRANSFORM.Math.linspace_1D;
   import Modelica.Fluid.Types.Dynamics;
   Interfaces.FluidPort_Flow  port_a(redeclare package Medium = Medium,
-  m_flow(min=0))
+  m_flow(min=0)) "Fluid port a (design inlet)"
     annotation (Placement(transformation(extent={{-110,-10},{-90,10}})));
   Interfaces.FluidPort_Flow port_b(redeclare package Medium = Medium,
-  m_flow(max=0))
+  m_flow(max=0)) "Fluid port b (design outlet)"
     annotation (Placement(transformation(extent={{90,-10},{110,10}})));
   replaceable package Medium = Modelica.Media.IdealGases.SingleGases.He (
         extraPropertiesNames={"dummy"}) constrainedby Modelica.Media.Interfaces.PartialMedium
@@ -24,17 +24,17 @@ model TraceDecayAdsorberBed
   input SI.Energy Qs_decay[Medium.nC]=fill(1, Medium.nC)
     "Energy released per decay" annotation (Dialog(group="Inputs"));
   parameter Boolean use_tau=true
-    "=true to specify reference resident time else based on carbon mass";
+    "= true to size the bed by tau_res, false by mAdsorber";
   parameter Integer iC=1
-    "Index of substance for basis of residence time (tu_res)"
+    "Index of the trace substance that tau_res refers to"
     annotation (Dialog(enable=use_tau));
   input SI.Time tau_res=from_hr(1)
-    "Specified residence time for chosen substance (iC) or mass of carbon"
+    "Residence time of trace substance iC in the bed"
     annotation (Dialog(group="Inputs", enable=use_tau));
-  input SI.Mass mAdsorber=V_flow*tau_res/K[iC] "Specify total mass of adsorber"
+  input SI.Mass mAdsorber=V_flow*tau_res/K[iC] "Total mass of adsorber"
     annotation (Dialog(group="Inputs", enable=not use_tau));
   input SItf.HydraulicResistance R = 1 "Hydraulic resistance across adsorber bed" annotation(Dialog(group="Inputs"));
-  parameter Real[Medium.nC,Medium.nC] parents = fill(0,Medium.nC,Medium.nC) "Matrix of parent sources (sum(column) = 0 or 1) for each fission product 'daughter'. Row is daughter, Column is parent.";
+  parameter Real[Medium.nC,Medium.nC] parents = fill(0,Medium.nC,Medium.nC) "Fraction of each parent's decays (column) that form a daughter (row)";
 //   input SI.PressureDifference dp=1
 //     "Pressure drop across adsorber bed (dp = port_a.p - port_b.p)"
 //     annotation (Dialog(group="Inputs"));
@@ -61,7 +61,7 @@ model TraceDecayAdsorberBed
   SItf.ExtraPropertyFlowRate mC_flows[nV + 1,Medium.nC]
     "Trace substance flow rate between volumes";
   SItf.ExtraPropertyFlowRate mCs_decay[nV,Medium.nC]
-    "Amount of substance decayed across each volume";
+    "Trace substance flow rate lost in each volume";
   SI.HeatFlowRate Qs_perC[nV,Medium.nC]
     "Heat released from decay per volume per substance";
   SI.HeatFlowRate Qs[nV] "Heat released from decay per volume";
@@ -69,16 +69,16 @@ model TraceDecayAdsorberBed
   Medium.ThermodynamicState state_a "Thermodynamic state at port_a";
   Medium.ThermodynamicState state_b "Thermodynamic state at port_b";
   SI.MassFlowRate m_flow=port_a.m_flow "Mass flow rate of carrier fluid";
-  SI.VolumeFlowRate V_flow=m_flow/Medium.density(state_a);
-  SI.Time taus[Medium.nC]=K .* mAdsorber ./ V_flow;
+  SI.VolumeFlowRate V_flow=m_flow/Medium.density(state_a) "Volume flow rate at the port_a state";
+  SI.Time taus[Medium.nC]=K .* mAdsorber ./ V_flow "Residence time of each trace substance in the bed";
   SI.Temperature Ts_adsorber[nV](start=Ts_start) "Temperature of adsorber";
   SI.EnthalpyFlowRate H_flows[nV + 1]
     "Enthalpy flow rate across volumes due to fluid flow";
   SI.Pressure ps[nV] "Pressure of volumes";
   parameter Boolean showName = true "= true to show the component name on the icon" annotation(Dialog(tab="Visualization"));
-  parameter Boolean use_HeatPort = false "=true to toggle heat port" annotation(Dialog(tab="Advanced"),Evaluate=true);
+  parameter Boolean use_HeatPort = false "= true to add a heat port" annotation(Dialog(tab="Advanced"),Evaluate=true);
   HeatAndMassTransfer.Interfaces.HeatPort_State[nV] heatPorts(T=Ts_adsorber, Q_flow=
-        Q_flows_internal) if use_HeatPort
+        Q_flows_internal) if use_HeatPort "Heat ports at the adsorber temperature"
     annotation (Placement(transformation(extent={{-10,50},{10,70}}),
         iconTransformation(extent={{-10,40},{10,60}})));
   //SIadd.ExtraPropertyExtrinsic mCs[nV,Medium.nC] "Trace substance extrinsic value";

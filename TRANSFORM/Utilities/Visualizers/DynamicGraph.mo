@@ -1,12 +1,12 @@
 within TRANSFORM.Utilities.Visualizers;
-model DynamicGraph "Dynamic graphical display of one variable"
-  parameter Boolean use_port=false "=true to use input port"
+model DynamicGraph "Graph of one variable over time in the diagram"
+  parameter Boolean use_port=false "= true to plot u, false to plot y_var"
     annotation (choices(checkBox=true));
-  input Real y_var=0 "Input variable for plotting"
+  input Real y_var=0 "Variable to plot with use_port = false"
     annotation (Dialog(enable=not use_port));
-  parameter String y_name="VariableName" "y-axis label name"
+  parameter String y_name="VariableName" "Name of the variable on the vertical axis"
     annotation (Dialog(group="Layout"));
-  parameter String Unit="[-]" "y-axis unit for label"
+  parameter String Unit="[-]" "Unit of the variable on the vertical axis"
     annotation (Dialog(group="Layout"));
   parameter Integer[3] color={50,205,50} "Line color" annotation (Dialog(group="Layout"),
       choices(
@@ -15,22 +15,22 @@ model DynamicGraph "Dynamic graphical display of one variable"
       choice={0,0,255} "Blue",
       choice={50,205,50} "Green",
       choice={255,255,255} "White"));
-  parameter Real y_min=0 "Minimum value of the y-axis"
+  parameter Real y_min=0 "Lower end of the vertical axis"
     annotation (Dialog(group="Scaling"));
   parameter Real y_max(min=y_min + Modelica.Constants.eps) = 1
-    "Maximum value of the y-axis"
+    "Upper end of the vertical axis"
     annotation (Dialog(group="Scaling"));
-  parameter Modelica.Units.SI.Time t_start=0 "Start time of display"
+  parameter Modelica.Units.SI.Time t_start=0 "Start time of the graph"
     annotation (Dialog(group="Scaling"));
-  parameter Modelica.Units.SI.Time t_end=1 "End time of display"
+  parameter Modelica.Units.SI.Time t_end=1 "End time of the graph"
     annotation (Dialog(group="Scaling"));
   parameter SI.Time dt(min=Modelica.Constants.eps) = (t_end - t_start)/100
-    "Time interval for plot" annotation (Dialog(group="Scaling"));
+    "Time between two points of the curve" annotation (Dialog(group="Scaling"));
   parameter SI.Time tau=0.01
-    "Stabilizing time constant, = 0 then no stabilization"
+    "Time constant that smooths the curve, 0 for none"
     annotation (Dialog(group="Numerics"));
   Modelica.Blocks.Interfaces.RealInput u = u_aux if use_port
-    "Input signal" annotation (Placement(transformation(extent={{-70,30},{-30,70}}),
+    "Variable to plot with use_port = true" annotation (Placement(transformation(extent={{-70,30},{-30,70}}),
         iconTransformation(extent={{-42,44},{-30,56}})));
 protected
   final parameter Integer nPoints=integer((t_end - t_start)/dt + 1)

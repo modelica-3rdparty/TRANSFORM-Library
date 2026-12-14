@@ -1,9 +1,9 @@
 within TRANSFORM.Fluid.Volumes.BaseClasses;
-model PartialSimpleVolume
-  Interfaces.FluidPort_State port_a(redeclare package Medium = Medium)
+model PartialSimpleVolume "Base two-port volume model without port equations"
+  Interfaces.FluidPort_State port_a(redeclare package Medium = Medium) "Fluid port a"
     annotation (Placement(transformation(extent={{-70,-10},{-50,10}}),
         iconTransformation(extent={{-70,-10},{-50,10}})));
-  Interfaces.FluidPort_State port_b(redeclare package Medium = Medium)
+  Interfaces.FluidPort_State port_b(redeclare package Medium = Medium) "Fluid port b"
     annotation (Placement(transformation(extent={{50,-10},{70,10}}),
         iconTransformation(extent={{50,-10},{70,10}})));
   extends BaseClasses.PartialVolume(
@@ -27,11 +27,11 @@ model PartialSimpleVolume
 
   input SI.Acceleration g_n=Modelica.Constants.g_n "Gravitational acceleration"
     annotation (Dialog(tab="Advanced", group="Inputs"));
-  parameter Boolean use_HeatPort=false "=true to toggle heat port"
+  parameter Boolean use_HeatPort=false "= true to add a heat port"
     annotation (Dialog(tab="Advanced", group="Heat Transfer"), Evaluate=true);
   input SI.HeatFlowRate Q_gen=0 "Internal heat generation"
     annotation (Dialog(tab="Advanced", group="Heat Transfer"));
-  parameter Boolean use_TraceMassPort=false "=true to toggle trace mass port"
+  parameter Boolean use_TraceMassPort=false "= true to add a trace mass port"
     annotation (Dialog(tab="Advanced", group="Trace Mass Transfer"), Evaluate=true);
   parameter SI.MolarMass MMs[Medium.nC]=fill(1, Medium.nC)
     "Trace substances molar mass" annotation (Dialog(
@@ -43,14 +43,14 @@ model PartialSimpleVolume
     annotation (Dialog(tab="Advanced", group="Trace Mass Transfer"));
 
   HeatAndMassTransfer.Interfaces.HeatPort_State heatPort(T=medium.T, Q_flow=
-        Q_flow_internal) if use_HeatPort
+        Q_flow_internal) if use_HeatPort "Heat port at the fluid temperature"
         annotation (Placement(transformation(
           extent={{-10,-70},{10,-50}}), iconTransformation(extent={{-10,-70},{10,
             -50}})));
   HeatAndMassTransfer.Interfaces.MolePort_State traceMassPort(
     nC=Medium.nC,
     C=C .* medium.d ./ MMs,
-    n_flow=mC_flow_internal ./ MMs) if use_TraceMassPort annotation (Placement(
+    n_flow=mC_flow_internal ./ MMs) if use_TraceMassPort "Trace substance port at the fluid concentration" annotation (Placement(
         transformation(extent={{30,-50},{50,-30}}), iconTransformation(extent={{
             30,-50},{50,-30}})));
 

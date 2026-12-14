@@ -1,22 +1,22 @@
 within TRANSFORM.Media.ClosureModels.HenrysLawCoefficient.Models;
 model ExponentialTemperature
-  "Exponential Temperature y = A*exp(B*T)"
+  "Henry's law | Exponential | kH0*exp(B*T)"
   extends PartialHenrysLawCoefficient;
 
-  parameter Boolean use_RecordData=true "=true then use predefined data";
+  parameter Boolean use_RecordData=true "= true to use rows of data, false to enter coefficients";
   parameter Integer iTable[nC]=fill(1, nC)
-    "Index of pre-defined values in data table: See Info page."
+    "Row of data for each substance, listed on the info page"
     annotation (Dialog(enable=use_RecordData));
   parameter SItf.HenrysLawCoefficient kH0=0 "Pre-exponential factor"
     annotation (Dialog(enable=not use_RecordData));
   parameter SItf.HenrysLawCoefficient kHs0[nC]=fill(kH0, nC)
-    "if non-uniform then set" annotation (Dialog(enable=not use_RecordData));
-  parameter SI.LinearTemperatureCoefficient B=0 "Exponential coefficient"
+    "Pre-exponential factor of each substance" annotation (Dialog(enable=not use_RecordData));
+  parameter SI.LinearTemperatureCoefficient B=0 "Factor in the exponent"
     annotation (Dialog(enable=not use_RecordData));
   parameter SI.LinearTemperatureCoefficient Bs[nC]=fill(B, nC)
-    "if non-uniform then set" annotation (Dialog(enable=not use_RecordData));
+    "Factor in the exponent for each substance" annotation (Dialog(enable=not use_RecordData));
   TRANSFORM.Blocks.DataTable data(table=[8.27273e-09,0.0042667; 0.00565,-0.0042991])
-    "Col 1 = kH0; Col 2 = B"
+    "Coefficients, column 1 = kH0, column 2 = B"
     annotation (Placement(transformation(extent={{-10,-10},{10,10}})));
 equation
 
@@ -35,33 +35,13 @@ equation
     Icon(coordinateSystem(preserveAspectRatio=false)),
     Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>This model returns the coefficient kHs using the equation:</p>
-<p>kHs = kH0*exp(B*T)</p>
-<p>If pre-defined data parameters are to be used then specify the row number of the desired substance(s).</p>
-<p>Below is the definition associated with each entry of the dataTable:</p>
-<table cellspacing=\"2\" cellpadding=\"0\" border=\"1\"><tr>
-<td style=\"background-color: #11d200\"><p align=\"center\"><b><span style=\"font-family: Arial,Helvetica,sans-serif; color: #ffffff; background-color: #11d200;\">Index</span></b></p></td>
-<td style=\"background-color: #11d200\"><p align=\"center\"><b><span style=\"font-family: Arial,Helvetica,sans-serif; color: #ffffff; background-color: #11d200;\">Description</span></b></p></td>
-<td style=\"background-color: #11d200\"><p align=\"center\"><b><span style=\"font-family: Arial,Helvetica,sans-serif; color: #ffffff; background-color: #11d200;\">kH0 [mol/(m3.Pa)]</span></b></p></td>
-<td style=\"background-color: #11d200\"><p align=\"center\"><b><span style=\"font-family: Arial,Helvetica,sans-serif; color: #ffffff; background-color: #11d200;\">B [1/K]</span></b></p></td>
-<td style=\"background-color: #11d200\"><p align=\"center\"><b><span style=\"font-family: Arial,Helvetica,sans-serif; color: #ffffff; background-color: #11d200;\">Source</span></b></p></td>
-</tr>
-<tr>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">1</span></p></td>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">H2_LiFBeF2_66_34</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">8.27e-9</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">4.27e-3</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">1. Eq. 2.13 (modified for K), pg. 72</span></p></td>
-</tr>
-<tr>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">1</span></p></td>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">HF_LiFBeF2_66_34</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">5.65e-3</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">-4.30e-3</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">1. Eq. 2.12 (modified for K), pg. 72</span></p></td>
-</tr>
+<p>Henry's law coefficient that depends on temperature by <code>kHs = kH0*exp(B*T)</code>, with <code>T</code> in K. With <code>use_RecordData = true</code>, <code>iTable</code> picks a row of the table below for each substance. The temperature range of the data is not checked.</p>
+<table border=\"1\" cellspacing=\"0\" cellpadding=\"2\">
+<tr><th>Index</th><th>Substance and material</th><th>kH0 [mol/(m3.Pa)]</th><th>B [1/K]</th><th>Source</th></tr>
+<tr><td>1</td><td>H2_LiFBeF2_66_34</td><td>8.27273e-09</td><td>0.0042667</td><td>[Stempien2015, Eq. 2.13, p. 72], converted to K</td></tr>
+<tr><td>2</td><td>HF_LiFBeF2_66_34</td><td>0.00565</td><td>-0.0042991</td><td>[Stempien2015, Eq. 2.12, p. 72], converted to K</td></tr>
 </table>
-<p><br><br><br>Source:</p>
-<p><br>1. Stempien thesis</p>
+<h4>References</h4>
+<p>[Stempien2015] Stempien, J. D. <i>Tritium Transport, Corrosion, and Fuel Performance Modeling in the Fluoride Salt-Cooled High-Temperature Reactor (FHR)</i>. PhD thesis, Massachusetts Institute of Technology, 2015. http://hdl.handle.net/1721.1/103727.</p>
 </html>"));
 end ExponentialTemperature;

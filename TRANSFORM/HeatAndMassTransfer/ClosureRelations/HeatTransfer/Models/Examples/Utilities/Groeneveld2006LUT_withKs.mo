@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Models.Examples.Utilities;
-model Groeneveld2006LUT_withKs
+model Groeneveld2006LUT_withKs "Critical heat flux from the Groeneveld 2006 table with correction factors"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
   Modelica.Blocks.Sources.Sine G(

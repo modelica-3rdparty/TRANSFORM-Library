@@ -38,15 +38,10 @@ equation
           fillPattern=FillPattern.Solid)}),
     Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Minor-loss resistance for a <b>thin square-edged orifice plate</b> of bore diameter <code>diameter_orifice</code> in a
-pipe of diameter <code>dimension</code>. The pressure loss is</p>
-<blockquote><code>dp = K*m_flow^2/(2*rho*A_pipe^2)</code></blockquote>
-<p>with the resistance coefficient referenced to the full-pipe velocity head and given by the Idelchik thin-orifice
-correlation (<a href=\"modelica://TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.Orifices.K_thinOrifice\">K_thinOrifice</a>),
-<code>K = [1 + 0.707&radic;(1-a) - a]&sup2;/a&sup2;</code> with <code>a = (d_orifice/d_pipe)&sup2;</code>. Orifices are very
-lossy at small openings (a=0.5 &rarr; K&asymp;4, a=0.2 &rarr; K&asymp;51). Symmetric thin plate &ndash; loss is the same in
-either flow direction and opposes the flow. Circular cross-section; thin-plate (no bore-length friction).</p>
+<p>Permanent pressure loss of a thin square-edged orifice plate in a round pipe, the same in both flow directions. The thickness of the plate does not enter.</p>
+<h4>Equations</h4>
+<p><code>dp = K*m_flow^2/(2*rho*A^2)</code>, with the flow area <code>A</code> of the full pipe and <code>K = (1 + 0.707*sqrt(1 - a) - a)^2/a^2</code> for the area ratio <code>a = (diameter_orifice/dimension)^2</code>.</p>
 <h4>References</h4>
-<p>Idelchik, I. E. <i>Handbook of Hydraulic Resistance</i>, Begell House.</p>
+<p>Idelchik, I. E. <i>Handbook of Hydraulic Resistance</i>. Begell House.</p>
 </html>"));
 end Orifice;

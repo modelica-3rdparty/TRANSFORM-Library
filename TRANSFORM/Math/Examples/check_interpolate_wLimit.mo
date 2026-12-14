@@ -1,5 +1,5 @@
 within TRANSFORM.Math.Examples;
-model check_interpolate_wLimit
+model check_interpolate_wLimit "Interpolation in a table, also outside its range"
   extends TRANSFORM.Icons.Example;
   parameter Real[5] x = {0,1,2,3,4};
   parameter Real[5] y = {-1,3,5,6,2};

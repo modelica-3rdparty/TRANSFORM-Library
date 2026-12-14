@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface.BaseClasses.SinglePhase;
-model Nu_Laminar "Laminar"
+model Nu_Laminar "Laminar | 4.36"
   extends PartialHeatTransferCorrelation;
 
 equation

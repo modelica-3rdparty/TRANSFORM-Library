@@ -1,18 +1,18 @@
 within TRANSFORM.Fluid.ClosureRelations.PumpCharacteristics.Models.Head;
 model PerformanceCurve
-  "Cubic spline of a characteristic curve of head vs. volume flow rate"
+  "Spline | Head from V_flow | User specified points"
   extends PartialFlowChar;
   parameter SI.VolumeFlowRate V_flow_curve[:]={0,V_flow_nominal,1.5*
       V_flow_nominal}
-    "Volume flow rate nominal operating points (single pump)";
+    "Volume flow rate at each point (single pump)";
   parameter SI.Height head_curve[size(V_flow_curve, 1)]={2*head_nominal,
-      head_nominal,0} "Pump head nominal operating points";
+      head_nominal,0} "Head at each point";
   final parameter Real d_curve[size(V_flow_curve, 1)]=
       TRANSFORM.Math.splineDerivatives(
       x=V_flow_curve,
       y=head_curve,
       ensureMonotonicity=TRANSFORM.Math.isMonotonic(x=head_curve, strict=false))
-    "Spline tangents at the support points (precomputed once for analytic derivative)";
+    "Spline slope at each point";
   Real s(start=V_flow_start/unit_V_flow)
     "Curvilinear abscissa for the flow curve in parametric form (either volume flow rate or head)";
   final parameter SI.Height head_start=
@@ -21,7 +21,7 @@ model PerformanceCurve
       V_flow_curve,
       head_curve,
       d_curve,
-      N_nominal/N_nominal) "Used for simplified initialization model";
+      N_nominal/N_nominal) "Head at V_flow_start and nominal speed";
 protected
   Real r_D_flow=(diameter/diameter_nominal)^n_D
     "Affinity law: how flow scales with the impeller diameter";
@@ -72,23 +72,6 @@ equation
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Pump head characteristic in the form
-<code>head = affinityLaw * f(V_flow/(diameter/diameter_nominal)^n_D, V_flow_curve, head_curve, N/N_nominal)</code>, solving for
-head given volumetric flow, scaled by the affinity laws: the curve is read at the flow
-<code>V_flow/(diameter/diameter_nominal)^n_D</code>, with <code>n_D</code> = 3 for a similar pump or 1 for a
-trimmed impeller (the function itself divides it by the
-relative speed) and its head is multiplied by
-<code>affinityLaw = (N/N_nominal)&sup2; (diameter/diameter_nominal)&sup2;</code>.</p>
-
-<p>If <code>checkValve = true</code>, a parametric <code>s</code> abscissa with a <code>homotopy</code>
-transition is used so that reverse flow is suppressed below the closing point of the curve. The
-homotopy fallback expression at <code>s = 0</code> uses <code>head_start</code>, evaluated once at
-parameter time from the same curve.</p>
-
-<p>The spline tangents <code>d_curve</code> are computed once as a <code>final parameter</code>
-and passed to
-<a href=\"modelica://TRANSFORM.Math.PerformanceCurve\">Math.PerformanceCurve</a>
-on every call (including the <code>head_start</code> parameter evaluation). This keeps
-<code>splineDerivatives</code> out of the time-derivative chain and enables analytic Jacobians.</p>
+<p>Head from a cubic spline through the points of <code>V_flow_curve</code> and <code>head_curve</code>, scaled by the affinity laws. Outside the points it continues as a straight line, so give points over the whole range of flow the pump will see.</p>
 </html>"));
 end PerformanceCurve;

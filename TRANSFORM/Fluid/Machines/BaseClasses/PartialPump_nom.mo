@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Machines.BaseClasses;
-partial model PartialPump_nom
+partial model PartialPump_nom "Base model for centrifugal pumps with flow from head"
   extends PartialPump_Simple(final allowFlowReversal=not
         flowChar.checkValve, final m_flow_band=m_flow_small);
 
@@ -25,10 +25,10 @@ partial model PartialPump_nom
     final V_flow_start=V_flow_start,
     final head_start=head_start,
     final V_flow_nominal=V_flow_nominal,
-    final head_nominal=head_nominal)
+    final head_nominal=head_nominal) "Flow characteristic"
     annotation (Placement(transformation(extent={{-96,84},{-84,96}})));
   parameter Boolean use_powerCharacteristic=false
-    "=true then use power characteristic else efficiency" annotation (Evaluate=
+    "= true to use PowerChar, false to use EfficiencyChar" annotation (Evaluate=
         true, Dialog(group=
           "Characteristics: Based on single pump nominal conditions"));
   replaceable model PowerChar =
@@ -49,7 +49,7 @@ partial model PartialPump_nom
     final impellerScaling=impellerScaling,
     final diameter_nominal=diameter_nominal,
     final d_nominal = d_nominal,
-    final W_nominal=W_nominal)
+    final W_nominal=W_nominal) "Power characteristic"
     annotation (Placement(transformation(extent={{-56,84},{-44,96}})));
 
   replaceable model EfficiencyChar =
@@ -68,7 +68,7 @@ partial model PartialPump_nom
     final diameter=diameter,
     final N_nominal=N_nominal,
     final impellerScaling=impellerScaling,
-    final diameter_nominal=diameter_nominal)
+    final diameter_nominal=diameter_nominal) "Efficiency characteristic"
     annotation (Placement(transformation(extent={{-76,84},{-64,96}})));
 
   parameter NonSI.AngularVelocity_rpm N_nominal=1500 "Pump speed"
@@ -88,18 +88,18 @@ partial model PartialPump_nom
   parameter SI.Density d_nominal=d_start "Density"
     annotation (Dialog(group="Nominal Conditions: Single pump basis"));
 
-  final parameter SI.VolumeFlowRate V_flow_nominal=m_flow_nominal/d_nominal;
-  final parameter SI.Height head_nominal=dp_nominal/(d_nominal*Modelica.Constants.g_n);
+  final parameter SI.VolumeFlowRate V_flow_nominal=m_flow_nominal/d_nominal "Nominal volume flow rate";
+  final parameter SI.Height head_nominal=dp_nominal/(d_nominal*Modelica.Constants.g_n) "Nominal head";
 
   final parameter SI.Density d_start=Medium.density_phX(
       p_a_start,
       h_a_start,
-      X_start) "Density";
-  final parameter SI.Power W_nominal = V_flow_nominal*dp_nominal;
+      X_start) "Start density";
+  final parameter SI.Power W_nominal = V_flow_nominal*dp_nominal "Nominal hydraulic power";
 
-  final parameter SI.VolumeFlowRate V_flow_start=m_flow_start/d_start;
+  final parameter SI.VolumeFlowRate V_flow_start=m_flow_start/d_start "Start volume flow rate";
   final parameter SI.Height head_start=(p_b_start - p_a_start)/Modelica.Constants.g_n
-      /d_start;
+      /d_start "Start head";
 
   parameter SI.MassFlowRate m_flow_small(min=0)=0.01*m_flow_nominal
     "Without storage (V = 0) and with use_powerCharacteristic = true the enthalpy rise is regularized where |m_flow| is below this value, and with V = 0 the heat and trace substances of the optional ports; 0 for none (dh is then singular at zero flow)"
@@ -107,12 +107,12 @@ partial model PartialPump_nom
 
   NonSI.AngularVelocity_rpm N(start=N_nominal) "Shaft rotational speed";
 
-  SI.Temperature T_inlet=Medium.temperature(state_a);
-  SI.Pressure p_inlet=port_a.p;
-  SI.Density d_inlet=Medium.density(state_a);
+  SI.Temperature T_inlet=Medium.temperature(state_a) "Inlet temperature";
+  SI.Pressure p_inlet=port_a.p "Inlet pressure";
+  SI.Density d_inlet=Medium.density(state_a) "Inlet density";
 
-  SI.VolumeFlowRate V_flow=flowChar.V_flow;
-  SI.Height head(start=head_start)=flowChar.head;
+  SI.VolumeFlowRate V_flow=flowChar.V_flow "Volume flow rate of one pump";
+  SI.Height head(start=head_start)=flowChar.head "Pump head";
 
 equation
 

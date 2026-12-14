@@ -1,16 +1,16 @@
 within TRANSFORM.Nuclear.ClosureRelations.Geometry.Models.CoreSubchannels;
-model SquareSubChannel
+model SquareSubChannel "Subchannel | Center, edge or corner of a square lattice"
   input SI.Length pitch = 2*rs_outer[end] + 0.01 "Distance between pin centers" annotation(Dialog(group="Inputs"));
-  input SI.Length gap_PW = 0.5*pitch "Gap between pin center and wall" annotation(Dialog(group="Inputs",enable=if channelType=="Center" then false else true));
+  input SI.Length gap_PW = 0.5*pitch "Distance from pin center to wall" annotation(Dialog(group="Inputs",enable=if channelType=="Center" then false else true));
   extends TRANSFORM.Nuclear.ClosureRelations.Geometry.Models.CoreSubchannels.Generic(
     final nPins = if channelType == "Center" then 1.0 elseif channelType == "Edge" then 0.5 else 0.25,
     final dimension = 4*crossArea/perimeter,
     final crossArea = crossArea_int,
     final perimeter = perimeter_int);
-  parameter String channelType = "Center" "Flow channel type" annotation(choices(choice="Center",choice="Edge",choice="Corner"),Evaluate=true);
+  parameter String channelType = "Center" "Position of the channel in the lattice" annotation(choices(choice="Center",choice="Edge",choice="Corner"),Evaluate=true);
 protected
-  SI.Area crossArea_int;
-  SI.Length perimeter_int;
+  SI.Area crossArea_int "Cross-sectional flow area";
+  SI.Length perimeter_int "Wetted perimeter";
 equation
   if channelType == "Center" then
     //nPins = 1;
@@ -28,5 +28,8 @@ equation
     assert(false,"Unknown channel type");
   end if;
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>One flow channel between pins in a square lattice: at the center it has the surface of one whole pin, at the edge of half a pin and in the corner of a quarter. The core models do not exchange coolant between neighboring channels.</p>
+</html>"));
 end SquareSubChannel;

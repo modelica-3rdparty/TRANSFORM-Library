@@ -1,14 +1,14 @@
 within TRANSFORM.Fluid.Valves;
-model ValveDiscrete "Valve for water/steam flows with linear pressure drop"
+model ValveDiscrete "On-off valve with linear pressure drop"
   extends TRANSFORM.Fluid.Valves.BaseClasses.PartialTwoPortTransport;
   parameter SI.AbsolutePressure dp_nominal
-    "Nominal pressure drop at full opening=1"
+    "Nominal pressure drop at full opening"
     annotation(Dialog(group="Nominal operating point"));
   parameter Medium.MassFlowRate m_flow_nominal
-    "Nominal mass flowrate at full opening=1";
+    "Nominal mass flow rate at full opening";
   final parameter Modelica.Fluid.Types.HydraulicConductance k=m_flow_nominal/
-      dp_nominal "Hydraulic conductance at full opening=1";
-  Modelica.Blocks.Interfaces.BooleanInput open
+      dp_nominal "Hydraulic conductance at full opening";
+  Modelica.Blocks.Interfaces.BooleanInput open "= true to open the valve"
   annotation (Placement(transformation(
         origin={0,80},
         extent={{-20,-20},{20,20}},
@@ -37,15 +37,7 @@ annotation (
           lineColor={0,0,0},
           fillPattern=FillPattern.Solid)}),
   Documentation(info="<html>
-<p>
-This very simple model provides a (small) pressure drop which is proportional to the flowrate if the Boolean open signal is <b>true</b>. Otherwise, the mass flow rate is zero. If opening_min > 0, a small leakage mass flow rate occurs when open = <b>false</b>.
-</p>
-<p>This model can be used for simplified modelling of on-off valves, when it is not important to accurately describe the pressure loss when the valve is open. Although the medium model is not used to determine the pressure loss, it must be nevertheless be specified, so that the fluid ports can be connected to other components using the same medium model.</p>
-<p>The model is adiabatic (no heat losses to the ambient) and neglects changes in kinetic energy from the inlet to the outlet.</p>
-<p>
-In a diagram animation, the valve is shown in \"green\", when
-it is open.
-</p>
+<p>Simple on-off valve: while <code>open</code> is true, the pressure drop is in proportion to the flow; otherwise the flow is zero, or a small leakage if <code>opening_min</code> is above zero. Use it when the pressure drop of the open valve need not be accurate. The medium does not affect the pressure drop, but it must match that of the connected components.</p>
 </html>",
     revisions="<html>
 <ul>

@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Volumes.Examples;
-model ExpansionTank2_Test
+model ExpansionTank2_Test "One-port tank fed with a flow ramp and a tracer ramp"
   extends TRANSFORM.Icons.Example;
   package Medium = Modelica.Media.Water.StandardWater(extraPropertiesNames={"CO2"}, C_nominal={1.519E-1});
   ExpansionTank_1Port

@@ -1,17 +1,17 @@
 within TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.HeatExchangers.BellDelawareSTHX_ShellSide;
-function fRe2_EndCross
-  input Boolean toggleStaggered "true = staggered grid type; false = in-line";
+function fRe2_EndCross "f*Re^2 | Shell side | Cross flow between tube sheet and baffle"
+  input Boolean toggleStaggered "= true for staggered tubes, false for in-line tubes";
   input SI.Length d_o "Outer diameter of tubes";
   input SI.Length D_i "Inside shell diameter";
   input SI.Length DB "Tube bundle diameter";
-  input SI.Length s1 "Tube to tube pitch parallel to baffel edge";
-  input SI.Length s2 "Tube to tube pitch perpindicular to baffel edge";
-  input SI.Length S "Baffle spacing between baffles";
+  input SI.Length s1 "Tube pitch parallel to the baffle edge";
+  input SI.Length s2 "Tube pitch perpendicular to the baffle edge";
+  input SI.Length S "Distance between baffles";
   input SI.Length S_E
-    "Baffle spacing between the heat exchanger sheets and adjacent baffles";
+    "Distance between a tube sheet and the next baffle";
   input SI.Length e1 "Space between tubes and shell";
   input Real nes "# of shortest connections connecting neighboring tubes";
-  input Real n_MR "# of  main resistances in cross flow path";
+  input Real n_MR "# of main resistances in the cross flow path";
   input Real n_MRE "# of main resistances in end cross flow path";
   input Real n_s "# of pairs of sealing strips";
   input SI.DynamicViscosity mu "Upstream dynamic viscosity";

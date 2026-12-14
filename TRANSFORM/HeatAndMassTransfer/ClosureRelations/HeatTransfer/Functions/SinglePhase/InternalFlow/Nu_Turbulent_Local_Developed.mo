@@ -1,9 +1,9 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.SinglePhase.InternalFlow;
 function Nu_Turbulent_Local_Developed
-  "Nusselt Number | Single phase | Turbulent | Local | Internal | Fully Developed"
-  input SI.ReynoldsNumber Re "Reynolds Number";
-  input SI.PrandtlNumber Pr "Prandtl Number";
-  input SI.Length x "Position of local heat transfer calculation";
+  "Turbulent | Local | Pipe"
+  input SI.ReynoldsNumber Re "Reynolds number";
+  input SI.PrandtlNumber Pr "Prandtl number";
+  input SI.Length x "Distance from the start of heat transfer";
   input SI.Length dimension
     "Characteristic dimension (e.g., hydraulic diameter)";
   input SI.Height roughness=2.5e-5 "Average height of surface asperities";
@@ -28,24 +28,15 @@ algorithm
     roughness - 0.0001,
     0.00001);
   annotation (Documentation(info="<html>
-<p>Local heat transfer model for fully developed laminar and turbulent flow in circular pipes.</p>
+<p>Local Nusselt number of turbulent flow in a pipe, with one equation for smooth pipes [VDI2010] and one for rough pipes [Nellis2009].</p>
+<h4>Assumptions and limits</h4>
 <ul>
-<li>The laminar region has been shown to be significantly impacted by the duct shape and wall boundary conditions but not the surface roughness.</li>
-<li>The turbulent region has been shown to be highly depenedent of surface roughness but not impacted by duct shape or wall boundary conditions.</li>
-<li>The characteristic dimension is defined as dimension = 4*crossArea/perimeter where &QUOT;crossArea&QUOT; is the cross sectional flow area and &QUOT;perimeter&QUOT; is the wetted perimeter.</li>
-</ul>
-<p>Range of validity: </p>
-<ul>
-<li>fully developed pipe flow</li>
-<li>forced convection</li>
-<li>one phase Newtonian fluid</li>
-<li>2300 &le; Re &le; 1e6, 0.1 &le; Pr &le; 1000, d/L &le; 1</li>
-<li>Turbulent region is independent of pipe shape.</li>
+<li>For Reynolds numbers of 2300 to 1000000 and Prandtl numbers of 0.1 to 1000, so not for liquid metals.</li>
+<li>A <code>roughness</code> of 0.1 mm divides the two, with a smooth change from 0.09 to 0.11 mm. Below 0.09 mm, also with the default, neither <code>roughness</code> nor <code>x</code> changes the result.</li>
+<li>Below a Reynolds number of 2300 the result stays at the value for 2300, also at zero flow. Join it with a laminar Nusselt number, as <code>Nu_Overall_Local_Developed_Circular</code> does.</li>
 </ul>
 <h4>References</h4>
-<ol>
-<li>VDI Heat Atlas 2E, 2010.</li>
-<li>Heat Transfer. Nellis and Klein. 2009</li>
-</ol>
+<p>[VDI2010] <i>VDI Heat Atlas</i>, 2nd edition, 2010.</p>
+<p>[Nellis2009] Nellis, G. and Klein, S. <i>Heat Transfer</i>. 2009.</p>
 </html>"));
 end Nu_Turbulent_Local_Developed;

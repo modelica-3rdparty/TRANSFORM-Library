@@ -1,34 +1,34 @@
 within TRANSFORM.Utilities.ErrorAnalysis;
 block UnitTests
-  "Calculation of absolute, relative, and rms errors. Model is looked for in examples to identify variables included in regression unit tests as well."
-  parameter Integer n=1 "Array size of x and x_reference";
-  input Real x[n] "Variables of interest"
+  "Variables tracked by a regression test and their errors"
+  parameter Integer n=1 "# of variables in x and x_reference";
+  input Real x[n] "Variables tracked by the regression test"
     annotation (Dialog(group="Inputs"));
   input Real x_reference[n]=fill(0, n) "Reference values"
     annotation (Dialog(group="Inputs"));
   parameter Boolean errorCalcs=false
-    "=true to perform error calculations of x vs x_reference"
+    "= true to calculate the errors of x against x_reference"
     annotation (Dialog(group="Parameters: Error Calculation"), Evaluate=true);
   parameter Real errorExpected=1e-6
-    "if Error_rms < errorExpected then test = Passed" annotation (Dialog(group="Parameters: Error Calculation",
+    "Error_rms below which the test passes" annotation (Dialog(group="Parameters: Error Calculation",
         enable=errorCalcs));
   parameter Real tolerance=100*Modelica.Constants.eps
-    "eps = tolerance*MachineError to avoid division by 0" annotation (Dialog(
+    "Magnitude up to which a value counts as zero" annotation (Dialog(
         group="Parameters: Error Calculation", enable=errorCalcs));
-  parameter Boolean printResult=false "Save success/fail result to file"
+  parameter Boolean printResult=false "= true to write the result to unitTest_results.txt"
     annotation (Dialog(group="Parameters: Error Calculation", enable=errorCalcs),
       Evaluate=true);
-  parameter String name="" "Name of example for log file identification"
+  parameter String name="" "Name written after the result"
     annotation (Dialog(group="Parameters: Error Calculation", enable=
           printResult and errorCalcs));
-  Real Error_rms "Root Mean Square error sqrt(sum(Error_abs.^2)/n)";
-  Real Error_rmsRel "Root Mean Square error sqrt(sum(Error_rel.^2)/n)";
+  Real Error_rms "Root mean square of the absolute errors";
+  Real Error_rmsRel "Root mean square of the relative errors";
   Real[n] Error_abs "Absolute error (x - x_reference)";
   SItf.NonDim[n] Error_rel "Relative error (x - x_reference)/x_reference";
   Boolean allPassed(start=true)
-    "=true if x = x_reference for all times within tolerance";
+    "= false once Error_rms has risen to errorExpected during the run";
 protected
-  Real passedTest(start=0) "if 0 (false) then x and x_reference are not equal";
+  Real passedTest(start=0) "1 if Error_rms < errorExpected, 0 if not, 2 if not checked";
 equation
   if errorCalcs then
     (Error_rms,Error_rmsRel,Error_abs,Error_rel,passedTest) =
@@ -131,6 +131,9 @@ equation
           textString="%name")}),
     Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Note: If abs(x_reference[i]) &LT;= tolerance then the relative error is simply x[i].</p>
+<p>Holds the variables <code>x</code> that a regression test of the model tracks, and can compare them with reference values.</p>
+<ul>
+<li>Nothing is compared unless <code>errorCalcs = true</code>; until then all errors are infinite. The errors are those of <a href=\"modelica://TRANSFORM.Utilities.ErrorAnalysis.AbsRelRMS\">AbsRelRMS</a>, with <code>x_reference</code> as the reference.</li>
+</ul>
 </html>"));
 end UnitTests;

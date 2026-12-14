@@ -1,12 +1,12 @@
 within TRANSFORM.Blocks;
 block LinearDependency
-  "Output a linear combination of the two inputs"
+  "Linear combination of two inputs"
   extends Modelica.Blocks.Interfaces.SI2SO;
-  input Real k0=1 "Scale" annotation(Dialog(group="Input"));
-  input Real k1=1 "u1 dependency" annotation(Dialog(group="Input"));
-  input Real k2=1 "u2 dependency" annotation(Dialog(group="Input"));
-  Real k1u1=k1*u1;
-  Real k2u2=k2*u2;
+  input Real k0=1 "Factor on the sum" annotation(Dialog(group="Input"));
+  input Real k1=1 "Factor on u1" annotation(Dialog(group="Input"));
+  input Real k2=1 "Factor on u2" annotation(Dialog(group="Input"));
+  Real k1u1=k1*u1 "Contribution of u1 before k0";
+  Real k2u2=k2*u2 "Contribution of u2 before k0";
 equation
   y = k0*(k1u1 + k2u2);
   annotation (Icon(coordinateSystem(preserveAspectRatio=false, extent={{-100,
@@ -23,7 +23,6 @@ equation
         Text(
           extent={{-94,26},{8,-30}},
           textString="%k0")}), Documentation(info="<html>
-<p>Determine the linear combination of the two inputs: <code>y = k0*(k1*u1 + k2*u2)</code></p>
-<p><strong>Note</strong>, for k0=0 the output is always zero.</p>
+<p>Linear combination of the two inputs: <code>y = k0*(k1*u1 + k2*u2)</code></p>
 </html>"));
 end LinearDependency;

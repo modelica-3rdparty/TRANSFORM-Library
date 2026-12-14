@@ -1,5 +1,5 @@
 within TRANSFORM.Math.Examples;
-model check_smoothMin
+model check_smoothMin "Four smooth minimum functions and their derivatives"
   extends TRANSFORM.Icons.Example;
   parameter Real x1=10;
   parameter Real dx=5;

@@ -1,19 +1,19 @@
 within TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.HeatExchangers.BellDelawareSTHX_ShellSide;
-function fRe2_CentralCross
-  input Boolean toggleStaggered "true = staggered grid type; false = in-line";
+function fRe2_CentralCross "f*Re^2 | Shell side | Cross flow between two baffles"
+  input Boolean toggleStaggered "= true for staggered tubes, false for in-line tubes";
   input SI.Length d_B "Diameter of holes in baffles";
   input SI.Length D_i "Inside shell diameter";
-  input SI.Length D_l "Baffle Diameter";
+  input SI.Length D_l "Baffle diameter";
   input SI.Length DB "Tube bundle diameter";
   input SI.Length H "Height of baffle cut";
-  input SI.Length s1 "Tube to tube pitch parallel to baffel edge";
-  input SI.Length s2 "Tube to tube pitch perpindicular to baffel edge";
-  input SI.Length S "Baffle spacing between baffles";
+  input SI.Length s1 "Tube pitch parallel to the baffle edge";
+  input SI.Length s2 "Tube pitch perpendicular to the baffle edge";
+  input SI.Length S "Distance between baffles";
   input SI.Length e1 "Space between tubes and shell";
   input Real nes "# of shortest connections connecting neighboring tubes";
-  input Real n_W "# of tubes in both the upper and lower window";
+  input Real n_W "# of tubes in both windows, upper plus lower";
   input Real n_T "Total # of tubes (including blind and support)";
-  input Real n_MR "# of  main resistances in cross flow path";
+  input Real n_MR "# of main resistances in the cross flow path";
   input Real n_s "# of pairs of sealing strips";
   input SI.DynamicViscosity mu "Upstream dynamic viscosity";
   input SI.DynamicViscosity mu_w "Dynamic viscosity of fluid at average wall temperature";

@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Volumes;
-model IdealCondenser "Ideal condenser with fixed pressure"
+model IdealCondenser "Ideal condenser model at a fixed pressure"
   import Modelica.Fluid.Types.Dynamics;
   extends BaseClasses.Icon_TwoVolume;
   outer Modelica.Fluid.System system "System properties";
@@ -23,7 +23,7 @@ model IdealCondenser "Ideal condenser with fixed pressure"
   /* Initialziation */
   parameter SI.Volume V_liquid_start=0.15*V_total
     "Start value of the liquid volume"  annotation(Dialog(tab="Initialization"));
-  parameter Boolean set_m_flow = false "=true to set port_b.m_flow = -port_a.m_flow" annotation(Dialog(tab="Advanced"));
+  parameter Boolean set_m_flow = false "= true to drain what enters, false to set port_b.p = p" annotation(Dialog(tab="Advanced"));
   //Variables
   Medium.SaturationProperties sat "Saturation properties";
   Medium.SpecificEnthalpy h_fsat = Medium.bubbleEnthalpy(sat) "Specific enthalpy of saturated liquid";
@@ -36,7 +36,7 @@ model IdealCondenser "Ideal condenser with fixed pressure"
   SI.Volume V_liquid(start=V_liquid_start) "Liquid volume";
   SI.Volume V_vapor "Steam volume";
   SI.Energy E "Internal energy";
-  SI.Power Q_total "Total thermal energy removed";
+  SI.Power Q_total "Heat flow rate into the fluid (negative when condensing)";
 initial equation
   if massDynamics == Dynamics.FixedInitial then
     V_liquid = V_liquid_start;
@@ -141,7 +141,6 @@ equation
           visible=set_m_flow)}),
     Documentation(revisions="<html>
 </html>", info="<html>
-<p>The steam enters through port a and saturated water leaves port b.</p>
-<p>The total heat removed to bring the inlet steam to saturated liquid conditions at the set pressure is Q_total.</p>
+<p>Condenser that stays at the pressure <code>p</code> and turns the steam that enters at <code>port_a</code> into saturated liquid at <code>port_b</code>, whatever heat flow that takes. That heat flow rate is <code>Q_total</code>, which is negative when heat is removed; it is not passed to any port. <code>Condenser</code> has coolant tubes and computes its pressure.</p>
 </html>"));
 end IdealCondenser;

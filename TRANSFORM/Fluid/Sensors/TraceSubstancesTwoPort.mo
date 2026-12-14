@@ -14,7 +14,7 @@ model TraceSubstancesTwoPort "Ideal two port sensor for trace substance"
         extent={{10,-10},{-10,10}},
         rotation=270,
         origin={0,36})));
-  parameter String substanceName = "CO2" "Name of trace substance";
+  parameter String substanceName = "CO2" "Name of the substance, as in Medium.extraPropertiesNames";
 protected
   parameter Integer ind(fixed=false)
     "Index of species in vector of auxiliary substances";
@@ -45,9 +45,6 @@ equation
         Line(points={{-100,0},{-50,0}}, color={0,128,255}),
         Line(points={{50,0},{100,0}}, color={0,128,255})}),
     Documentation(info="<html>
-<p>
-This component monitors the fluid flowing from port_a to port_b.
-The sensor is ideal, i.e., it does not influence the fluid.
-</p>
+<p>One trace substance in the fluid that passes. The amount is per mass of fluid, not per volume. It is a two port sensor; <a href=\"modelica://TRANSFORM.Fluid.Sensors\">Sensors</a> compares the kinds.</p>
 </html>"));
 end TraceSubstancesTwoPort;

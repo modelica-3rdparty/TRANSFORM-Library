@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Volumes.Examples;
-model Seperator_2PhaseOnly_Test
+model Seperator_2PhaseOnly_Test "Separator fed with wet steam from one side"
   extends TRANSFORM.Icons.Example;
   Separator_2phaseOnly volume(
     redeclare package Medium = Modelica.Media.Water.StandardWater,

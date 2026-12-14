@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Interfaces.Records;
-record Medium_fluidInternal
+record Medium_fluidInternal "Medium choice on the internal interface tab"
   replaceable package Medium = Modelica.Media.Interfaces.PartialMedium
     "Medium in the component" annotation (choicesAllMatching=true,Dialog(tab="Internal Interface"));
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(

@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.DiscritizedModels.ModelicaMethod.Examples;
-model Winding_123D
+model Winding_123D "Heated winding cooled at its inner and top surfaces, three-dimensional"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
   TRANSFORM.HeatAndMassTransfer.DiscritizedModels.ModelicaMethod.Conduction_123D

@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Volumes.ClosureModels.Geometry.Models.Volume.Examples;
-model Plate_HX_Test
+model Plate_HX_Test "Plate heat exchanger geometry against independent calculations"
   extends Icons.Example;
   extends TRANSFORM.Fluid.Volumes.ClosureModels.Geometry.Models.Volume.Examples.PartialGeometryTest(
     dimensions_Exp=0.019047619,

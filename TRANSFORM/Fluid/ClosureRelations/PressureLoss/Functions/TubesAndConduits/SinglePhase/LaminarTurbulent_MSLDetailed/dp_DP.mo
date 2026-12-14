@@ -1,19 +1,19 @@
 within TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.TubesAndConduits.SinglePhase.LaminarTurbulent_MSLDetailed;
-function dp_DP "calculate pressure loss"
+function dp_DP "Pressure drop as a function of mass flow rate"
   import Modelica.Constants.pi;
   import Modelica.Math;
   extends Modelica.Icons.Function;
   //input records
-  input dp_IN_con IN_con "Input record for function dp_overall_DP"
+  input dp_IN_con IN_con "Geometry and constants of the friction relation"
     annotation (Dialog(group="Constant inputs"));
-  input dp_IN_var IN_var "Input record for function dp_overall_DP"
+  input dp_IN_var IN_var "Fluid properties at both ports"
     annotation (Dialog(group="Variable inputs"));
   input SI.MassFlowRate m_flow "Mass flow rate"
     annotation (Dialog(group="Input"));
   input SI.MassFlowRate m_flow_small=0.01
-    "Regularization of zero flow if |m_flow| < m_flow_small (dummy if use_m_flow_small = false)";
+    "Not used; friction is smooth through zero flow";
   //Outputs
-  output SI.Pressure DP "Output for function dp_overall_DP";
+  output SI.Pressure DP "Pressure drop (port_a.p - port_b.p)";
 protected
   Real diameter = 0.5*(IN_con.diameter_a+IN_con.diameter_b) "Average diameter";
   Real crossArea = 0.5*(IN_con.crossArea_a+IN_con.crossArea_b)

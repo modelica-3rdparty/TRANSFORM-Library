@@ -1,7 +1,7 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Models.Utilities.Internal.GroeneveldCorrectionFactors;
 function K_8
-  "Vertical Low-Flow Factor - A minus sign refers to downward flow"
-  input SItf.MassFlux G "Mass flux";
+  "Vertical low-flow factor"
+  input SItf.MassFlux G "Mass flux, negative for downward flow";
   input SI.Density rho_lsat "Fluid saturation density";
   input SI.Density rho_vsat "Vapor saturation density";
   input SItf.NonDim x_abs "Absolute quality";

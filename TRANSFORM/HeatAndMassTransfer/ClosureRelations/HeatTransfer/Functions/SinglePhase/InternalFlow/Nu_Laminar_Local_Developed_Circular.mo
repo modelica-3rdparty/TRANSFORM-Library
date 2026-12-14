@@ -1,13 +1,13 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.SinglePhase.InternalFlow;
 function Nu_Laminar_Local_Developed_Circular
-  "Nusselt Number | Single phase | Laminar | Local | Circular | Internal | Fully Developed"
-  input SI.ReynoldsNumber Re "Reynolds Number";
-  input SI.PrandtlNumber Pr "Prandtl Number";
-  input SI.Length x "Position of local heat transfer calculation";
+  "Laminar | Local | Circular pipe"
+  input SI.ReynoldsNumber Re "Reynolds number";
+  input SI.PrandtlNumber Pr "Prandtl number";
+  input SI.Length x "Distance from the start of heat transfer";
   input SI.Length dimension
-    "Characteristic dimension (e.g., hydraulic diameter)";
+    "Pipe diameter";
   input Boolean constantTwall=true
-    "= true for constant wall temperature correlation else constant heat flux";
+    "= true for constant wall temperature, false constant heat flux";
   output SI.NusseltNumber Nu "Nusselt number";
 protected
   Real Nu_T1=3.66 "S1:Eq. G1-1";
@@ -29,25 +29,14 @@ algorithm
     Nu := Nu_H;
   end if;
   annotation (Documentation(info="<html>
-<p>Local heat transfer model for fully developed laminar and turbulent flow in circular pipes.</p>
+<p>Local Nusselt number of laminar flow in a round pipe [VDI2010], for Reynolds numbers up to about 2300 and Prandtl numbers of 0.1 to 1000.</p>
+<h4>Assumptions and limits</h4>
 <ul>
-<li>The laminar region has been shown to be significantly impacted by the duct shape and wall boundary conditions but not the surface roughness.</li>
-<li>The turbulent region has been shown to be highly depenedent of surface roughness but not impacted by duct shape or wall boundary conditions.</li>
-<li>The characteristic dimension is defined as dimension = 4*crossArea/perimeter where &QUOT;crossArea&QUOT; is the cross sectional flow area and &QUOT;perimeter&QUOT; is the wetted perimeter.</li>
-</ul>
-<p>Range of validity: </p>
-<ul>
-<li>fully developed pipe flow</li>
-<li>forced convection</li>
-<li>one phase Newtonian fluid</li>
-<li>constant wall temperature or constant heat flux in laminar region</li>
-<li>0 &le; Re &le; ~2300, 0.1 &le; Pr &le; 1000, d/L &le; 1</li>
-<li>Applies only to circular pipes in the laminar region but can approximate other shapes with the characteristic dimension.</li>
-<li>Laminar region is independent of surface roughness</li>
+<li><code>x</code> is the distance from the point where heating or cooling starts. The velocity profile is developed there and the temperature profile is not: the value is highest near <code>x = 0</code>, which itself divides by zero, and falls to 3.66 or 4.35.</li>
+<li>For round pipes only: a hydraulic diameter does not correct for the shape in laminar flow. Far from the inlet, the value between parallel plates is 7.54 instead of 3.66 [Lienhard2024, p. 387]. For rectangular ducts, use <code>Nu_Laminar_Local_Developed_Rectangular</code>.</li>
 </ul>
 <h4>References</h4>
-<ol>
-<li>VDI Heat Atlas 2E, 2010.</li>
-</ol>
+<p>[VDI2010] <i>VDI Heat Atlas</i>, 2nd edition, 2010.</p>
+<p>[Lienhard2024] Lienhard, J. H. V and Lienhard, J. H. IV. <i>A Heat Transfer Textbook</i>, 6th edition. Phlogiston Press, 2024. https://ahtt.mit.edu</p>
 </html>"));
 end Nu_Laminar_Local_Developed_Circular;

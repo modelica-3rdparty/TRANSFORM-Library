@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.Examples.SinglePhase.ExternalFlow;
-model check_Nu_Grimison_FlowAcrossTubeBanks
+model check_Nu_Grimison_FlowAcrossTubeBanks "Grimison correlation for staggered and aligned tube banks"
   extends TRANSFORM.Icons.Example;
   parameter SI.PrandtlNumber Pr=1.5 "Prandtl Number";
   parameter SI.Length D = 0.4 "Tube diameter";

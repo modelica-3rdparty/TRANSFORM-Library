@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Volumes.ClosureModels.Geometry.Models.Volume.Examples;
-model ShellSide_STHX_Test
+model ShellSide_STHX_Test "Shell side geometry against independent calculations"
   extends Icons.Example;
   extends TRANSFORM.Fluid.Volumes.ClosureModels.Geometry.Models.Volume.Examples.PartialGeometryTest(
     dimensions_Exp=0.0125,

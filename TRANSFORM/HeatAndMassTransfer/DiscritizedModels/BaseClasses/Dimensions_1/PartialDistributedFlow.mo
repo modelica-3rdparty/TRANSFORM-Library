@@ -10,7 +10,7 @@ partial model PartialDistributedFlow
     annotation (Dialog(tab="Internal Interface"));
   // Inputs provided to the model
   input Material.ThermodynamicState states_1[nFM_1 + 1]
-    "Temperature at nodal interfaces"
+    "Material state at nodal interfaces"
     annotation (Dialog(group="Inputs",tab="Internal Interface"));
   input SI.Area crossAreas_1[nFM_1] "Cross sectional area of heat transfer"
     annotation (Dialog(group="Inputs",tab="Internal Interface"));

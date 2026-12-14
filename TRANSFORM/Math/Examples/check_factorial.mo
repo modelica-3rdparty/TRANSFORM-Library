@@ -1,5 +1,5 @@
 within TRANSFORM.Math.Examples;
-model check_factorial
+model check_factorial "Factorial of 8 against the exact product"
   extends TRANSFORM.Icons.Example;
   final parameter Integer n=8;
   final parameter Real ExactValue=8*7*6*5*4*3*2*1;

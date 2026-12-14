@@ -1,8 +1,8 @@
 within TRANSFORM.Fluid.ClosureRelations.PressureLoss.Models.DistributedPipe_1D;
-model Nominal_Linear "Set nominal dp and m_flow"
+model Nominal_Linear "Single Phase | Linear Friction | Nominal dp and m_flow"
   extends PartialSinglePhase;
-  parameter SI.AbsolutePressure dp_nominal=1 "Nominal pressure loss across pipe";
-  parameter SI.MassFlowRate m_flow_nominal=1 "Mass flow rate for dp_nominal";
+  parameter SI.AbsolutePressure dp_nominal=1 "Friction pressure drop of the whole pipe at m_flow_nominal";
+  parameter SI.MassFlowRate m_flow_nominal=1 "Mass flow rate of one pipe at dp_nominal";
   SI.Pressure[nFM] dps_f "Frictional pressure drop";
   SI.Pressure[nFM] dps_g "Gravitational pressure drop";
 equation
@@ -13,5 +13,8 @@ equation
       states[i + 1]));
   end for;
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Friction proportional to the mass flow rate, through one point given by <code>dp_nominal</code> and <code>m_flow_nominal</code>, with static head. <code>dp_nominal</code> does not include static head, and each flow segment gets the same share of it, whatever its length.</p>
+</html>"));
 end Nominal_Linear;

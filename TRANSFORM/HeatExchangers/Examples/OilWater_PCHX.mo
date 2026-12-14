@@ -92,7 +92,6 @@ equation
     experiment(StopTime=1000, __Dymola_NumberOfIntervals=1000),
     __Dymola_experimentSetupOutput,
     Documentation(info="<html>
-<p>Example 11.1 (pp. 680-682).</p>
 <p>A counterflow, compact, plate-type heat exchanger with oil and water taken from Example 11.2 (pp. 683-686) of Fundamentals of Heat and Mass Transfer by Incropera and DeWitt.</p>
 </html>"));
 end OilWater_PCHX;

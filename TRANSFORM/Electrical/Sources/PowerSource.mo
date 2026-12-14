@@ -1,10 +1,10 @@
 within TRANSFORM.Electrical.Sources;
-model PowerSource "Defines power variable for electrical power connector"
-parameter Boolean use_port = false "= true to use input signal" annotation(choices(checkBox=true));
-parameter SI.Power W = 0 "Active power";
-  Interfaces.ElectricalPowerPort_Flow port
+model PowerSource "Boundary that delivers a given active power"
+parameter Boolean use_port = false "= true to take the power from W_input, false from W" annotation(choices(checkBox=true));
+parameter SI.Power W = 0 "Power out of the port with use_port = false";
+  Interfaces.ElectricalPowerPort_Flow port "Electrical port"
     annotation (Placement(transformation(extent={{90,-10},{110,10}})));
-  Modelica.Blocks.Interfaces.RealInput W_input(unit="W") if use_port annotation (Placement(transformation(
+  Modelica.Blocks.Interfaces.RealInput W_input(unit="W") if use_port "Power out of the port with use_port = true" annotation (Placement(transformation(
           extent={{-140,-20},{-100,20}}), iconTransformation(extent={{-140,-20},
             {-100,20}})));
 protected

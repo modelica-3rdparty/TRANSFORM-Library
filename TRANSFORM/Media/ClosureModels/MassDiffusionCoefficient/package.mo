@@ -1,5 +1,5 @@
 within TRANSFORM.Media.ClosureModels;
-package MassDiffusionCoefficient
+package MassDiffusionCoefficient "Mass diffusion coefficients"
 import TRANSFORM;
 
     extends TRANSFORM.Icons.VariantsPackage;

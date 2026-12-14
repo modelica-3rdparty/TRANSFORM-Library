@@ -1,5 +1,5 @@
 within TRANSFORM.Examples.MoltenSaltReactor.Components;
-model BOP3
+model BOP3 "Steam cycle without steam generator, with ports to connect one"
   replaceable package Medium_BOP = Modelica.Media.Water.StandardWater constrainedby Modelica.Media.Interfaces.PartialMedium;
   Data.data_SHX data_SHX
     annotation (Placement(transformation(extent={{-100,80},{-80,100}})));

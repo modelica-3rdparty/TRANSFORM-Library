@@ -1,11 +1,11 @@
 within TRANSFORM.Fluid.ClosureRelations.MassTransfer.Models.DistributedPipe_TraceMass_1D_MultiTransferSurface;
-model AlphasM "Specify Mass Transfer Coefficient (alphaM)"
+model AlphasM "User specified | Mass transfer coefficient alphaM"
   import TRANSFORM.Math.fillArray_2D;
   extends PartialSinglePhase;
   input SItf.CoefficientOfMassTransfer alphaM0[nC]=fill(0, nC)
     "Coefficient of mass transfer" annotation (Dialog(group="Inputs"));
   input SItf.CoefficientOfMassTransfer alphasM0[nMT,nSurfaces,nC]=fillArray_2D(
-      alphaM0, nMT,nSurfaces) "if non-uniform then set"
+      alphaM0, nMT,nSurfaces) "Coefficient of mass transfer per segment and surface, if non-uniform"
     annotation (Dialog(group="Inputs"));
 equation
   for i in 1:nMT loop

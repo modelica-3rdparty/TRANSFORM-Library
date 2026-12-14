@@ -1,5 +1,5 @@
 within TRANSFORM.Controls.Examples;
-model LimPID_Test
+model LimPID_Test "PID controllers with direct and reverse action, next to the standard one"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
   Modelica.Blocks.Sources.Pulse pulse(period=0.25)

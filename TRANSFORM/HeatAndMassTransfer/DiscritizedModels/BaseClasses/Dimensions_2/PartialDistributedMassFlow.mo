@@ -6,9 +6,9 @@ partial model PartialDistributedMassFlow
     "Material properties" annotation (choicesAllMatching=true,Dialog(tab="Internal Interface"));
   parameter Integer nVs[2](each min=1) = {1,1} "# of discrete volumes"
     annotation (Dialog(tab="Internal Interface"));
-  parameter Integer nFM_1(each min=1) = 1 "# of discrete flow models"
+  parameter Integer nFM_1(each min=1) = 1 "# of flow models in dimension 1"
     annotation (Dialog(tab="Internal Interface"));
-  parameter Integer nFM_2(each min=1) = 1 "# of discrete flow models"
+  parameter Integer nFM_2(each min=1) = 1 "# of flow models in dimension 2"
     annotation (Dialog(tab="Internal Interface"));
   parameter Integer nC = 1 "# of diffusive substances" annotation (Dialog(tab="Internal Interface"));
   parameter Boolean adiabaticDims[2]={false,false}

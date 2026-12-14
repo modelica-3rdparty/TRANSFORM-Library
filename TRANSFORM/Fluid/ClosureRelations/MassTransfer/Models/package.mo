@@ -1,4 +1,4 @@
 within TRANSFORM.Fluid.ClosureRelations.MassTransfer;
-package Models
+package Models "Mass transfer models"
   extends Icons.ModelPackage;
 end Models;

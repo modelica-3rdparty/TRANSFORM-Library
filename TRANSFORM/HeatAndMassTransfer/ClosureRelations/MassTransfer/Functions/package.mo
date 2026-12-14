@@ -1,4 +1,4 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.MassTransfer;
-package Functions
+package Functions "Mass transfer functions"
     extends Icons.FunctionPackage;
 end Functions;

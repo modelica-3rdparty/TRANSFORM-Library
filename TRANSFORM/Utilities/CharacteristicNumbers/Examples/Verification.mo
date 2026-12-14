@@ -1,5 +1,5 @@
 within TRANSFORM.Utilities.CharacteristicNumbers.Examples;
-model Verification
+model Verification "Jakob number against a known value"
   extends TRANSFORM.Icons.Example;
   constant Integer nNumbers = 1;
   SItf.NonDim[nNumbers] Answer;

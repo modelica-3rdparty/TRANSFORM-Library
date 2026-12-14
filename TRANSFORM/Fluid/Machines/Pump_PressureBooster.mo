@@ -1,23 +1,23 @@
 within TRANSFORM.Fluid.Machines;
 model Pump_PressureBooster
-  "Prescribes the pressure at port_b (outlet)"
+  "Ideal pump model with a set outlet pressure"
   replaceable package Medium =
     Modelica.Media.Interfaces.PartialMedium "Medium model"
     annotation(choicesAllMatching = true);
-  parameter Boolean use_input=false "Use connector input for outlet pressure" annotation(choices(checkBox=true));
-  parameter SI.Pressure p_nominal=1e5 "Nominal outlet pressure (port_b.p)";
+  parameter Boolean use_input=false "= true to take the outlet pressure from in_p, false from p_nominal" annotation(choices(checkBox=true));
+  parameter SI.Pressure p_nominal=1e5 "Nominal outlet pressure";
   parameter Boolean allowFlowReversal=true
     "= true to allow flow reversal, false restricts to design direction" annotation(Dialog(tab="Advanced"));
-  SI.Pressure p "Outlet pressure (port_b.p)";
+  SI.Pressure p "Outlet pressure";
   Interfaces.FluidPort_Flow port_a(redeclare package Medium = Medium, m_flow(
-        min=if allowFlowReversal then -Modelica.Constants.inf else 0))
+        min=if allowFlowReversal then -Modelica.Constants.inf else 0)) "Inlet (suction) port"
     annotation (Placement(transformation(extent={{-110,-10},{-90,10}})));
   Interfaces.FluidPort_State port_b(
                                    redeclare package Medium = Medium, m_flow(
-        max=if allowFlowReversal then +Modelica.Constants.inf else 0))
+        max=if allowFlowReversal then +Modelica.Constants.inf else 0)) "Outlet (discharge) port"
     annotation (Placement(transformation(extent={{90,-10},{110,10}})));
   Modelica.Blocks.Interfaces.RealInput in_p = p_internal
-                                             if use_input annotation (Placement(
+                                             if use_input "Outlet pressure [Pa]" annotation (Placement(
         transformation(
         origin={0,80},
         extent={{-20,-20},{20,20}},
@@ -67,13 +67,9 @@ equation
                    Text(extent={{-22,18},{28,-14}},
           textColor={0,0,0},
           textString="p")}),
-    Documentation(info="<HTML>
-This component prescribes the pressure at <code>port_b</code>; the flow rate through it is set by the rest of the circuit. The change of
-specific enthalpy due to the pressure difference between the inlet and the
-outlet is ignored; use <t>Pump</t> models if this has to be taken into account correctly.
-<p><b>Modelling options</b></p>
-<p>If <code>use_input</code> is false, the pressure at <code>port_b</code> is the parameter <code>p_nominal</code>; otherwise the input <code>in_p</code> must be connected and gives the (possibly varying) pressure.</p>
-</HTML>",
+    Documentation(info="<html>
+<p>An ideal pump that fixes the pressure at <code>port_b</code>; the rest of the circuit sets the flow rate. The fluid passes with its enthalpy unchanged, so neither the pump power nor the heating of the fluid is computed; use <code>Pump</code> where they matter.</p>
+</html>",
         revisions="<html>
 <ul>
 <li><i>18 Mar 2005</i>

@@ -1,4 +1,4 @@
 within TRANSFORM.Nuclear.ClosureRelations;
-package Geometry
+package Geometry "Geometry of reactor components"
     extends Icons.VariantsPackage;
 end Geometry;

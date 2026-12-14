@@ -1,4 +1,4 @@
 within TRANSFORM.HeatExchangers.ClosureRelations;
-package Models
+package Models "Heat exchanger closure models"
   extends Icons.ModelPackage;
 end Models;

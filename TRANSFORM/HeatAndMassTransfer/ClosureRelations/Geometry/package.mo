@@ -1,4 +1,4 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations;
-package Geometry
+package Geometry "Shapes of the discretized models"
   extends Icons.VariantsPackage;
 end Geometry;

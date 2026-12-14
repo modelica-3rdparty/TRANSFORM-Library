@@ -1,5 +1,5 @@
 within TRANSFORM.Math.Examples;
-model check_spliceCosN
+model check_spliceCosN "Cosine splice and its derivatives up to fourth order"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
   Real y "Function value";

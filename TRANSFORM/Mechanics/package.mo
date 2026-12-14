@@ -1,4 +1,4 @@
 within TRANSFORM;
-package Mechanics
+package Mechanics "Mechanical components"
   extends TRANSFORM.Icons.MechanicsPackage;
 end Mechanics;

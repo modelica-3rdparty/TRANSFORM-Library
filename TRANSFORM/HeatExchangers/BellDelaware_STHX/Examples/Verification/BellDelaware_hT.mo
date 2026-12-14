@@ -1,5 +1,5 @@
 within TRANSFORM.HeatExchangers.BellDelaware_STHX.Examples.Verification;
-model BellDelaware_hT
+model BellDelaware_hT "Shell-side heat transfer against a VDI Heat Atlas example"
   extends TRANSFORM.Icons.Example;
   TRANSFORM.Utilities.ErrorAnalysis.Errors_AbsRelRMSold[2] summary_Error(
     n={1,1},
@@ -75,6 +75,6 @@ equation
     experiment(StopTime=500, __Dymola_Algorithm="Dassl"),
     __Dymola_experimentSetupOutput,
     Documentation(info="<html>
-<p>Solution and comparison to Example problem at end of chapter G8 from VDI Heat Atals 2010 (pp. 738-739).</p>
+<p>Solution and comparison to Example problem at end of chapter G8 from VDI Heat Atlas 2010 (pp. 738-739).</p>
 </html>"));
 end BellDelaware_hT;

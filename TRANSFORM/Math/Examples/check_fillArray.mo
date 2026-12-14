@@ -1,5 +1,5 @@
 within TRANSFORM.Math.Examples;
-model check_fillArray
+model check_fillArray "Vector repeated into two-, three- and four-dimensional arrays"
   extends TRANSFORM.Icons.Example;
   parameter Integer n=3;
   parameter Integer n2=2;

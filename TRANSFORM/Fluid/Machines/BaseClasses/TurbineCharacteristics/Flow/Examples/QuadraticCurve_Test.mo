@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Machines.BaseClasses.TurbineCharacteristics.Flow.Examples;
-model QuadraticCurve_Test
+model QuadraticCurve_Test "Pump flow from a head curve as pressure rise, speed and diameter change"
   import TRANSFORM;
   extends Icons.Example;
 

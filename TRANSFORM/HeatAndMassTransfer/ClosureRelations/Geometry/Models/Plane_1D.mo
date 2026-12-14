@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.Geometry.Models;
-model Plane_1D
+model Plane_1D "Plane | 1D | Divided in x"
   extends TRANSFORM.HeatAndMassTransfer.ClosureRelations.Geometry.Models.PartialGeometry_1D(
       final ns={nX}, final figure=1);
   parameter Integer nX(min=1) = 1 "# of nodes in x-direction";

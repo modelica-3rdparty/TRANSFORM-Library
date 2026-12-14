@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Models.Utilities.Internal.GroeneveldCorrectionFactors;
-function K_4 "Heated Length Factor"
+function K_4 "Heated length factor"
   input SI.Length D_hyd "Hydraulic diameter of subchannel";
   input SI.Length L_htd "Heated length";
   input SI.Density rho_lsat "Fluid saturation density";

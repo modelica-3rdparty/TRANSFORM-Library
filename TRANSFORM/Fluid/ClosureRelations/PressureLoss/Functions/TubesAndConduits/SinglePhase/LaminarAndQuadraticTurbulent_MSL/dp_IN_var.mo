@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.TubesAndConduits.SinglePhase.LaminarAndQuadraticTurbulent_MSL;
-record dp_IN_var "Input record for function dp_DP and dp_MFLOW"
+record dp_IN_var "Fluid properties at both ports, input record of dp_DP and dp_MFLOW"
   extends TRANSFORM.Icons.Record;
   SI.Density rho_a "Density at port_a";
   SI.Density rho_b "Density at port_b";

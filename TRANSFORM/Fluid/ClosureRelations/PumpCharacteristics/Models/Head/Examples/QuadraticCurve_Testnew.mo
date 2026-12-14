@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.ClosureRelations.PumpCharacteristics.Models.Head.Examples;
-model QuadraticCurve_Testnew
+model QuadraticCurve_Testnew "Spline head curve with flow from a constant hydraulic power"
   import TRANSFORM;
   extends Icons.Example;
   import         Modelica.Units.NonSI;

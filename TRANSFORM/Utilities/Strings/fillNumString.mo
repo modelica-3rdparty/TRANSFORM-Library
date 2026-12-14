@@ -1,13 +1,13 @@
 within TRANSFORM.Utilities.Strings;
 function fillNumString
-  "Create array of strings with option to number"
+  "Array of copies of a string, with numbers if wanted"
   extends Modelica.Icons.Function;
-  input Integer n(min=0) = 1 "Number of occurrences";
-  input String string=" " "String value";
-  input Integer iStart=1 "Value to start numbering if number=true";
+  input Integer n(min=0) = 1 "# of copies";
+  input String string=" " "String to copy";
+  input Integer iStart=1 "First number with number = true";
   input Boolean number=true
-    "=true to add extensions to string (i.e., {string_1, string_n...})";
-  output String[n] arrayString "String array";
+    "= true to add _1, _2, ... to the copies";
+  output String[n] arrayString "Copies of the string";
 protected
   Integer iNum=iStart;
 algorithm
@@ -23,8 +23,6 @@ algorithm
     arrayString := fill(string, n);
   end if;
   annotation (Documentation(info="<html>
-<p>Creates an array of strings with the option to enumerate the strings starting from a user specified number.</p>
-<p>fillString(2,&quot;hi&quot;,iStart=1,<span style=\"font-family: Courier New;\">number</span>=true)</p>
-<p>= {&quot;hi_1&quot;,&quot;hi_2&quot;}</p>
+<p>Copies a string <code>n</code> times and can add a running number to each copy, for example to name groups of precursors. With <code>number = true</code> all spaces in the string are removed.</p>
 </html>"));
 end fillNumString;

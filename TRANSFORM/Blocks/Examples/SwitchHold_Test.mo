@@ -1,5 +1,5 @@
 within TRANSFORM.Blocks.Examples;
-model SwitchHold_Test
+model SwitchHold_Test "Switch that samples a sine or a ramp and holds the value"
   extends TRANSFORM.Icons.Example;
 
   Utilities.ErrorAnalysis.UnitTests unitTests(x={switch.y})

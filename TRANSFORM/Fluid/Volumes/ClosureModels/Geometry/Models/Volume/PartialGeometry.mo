@@ -1,13 +1,13 @@
 within TRANSFORM.Fluid.Volumes.ClosureModels.Geometry.Models.Volume;
-partial model PartialGeometry
-  parameter Real nParallel(min=1)=1 "Number of identical parallel components"
+partial model PartialGeometry "Base flow path geometry model"
+  parameter Real nParallel(min=1)=1 "# of identical parallel components"
     annotation(Dialog);
-  parameter Integer nNodes(min=1)=2 "Number of discrete serial nodes"
+  parameter Integer nNodes(min=1)=2 "# of nodes in series"
     annotation(Dialog,  Evaluate=true);
   parameter SI.Length[nNodes] lengths = ones(nNodes) "Length of node segment"
     annotation (Dialog(group="General"));
   parameter Boolean use_Dimensions=true
-    "=true to specify characteristic dimension"
+    "= true to use dimensions, false crossAreas and perimeters"
    annotation(Dialog(group="General"), Evaluate=true);
   parameter SI.Length[nNodes] dimensions = if use_Dimensions then zeros(nNodes) else 4*crossAreas./perimeters "Characteristic dimensions, used if use_Dimensions = true"
    annotation (Dialog(group="General", enable=use_Dimensions));
@@ -26,10 +26,10 @@ partial model PartialGeometry
     "Height(port_b) - Height(port_a) distributed by flow segment"
     annotation (Dialog(group="Static head"), Evaluate=true);
   parameter SI.Length height_a=0
-    "Elevation at port_a: Reference value only. No impact on calculations."
+    "Elevation at port_a, for reference only"
     annotation (Dialog(group="Static head"), Evaluate=true);
   final parameter SI.Length height_b=height_a + sum(dheights)
-    "Elevation at port_b: Reference value only. No impact on calculations."
+    "Elevation at port_b, for reference only"
     annotation (Dialog(group="Static head", enable= false), Evaluate=true);
   final parameter Real[nNodes] dxs = lengths/sum(lengths) "Fractional lengths";
   final parameter SI.Volume[nNodes] nodeVolume = crossAreas.*lengths "Volume of discrete serial nodes (not including parallel)";

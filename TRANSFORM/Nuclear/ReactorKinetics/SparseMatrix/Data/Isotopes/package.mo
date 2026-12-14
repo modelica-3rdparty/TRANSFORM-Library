@@ -1,3 +1,3 @@
 within TRANSFORM.Nuclear.ReactorKinetics.SparseMatrix.Data;
-package Isotopes
+package Isotopes "Isotope records"
 end Isotopes;

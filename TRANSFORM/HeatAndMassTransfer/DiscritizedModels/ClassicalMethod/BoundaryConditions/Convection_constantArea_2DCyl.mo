@@ -1,17 +1,17 @@
 within TRANSFORM.HeatAndMassTransfer.DiscritizedModels.ClassicalMethod.BoundaryConditions;
 model Convection_constantArea_2DCyl
-  "Convection boundary condition for finite difference between port_a and port_b for Cylindrical Coordinates"
-parameter Integer nNodes(min=2) "# of nodal points";
+  "Convection boundary condition for evenly spaced cylinder nodes"
+parameter Integer nNodes(min=2) "# of nodes";
   input Modelica.Units.SI.CoefficientOfHeatTransfer alphas[nNodes]
-    "Convection heat transfer coefficient";
+    "Convection heat transfer coefficient at each node";
 parameter Boolean isAxial = true
-    "Specify the convection axis (axial or radial)"
+    "= true for a side surface (nodes along z), false for an end face"
     annotation(Evaluate=true);
 parameter Boolean isVolCentered = false
-    "Solution method is volume centered in axial direction"
+    "= true for axially volume centered nodes, false for node centered"
     annotation(Dialog(enable=isAxial),Evaluate=true);
 parameter Boolean isInner = false
-    "Indicate appropriate convection edge (inner or outer)"
+    "= true for the inner surface, false for the outer"
     annotation(Dialog(enable=isAxial),Evaluate=true);
   input Modelica.Units.SI.Length r_inner=1 "Inner radius" annotation (
      Dialog(group="Inputs", enable=(if not isAxial then true else
@@ -21,11 +21,11 @@ parameter Boolean isInner = false
           not isInner)));
   input Modelica.Units.SI.Length length=1 "Axial length"
     annotation (Dialog(group="Inputs", enable=isAxial));
-  Modelica.Units.SI.Area A;
-  Modelica.Units.SI.Area A_node[nNodes];
-  Modelica.Units.SI.Length dxr;
-  Modelica.Units.SI.Length[nNodes] xr;
-Modelica.Fluid.Interfaces.HeatPorts_a port_a[nNodes] annotation (Placement(
+  Modelica.Units.SI.Area A "Total heat transfer area";
+  Modelica.Units.SI.Area A_node[nNodes] "Heat transfer area of each node";
+  Modelica.Units.SI.Length dxr "Node spacing";
+  Modelica.Units.SI.Length[nNodes] xr "Position of each node along z or r";
+Modelica.Fluid.Interfaces.HeatPorts_a port_a[nNodes] "Heat port of each node on one side" annotation (Placement(
         transformation(
         extent={{-10,-10},{10,10}},
         rotation=-90,
@@ -33,7 +33,7 @@ Modelica.Fluid.Interfaces.HeatPorts_a port_a[nNodes] annotation (Placement(
         extent={{-40,-10},{40,10}},
         rotation=-90,
         origin={-110,0})));
-Modelica.Fluid.Interfaces.HeatPorts_b port_b[nNodes] annotation (Placement(
+Modelica.Fluid.Interfaces.HeatPorts_b port_b[nNodes] "Heat port of each node on the other side" annotation (Placement(
         transformation(
         extent={{-10,-10},{10,10}},
         rotation=-90,
@@ -145,6 +145,6 @@ equation
         Line(points={{54,14},{74,24}}, color={191,0,0}),
         Line(points={{54,34},{74,24}}, color={191,0,0})}),
     Documentation(info="<html>
-<p>This component is a necessary for the moment until a more appropriate solution to generalize usage of solution methods is found.</p>
+<p>Convection at one face of a cylinder, with the area of each node calculated from the dimensions. The nodes have to be evenly spaced; for other spacings use <code>Convection_FD</code> with the area of each node.</p>
 </html>"));
 end Convection_constantArea_2DCyl;

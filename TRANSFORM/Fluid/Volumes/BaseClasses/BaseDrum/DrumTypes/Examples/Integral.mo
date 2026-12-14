@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Volumes.BaseClasses.BaseDrum.DrumTypes.Examples;
-model Integral
+model Integral "Vessel shape with a varying liquid volume"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
   //parameter Real Vfrac_liquid = 0.5;

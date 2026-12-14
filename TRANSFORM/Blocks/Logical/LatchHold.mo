@@ -1,10 +1,10 @@
 within TRANSFORM.Blocks.Logical;
-block LatchHold "Latches output based on input and trigger"
+block LatchHold "Follows the input, holds its value while trigger is true"
   extends Modelica.Blocks.Interfaces.SISO;
 
-  Real c "Value when trigger is activated";
+  Real c "Input value just before trigger became true";
 
-  Modelica.Blocks.Interfaces.BooleanInput trigger "Latch trigger"
+  Modelica.Blocks.Interfaces.BooleanInput trigger "= true to hold the output"
     annotation (Placement(transformation(extent={{-140,40},{-100,80}})));
 
 initial equation

@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Volumes.Examples;
-model Pressurizer_Test
+model Pressurizer_Test "Pressurizer at rest with no flows"
   extends TRANSFORM.Icons.Example;
   Modelica.Thermal.HeatTransfer.Sources.PrescribedHeatFlow vaporHeater
     annotation (Placement(transformation(extent={{-58,10},{-38,30}})));

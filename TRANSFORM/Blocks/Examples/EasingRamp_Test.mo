@@ -1,5 +1,5 @@
 within TRANSFORM.Blocks.Examples;
-model EasingRamp_Test
+model EasingRamp_Test "Eased ramps, with and without the option to hold the ramp slope"
   extends TRANSFORM.Icons.Example;
 
    Utilities.ErrorAnalysis.UnitTests unitTests(n=2, x={easingRamp.y,easingRamp1.y})

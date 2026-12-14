@@ -1,6 +1,6 @@
 within TRANSFORM.Blocks.Logical;
 block Latch
-  "Latches Boolean input to be True forever once it is True for the first time"
+  "Output that stays true once the input has been true"
   extends Modelica.Blocks.Interfaces.partialBooleanSISO;
 
 equation
@@ -27,6 +27,6 @@ equation
           textString="latch",
           textColor={0,0,0})}),
     Documentation(info="<html>
-<p>The output is <b>true</b> if at input has ever been <b>true</b>, otherwise the output is <b>false</b>. </p>
+<p>The output becomes true when the input is true for the first time and stays true for the rest of the run: there is no reset.</p>
 </html>"));
 end Latch;

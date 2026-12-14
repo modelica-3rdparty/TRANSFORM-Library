@@ -5,11 +5,11 @@ model PerforatedPlate
   input SI.Length dimension=0.05 "Pipe (face) inner diameter"
     annotation (Dialog(group="Inputs"));
   parameter Boolean use_porosity=true
-    "=true to specify the open-area ratio directly, else from hole count and size"
+    "= true to use porosity, false nHoles and diameter_hole"
     annotation (Evaluate=true);
   input SItf.NonDim porosity=0.3 "Open-area ratio = total hole area / face area"
     annotation (Dialog(group="Inputs", enable=use_porosity));
-  parameter Integer nHoles=50 "Number of holes"
+  parameter Integer nHoles=50 "# of holes"
     annotation (Dialog(enable=not use_porosity));
   input SI.Length diameter_hole=0.005 "Diameter of a single hole"
     annotation (Dialog(group="Inputs", enable=not use_porosity));
@@ -44,15 +44,8 @@ equation
         Line(points={{-5,-24},{5,-24}}, color={255,255,255})}),
     Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Minor-loss resistance for a <b>perforated plate</b> (multi-hole orifice / flow distributor) in a pipe. The loss uses
-the same thin-orifice correlation as a single orifice but with the <b>total</b> open-area ratio (porosity):</p>
-<blockquote><code>dp = K*m_flow^2/(2*rho*A_face^2)</code>, &nbsp;
-<code>K = [1 + 0.707&radic;(1-a) - a]&sup2;/a&sup2;</code></blockquote>
-<p>referenced to the full (face) pipe velocity, where <code>a</code> is the open-area ratio &ndash; either given directly
-as <code>porosity</code>, or computed from <code>nHoles</code> and <code>diameter_hole</code>
-(<code>a = nHoles&middot;(d_hole/d_pipe)&sup2;</code>). Common for core inlet plates and flow distributors. Symmetric;
-circular face; thin-plate (no hole-length friction).</p>
+<p>Loss of a thin plate with many holes in a round pipe, such as a flow distributor: the correlation of <a href=\"modelica://TRANSFORM.Fluid.FittingsAndResistances.Orifice\">Orifice</a>, with the total open area of the holes over the area of the pipe. The loss coefficient refers to the velocity in the full pipe, and the thickness of the plate does not enter.</p>
 <h4>References</h4>
-<p>Idelchik, I. E. <i>Handbook of Hydraulic Resistance</i>, Begell House (perforated plate / sharp-edged orifice).</p>
+<p>Idelchik, I. E. <i>Handbook of Hydraulic Resistance</i>. Begell House.</p>
 </html>"));
 end PerforatedPlate;

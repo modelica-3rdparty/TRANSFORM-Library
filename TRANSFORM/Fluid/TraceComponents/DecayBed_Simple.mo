@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.TraceComponents;
-model DecayBed_Simple
+model DecayBed_Simple "Decay model, trace substances carried through volumes in series"
   import TRANSFORM.Math.linspace_1D;
   import TRANSFORM.Math.linspaceRepeat_1D;
   import Units;
@@ -8,29 +8,29 @@ model DecayBed_Simple
     constrainedby Modelica.Media.Interfaces.PartialMedium "Medium properties"
     annotation (choicesAllMatching=true);
 
-  parameter Integer nV(min=1) = 1 "Number of volume nodes";
-  input SI.Volume V = 0.0 "Total volume" annotation (Dialog(group="Inputs"));
-  input SI.Volume Vs[nV] = fill(V/nV,nV) "Volume per element" annotation (Dialog(group="Inputs"));
+  parameter Integer nV(min=1) = 1 "# of volumes";
+  input SI.Volume V = 0.0 "Total fluid volume" annotation (Dialog(group="Inputs"));
+  input SI.Volume Vs[nV] = fill(V/nV,nV) "Size of each volume" annotation (Dialog(group="Inputs"));
   input SItf.HydraulicResistance R[nV]=fill(0.00001, nV)
-    "Hydraulic resistance" annotation (Dialog(group="Inputs"));
+    "Hydraulic resistance after each volume" annotation (Dialog(group="Inputs"));
 
-  parameter SItf.InverseTime lambdas[Medium.nC]=fill(0,Medium.nC) "Species decay constant";
+  parameter SItf.InverseTime lambdas[Medium.nC]=fill(0,Medium.nC) "Decay constant of each trace substance";
 
-  parameter Boolean use_PtoD = true "=true to turn on parent to daughter generation";
+  parameter Boolean use_PtoD = true "= true to add the daughters of decayed trace substances";
   parameter Real parents[Medium.nC,Medium.nC]
-    "Matrix of parent sources (sum(column) = 0 or 1) for each fission product 'daughter'. Row is daughter, Column is parent.";
+    "Fraction of each parent's decays (column) that form a daughter (row)";
 
   SItf.ExtraPropertyFlowRate[nV,Medium.nC] mC_gens={{mC_decay[i, j]
   + (if use_PtoD then mC_gens_PtoD[i, j] else 0)
-  for j in 1:Medium.nC} for i in 1:nV};
-  SItf.ExtraPropertyFlowRate[nV,Medium.nC] mC_decay = {{-lambdas[j]*volume[i].mC[j] for j in 1:Medium.nC} for i in 1:nV};
-  SItf.ExtraPropertyFlowRate[nV,Medium.nC] mC_gens_PtoD={{sum({lambdas[k]*volume[i].mC[k]*parents[j, k] for k in 1:Medium.nC}) for j in 1:Medium.nC} for i in 1:nV};
+  for j in 1:Medium.nC} for i in 1:nV} "Net trace substance source in each volume";
+  SItf.ExtraPropertyFlowRate[nV,Medium.nC] mC_decay = {{-lambdas[j]*volume[i].mC[j] for j in 1:Medium.nC} for i in 1:nV} "Loss by decay in each volume (negative)";
+  SItf.ExtraPropertyFlowRate[nV,Medium.nC] mC_gens_PtoD={{sum({lambdas[k]*volume[i].mC[k]*parents[j, k] for k in 1:Medium.nC}) for j in 1:Medium.nC} for i in 1:nV} "Gain from decayed parents in each volume";
 
   TRANSFORM.Fluid.Interfaces.FluidPort_State port_a(redeclare package Medium =
-        Medium)
+        Medium) "Fluid port a (design inlet)"
     annotation (Placement(transformation(extent={{-110,-10},{-90,10}})));
   TRANSFORM.Fluid.Interfaces.FluidPort_Flow port_b(redeclare package Medium =
-        Medium)
+        Medium) "Fluid port b (design outlet)"
     annotation (Placement(transformation(extent={{90,-10},{110,10}})));
    TRANSFORM.Fluid.Volumes.SimpleVolume volume[nV](
     redeclare package Medium = Medium,
@@ -43,11 +43,11 @@ model DecayBed_Simple
     redeclare model Geometry =
         TRANSFORM.Fluid.ClosureRelations.Geometry.Models.LumpedVolume.GenericVolume (
          V=Vs),
-    mC_gen=mC_gens)
+    mC_gen=mC_gens) "Fluid volumes"
     annotation (Placement(transformation(extent={{-46,-10},{-26,10}})));
   TRANSFORM.Fluid.FittingsAndResistances.SpecifiedResistance resistance[nV](
     redeclare package Medium = Medium,
-    R=R) annotation (Placement(transformation(extent={{-26,-10},{-6,10}})));
+    R=R) "Flow resistance after each volume" annotation (Placement(transformation(extent={{-26,-10},{-6,10}})));
 
   /* Initialization Tab*/
   parameter SI.AbsolutePressure[nV] ps_start=linspace_1D(
@@ -60,7 +60,7 @@ model DecayBed_Simple
   parameter SI.AbsolutePressure p_b_start=p_a_start "Pressure at port b"
     annotation (Dialog(tab="Initialization", group="Start Value: Absolute Pressure"));
 
-  parameter Boolean use_Ts_start=true "Use T_start if true, otherwise h_start"
+  parameter Boolean use_Ts_start=true "= true to start from Ts_start, false from hs_start"
     annotation (Evaluate=true, Dialog(tab="Initialization", group=
           "Start Value: Temperature"));
   parameter SI.Temperature Ts_start[nV]=linspace_1D(
@@ -119,15 +119,15 @@ model DecayBed_Simple
 
   parameter SItf.ExtraProperty Cs_start[nV,Medium.nC]=linspaceRepeat_1D(
         C_a_start,
-        C_b_start,nV) "Mass-Specific value" annotation (Dialog(
+        C_b_start,nV) "Mass-specific value" annotation (Dialog(
       tab="Initialization",
       group="Start Value: Trace Substances",
       enable=Medium.nC > 0));
   parameter SItf.ExtraProperty C_a_start[Medium.nC]=fill(0, Medium.nC)
-    "Mass-Specific value at port a"
+    "Mass-specific value at port a"
     annotation (Dialog(tab="Initialization", group="Start Value: Trace Substances"));
   parameter SItf.ExtraProperty C_b_start[Medium.nC]=C_a_start
-    "Mass-Specific value at port b"
+    "Mass-specific value at port b"
     annotation (Dialog(tab="Initialization", group="Start Value: Trace Substances"));
 
 equation
@@ -434,5 +434,8 @@ equation
           textColor={0,0,255},
           textString="%name",
           visible=DynamicSelect(true,showName))}),               Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Volumes in series that the fluid flows through while its trace substances decay. The substances move with the fluid; nothing is held back on a bed. The heat of the decay is not added to the fluid. More volumes give a sharper residence time.</p>
+</html>"));
 end DecayBed_Simple;

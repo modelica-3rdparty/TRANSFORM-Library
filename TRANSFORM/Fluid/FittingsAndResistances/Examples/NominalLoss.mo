@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.FittingsAndResistances.Examples;
-model NominalLoss
+model NominalLoss "Reversing air flow through a linear resistance that doubles"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
   TRANSFORM.Fluid.FittingsAndResistances.SpecifiedResistance from_dp(redeclare package Medium =

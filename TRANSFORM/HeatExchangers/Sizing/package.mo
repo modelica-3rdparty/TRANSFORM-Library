@@ -1,3 +1,3 @@
 within TRANSFORM.HeatExchangers;
-package Sizing
+package Sizing "Heat exchanger sizing without fluid ports"
 end Sizing;

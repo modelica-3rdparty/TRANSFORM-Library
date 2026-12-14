@@ -36,7 +36,7 @@ model Data_GenericModule
   parameter SI.Length d_core=1.5;
   parameter String Material_fuel="Uranium Oxide" "Fuel pellet material";
   parameter String Material_cladding="Zircaloy-4" "Cladding material";
-  parameter SI.Length r_outer_fuelRod=0.5*from_inch(0.360) "Outside diameter of fuel rod (d3s1)";
+  parameter SI.Length r_outer_fuelRod=0.5*from_inch(0.360) "Outside radius of fuel rod (d3s1)";
   parameter SI.Length th_clad_fuelRod=from_inch(0.0225) "Cladding thickness of fuel rod (d3s1)";
   parameter SI.Length th_gap_fuelRod=0.5*from_inch(0.0062) "Gap thickness between pellet and cladding (d3s1)";
   parameter SI.Length r_pellet_fuelRod=0.5*from_inch(0.3088) "Pellet radius (d3s1)";

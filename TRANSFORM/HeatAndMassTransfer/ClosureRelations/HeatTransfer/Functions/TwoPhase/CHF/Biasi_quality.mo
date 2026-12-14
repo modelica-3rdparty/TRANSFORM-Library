@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.TwoPhase.CHF;
-function Biasi_quality
+function Biasi_quality "Biasi | Critical quality | Round tubes"
   input SItf.MassFlux G "Mass flux";
   input SI.Pressure p "Pressure";
   input SI.Length L_B "Length of pipe in two phase region (boiling length)";
@@ -8,7 +8,7 @@ function Biasi_quality
   input SI.Length perimeter = Modelica.Constants.pi*D_htd "Wetted perimeter";
   input SI.Length perimeter_htd = Modelica.Constants.pi*D_htd "Heated perimeter";
   input SItf.NonDim R_f = 1 "Radial peaking factor";
-  output SI.HeatFlux x_CHF "Critical heat flux prediction";
+  output SI.HeatFlux x_CHF "Critical quality prediction";
 protected
   Real p_bar = p/100000 "[Pa] to [bar]";
   Real fp = 0.7249 + 0.099*p_bar*exp(-0.032*p_bar);
@@ -31,23 +31,24 @@ algorithm
   // Biasi Prediction is the maximum of the two quality regions
   x_CHF :=max(x_CHF_1, x_CHF_2);
   annotation (Documentation(info="<html>
-<p>Prediction of the critical heat flux using the EPRI correlation as presented in 1982 EPRI Parametric Study of CHF Data Vol. 1-3</p>
-<p><br>      &quot;Outputs&quot;</p>
-<p>CHF_EPRI =&gt; Critical heat flux predicted by EPRI              [kW/m^2]</p>
-<p>CHF_EPRI_Avg =&gt; Average heat flux based on total heater power [kW/m^2]</p>
-<p>L_EPRI =&gt; Location of CHF event                               [m]</p>
-<p>x_EPRI_local =&gt; quality at location of predicted CHF          [-]</p>
-<p>      &quot;Inputs&quot;</p>
-<p>G =&gt; mass flux per subchannel                     [kg/m^2s]</p>
-<p>A_heated =&gt; total heated area per heater element  [m^2]</p>
-<p>A_test =&gt; flow area per subchannel                [m^2]</p>
-<p>L_heated =&gt; heated length per heater element      [m]</p>
-<p>x_in =&gt; inlet quality                             [-]</p>
-<p>h_fg =&gt; latent heat of vaporization               [J/kg]</p>
-<p>Pr =&gt; reduced pressure                            [-]</p>
-<p>K_g =&gt; grid spacer pressure loss coefficient [-]. Set default K_g = 1.</p>
-<p>cwall toggels cold wall effect correction factor -&gt; 1/0 = on/off</p>
-<p>nu toggels nonuniform heat flux effect correction factor -&gt; 1/0 = on/off</p>
-<p>toggle_vis =&gt; toggle visibility of the convergence plot. &apos;on&apos;/&apos;off&apos;</p>
+<p>Quality at which the heat flux becomes critical at the end of the boiling length <code>L_B</code>, from the correlation of Biasi for uniformly heated round tubes [Jauregui2022].</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>Range of the correlation [Jauregui2022, p. 2]:</li>
+</ul>
+<table border=\"1\" cellspacing=\"0\" cellpadding=\"2\">
+<tr><th>Quantity</th><th>Range</th></tr>
+<tr><td>Diameter</td><td>3 to 37.5 mm</td></tr>
+<tr><td>Length</td><td>0.2 to 6 m</td></tr>
+<tr><td>Pressure</td><td>0.27 to 14 MPa</td></tr>
+<tr><td>Mass flux</td><td>100 to 6000 kg/(m2.s)</td></tr>
+<tr><td>Quality</td><td>1/(1 + rho_l/rho_g) to 1</td></tr>
+</table>
+<ul>
+<li>The exponent 1.4 of the diameter is the one for tubes of 10 mm or more. Smaller tubes need another exponent [Jauregui2022, Eq. 7].</li>
+<li>For <code>L_B</code> of zero or less, the result is 0.75. This is a fixed number, not a value of the correlation.</li>
+</ul>
+<h4>References</h4>
+<p>[Jauregui2022] Jauregui Chavez, V., Imke, U. and Sanchez-Espinoza, V. H. <i>Implementation and validation of CHF-models in the two-phase porous-media code TWOPORFLOW</i>. Nuclear Engineering and Design 388, 111631, 2022. https://doi.org/10.1016/j.nucengdes.2021.111631</p>
 </html>"));
 end Biasi_quality;

@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.ClosureRelations.MassTransfer.Models.DistributedPipe_TraceMass_1D;
-partial model PartialTwoPhase
+partial model PartialTwoPhase "Base trace mass transfer model for two phase flow"
   extends PartialMassTransfer_setn_flows(
       redeclare replaceable package Medium =
         Modelica.Media.Water.StandardWater

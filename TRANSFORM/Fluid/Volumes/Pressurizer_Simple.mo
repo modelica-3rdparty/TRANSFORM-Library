@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Volumes;
-model Pressurizer_Simple
+model Pressurizer_Simple "Pressurizer model with both phases saturated"
 
   // Source
   // K. FRICK, “Modeling and Design of a Sensible Heat Thermal Energy Storage System for Small Modular Reactors,” North Carolina State University (2018).
@@ -7,7 +7,7 @@ model Pressurizer_Simple
 
   import Modelica.Fluid.Types.Dynamics;
 
-  replaceable package Medium = Modelica.Media.Water.StandardWater constrainedby Modelica.Media.Interfaces.PartialTwoPhaseMedium
+  replaceable package Medium = Modelica.Media.Water.StandardWater constrainedby Modelica.Media.Interfaces.PartialTwoPhaseMedium "Medium in the component"
                                                     annotation (choicesAllMatching=true);
 
   parameter SI.Volume V_total=1 "Total pressurizer volume";
@@ -17,11 +17,11 @@ model Pressurizer_Simple
   final parameter Medium.SaturationProperties sat_start=Medium.setSat_p(p_start) "Properties of saturated fluid";
   final parameter Medium.ThermodynamicState bubble_start=Medium.setBubbleState(sat_start, 1) "Bubble point state";
   final parameter Medium.ThermodynamicState dew_start=Medium.setDewState(sat_start, 1) "Dew point state";
-  final parameter SI.Density d_start=(1 - alphaV_start)*bubble_start.d + alphaV_start*dew_start.d;
-  final parameter SI.SpecificInternalEnergy u_lsat_start=bubble_start.h - p_start/bubble_start.d;
-  final parameter SI.SpecificInternalEnergy u_vsat_start=dew_start.h - p_start/dew_start.d;
+  final parameter SI.Density d_start=(1 - alphaV_start)*bubble_start.d + alphaV_start*dew_start.d "Start mean density";
+  final parameter SI.SpecificInternalEnergy u_lsat_start=bubble_start.h - p_start/bubble_start.d "Start saturated liquid specific internal energy";
+  final parameter SI.SpecificInternalEnergy u_vsat_start=dew_start.h - p_start/dew_start.d "Start saturated vapor specific internal energy";
   final parameter SI.SpecificInternalEnergy u_start=((1 - alphaV_start)*bubble_start.d*u_lsat_start + alphaV_start*
-      dew_start.d*u_vsat_start)/d_start;
+      dew_start.d*u_vsat_start)/d_start "Start mean specific internal energy";
 
   parameter Dynamics energyDynamics=Dynamics.DynamicFreeInitial "Formulation of energy balances"
     annotation (Evaluate=true, Dialog(tab="Advanced", group="Dynamics"));
@@ -36,19 +36,19 @@ model Pressurizer_Simple
   SI.Density d_lsat=bubble.d "Saturated liquid density";
   SI.Density d_vsat=dew.d "Saturated vapor density";
 
-  SI.SpecificInternalEnergy u(start=u_start) "Specific internal energy";
-  SI.SpecificInternalEnergy u_lsat(start=u_lsat_start) "Specific internal energy";
-  SI.SpecificInternalEnergy u_vsat(start=u_vsat_start) "Specific internal energy";
+  SI.SpecificInternalEnergy u(start=u_start) "Mean specific internal energy";
+  SI.SpecificInternalEnergy u_lsat(start=u_lsat_start) "Saturated liquid specific internal energy";
+  SI.SpecificInternalEnergy u_vsat(start=u_vsat_start) "Saturated vapor specific internal energy";
 
-  SI.Pressure p(start=p_start);
+  SI.Pressure p(start=p_start) "Pressure";
 
   Medium.SaturationProperties sat "Properties of saturated fluid";
   Medium.ThermodynamicState bubble "Bubble point state";
   Medium.ThermodynamicState dew "Dew point state";
 
-  Interfaces.FluidPort_State port_spray(redeclare package Medium = Medium) annotation (Placement(transformation(
+  Interfaces.FluidPort_State port_spray(redeclare package Medium = Medium) "Spray port, vapor leaves here if the flow reverses" annotation (Placement(transformation(
           extent={{-10,90},{10,110}}), iconTransformation(extent={{-10,90},{10,110}})));
-  Interfaces.FluidPort_State port_surge(redeclare package Medium = Medium) annotation (Placement(transformation(
+  Interfaces.FluidPort_State port_surge(redeclare package Medium = Medium) "Surge line port, saturated liquid leaves here" annotation (Placement(transformation(
           extent={{-10,-110},{10,-90}}), iconTransformation(extent={{-10,-110},{10,-90}})));
 
 initial equation
@@ -319,5 +319,16 @@ equation
           pattern=LinePattern.None,
           fillColor={255,255,255},
           fillPattern=FillPattern.Solid,
-          lineColor={0,0,0})}),                                  Diagram(coordinateSystem(preserveAspectRatio=false)));
+          lineColor={0,0,0})}),                                  Diagram(coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Pressurizer whose liquid and vapor are always saturated, so spray, heaters and surges act on both phases at once. One mass and one energy balance for the whole vessel set its pressure and void fraction [Frick2018, Eqs. 3.1, 3.2, 3.6 and 3.7]. <code>Pressurizer</code> gives each phase its own temperature.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>The results hold only while <code>alphaV</code> is between 0 and 1. A vessel that fills or empties goes past these values with no message.</li>
+<li>Both ports are at the vessel pressure: the liquid head is not added at <code>port_surge</code>.</li>
+<li>The medium has to be without species or trace substances, as the model has no balance for them.</li>
+</ul>
+<h4>References</h4>
+<p>[Frick2018] Frick, K. <i>Modeling and Design of a Sensible Heat Thermal Energy Storage System for Small Modular Reactors</i>. North Carolina State University, 2018.</p>
+</html>"));
 end Pressurizer_Simple;

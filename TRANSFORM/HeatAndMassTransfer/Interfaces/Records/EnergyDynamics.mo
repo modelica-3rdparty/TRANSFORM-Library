@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.Interfaces.Records;
-record EnergyDynamics
+record EnergyDynamics "Choice of the energy balance formulation"
   parameter Modelica.Fluid.Types.Dynamics energyDynamics=Modelica.Fluid.Types.Dynamics.DynamicFreeInitial
     "Formulation of energy balances"
     annotation (Dialog(tab="Assumptions", group="Dynamics"));

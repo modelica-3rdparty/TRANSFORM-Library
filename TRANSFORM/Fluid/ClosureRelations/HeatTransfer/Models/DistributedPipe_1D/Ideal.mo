@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D;
-model Ideal
+model Ideal "Ideal | Wall at the fluid temperature"
   extends PartialIdeal;
 equation
   Ts_fluid = Ts_wall;

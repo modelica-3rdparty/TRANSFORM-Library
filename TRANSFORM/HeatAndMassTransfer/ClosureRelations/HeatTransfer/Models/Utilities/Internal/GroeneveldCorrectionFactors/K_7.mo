@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Models.Utilities.Internal.GroeneveldCorrectionFactors;
-function K_7 "Flow-Orientation Factor"
+function K_7 "Flow-orientation factor"
   input SI.Length D_hyd "Hydraulic diameter of subchannel";
   input SItf.NonDim f_L "Friction factor of the channel";
   input SItf.MassFlux G "Mass flux";

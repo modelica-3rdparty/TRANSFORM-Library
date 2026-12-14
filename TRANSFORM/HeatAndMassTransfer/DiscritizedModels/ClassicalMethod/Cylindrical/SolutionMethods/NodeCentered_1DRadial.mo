@@ -278,10 +278,7 @@ else
 end if;
   annotation (Icon(coordinateSystem(preserveAspectRatio=false, extent={{-100,
             -100},{100,100}})), Documentation(info="<html>
-<p>Below is a representative stencil for the distribution of the nodes and associated stencil. </p>
-<p>Note that the nodes lie along the boundaries. </p>
-<p>This governs the ability, or lack thereof, to use predefined boundary conditions. </p>
-<p>For example, this stencil WILL NOT directly interface with &apos;DynamicPipe&apos; because that requires volume centered Q_flow and T values.</p>
+<p><code>NodeCentered_2D</code> without conduction in the axial direction; its other properties, limits and the choice of <code>zs</code> are the same. The figure shows the nodes of the 2-D method; here only the neighbors in the radial direction exchange heat.</p>
 <p><img src=\"modelica://TRANSFORM/Resources/Images/NonPowerPoint/FiniteDifference/FD_NodeCentered_2DCyl.PNG\" alt=\"Finite-difference stencil for a 2-D cylinder, node-centered\"/></p>
 </html>"));
 end NodeCentered_1DRadial;

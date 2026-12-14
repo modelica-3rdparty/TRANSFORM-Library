@@ -1,5 +1,5 @@
 within TRANSFORM.Examples.Demonstrations.Examples;
-model LorenzSystem_LinA_Test
+model LorenzSystem_LinA_Test "Lorenz system to linearize, with one input and one output"
   import TRANSFORM;
   extends Icons.Example;
   TRANSFORM.Examples.Demonstrations.Models.LorenzSystem lorenzSystem(

@@ -1,8 +1,8 @@
 within TRANSFORM.Fluid.Machines.BaseClasses;
-partial model PartialTurboPump
+partial model PartialTurboPump "Base model for shaft-driven four-quadrant pumps"
   extends PartialPump_Simple(final m_flow_band=m_flow_small);
 
-  Modelica.Mechanics.Rotational.Interfaces.Flange_a shaft annotation (Placement(
+  Modelica.Mechanics.Rotational.Interfaces.Flange_a shaft "Shaft driving one pump" annotation (Placement(
         transformation(extent={{-10,50},{10,70}}, rotation=0),
         iconTransformation(extent={{-10,50},{10,70}})));
 
@@ -18,37 +18,37 @@ partial model PartialTurboPump
   parameter SI.Density d_nominal=d_start "Density"
     annotation (Dialog(group="Nominal Conditions: Single pump basis"));
 
-  final parameter SI.VolumeFlowRate V_flow_nominal=m_flow_nominal/d_nominal;
-  final parameter SI.Height head_nominal=dp_nominal/(d_nominal*Modelica.Constants.g_n);
+  final parameter SI.VolumeFlowRate V_flow_nominal=m_flow_nominal/d_nominal "Nominal volume flow rate";
+  final parameter SI.Height head_nominal=dp_nominal/(d_nominal*Modelica.Constants.g_n) "Nominal head";
 
   final parameter SI.Density d_start=Medium.density_phX(
       p_a_start,
       h_a_start,
-      X_start) "Density";
-  final parameter SI.Power W_nominal = V_flow_nominal*dp_nominal;
+      X_start) "Start density";
+  final parameter SI.Power W_nominal = V_flow_nominal*dp_nominal "Nominal hydraulic power";
 
-  final parameter SI.VolumeFlowRate V_flow_start=m_flow_start/d_start;
+  final parameter SI.VolumeFlowRate V_flow_start=m_flow_start/d_start "Start volume flow rate";
   final parameter SI.Height head_start=(p_b_start - p_a_start)/Modelica.Constants.g_n
-      /d_start;
+      /d_start "Start head";
 
   SI.AngularVelocity omega(start=omega_nominal) "Shaft rotational speed";
 
-  SI.Temperature T_a = Medium.temperature(state_a);
-  SI.Pressure p_a = port_a.p;
-  SI.Density d_a = Medium.density(state_a);
+  SI.Temperature T_a = Medium.temperature(state_a) "Temperature of the fluid arriving at port_a";
+  SI.Pressure p_a = port_a.p "Pressure at port_a";
+  SI.Density d_a = Medium.density(state_a) "Density of the fluid arriving at port_a";
   //SI.Temperature T_b = Medium.temperature(state_b);
-  SI.Pressure p_b = port_b.p;
+  SI.Pressure p_b = port_b.p "Pressure at port_b";
   //SI.Density d_b = Medium.density(state_b);
 
-  SI.VolumeFlowRate V_flow_a;
+  SI.VolumeFlowRate V_flow_a "Volume flow rate of one pump at d_a";
   //SI.VolumeFlowRate V_flow_b;
-  SI.Height head;
+  SI.Height head "Pump head";
 
-  SI.Power Q_mech "Mechanical power added to system (i.e., pumping power)";
+  SI.Power Q_mech "Shaft power of one pump";
   SI.Angle phi(start=0) "Shaft rotation angle";
-  SI.Torque tau;
+  SI.Torque tau "Shaft torque of one pump";
 
-  SI.Acceleration g_n = Modelica.Constants.g_n;
+  SI.Acceleration g_n = Modelica.Constants.g_n "Gravitational acceleration";
 
   parameter SI.MassFlowRate m_flow_small(min=0)=0.01*m_flow_nominal
     "Without storage (V = 0) the enthalpy rise and the heat and trace substances of the optional ports are regularized where |m_flow| is below this value; 0 for none (dh is then singular at zero flow)"

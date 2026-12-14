@@ -1,3 +1,3 @@
 within TRANSFORM.Electrical;
-package Sensors
+package Sensors "Sensors for electrical power and frequency"
 end Sensors;

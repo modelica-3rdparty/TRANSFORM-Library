@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.Examples.WindingDiscretizedModels;
-model Winding_123D_variableArea
+model Winding_123D_variableArea "Heated winding whose radii and length change, three-dimensional"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
   DiscritizedModels.Conduction_3D winding(

@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Pipes.Examples.RELAPComparison;
-model RelapComparison_LinA
+model RelapComparison_LinA "Heated water pipe to linearize, from inlet flow to quality"
   import      Modelica.Units.SI;
   package Medium = Modelica.Media.Water.StandardWater;
   parameter Integer iTest = 4 "Set test number to change test run";

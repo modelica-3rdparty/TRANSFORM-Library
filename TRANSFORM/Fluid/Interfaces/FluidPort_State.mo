@@ -23,5 +23,13 @@ connector FluidPort_State
           extent={{-100,100},{100,-100}},
           lineColor={0,127,255},
           fillColor={255,255,255},
-          fillPattern=FillPattern.Solid)}));
+          fillPattern=FillPattern.Solid)}),
+    Documentation(info="<html>
+<p>Fluid connector of a component that determines the pressure at the port. Connected ports share the pressure <code>p</code>, and their mass flows <code>m_flow</code>, positive into the component, add up to zero.</p>
+<ul>
+<li><code>h_outflow</code>, <code>Xi_outflow</code> and <code>C_outflow</code> are those of the fluid when it leaves the component through the port. For fluid that enters, read <code>inStream(port.h_outflow)</code>; <code>actualStream(port.h_outflow)</code> follows the flow direction.</li>
+<li><a href=\"modelica://TRANSFORM.Fluid.Interfaces.FluidPort_Flow\">FluidPort_Flow</a> has the same variables and differs only in its look, so the tool does not check that the right kinds are connected. <a href=\"modelica://TRANSFORM.UsersGuide.Connectors\">Connectors</a> explains which ones belong together.</li>
+<li>It also connects to the ports of <code>Modelica.Fluid</code> components, if both use the same medium.</li>
+</ul>
+</html>"));
 end FluidPort_State;

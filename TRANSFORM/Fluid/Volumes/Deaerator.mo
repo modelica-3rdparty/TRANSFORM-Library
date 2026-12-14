@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Volumes;
-model Deaerator
+model Deaerator "Deaerator vessel model with a liquid level"
   import TRANSFORM.Types.Dynamics;
   import Modelica.Constants.pi;
   extends BaseClasses.Icon_TwoVolume;
@@ -39,13 +39,13 @@ model Deaerator
   SI.HeatFlowRate Q_flow_WExt "Heat flow from the wall to the atmosphere";
   SI.Temperature Twall(start=Twall_start) "Wall temperature";
   SI.HeatCapacity Cwall = d_wall*cp_wall*geometry.V_wall "Wall heat capacitance";
-  Interfaces.FluidPort_State feed(redeclare package Medium = Medium)
+  Interfaces.FluidPort_State feed(redeclare package Medium = Medium) "Feed port at the vessel pressure"
     annotation (Placement(transformation(extent={{-80,60},{-60,80}}),
         iconTransformation(extent={{-80,60},{-60,80}})));
-  Interfaces.FluidPort_State steam(redeclare package Medium = Medium)
+  Interfaces.FluidPort_State steam(redeclare package Medium = Medium) "Steam port at the vessel pressure"
     annotation (Placement(transformation(extent={{60,60},{80,80}}),
         iconTransformation(extent={{60,60},{80,80}})));
-  Interfaces.FluidPort_State drain(redeclare package Medium = Medium)
+  Interfaces.FluidPort_State drain(redeclare package Medium = Medium) "Liquid drain port at the vessel bottom"
     annotation (Placement(transformation(extent={{-10,-90},{10,-70}}),
         iconTransformation(extent={{-10,-90},{10,-70}})));
   BaseClasses.Summary_Deaerator summary(
@@ -66,7 +66,7 @@ model Deaerator
     Q_loss=0,
     m=m) "Convenience quantities for analysis and visualization" annotation (Placement(transformation(extent={{80,-100},{100,-80}})));
   Media.BaseProperties2Phase mediaProps(redeclare package Medium = Medium,
-      state=medium.state)
+      state=medium.state) "Two-phase properties of the fluid"
     annotation (Placement(transformation(extent={{-100,-100},{-80,-80}})));
   // Visualization
   parameter Boolean showName=true "= true to show the component name on the icon" annotation (Dialog(tab="Visualization"));
@@ -124,5 +124,16 @@ equation
         Ellipse(extent={{-50,56},{-58,48}}, lineColor={28,108,200}),
         Ellipse(extent={{-78,34},{-86,26}}, lineColor={28,108,200})}),
                                                                  Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Deaerator vessel with a liquid level and one fluid temperature. The feed streams mix in it, saturated liquid leaves at <code>drain</code> and saturated vapor at <code>steam</code>.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>Dissolved gases are not stripped: a trace substance has the same concentration at <code>drain</code> and at <code>steam</code>.</li>
+</ul>
+<h4>Use</h4>
+<ul>
+<li><code>BaseClasses.PartialVolume_wlevel</code> says what the start options fix.</li>
+</ul>
+</html>"));
 end Deaerator;

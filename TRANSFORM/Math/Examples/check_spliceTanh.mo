@@ -1,5 +1,5 @@
 within TRANSFORM.Math.Examples;
-model check_spliceTanh
+model check_spliceTanh "Tanh splice and its derivative"
   extends TRANSFORM.Icons.Example;
   Real y "Function value";
   Real dy "Test der";

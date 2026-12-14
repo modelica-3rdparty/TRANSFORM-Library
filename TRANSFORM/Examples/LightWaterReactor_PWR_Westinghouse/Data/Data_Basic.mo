@@ -26,7 +26,7 @@ record Data_Basic
   import TRANSFORM.Units.Conversions.Functions.MassFlowRate_kg_s.from_lbm_hr;
    extends BaseClasses.Record_Data;
    parameter SI.Length dimension_hotleg = from_inch(29) "Hot leg inner diameter (d1s1)";
-   parameter SI.Length dimension_coldleg = from_inch(27.5) "Hot leg inner diameter (d1s1)";
+   parameter SI.Length dimension_coldleg = from_inch(27.5) "Cold leg inner diameter (d1s1)";
    parameter SI.Length length_hotleg = from_feet(50) "Hot leg length";
    parameter SI.Length length_coldleg = from_feet(50) "Cold leg length";
    parameter SI.Power Q_total_th=3411e6 "Total thermal output (d2s1)";
@@ -34,7 +34,7 @@ record Data_Basic
    parameter SI.Pressure p_nominal = from_psi(2250) "Nominal system pressure (d2s1)";
    parameter SI.MassFlowRate m_flow_nominal = from_lbm_hr(138.4e6) "Nominal total coolant flow rate (d2s1)";
    parameter SI.Temperature T_core_inlet_nominal = from_degF(557.5) "Nominal core inlet temperature (d2s1)";
-   parameter SI.Temperature T_core_outlet_nominal = from_degF(618.5) "Nominal core inlet temperature (d2s1)";
+   parameter SI.Temperature T_core_outlet_nominal = from_degF(618.5) "Nominal core outlet temperature (d2s1)";
    parameter SI.TemperatureDifference T_core_avgRise_nominal = T_core_outlet_nominal - T_core_inlet_nominal "Nominal core temperature rise (d2s1)";
    parameter SI.Temperature T_core_avg = 0.5*(T_core_outlet_nominal+T_core_inlet_nominal) "Average temperature of core";
    parameter SI.Length dimension_core = from_feet(11.06) "Equivalent core diameter (d2s1)";
@@ -43,7 +43,7 @@ record Data_Basic
    parameter SItf.NonDim nAssembly = 193 "Number of assemblies - 17x17 (d2s1)";
    parameter String Material_fuel = "Uranium Oxide" "Fuel pellet material";
    parameter String Material_cladding = "Zircaloy-4" "Cladding material";
-   parameter SI.Length r_outer_fuelRod = 0.5*from_inch(0.360) "Outside diameter of fuel rod (d3s1)";
+   parameter SI.Length r_outer_fuelRod = 0.5*from_inch(0.360) "Outside radius of fuel rod (d3s1)";
    parameter SI.Length th_clad_fuelRod = from_inch(0.0225) "Cladding thickness of fuel rod (d3s1)";
    parameter SI.Length th_gap_fuelRod = 0.5*from_inch(0.0062) "Gap thickness between pellet and cladding (d3s1)";
    parameter SI.Length r_pellet_fuelRod = 0.5*from_inch(0.3088) "Pellet radius (d3s1)";
@@ -77,7 +77,7 @@ record Data_Basic
    parameter String Material_SGtube = "Inconel (d6s1)";
    parameter SI.Pressure p_shellSide = from_psi(1000) "Shell side full load pressure (d6s1)";
    parameter SI.Temperature T_inlet_shell = sat.Tsat - 100 "Guess at inlet shell temperature from FWH";
-   parameter SI.SpecificEnthalpy h_inlet_shell = Medium.specificEnthalpy_pT(p_shellSide,T_inlet_shell) "Guess at inlet shell temperature from FWH";
+   parameter SI.SpecificEnthalpy h_inlet_shell = Medium.specificEnthalpy_pT(p_shellSide,T_inlet_shell) "Specific enthalpy at shell inlet, from the guessed temperature";
    parameter SI.MassFlowRate m_flow_shellSide_per = from_lbm_hr(3.813e6) "Steam flow per steam generator (d6s1)";
    parameter SI.MassFlowRate m_flow_shellSide_total = m_flow_shellSide_per*nSG "Total Steam flow to steam generators";
    parameter SI.Length length_SGshell = from_inch(67*12+8) "Overall height of steam generator (d6s2)";
@@ -101,8 +101,8 @@ record Data_Basic
   parameter Medium.SaturationProperties sat=Medium.setSat_p(p_shellSide) "Properties of saturated fluid";
    parameter Medium.ThermodynamicState bubble=Medium.setBubbleState(sat, 1) "Bubble point state";
    parameter Medium.ThermodynamicState dew=Medium.setDewState(sat, 1) "Dew point state";
-   parameter Medium.SpecificEnthalpy h_lsat=bubble.h "Saturated liquid temperature";
-   parameter Medium.SpecificEnthalpy h_vsat=dew.h "Saturated vapour temperature";
+   parameter Medium.SpecificEnthalpy h_lsat=bubble.h "Saturated liquid specific enthalpy";
+   parameter Medium.SpecificEnthalpy h_vsat=dew.h "Saturated vapor specific enthalpy";
 //   parameter Medium.SpecificEnthalpy h_lv=h_vsat - h_lsat "Latent heat of vaporization";
 //
 //   parameter SI.Density rho_lsat=bubble.d "Saturated liquid density";

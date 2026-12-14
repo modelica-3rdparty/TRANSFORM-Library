@@ -1,5 +1,5 @@
 within TRANSFORM.Math.Examples;
-model check_indexFilter
+model check_indexFilter "Vector elements that are and are not in a second vector"
   extends TRANSFORM.Icons.Example;
   parameter Integer source[:] = {1,2,4,8,3};
   parameter Integer target[3] = {3,1,8};

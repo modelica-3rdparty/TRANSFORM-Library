@@ -1,10 +1,10 @@
 within TRANSFORM.HeatAndMassTransfer.DiscritizedModels.ClassicalMethod;
 model Cylinder_FD
-  "This model allows the use of a replaceable solution for all cylindrical finite difference conduction models"
+  "Finite difference conduction model of a solid or hollow cylinder"
   replaceable model SolutionMethod_FD =
       TRANSFORM.HeatAndMassTransfer.DiscritizedModels.ClassicalMethod.Cylindrical.SolutionMethods.NodeCentered_2D
     constrainedby TRANSFORM.HeatAndMassTransfer.DiscritizedModels.ClassicalMethod.Cylindrical.BaseClasses.Partial_FDCond_Cylinder
-    "Finite Difference Solution Method"
+    "Finite difference method"
       annotation (choicesAllMatching=true);
   extends TRANSFORM.HeatAndMassTransfer.DiscritizedModels.ClassicalMethod.Cylindrical.BaseClasses.Partial_BaseFDCond_Cylinder;
   SolutionMethod_FD solutionMethod(
@@ -19,7 +19,7 @@ model Cylinder_FD
     final nZ=nZ,
     final energyDynamics=energyDynamics,
     final Tref=Tref,
-    final Ts_start=Ts_start);
+    final Ts_start=Ts_start) "Selected finite difference method";
 equation
   connect(q_ppp_input,solutionMethod.q_ppp_input);
   connect(heatPorts_bottom,solutionMethod.heatPorts_bottom);
@@ -165,5 +165,13 @@ equation
           points={{20,-20},{20,0},{20,20},{-20,20},{-20,-20},{20,-20}},
           color={0,0,0},
           pattern=LinePattern.Dot,
-          thickness=0.5)}));
+          thickness=0.5)}),
+    Documentation(info="<html>
+<p>Heat conduction in a solid or hollow cylinder along the radius and the axis, by finite differences between nodes. <code>Conduction_2D</code> with the geometry <code>Cylinder_2D_r_z</code> covers the same cylinder with volumes instead of nodes, and also has parallel components, ports that can set the heat flow rate or the temperature, and a choice of flow models.</p>
+<h4>Use</h4>
+<ul>
+<li>The ports are at the temperatures of the nodes. A node at a corner belongs to the port arrays of both faces that meet there, so the temperature can be fixed on only one of them; give the other one a heat flow rate, for example through a convection resistance.</li>
+<li>The elements of <code>q_ppp_input[nR, nZ]</code> and <code>Ts_start[nR, nZ]</code> count from the inner radius outward and from the bottom up.</li>
+</ul>
+</html>"));
 end Cylinder_FD;

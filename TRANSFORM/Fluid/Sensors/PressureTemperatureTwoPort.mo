@@ -73,9 +73,6 @@ p = port_a.p;
           textColor={0,0,0},
           textString="p")}),
     Documentation(info="<html>
-<p>
-This component monitors the fluid flowing from port_a to port_b.
-The sensor is ideal, i.e., it does not influence the fluid.
-</p>
+<p>Absolute pressure in a line and temperature of the fluid that passes. It is a two port sensor; <a href=\"modelica://TRANSFORM.Fluid.Sensors\">Sensors</a> compares the kinds.</p>
 </html>"));
 end PressureTemperatureTwoPort;

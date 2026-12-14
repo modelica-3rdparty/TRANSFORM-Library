@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.FittingsAndResistances;
-model SpecifiedResistance
+model SpecifiedResistance "Linear pressure loss model with a user specified resistance"
   extends BaseClasses.PartialResistance;
   input SItf.HydraulicResistance R "Hydraulic resistance" annotation(Dialog(group="Inputs"));
 equation

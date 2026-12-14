@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.Examples.SinglePhase.InternalFlow;
-model check_Nu_Laminar_Local_Developed_Rectangular
+model check_Nu_Laminar_Local_Developed_Rectangular "Laminar Nusselt number in a rectangular duct against aspect ratio"
   extends TRANSFORM.Icons.Example;
   parameter Boolean constantTwall=true
     "= true for constant wall temperature correlation else constant heat flux";

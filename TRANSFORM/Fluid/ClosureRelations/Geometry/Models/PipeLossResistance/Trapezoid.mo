@@ -1,5 +1,5 @@
 ﻿within TRANSFORM.Fluid.ClosureRelations.Geometry.Models.PipeLossResistance;
-model Trapezoid
+model Trapezoid "Trapezoid"
   // Source: Idelčik, I. E. & Ginevskiĭ, A. S. Handbook of hydraulic resistance. (Begell House, 2007).
   // Diagram 2.6 - Non-circular correction factor for stabilized flow - Trapezoid
   input SI.Length a1=0.01 "Small parallel dimension"

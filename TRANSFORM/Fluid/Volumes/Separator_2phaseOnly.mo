@@ -1,7 +1,7 @@
 within TRANSFORM.Fluid.Volumes;
-model Separator_2phaseOnly
+model Separator_2phaseOnly "Separator model for a volume that always holds vapor"
   Interfaces.FluidPort_Flow port_Liquid(redeclare package Medium = Medium, p(
-        start=p_start)) annotation (Placement(transformation(extent={{-50,-50},{
+        start=p_start)) "Fluid port for the separated liquid" annotation (Placement(transformation(extent={{-50,-50},{
             -30,-30}}), iconTransformation(extent={{-50,-50},{-30,-30}})));
   extends TRANSFORM.Fluid.Volumes.MixingVolume(
     redeclare replaceable package Medium =
@@ -16,12 +16,12 @@ model Separator_2phaseOnly
         for i in 1:Medium.nC});
   parameter SI.Efficiency eta_sep(
     min=0,
-    max=1) = 0.99 "Separation efficiency";
-  SI.MassFlowRate m_cond;
-  SI.MassFraction x_abs;
-  SI.Pressure p_crit=Medium.fluidConstants[1].criticalPressure;
-  SI.SpecificEnthalpy h_lsat;
-  SI.SpecificEnthalpy h_vsat;
+    max=1) = 0.99 "Fraction of the liquid in the inflow that is separated";
+  SI.MassFlowRate m_cond "Mass flow rate at port_Liquid";
+  SI.MassFraction x_abs "Steam quality of the volume";
+  SI.Pressure p_crit=Medium.fluidConstants[1].criticalPressure "Critical pressure";
+  SI.SpecificEnthalpy h_lsat "Saturated liquid specific enthalpy";
+  SI.SpecificEnthalpy h_vsat "Saturated vapor specific enthalpy";
 equation
   x_abs = noEvent(if medium.p/p_crit < 1.0 then max(0.0, min(1.0, (medium.h -
     h_lsat)/max(h_vsat - h_lsat, 1e-6))) else 1.0) "Steam quality";
@@ -47,6 +47,6 @@ equation
           visible=DynamicSelect(true, showName))}),
     Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Does not handle streams that may or may not have liquid in them.</p>
+<p><code>Separator</code> for a volume that always holds some vapor, with the same limits. The run stops when the volume is all liquid, where <code>Separator</code> goes on. Let fluid enter on one side only: of the net flows at <code>port_a</code> and <code>port_b</code>, only the larger one is separated.</p>
 </html>"));
 end Separator_2phaseOnly;

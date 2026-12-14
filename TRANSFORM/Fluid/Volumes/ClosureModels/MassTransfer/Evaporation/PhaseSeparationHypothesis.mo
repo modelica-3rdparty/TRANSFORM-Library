@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Volumes.ClosureModels.MassTransfer.Evaporation;
-model PhaseSeparationHypothesis
+model PhaseSeparationHypothesis "Phase separation | Bubble rise at terminal velocity"
   extends TRANSFORM.Fluid.Volumes.ClosureModels.MassTransfer.Evaporation.PartialBulkEvaporation;
   /*
   Source:

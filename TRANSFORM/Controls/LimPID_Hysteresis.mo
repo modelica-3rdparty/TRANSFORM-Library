@@ -1,6 +1,6 @@
 within TRANSFORM.Controls;
 model LimPID_Hysteresis
-  "PID controller with anti-windup, output limiter and output hysteresis"
+  "LimPID that switches on and off with hysteresis"
   import InitPID =
          Modelica.Blocks.Types.Init;
   import Modelica.Blocks.Types.Init;
@@ -8,32 +8,32 @@ model LimPID_Hysteresis
   extends Modelica.Blocks.Interfaces.SVcontrol;
   parameter SimpleController controllerType=
          SimpleController.PID "Type of controller";
-  parameter Boolean derMeas = true "=true avoid derivative kick" annotation(Evaluate=true,Dialog(enable=controllerType==SimpleController.PD or
+  parameter Boolean derMeas = true "= true for the derivative of u_m only, false with wd*u_s" annotation(Evaluate=true,Dialog(enable=controllerType==SimpleController.PD or
                                 controllerType==SimpleController.PID));
-  parameter Real k = 1 "Controller gain: +/- for direct/reverse acting" annotation(Dialog(group="Parameters: Tuning Controls"));
+  parameter Real k = 1 "Gain, negative if a larger y lowers the measurement" annotation(Dialog(group="Parameters: Tuning Controls"));
   parameter SI.Time Ti(min=Modelica.Constants.small)=0.5
-    "Time constant of Integrator block" annotation (Dialog(group="Parameters: Tuning Controls",enable=
+    "Integral time" annotation (Dialog(group="Parameters: Tuning Controls",enable=
           controllerType == SimpleController.PI or
           controllerType == SimpleController.PID));
-  parameter SI.Time Td(min=0)=0.1 "Time constant of Derivative block"
+  parameter SI.Time Td(min=0)=0.1 "Derivative time"
     annotation (Dialog(group="Parameters: Tuning Controls",enable=controllerType == SimpleController.PD
            or controllerType == SimpleController.PID));
-  parameter Real yb = 0 "Output bias. May improve simulation";
-  parameter Real k_s= 1 "Setpoint input scaling: k_s*u_s. May improve simulation";
-  parameter Real k_m= 1 "Measurement input scaling: k_m*u_m. May improve simulation";
+  parameter Real yb = 0 "Output bias, added to the controller output";
+  parameter Real k_s= 1 "Factor on the set point u_s, for example 1/nominal value";
+  parameter Real k_m= 1 "Factor on the measurement u_m, for example 1/nominal value";
   parameter Real yMax(start=1)=Modelica.Constants.inf "Upper limit of output";
-  parameter Real yMin=-yMax "Lower limit of output";
+  parameter Real yMin=-yMax "Lower limit of output while on";
   parameter Real wp(min=0) = 1
-    "Set-point weight for Proportional block (0..1)" annotation(Dialog(group="Parameters: Tuning Controls"));
-  parameter Real wd(min=0) = 0 "Set-point weight for Derivative block (0..1)"
+    "Set point weight in the proportional part (0..1)" annotation(Dialog(group="Parameters: Tuning Controls"));
+  parameter Real wd(min=0) = 0 "Set point weight in the derivative part (0..1)"
        annotation(Dialog(group="Parameters: Tuning Controls",enable=controllerType==SimpleController.PD or
                                 controllerType==SimpleController.PID));
   parameter Real Ni(min=100*Modelica.Constants.eps) = 0.9
-    "Ni*Ti is time constant of anti-windup compensation"
+    "Anti-windup time constant as a fraction of Ti"
      annotation(Dialog(group="Parameters: Tuning Controls",enable=controllerType==SimpleController.PI or
                               controllerType==SimpleController.PID));
   parameter Real Nd(min=100*Modelica.Constants.eps) = 10
-    "The higher Nd, the more ideal the derivative block"
+    "Td per filter time constant, larger is closer to ideal"
        annotation(Dialog(group="Parameters: Tuning Controls",enable=controllerType==SimpleController.PD or
                                 controllerType==SimpleController.PID));
   // Initialization
@@ -41,27 +41,27 @@ model LimPID_Hysteresis
     "Type of initialization (1: no init, 2: steady state, 3: initial state, 4: initial output)"
     annotation (Evaluate=true, Dialog(tab="Initialization"));
   parameter Real xi_start=0
-    "Initial or guess value value for integrator output (= integrator state)"
+    "Start or guess value of the integrator output (= state)"
     annotation (Dialog(tab="Initialization",
                 enable=controllerType==SimpleController.PI or
                        controllerType==SimpleController.PID));
   parameter Real xd_start=0
-    "Initial or guess value for state of derivative block"
+    "Start or guess value of the state of the derivative part"
     annotation (Dialog(tab="Initialization",
                          enable=controllerType==SimpleController.PD or
                                 controllerType==SimpleController.PID));
-  parameter Real y_start=0 "Initial value of output"
+  parameter Real y_start=0 "Start value of the output with initType = InitialOutput"
     annotation(Dialog(enable=initType == .Modelica.Blocks.Types.Init.InitialOutput,    tab=
           "Initialization"));
   parameter Boolean strict=false "= true, if strict limits with noEvent(..)"
     annotation (Evaluate=true, choices(checkBox=true), Dialog(tab="Advanced"));
   parameter Real eOn = 1
-    "if off and control error > eOn, switch to set point tracking"
+    "Control error u_s - u_m above which the controller turns on"
     annotation (Dialog(group="Hysteresis"));
-  parameter Real eOff = -eOn "if on and control error < eOff, set y=0"
+  parameter Real eOff = -eOn "Control error u_s - u_m below which the controller turns off"
     annotation (Dialog(group="Hysteresis"));
   parameter Boolean pre_y_start=false
-    "Value of hysteresis output at initial time"
+    "Start value of the hysteresis, true for on"
     annotation (Dialog(group="Hysteresis"));
   LimPID PID(
     final controllerType=controllerType,
@@ -82,21 +82,21 @@ model LimPID_Hysteresis
     derMeas=derMeas,
     yb=yb,
     k_s=k_s,
-    k_m=k_m)
+    k_m=k_m) "Controller used while on"
     annotation (Placement(transformation(extent={{-30,-2},{-10,18}})));
   Modelica.Blocks.Logical.Hysteresis hys(
     final pre_y_start=pre_y_start,
     final uLow=eOff,
-    final uHigh=eOn) "Hysteresis element to switch controller on and off"
+    final uHigh=eOn) "Switches the controller on and off"
     annotation (Placement(transformation(extent={{-30,50},{-10,70}})));
-  Modelica.Blocks.Math.Feedback feeBac
+  Modelica.Blocks.Math.Feedback feeBac "Control error u_s - u_m"
     annotation (Placement(transformation(extent={{-70,50},{-50,70}})));
 protected
-  Modelica.Blocks.Logical.Switch swi
+  Modelica.Blocks.Logical.Switch swi "Output of the controller or zero"
     annotation (Placement(transformation(extent={{60,-10},{80,10}})));
   Modelica.Blocks.Sources.Constant zer(final k=0) "Zero signal"
     annotation (Placement(transformation(extent={{20,-40},{40,-20}})));
-  Modelica.Blocks.Logical.Switch swi1
+  Modelica.Blocks.Logical.Switch swi1 "Set point, or the measurement while off"
     annotation (Placement(transformation(extent={{40,50},{60,70}})));
 equation
   assert(eOff < eOn, "Wrong controller parameters. Require eOff < eOn.");
@@ -165,19 +165,12 @@ equation
         Line(points={{-60,34},{12,34}})}),
 defaultComponentName="PID",
 Documentation(info="<html>
-<p>
-Block of a controller for set point tracking with a hysteresis element that switches the
-controller on and off.
-</p>
-<p>
-If the controller is off, and the control error becomes larger than <code>eOn</code>, then
-the controller switches to on and remains on until the control error is smaller than <code>eOff</code>.
-When the controller is on, the set point tracking can be done using a P-, PI-, or PID-controller.
-In its off-mode, the control output is zero. Thus, the parameters <code>yMin</code> and <code>yMax</code> are
-used to constrain the output of the controller during its on mode only. This can be used, for
-example, to modulate a device between 0.3 and 1.0, and switch it to off when the control error
-is small enough.
-</p>
+<p><a href=\"modelica://TRANSFORM.Controls.LimPID\">LimPID</a> that switches itself on and off: on when <code>u_s - u_m</code> rises above <code>eOn</code>, off when it falls below <code>eOff</code>. While it is off the output is zero, also when <code>yMin</code> is larger, as for a device that runs between 0.3 and 1 or not at all.</p>
+<h4>Use</h4>
+<ul>
+<li>The switching does not depend on the sign of <code>k</code>: also with a negative gain the controller switches on only when the measurement is below the set point by <code>eOn</code>.</li>
+<li>Switching off does not reset the integrator, so the output at the next start depends on the integral left from before.</li>
+</ul>
 </html>", revisions="<html>
 <p>Modified from IBPSA Library</p>
 </html>"));

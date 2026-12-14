@@ -1,6 +1,6 @@
 within TRANSFORM.Nuclear.ReactorKinetics.Data.DecayHeat;
 record decayHeat_11_TRACEdefault
-  "11 decay heat groups default in TRACE"
+  "11 groups | TRACE default, shortest-lived first"
   extends PartialDecayHeat_powerBased(
     extraPropertiesNames=TRANSFORM.Utilities.Strings.fillNumString(11,
         "DHGroup"),

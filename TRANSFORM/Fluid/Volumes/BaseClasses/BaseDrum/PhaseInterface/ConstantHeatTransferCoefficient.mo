@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Volumes.BaseClasses.BaseDrum.PhaseInterface;
-model ConstantHeatTransferCoefficient
+model ConstantHeatTransferCoefficient "Constant heat transfer coefficient"
   extends TRANSFORM.Fluid.Volumes.BaseClasses.BaseDrum.PhaseInterface.PartialPhase_alpha;
   parameter SI.CoefficientOfHeatTransfer alpha0 = 0 "Heat transfer coefficient";
 equation

@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.MassTransfer.Models;
-partial model PartialIdeal "Base model"
+partial model PartialIdeal "Base model of ideal mass transfer"
 extends PartialMassTransfer(
      final flagIdeal=1);
   TRANSFORM.Media.BaseProperties1Phase[nMT] mediums(redeclare package Medium =

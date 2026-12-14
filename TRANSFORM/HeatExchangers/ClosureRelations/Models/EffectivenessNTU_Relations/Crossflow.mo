@@ -1,8 +1,8 @@
 within TRANSFORM.HeatExchangers.ClosureRelations.Models.EffectivenessNTU_Relations;
-model Crossflow "Cross-flow (single pass)"
+model Crossflow "Cross flow | Single pass, both streams unmixed or one mixed"
   extends PartialMethod;
-  parameter Boolean C_max_mixed=false "=true if stream is mixed";
-  parameter Boolean C_min_mixed=false "=true if stream is mixed";
+  parameter Boolean C_max_mixed=false "= true if the stream with the larger heat capacity rate is mixed";
+  parameter Boolean C_min_mixed=false "= true if the stream with the smaller heat capacity rate is mixed";
   // Internal calculation for manual checking if actual and specified C_min/max are as expected
 protected
   Integer C_min_stream=if abs(C_min - C_1) <= 100*Modelica.Constants.eps then 1
@@ -35,8 +35,12 @@ equation
     Icon(coordinateSystem(preserveAspectRatio=false)),
     Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Source:</p>
-<p>Incropera, Frank P., David P. DeWitt, Theodore L. Bergman, and Adrienne S. Lavine, eds. <i>Fundamentals of Heat and Mass Transfer</i>. 6. ed. Hoboken, NJ: Wiley, 2007. </p>
-<p>Table 11.3 and 11.4 (pg. 689-690)</p>
+<p>Effectiveness-NTU relations of a single pass cross flow exchanger [Incropera2007, Tables 11.3 and 11.4, pp. 689-690], for both streams unmixed or one of them mixed.</p>
+<h4>Use</h4>
+<ul>
+<li>Both streams unmixed has only the formula for the effectiveness. Keep <code>epsilonMethod = true</code> there, also when the effectiveness is given.</li>
+</ul>
+<h4>References</h4>
+<p>[Incropera2007] Incropera, F. P. and DeWitt, D. P. <i>Fundamentals of Heat and Mass Transfer</i>, 6th edition, 2007.</p>
 </html>"));
 end Crossflow;

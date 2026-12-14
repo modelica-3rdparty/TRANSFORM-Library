@@ -1,3 +1,3 @@
 within TRANSFORM.Utilities;
-package Templates
+package Templates "Package templates"
 end Templates;

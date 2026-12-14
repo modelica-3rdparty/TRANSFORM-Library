@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Volumes.BaseClasses.BaseDrum.DrumTypes;
-model Traditional "Traditional: Cylinder with spherical caps"
+model Traditional "Cylinder | Hemispherical bottom | Hemispherical top"
   extends TRANSFORM.Fluid.Volumes.BaseClasses.BaseDrum.DrumTypes.PartialDrumType(
     final V_total_parameter=0.5*4/3*pi*r_1^3+pi*r_2^2*h_2+0.5*4/3*pi*r_3^3);
   parameter SI.Length r_1 "Region 1 radius" annotation(Dialog(group="Region 1: Bottom Spherical Cap"));
@@ -7,7 +7,7 @@ model Traditional "Traditional: Cylinder with spherical caps"
   parameter SI.Height h_2 "Region 2 height" annotation(Dialog(group="Region 2: Middle Cylinder"));
   parameter SI.Length r_3 "Region 3 radius" annotation(Dialog(group="Region 3: Top Spherical Cap"));
 protected
-  SI.Area A_2c = pi*r_2^2 "Region 2 cross liquid/vapor surface area";
+  SI.Area A_2c = pi*r_2^2 "Region 2 cross section";
   SI.Volume V_1 = 0.5*4/3*pi*r_1^3 "Region 1 volume";
   SI.Volume V_2 = A_2c*h_2 "Region 2 volume";
   SI.Volume V_3 = 0.5*4/3*pi*r_3^3 "Region 3 volume";
@@ -79,9 +79,6 @@ algorithm
           color={0,0,0},
           pattern=LinePattern.Dash),
         Line(points={{-52,-18}}, color={0,0,0})}), Documentation(info="<html>
-<p>A traditional pressurizer geometry with two spherical caps and a cylindrical middle body.</p>
-<p>The surface area associated with the wall is calculated as the outer surface of the three regions. In other words,</p>
-<p>if the radii are not the same, the calculation does not calculate the differences into the surface area calculation although</p>
-<p>it is factored into the volume and therefore the liquid level calculation.</p>
+<p>Vessel with a cylinder between two caps. The caps are full hemispheres, so they add <code>r_1</code> and <code>r_3</code> to the height of the vessel.</p>
 </html>"));
 end Traditional;

@@ -6,25 +6,25 @@ model Nus_McCartyWolf_Simple
   input Real As0[nHT,nSurfaces]=fill(
       A0,
       nHT,
-      nSurfaces) "if non-uniform then set" annotation (Dialog(group="Inputs"));
+      nSurfaces) "Multiplication value per segment and surface, if non-uniform" annotation (Dialog(group="Inputs"));
   input Real B0=0.8 "Exponent to Reynolds number"
     annotation (Dialog(group="Inputs"));
   input Real Bs0[nHT,nSurfaces]=fill(
       B0,
       nHT,
-      nSurfaces) "if non-uniform then set" annotation (Dialog(group="Inputs"));
+      nSurfaces) "Exponent to Reynolds number per segment and surface, if non-uniform" annotation (Dialog(group="Inputs"));
   input Real C0=0.4 "Exponent to Prandtl number"
     annotation (Dialog(group="Inputs"));
   input Real Cs0[nHT,nSurfaces]=fill(
       C0,
       nHT,
-      nSurfaces) "if non-uniform then set" annotation (Dialog(group="Inputs"));
-  input Real D0=-0.55 "Exponent to Temperature ratio"
+      nSurfaces) "Exponent to Prandtl number per segment and surface, if non-uniform" annotation (Dialog(group="Inputs"));
+  input Real D0=-0.55 "Exponent to wall-to-bulk temperature ratio"
     annotation (Dialog(group="Inputs"));
   input Real Ds0[nHT,nSurfaces]=fill(
       D0,
       nHT,
-      nSurfaces) "if non-uniform then set" annotation (Dialog(group="Inputs"));
+      nSurfaces) "Exponent to temperature ratio per segment and surface, if non-uniform" annotation (Dialog(group="Inputs"));
   input SI.Length[nHT,nSurfaces] L_char=transpose({dimensions for i in 1:
       nSurfaces}) "Characteristic dimension for calculation of alpha"
     annotation (Dialog(group="Inputs"));
@@ -42,5 +42,12 @@ equation
   end for;
   alphas = Nus .* lambda ./ L_char;
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>As <code>Nus_DittusBoelter_Simple</code>, with a factor for the ratio of wall to bulk temperature, for gas that is heated strongly. What is said there about laminar and zero flow holds here too.</p>
+<h4>Assumptions and limits</h4>
+<p>The experiments were made with hydrogen and helium in smooth heated tubes, at bulk Reynolds numbers from 4000 to 1500000 and temperature ratios from 1.6 to 11.1 [McCarthy1960, abstract].</p>
+<h4>References</h4>
+<p>[McCarthy1960] McCarthy, J. R. and Wolf, H. <i>The Heat Transfer Characteristics of Gaseous Hydrogen and Helium</i>. Report RR-60-12, 1960. https://www.osti.gov/biblio/4842792</p>
+</html>"));
 end Nus_McCartyWolf_Simple;

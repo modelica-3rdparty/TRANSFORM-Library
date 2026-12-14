@@ -1,6 +1,6 @@
 within TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.HomologousSets;
 model Mixed
-  "Mixed flow pump, converted from NondimensionalCurves.Mixed"
+  "Mixed | Ns = 147 SI, 7600 US units | Wylie and Streeter"
   extends PartialHomoSet(
   table_BAN=[ 0.000000,  1.4900;
                0.071521,  1.3931;

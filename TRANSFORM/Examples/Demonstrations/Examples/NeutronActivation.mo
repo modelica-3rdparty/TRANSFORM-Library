@@ -1,5 +1,5 @@
 within TRANSFORM.Examples.Demonstrations.Examples;
-model NeutronActivation
+model NeutronActivation "Activation of a target in a constant neutron flux"
   // See example in Section 9.9 Neutron Activation (pp. 229-230)
   // Source: J. E. TURNER, Atoms, Radiation, and Radiation Protection, 3., completely revised and enl. ed, Wiley-VCH, Weinheim (2007).
   extends Icons.Example;

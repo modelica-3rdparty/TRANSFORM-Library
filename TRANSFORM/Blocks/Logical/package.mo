@@ -1,3 +1,3 @@
 within TRANSFORM.Blocks;
-package Logical
+package Logical "Latches and switches that hold a value"
 end Logical;

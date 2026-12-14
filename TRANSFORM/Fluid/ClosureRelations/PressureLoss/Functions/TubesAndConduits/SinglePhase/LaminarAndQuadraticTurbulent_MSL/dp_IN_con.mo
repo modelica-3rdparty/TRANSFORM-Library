@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.TubesAndConduits.SinglePhase.LaminarAndQuadraticTurbulent_MSL;
-record dp_IN_con "Input record for function dp_DP and dp_MFLOW"
+record dp_IN_con "Geometry and constants, input record of dp_DP and dp_MFLOW"
 import Modelica.Constants.pi;
   extends TRANSFORM.Icons.Record;
   SI.Diameter diameter_a "Inner (hydraulic) diameter at port_a";

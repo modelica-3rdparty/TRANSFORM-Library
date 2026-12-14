@@ -72,37 +72,11 @@ equation
           fillColor={0,127,255})}),
     Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Minor-loss resistance for a <b>smooth (gradual, conical) circular adaptor</b> connecting two pipe diameters. Unlike
-<a href=\"modelica://TRANSFORM.Fluid.FittingsAndResistances.SharpEdgedAdaptor\">SharpEdgedAdaptor</a> (an abrupt area
-change), this component represents a tapered transition with a finite cone angle, so the losses are substantially lower.</p>
-<p>The pressure loss is computed as</p>
-<blockquote><code>dp = K*m_flow^2/(2*rho*min(A)^2)</code></blockquote>
-<p>referenced to the velocity head in the smaller of the two cross-sections. The coefficient <code>K</code> is selected
-by flow direction and geometry, mirroring SharpEdgedAdaptor:</p>
-<ul>
-<li>flow toward the <b>larger</b> diameter &rarr; gradual expansion
-(<a href=\"modelica://TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.Diffusers.K_conicalDiffuser\">K_conicalDiffuser</a>);</li>
-<li>flow toward the <b>smaller</b> diameter &rarr; gradual contraction
-(<a href=\"modelica://TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.Diffusers.K_conicalConfuser\">K_conicalConfuser</a>).</li>
-</ul>
-<p>The two directions are blended smoothly with <code>spliceTanh</code> around the equal-area point, and the design and
-reverse coefficients <code>K_ab</code>/<code>K_ba</code> are selected by the sign of the mass flow rate, so flow reversal
-is fully supported.</p>
-<h4>Geometry</h4>
-<ul>
-<li><code>dimensions_ab</code> &ndash; pipe inner diameters at <code>port_a</code> and <code>port_b</code>.</li>
-<li><code>angle</code> &ndash; cone <b>half</b>-angle of the taper; the closure functions receive the total included
-angle <code>2*angle</code>. The implied axial taper length is
-<code>L = |d_b - d_a|/(2*tan(angle))</code>.</li>
-</ul>
-<h4>Notes / range of validity</h4>
-<p>Circular cross-sections; turbulent-flow minor-loss correlations (Rennels &amp; Hudson, 2012). As the half-angle
-approaches 90&deg; (total angle 180&deg;) the expansion direction reduces to the Borda-Carnot sudden-expansion limit
-<code>K = (1 - beta^2)^2</code>. Wall <code>roughness</code> and the laminar/turbulent transition
-(<code>Re_lam</code>, <code>Re_turb</code>) are honoured through the friction term.</p>
+<p>Loss in a cone between two round pipes: a gradual expansion for flow toward the larger diameter, a gradual contraction for flow toward the smaller one. In turbulent flow, an expansion with a total cone angle above about 40&deg; loses about as much as the sudden one of <a href=\"modelica://TRANSFORM.Fluid.FittingsAndResistances.SharpEdgedAdaptor\">SharpEdgedAdaptor</a>, or more. What <code>dp</code> leaves out at a change of area is on <a href=\"modelica://TRANSFORM.Fluid.FittingsAndResistances.BaseClasses.PartialResistancenew\">BaseClasses.PartialResistancenew</a>.</p>
+<h4>Equations</h4>
+<p><code>dp = K*m_flow^2/(2*rho*A^2)</code>, where <code>A</code> is the smaller of the two flow areas. The cone is <code>|d_b - d_a|/(2*tan(angle))</code> long, with the <b>half</b> angle <code>angle</code>.</p>
 <h4>References</h4>
-<p>Rennels, D. C. &amp; Hudson, H. M. <i>Pipe Flow: A Practical and Comprehensive Guide</i>. John Wiley &amp; Sons (2012).</p>
-<p>Cross-check implementation: Bell, C. <i>fluids</i> (open-source),
-<code>fluids.fittings.diffuser_conical</code> / <code>contraction_conical</code> (method=\"Rennels\").</p>
+<p>[Rennels2012] Rennels, D. C. and Hudson, H. M. <i>Pipe Flow: A Practical and Comprehensive Guide</i>. Wiley, 2012.</p>
+<p>Cross-checked against: Bell, C. <i>fluids</i>, <code>fluids.fittings.diffuser_conical</code> and <code>contraction_conical</code> (method \"Rennels\").</p>
 </html>"));
 end SmoothAdaptor;

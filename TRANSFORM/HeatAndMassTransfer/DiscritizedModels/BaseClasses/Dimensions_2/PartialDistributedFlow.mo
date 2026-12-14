@@ -6,29 +6,29 @@ partial model PartialDistributedFlow
     "Material properties" annotation (choicesAllMatching=true, Dialog(tab="Internal Interface"));
   parameter Integer nVs[2](each min=1) = {1,1} "# of discrete volumes"
     annotation (Dialog(tab="Internal Interface"));
-  parameter Integer nFM_1(each min=1) = 1 "# of discrete flow models"
+  parameter Integer nFM_1(each min=1) = 1 "# of flow models in dimension 1"
     annotation (Dialog(tab="Internal Interface"));
-  parameter Integer nFM_2(each min=1) = 1 "# of discrete flow models"
+  parameter Integer nFM_2(each min=1) = 1 "# of flow models in dimension 2"
     annotation (Dialog(tab="Internal Interface"));
   parameter Boolean adiabaticDims[2]={false,false}
-    "=true, toggle off conduction heat transfer in dimension {1,2}"
+    "= true to turn off conduction along dimension {1,2}"
     annotation (Dialog(tab="Internal Interface"));
   // Inputs provided to the model
   input Material.ThermodynamicState states_1[nFM_1 + 1,nVs[2]]
-    "Temperature at nodal interfaces"
+    "Material state at nodal interfaces in dimension 1"
     annotation (Dialog(group="Inputs", tab="Internal Interface"));
   input Material.ThermodynamicState states_2[nVs[1],nFM_2 + 1]
-    "Temperature at nodal interfaces"
+    "Material state at nodal interfaces in dimension 2"
     annotation (Dialog(group="Inputs", tab="Internal Interface"));
   input SI.Area crossAreas_1[nFM_1,nVs[2]]
-    "Cross sectional area of heat transfer"
+    "Cross sectional area for conduction in dimension 1"
     annotation (Dialog(group="Inputs", tab="Internal Interface"));
   input SI.Area crossAreas_2[nVs[1],nFM_2]
-    "Cross sectional area of heat transfer"
+    "Cross sectional area for conduction in dimension 2"
     annotation (Dialog(group="Inputs", tab="Internal Interface"));
-  input SI.Length lengths_1[nFM_1,nVs[2]] "Length of heat transfer"
+  input SI.Length lengths_1[nFM_1,nVs[2]] "Conduction length in dimension 1"
     annotation (Dialog(group="Inputs", tab="Internal Interface"));
-  input SI.Length lengths_2[nVs[1],nFM_2] "Length of heat transfer"
+  input SI.Length lengths_2[nVs[1],nFM_2] "Conduction length in dimension 2"
     annotation (Dialog(group="Inputs", tab="Internal Interface"));
   // Used only by flow models that need the shape of each volume
   parameter Boolean exposeState_a1=true "= true if the states at face 1 of dimension 1 are exposed"
@@ -55,19 +55,19 @@ partial model PartialDistributedFlow
     annotation (Dialog(group="Inputs",tab="Internal Interface"));
   // Variables defined by model
   output SI.HeatFlowRate Q_flows_1[nFM_1,nVs[2]]
-    "Heat flow rate across interfaces" annotation (Dialog(
+    "Heat flow rates across interfaces in dimension 1" annotation (Dialog(
       group="Outputs",
       tab="Internal Interface",
       enable=false));
   output SI.HeatFlowRate Q_flows_2[nVs[1],nFM_2]
-    "Heat flow rate across interfaces" annotation (Dialog(
+    "Heat flow rates across interfaces in dimension 2" annotation (Dialog(
       group="Outputs",
       tab="Internal Interface",
       enable=false));
-  SI.Temperature Ts_1[nFM_1 + 1,nVs[2]] "Temperature at nodal interfaces";
-  SI.Temperature Ts_2[nVs[1],nFM_2 + 1] "Temperature at nodal interfaces";
-  SI.ThermalConductivity lambdas_1[nFM_1 + 1,nVs[2]] "Thermal conductivity";
-  SI.ThermalConductivity lambdas_2[nVs[1],nFM_2 + 1] "Thermal conductivity";
+  SI.Temperature Ts_1[nFM_1 + 1,nVs[2]] "Temperature at nodal interfaces in dimension 1";
+  SI.Temperature Ts_2[nVs[1],nFM_2 + 1] "Temperature at nodal interfaces in dimension 2";
+  SI.ThermalConductivity lambdas_1[nFM_1 + 1,nVs[2]] "Thermal conductivity at nodal interfaces in dimension 1";
+  SI.ThermalConductivity lambdas_2[nVs[1],nFM_2 + 1] "Thermal conductivity at nodal interfaces in dimension 2";
 equation
   Ts_1 = Material.temperature(states_1);
   Ts_2 = Material.temperature(states_2);

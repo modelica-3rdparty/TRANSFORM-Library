@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.ClosureRelations.PumpCharacteristics.Models.Head.Examples;
-model QuadraticCurve_Test
+model QuadraticCurve_Test "Spline head curve over flow, speed and diameter"
   import TRANSFORM;
   extends Icons.Example;
   import         Modelica.Units.NonSI;

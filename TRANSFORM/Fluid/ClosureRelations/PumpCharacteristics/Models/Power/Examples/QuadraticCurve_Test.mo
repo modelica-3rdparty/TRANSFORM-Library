@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.ClosureRelations.PumpCharacteristics.Models.Power.Examples;
-model QuadraticCurve_Test
+model QuadraticCurve_Test "Spline power curve over flow, speed and diameter"
   import TRANSFORM;
   extends Icons.Example;
 import         Modelica.Units.NonSI;

@@ -1,5 +1,5 @@
 within TRANSFORM.Math.Examples;
-model check_xor
+model check_xor "Exclusive or of two vectors"
   extends TRANSFORM.Icons.Example;
   parameter Integer u1[:] = {1,0,1,0,0};
   parameter Integer u2[size(u1,1)] = {0,1,1,0,1};

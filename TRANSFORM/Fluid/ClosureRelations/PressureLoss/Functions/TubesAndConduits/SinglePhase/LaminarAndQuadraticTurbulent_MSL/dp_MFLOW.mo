@@ -3,16 +3,16 @@ function dp_MFLOW
   "Return mass flow rate m_flow as function of pressure loss dp, i.e., m_flow = f(dp), due to wall friction"
   extends Modelica.Icons.Function;
   //input records
-  input dp_IN_con IN_con "Input record for function dp_overall_MFLOW"
+  input dp_IN_con IN_con "Geometry and constants of the friction relation"
     annotation (Dialog(group="Constant inputs"));
-  input dp_IN_var IN_var "Input record for function dp_overall_MFLOW"
+  input dp_IN_var IN_var "Fluid properties at both ports"
     annotation (Dialog(group="Variable inputs"));
   input SI.Pressure dp "Pressure loss (dp = port_a.p - port_b.p)"
     annotation (Dialog(group="Input"));
   input SI.AbsolutePressure dp_small=1
-    "Regularization of zero flow if |dp| < dp_small (dummy if use_dp_small = false)";
+    "Regularization of zero flow if |dp| < dp_small";
   //Outputs
-  output SI.MassFlowRate M_FLOW "Output of function dp_overall_MFLOW";
+  output SI.MassFlowRate M_FLOW "Mass flow rate from port_a to port_b";
 protected
   SI.Length diameter = 0.5*(IN_con.diameter_a+IN_con.diameter_b);
   SI.Area crossArea = 0.5*(IN_con.crossArea_a+IN_con.crossArea_b);

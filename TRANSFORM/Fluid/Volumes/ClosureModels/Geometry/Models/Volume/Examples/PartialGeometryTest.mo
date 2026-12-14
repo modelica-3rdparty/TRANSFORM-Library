@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Volumes.ClosureModels.Geometry.Models.Volume.Examples;
-partial model PartialGeometryTest
+partial model PartialGeometryTest "Base comparison of a geometry with expected values"
   extends Icons.Example;
   constant Integer nCs = 8 "Number of comparisons";
   constant Integer[nCs] n = {1,1,1,1,1,1,1,1} "Length of array of each compared value";

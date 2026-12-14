@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Machines.Examples.PumpTests;
-model Pump_Controlled_Test
+model Pump_Controlled_Test "Two parallel pumps against a rising outlet pressure"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
   TRANSFORM.Fluid.BoundaryConditions.Boundary_ph Source(

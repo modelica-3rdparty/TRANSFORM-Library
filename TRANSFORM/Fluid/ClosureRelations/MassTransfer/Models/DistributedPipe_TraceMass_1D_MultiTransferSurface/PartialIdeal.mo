@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.ClosureRelations.MassTransfer.Models.DistributedPipe_TraceMass_1D_MultiTransferSurface;
-partial model PartialIdeal
+partial model PartialIdeal "Base model of ideal trace mass transfer"
   extends PartialMassTransfer_setC(final flagIdeal = 1);
   TRANSFORM.Media.BaseProperties1Phase[nMT] mediums(
     redeclare package Medium = Medium,

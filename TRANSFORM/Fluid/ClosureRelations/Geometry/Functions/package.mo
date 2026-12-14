@@ -1,4 +1,4 @@
 within TRANSFORM.Fluid.ClosureRelations.Geometry;
-package Functions
+package Functions "Geometry functions"
     extends Icons.FunctionPackage;
 end Functions;

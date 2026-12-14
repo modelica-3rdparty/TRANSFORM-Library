@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics;
-package HomologousSets "HAN-HVN-BAN-BVN style table"
+package HomologousSets "Four-quadrant pump sets as homologous curves"
   //partial model PartialHomoSet;
 
 

@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Volumes.Examples;
-model Pressurizer_Simple_Test
+model Pressurizer_Simple_Test "Saturated pressurizer with oscillating surge and a spray pulse"
 
   extends TRANSFORM.Icons.Example;
 

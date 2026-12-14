@@ -92,16 +92,8 @@ for i in 1:nHT loop
       lambda=lambdas[i]);
 end for;
   annotation (Documentation(info="<html>
-<p>The Lyon-Martinelli heat transfer correlation is for flow of liquid metal in circular tubes with contant heat flux along the tube wall.</p>
-<p>The correlation was taken from the following textbook:</p>
-<p style=\"margin-left: 30px;\">M.&nbsp;M.&nbsp;Wakil</p>
-<p style=\"margin-left: 30px;\">Nuclear&nbsp;Heat&nbsp;Transport&nbsp;1993</p>
-<p style=\"margin-left: 30px;\">eq.&nbsp;10-2&nbsp;pg.&nbsp;268</p>
-<p>and is reported valid for:</p>
-<ul>
-<li>liquid metal coolant</li>
-<li>flow in circular tubes</li>
-<li>constant heat flux along tube wall</li>
-</ul>
+<p>Shell side heat transfer coefficient of a shell and tube heat exchanger with baffles, by the Bell-Delaware method [Gaddis2010, pp. 731-741]. The ranges of validity are on <a href=\"modelica://TRANSFORM.HeatExchangers.BellDelaware_STHX.STHX_BellDelaware\">STHX_BellDelaware</a>.</p>
+<h4>References</h4>
+<p>[Gaddis2010] Gaddis, E. S. and Gnielinski, V. In: <i>VDI Heat Atlas</i>, 2nd edition, 2010.</p>
 </html>"));
 end BellDelaware;

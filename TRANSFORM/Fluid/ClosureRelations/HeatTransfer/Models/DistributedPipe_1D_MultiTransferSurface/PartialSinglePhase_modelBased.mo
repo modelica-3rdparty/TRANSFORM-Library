@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface;
-partial model PartialSinglePhase_modelBased
+partial model PartialSinglePhase_modelBased "Base model that passes fluid properties to correlation models"
   extends PartialSinglePhase;
 
 protected

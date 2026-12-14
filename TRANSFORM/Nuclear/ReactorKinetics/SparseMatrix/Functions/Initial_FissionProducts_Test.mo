@@ -1,5 +1,5 @@
 within TRANSFORM.Nuclear.ReactorKinetics.SparseMatrix.Functions;
-model Initial_FissionProducts_Test
+model Initial_FissionProducts_Test "Test of Initial_FissionProducts, under construction"
   extends TRANSFORM.Icons.Function;
   extends TRANSFORM.Icons.UnderConstruction;
 
@@ -8,7 +8,7 @@ model Initial_FissionProducts_Test
       TRANSFORM.Nuclear.ReactorKinetics.SparseMatrix.Data.Isotopes.Isotopes_null
                                                           constrainedby
     TRANSFORM.Nuclear.ReactorKinetics.SparseMatrix.Data.Isotopes.PartialIsotopes
-    "Fission Product Data" annotation (choicesAllMatching=true);
+    "Fission product data" annotation (choicesAllMatching=true);
   Data data;
 
   parameter Integer nC=data.nC "# of fission products";
@@ -21,17 +21,17 @@ model Initial_FissionProducts_Test
     "Macroscopic fission cross-section of fissile material"
     annotation (Dialog(tab="Initialization", group="Fission Sources"));
   parameter SI.Area sigmasA_start[nC]=data.sigmasA
-    "Microscopic absorption cross-section for reactivity feedback"
+    "Microscopic absorption cross-section"
     annotation (Dialog(tab="Initialization", group="Fission Products"));
   parameter SItf.InverseTime lambdas_start[nC]=data.lambdas
     "Decay constants for each fission product"
     annotation (Dialog(tab="Initialization", group="Fission Products"));
 
   parameter SI.Power Q_fission_start=1e6
-    "Power determined from kinetics. Does not include fission product decay heat"
+    "Initial fission power, without decay heat"
     annotation (Dialog(tab="Initialization"));
 
-    parameter SItf.ExtraPropertyExtrinsic mCs_start[nC]=zeros(nC) "Number of fission product atoms per group"
+    parameter SItf.ExtraPropertyExtrinsic mCs_start[nC]=zeros(nC) "Initial # of atoms of each fission product in the fuel volume"
       annotation (Dialog(tab="Initialization"));
 
    parameter SItf.ExtraPropertyExtrinsic mCs_start2[nC]=

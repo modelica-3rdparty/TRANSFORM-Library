@@ -1,5 +1,5 @@
 within TRANSFORM.Math.Examples;
-model check_mean
+model check_mean "Mean of a vector"
   extends TRANSFORM.Icons.Example;
   parameter Real x[11] = linspace(0,10,11);
   Real y;

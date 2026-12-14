@@ -1,46 +1,46 @@
 within TRANSFORM.Controls;
-model PI_Control2 "Proportional controller: y = yb + Kc*e"
+model PI_Control2 "PI controller from blocks: y = yb + Kc*(e + integral(e)/Ti)"
   extends Modelica.Blocks.Interfaces.SVcontrol;
-  parameter Boolean directActing = true "=false reverse acting" annotation(Evaluate=true);
-  parameter Real k(unit="1")=1 "Error gain";
+  parameter Boolean directActing = true "= true for y to rise with u_s - u_m, false for y to fall" annotation(Evaluate=true);
+  parameter Real k(unit="1")=1 "Controller gain";
   parameter Real yb = 0 "Output bias";
-  parameter Real k_s= 1 "Scaling factor for setpoint: set = k_s*u_s";
-  parameter Real k_m= 1 "Scaling factor for measurment: meas = k_m*u_m";
+  parameter Real k_s= 1 "Factor on the set point u_s, for example 1/nominal value";
+  parameter Real k_m= 1 "Factor on the measurement u_m, for example 1/nominal value";
   parameter SI.Time Ti(
     start=1,
-    min=Modelica.Constants.small) = 1 "Time Constant (Ti>0 required)";
+    min=Modelica.Constants.small) = 1 "Integral time, above 0";
   parameter Modelica.Blocks.Types.Init initType=Modelica.Blocks.Types.Init.NoInit
     "Type of initialization (1: no init, 2: steady state, 3: initial state, 4: initial output)"
     annotation (Evaluate=true, Dialog(group="Initialization"));
-  parameter Real xi_start=0 "Initial or guess value of error integral (state)"
+  parameter Real xi_start=0 "Start or guess value of integral(e)/Ti"
     annotation (Dialog(group="Initialization"));
-  parameter Real y_start=0 "Initial value of output" annotation (Dialog(enable=
+  parameter Real y_start=0 "Start value of the output with initType = InitialOutput" annotation (Dialog(enable=
           initType == Modelica.Blocks.Types.Init.SteadyState or initType == Modelica.Blocks.Types.Init.InitialOutput, group=
          "Initialization"));
-  constant SI.Time unitTime=1  annotation(HideResult=true);
-  final parameter Real Kc = k*(if directActing then +1 else -1);
-  Modelica.Blocks.Math.Gain P(k=Kc) "Proportional part of PID controller"
+  constant SI.Time unitTime=1 "Unit of time that keeps the gains without a unit"  annotation(HideResult=true);
+  final parameter Real Kc = k*(if directActing then +1 else -1) "Controller gain with its sign";
+  Modelica.Blocks.Math.Gain P(k=Kc) "Proportional part"
     annotation (Placement(transformation(extent={{2,30},{22,50}})));
-  Modelica.Blocks.Math.Gain gain_u_s(k=k_s)
+  Modelica.Blocks.Math.Gain gain_u_s(k=k_s) "Scales the set point"
     annotation (Placement(transformation(extent={{-90,-10},{-70,10}})));
-  Modelica.Blocks.Math.Gain gain_u_m(k=k_m) annotation (Placement(
+  Modelica.Blocks.Math.Gain gain_u_m(k=k_m) "Scales the measurement" annotation (Placement(
         transformation(
         extent={{-10,-10},{10,10}},
         rotation=90,
         origin={0,-78})));
-  Modelica.Blocks.Math.Add3 add
+  Modelica.Blocks.Math.Add3 add "Adds the parts and the bias"
     annotation (Placement(transformation(extent={{60,-10},{80,10}})));
-  Modelica.Blocks.Sources.Constant null_bias(k=yb)
+  Modelica.Blocks.Sources.Constant null_bias(k=yb) "Output bias"
     annotation (Placement(transformation(extent={{20,70},{40,90}})));
-  Modelica.Blocks.Math.Add error(k2=-1)
+  Modelica.Blocks.Math.Add error(k2=-1) "Control error"
     annotation (Placement(transformation(extent={{-40,-10},{-20,10}})));
   Modelica.Blocks.Continuous.Integrator I(
     k=unitTime/Ti,
     y_start=xi_start,
     initType=initType)
-    "Integral part of PID controller"
+    "Integral part before the gain"
     annotation (Placement(transformation(extent={{0,-20},{20,0}})));
-  Modelica.Blocks.Math.Gain gain_I(k=Kc)
+  Modelica.Blocks.Math.Gain gain_I(k=Kc) "Gain of the integral part"
     annotation (Placement(transformation(extent={{28,-20},{48,0}})));
 equation
   connect(u_s, gain_u_s.u)

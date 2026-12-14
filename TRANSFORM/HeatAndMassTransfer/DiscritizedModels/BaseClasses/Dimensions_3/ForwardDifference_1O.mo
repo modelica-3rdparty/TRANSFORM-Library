@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.DiscritizedModels.BaseClasses.Dimensions_3;
-model ForwardDifference_1O
+model ForwardDifference_1O "Conduction by first-order difference between nodes"
   extends TRANSFORM.HeatAndMassTransfer.DiscritizedModels.BaseClasses.Dimensions_3.PartialDistributedFlow;
 equation
   if adiabaticDims[1] == false then

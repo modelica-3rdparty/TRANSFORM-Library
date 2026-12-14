@@ -1,9 +1,9 @@
 within TRANSFORM.Utilities.CharacteristicNumbers;
-function BiotNumber "Returns Biot number"
+function BiotNumber "Biot number, internal over surface heat transfer resistance"
   extends Modelica.Icons.Function;
-  input SI.CoefficientOfHeatTransfer alpha "Heat transfer coefficient";
+  input SI.CoefficientOfHeatTransfer alpha "Heat transfer coefficient at the surface";
   input SI.Length L "Characteristic length";
-  input SI.ThermalConductivity lambda "Thermal conductivity (e.g., of the solid)";
+  input SI.ThermalConductivity lambda "Thermal conductivity of the solid";
   output SItf.NonDim Bi "Biot number";
 algorithm
   Bi :=alpha*L/lambda;

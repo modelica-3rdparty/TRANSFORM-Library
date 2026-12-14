@@ -1,6 +1,6 @@
 within TRANSFORM.Fluid.FittingsAndResistances;
 model TeeJunctionVolume
-  "Splitting/joining component with static balances for a dynamic control volume"
+  "Tee junction model with a mixing volume and no losses"
   extends TRANSFORM.Fluid.Volumes.BaseClasses.PartialVolume(
   mb=port_1.m_flow + port_2.m_flow + port_3.m_flow,
   Ub=port_1.m_flow*actualStream(port_1.h_outflow)
@@ -13,13 +13,13 @@ model TeeJunctionVolume
             + port_2.m_flow*actualStream(port_2.C_outflow)
             + port_3.m_flow*actualStream(port_3.C_outflow));
   TRANSFORM.Fluid.Interfaces.FluidPort_State port_1(redeclare package Medium =
-        Medium)
+        Medium) "Fluid port 1"
     annotation (Placement(transformation(extent={{-110,-10},{-90,10}})));
   TRANSFORM.Fluid.Interfaces.FluidPort_State port_2(redeclare package Medium =
-        Medium)
+        Medium) "Fluid port 2"
     annotation (Placement(transformation(extent={{90,-10},{110,10}})));
   TRANSFORM.Fluid.Interfaces.FluidPort_State port_3(
-    redeclare package Medium=Medium)
+    redeclare package Medium=Medium) "Fluid port 3"
     annotation (Placement(transformation(extent={{-10,90},{10,110}})));
 
 equation
@@ -57,8 +57,14 @@ of the modeller.
   port_2.p = medium.p;
   port_3.p = medium.p;
   annotation (defaultComponentName="tee",Documentation(info="<html>
-  This model introduces a mixing volume into a junction.
-  This might be useful to examine the non-ideal mixing taking place in a real junction.</html>"),
+<p>Joins three flow paths in one well-mixed fluid volume. The three ports have the same pressure, so the junction itself has no loss.</p>
+<h4>Use</h4>
+<ul>
+<li><a href=\"modelica://TRANSFORM.Fluid.FittingsAndResistances.TeeJunctionVolumeLoss\">TeeJunctionVolumeLoss</a> adds the losses of a pipe tee or wye from its diameters, the branch angle and the flow split.</li>
+<li><a href=\"modelica://TRANSFORM.Fluid.FittingsAndResistances.TeeJunctionVolume_withResistances\">TeeJunctionVolume_withResistances</a> has a resistance of your choice on each leg, for example an adaptor to a smaller pipe.</li>
+<li><a href=\"modelica://TRANSFORM.Fluid.FittingsAndResistances.MultiPort\">MultiPort</a> has no volume and only shares the port of a component that has one.</li>
+</ul>
+</html>"),
 Icon(coordinateSystem(
         preserveAspectRatio=true,
         extent={{-100,-100},{100,100}}), graphics={

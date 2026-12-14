@@ -7,7 +7,7 @@ model AxVolCentered_1DAxial
   SI.Length[nR - 1] dr={rs[i + 1] - rs[i] for i in 1:nR - 1}
     "Radial nodal spacing";
   SI.Length[nZ] dz={if i == 1 then 2*zs[i] else 2*(zs[i] - zs[i - 1]) -
-      dz[i - 1] for i in 1:nZ} "Axial nodal spacing";
+      dz[i - 1] for i in 1:nZ} "Height of each axial volume";
   Real beta_max = max(dr)/min(dz) "Maximum skewness of dr/dz";
   Real beta_min = min(dr)/max(dz) "Minimum skewness of dr/dz";
 equation
@@ -280,10 +280,7 @@ else
 end if;
   annotation (Icon(coordinateSystem(preserveAspectRatio=false, extent={{-100,
             -100},{100,100}})), Documentation(info="<html>
-<p>Below is a representative stencil for the distribution of the nodes and associated stencil. </p>
-<p>Note that the nodes lie are &apos;volume centered&apos; in the axial direction but still lie along the boundaries in the radial direction. </p>
-<p>This governs the ability, or lack thereof, to use predefined boundary conditions.</p>
-<p>For example, this stencil WILL directly interface with &apos;DynamicPipe&apos; because that requires volume centered Q_flow and T values which this method satisfies.</p>
+<p><code>AxVolCentered_2D</code> without conduction in the radial direction; its other properties, limits and the choice of <code>zs</code> are the same. The figure shows the nodes of the 2-D method; here only the neighbors in the axial direction exchange heat.</p>
 <p><img src=\"modelica://TRANSFORM/Resources/Images/NonPowerPoint/FiniteDifference/FD_AxVolCentered_2DCyl.PNG\" alt=\"Finite-difference stencil for a 2-D cylinder, volume-centered in the axial direction\"/></p>
 </html>"));
 end AxVolCentered_1DAxial;

@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Volumes.Examples;
-model Condenser_Test
+model Condenser_Test "Condenser with a step up in coolant flow"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
   TRANSFORM.Fluid.Volumes.Condenser cond(
@@ -91,13 +91,7 @@ equation
         preserveAspectRatio=true,
         extent={{-100,-100},{100,100}})),
     Documentation(info="<html>
-<h4>Description</h4>
-<p>Example demonstrating the condenser component.</p>
-<p>At time=500 there is an increase of the cooling mass flow rate. This will result in an increase of the cooling effect and an decrease in the saturation pressure and temperature.</p>
-<p>There is also an inital dynamic transient in the beginning of the simulation due to the model is not initialised in steady state.</p>
-<h4>Simulation setup</h4>
-<p>Simulate for 1000s using Dassl and tolerance 1e-5.</p>
-<h4>Output</h4>
-<p>Variables of interest are found in the summary record in the condenser component.</p>
+<p>The cooling water flow rises at 500 s. More heat is removed, so the saturation pressure and temperature fall.</p>
+<p>The change at the start of the run is a start-up transient: the model is not initialized in steady state.</p>
 </html>"));
 end Condenser_Test;

@@ -1,7 +1,7 @@
 within TRANSFORM.Utilities.CharacteristicNumbers;
-function NusseltNumber "Return Nusselt number"
+function NusseltNumber "Nusselt number from the heat transfer coefficient"
   extends Modelica.Icons.Function;
-  input SI.CoefficientOfHeatTransfer alpha "Coefficient of heat transfer";
+  input SI.CoefficientOfHeatTransfer alpha "Heat transfer coefficient";
   input SI.Length D "Characteristic dimension";
   input SI.ThermalConductivity lambda "Thermal conductivity";
   output SI.NusseltNumber Nu "Nusselt number";

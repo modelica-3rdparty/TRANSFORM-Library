@@ -1,12 +1,12 @@
 within TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.Flow;
 model Quadratic
-  "Quadratic head curve, signed in speed and flow; a stopped pump is a flow resistance"
+  "Quadratic | Nominal point and shut-off head | Holds at zero speed"
   extends PartialFlowChar;
 
   parameter SI.Height head_shutoff=2*head_nominal
     "Head at zero flow and nominal speed (single pump)";
   parameter SI.VolumeFlowRate V_flow_small=0.01*V_flow_nominal
-    "Flow below which the flow-resistance term turns linear (regularization)"
+    "Flow below which the resistance term turns linear"
     annotation (Dialog(tab="Advanced"));
 
   Real s(start=V_flow_start/unit_V_flow)
@@ -44,20 +44,6 @@ equation
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Quadratic pump characteristic, scaled by the affinity laws:</p>
-<p><code>head = head_shutoff*r_N*|r_N|*r_D^2 - k_res*V_flow*|V_flow|/r_D^(2*n_D - 2)</code></p>
-<p>with <code>r_N = N/N_nominal</code>, <code>r_D = diameter/diameter_nominal</code>, <code>n_D</code> = 3 for a similar pump or 1 for a trimmed
-impeller (<code>impellerScaling</code>), and <code>k_res</code> set so that the curve passes through (<code>V_flow_nominal</code>,
-<code>head_nominal</code>) at nominal speed. <code>head_shutoff</code> is the head at zero flow and
-nominal speed; its default, twice the nominal head, matches the default curve of
-<code>PerformanceCurve</code>.</p>
-<p>Nothing divides by the speed, so the curve holds down to and at zero speed. A stopped pump is a
-flow resistance that passes flow in either direction (unless <code>checkValve = true</code>), for
-example natural circulation. At zero or positive speed, reverse flow meets a resistance that opposes
-it. Below <code>V_flow_small</code> the resistance term turns linear
-(<code>Modelica.Fluid.Utilities.regSquare</code>) so that its derivative is not zero at zero flow.</p>
-<p>With the other characteristics in this package the head of a stopped pump goes to zero, so it
-offers no resistance and the flow through it is limited only by the rest of the circuit. Use this
-one when a pump may stop.</p>
+<p>The curve of <code>Fluid.ClosureRelations.PumpCharacteristics.Models.Head.Quadratic</code>, for the pumps whose characteristic gives the flow. Use it when the pump may stop: at zero speed it is a flow resistance, while with the other flow curves a stopped pump has no resistance.</p>
 </html>"));
 end Quadratic;

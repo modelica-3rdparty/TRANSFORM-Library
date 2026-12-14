@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.MassTransfer.Functions.SinglePhase.InternalFlow;
-function Sh_Turbulent_Local_Developed_Circular_DittusBoelter
+function Sh_Turbulent_Local_Developed_Circular_DittusBoelter "Dittus Boelter | Turbulent | 0.023*Re^0.8*Sc^0.4"
   // Re > 1e4. Stempien thesis pg 155-157
   input SI.ReynoldsNumber Re "Reynolds number";
   input SI.SchmidtNumber Sc "Schmidt number";

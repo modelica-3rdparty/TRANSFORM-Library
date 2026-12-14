@@ -1,3 +1,3 @@
 within TRANSFORM.Nuclear.ReactorKinetics.Data;
-package FissionProducts
+package FissionProducts "Fission product records"
 end FissionProducts;

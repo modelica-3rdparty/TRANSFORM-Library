@@ -1,10 +1,10 @@
 within TRANSFORM.HeatAndMassTransfer.DiscritizedModels.ClassicalMethod.BoundaryConditions;
 model FixedTemperature_FD
-  "Fixed temperature boundary condition in Kelvin for finite difference"
-  parameter Integer nNodes(min=2);
+  "Fixed temperature boundary condition for finite difference methods"
+  parameter Integer nNodes(min=2) "# of nodes";
   parameter Modelica.Units.SI.Temperature[nNodes] T
-    "Fixed temperature at port";
-  Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_b[nNodes] port annotation (
+    "Temperature at the port of each node";
+  Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_b[nNodes] port "Heat port of each node" annotation (
       Placement(transformation(extent={{90,-10},{110,10}}, rotation=0)));
 equation
   for i in 1:nNodes loop

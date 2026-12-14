@@ -42,9 +42,6 @@ equation
         Line(points={{-100,0},{-50,0}}, color={0,128,255}),
         Line(points={{50,0},{100,0}}, color={0,128,255})}),
     Documentation(info="<html>
-<p>
-This component monitors the fluid flowing from port_a to port_b.
-The sensor is ideal, i.e., it does not influence the fluid.
-</p>
+<p>Volume flow rate in a line at the density of the fluid that passes, not at standard conditions, positive from <code>port_a</code> to <code>port_b</code>. It is a two port sensor; <a href=\"modelica://TRANSFORM.Fluid.Sensors\">Sensors</a> compares the kinds.</p>
 </html>"));
 end VolumeFlowRate;

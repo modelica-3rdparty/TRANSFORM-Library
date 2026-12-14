@@ -1,39 +1,39 @@
 within TRANSFORM.HeatAndMassTransfer.DiscritizedModels.ClassicalMethod.Cylindrical.BaseClasses;
-partial model Partial_FDCond_Cylinder "BaseClass for 2D Cylindrical FD"
+partial model Partial_FDCond_Cylinder "Base class for finite difference conduction methods in a cylinder"
   import      Modelica.Units.SI;
   import Modelica.Fluid.Types.Dynamics;
   import Modelica.Constants.pi;
   extends TRANSFORM.HeatAndMassTransfer.DiscritizedModels.ClassicalMethod.Cylindrical.BaseClasses.Partial_BaseFDCond_Cylinder;
   SI.Volume V_total=pi*(r_outer^2 - r_inner^2)*length
     "Total cylinder volume";
-  SI.Volume Vs[nR,nZ] "Volume each node";
+  SI.Volume Vs[nR,nZ] "Volume of each node";
   SI.Temperature T_max "Maximum temperature";
   SI.Temperature T_effective
     "Effective (volume weighted average) temperature";
-  SI.Temperature T_innerAvg "Average temperature of outer edge";
-  SI.Temperature T_outerAvg "Average temperature of outer edge";
-  SI.Temperature T_topAvg "Average temperature of outer edge";
-  SI.Temperature T_bottomAvg "Average temperature of outer edge";
+  SI.Temperature T_innerAvg "Average temperature of the inner surface nodes";
+  SI.Temperature T_outerAvg "Average temperature of the outer surface nodes";
+  SI.Temperature T_topAvg "Average temperature of the top face nodes";
+  SI.Temperature T_bottomAvg "Average temperature of the bottom face nodes";
   SI.Temperature Ts[nR,nZ](start=Ts_start, each stateSelect=StateSelect.prefer)
     "Nodal temperatures";
-  SI.Power Q_gen_total "Total power generated";
-  SI.Power[nR,nZ] Q_gen "Power generated per node";
-  SI.Power Q_flow_innerTotal "Total heat flow across inner";
-  SI.Power Q_flow_outerTotal "Total heat flow across outer";
-  SI.Power Q_flow_topTotal "Total heat flow across top";
-  SI.Power Q_flow_bottomTotal "Total heat flow across bottom";
-  SI.Area[nZ] A_inner "Inner nodes boundary area";
-  SI.Area[nZ] A_outer "Outer nodes boundary area";
-  SI.Area[nR] A_bottom "Bottom nodes boundary area";
-  SI.Area[nR] A_top "Top nodes boundary area";
+  SI.Power Q_gen_total "Total heat generation rate";
+  SI.Power[nR,nZ] Q_gen "Heat generation rate at each node";
+  SI.Power Q_flow_innerTotal "Total heat flow rate into the inner surface";
+  SI.Power Q_flow_outerTotal "Total heat flow rate into the outer surface";
+  SI.Power Q_flow_topTotal "Total heat flow rate into the top face";
+  SI.Power Q_flow_bottomTotal "Total heat flow rate into the bottom face";
+  SI.Area[nZ] A_inner "Area of each inner surface node";
+  SI.Area[nZ] A_outer "Area of each outer surface node";
+  SI.Area[nR] A_bottom "Area of each bottom face node";
+  SI.Area[nR] A_top "Area of each top face node";
   SI.Density d_effective "Volume averaged effective density";
   SI.Density d[nR,nZ] "Density";
   SI.ThermalConductivity lambda_effective
     "Volume averaged effective thermal conductivity";
   SI.ThermalConductivity[nR,nZ] lambda "Thermal conductivity";
   SI.SpecificHeatCapacity cp_effective
-    "Volume averaged effective heat capacity";
-  SI.HeatCapacity[nR,nZ] cp "Heat capacity";
+    "Volume averaged specific heat capacity";
+  SI.HeatCapacity[nR,nZ] cp "Specific heat capacity";
   SI.ThermalResistance R_cond_axial
     "Approximate resistance to conduction in axial direction";
   SI.ThermalResistance R_cond_radial

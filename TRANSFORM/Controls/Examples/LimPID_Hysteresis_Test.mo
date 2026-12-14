@@ -1,5 +1,5 @@
 within TRANSFORM.Controls.Examples;
-model LimPID_Hysteresis_Test
+model LimPID_Hysteresis_Test "Heated volume under PI control with hysteresis"
   extends TRANSFORM.Icons.Example;
   LimPID_Hysteresis                       PID(
     controllerType=Modelica.Blocks.Types.SimpleController.PI,
@@ -60,7 +60,7 @@ equation
     annotation (Line(points={{9,-20},{22,-20}}, color={0,0,127}));
  annotation (experiment(Tolerance=1e-6, StopTime=86400),
     Documentation(info="<html>
-<p>Example that demonstrates the use of the PID controller with hysteresis. The control objective is to keep the temperature of the energy storage <span style=\"font-family: Courier New;\">cap</span> at <i>40</i>&deg;C. The controller <span style=\"font-family: Courier New;\">con</span> is parameterized to switch on if the control error is bigger than <i>e<sub>on</sub>=1</i>. The output of the controller remains above <i>y<sub>min</sub>=0.3</i> until the control error is smaller than <i>e<sub>off</sub>=-1</i>, at which time the controller outputs <i>y=0</i> until the control error is again bigger than <i>1</i>. The figure below shows the control error <span style=\"font-family: Courier New;\">con.feeBac.y</span> and the control signal <span style=\"font-family: Courier New;\">con.y</span>.  </p>
+<p>The controller <code>PID</code> keeps the temperature of <code>volume</code> near 40 &deg;C. It switches on when the control error exceeds 1 (<code>eOn</code>). The output then stays at or above <code>yMin</code> = 0.3 until the error falls below -1 (<code>eOff</code>). After that the output is 0 until the error exceeds 1 again.</p>
 </html>", revisions="<html>
 </html>"));
 end LimPID_Hysteresis_Test;

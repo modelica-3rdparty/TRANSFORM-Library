@@ -1,5 +1,5 @@
 within TRANSFORM.Nuclear.ReactorKinetics.Examples;
-model PointKinetics_Drift_Test_sine
+model PointKinetics_Drift_Test_sine "Flowing-fuel loop at constant power with a sine power shape"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
   replaceable package Medium =

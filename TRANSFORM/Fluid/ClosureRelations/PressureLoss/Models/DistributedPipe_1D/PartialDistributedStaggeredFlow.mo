@@ -1,10 +1,10 @@
 within TRANSFORM.Fluid.ClosureRelations.PressureLoss.Models.DistributedPipe_1D;
-partial model PartialDistributedStaggeredFlow
+partial model PartialDistributedStaggeredFlow "Base model of the flow between volumes"
   import Modelica.Fluid.Types.Dynamics;
   replaceable package Medium = Modelica.Media.Water.StandardWater
     constrainedby Modelica.Media.Interfaces.PartialMedium "Medium properties"
     annotation (choicesAllMatching=true, Dialog(tab="Internal Interface"));
-  parameter Integer nFM(min=1) = 1 "Number of discrete flow models"
+  parameter Integer nFM(min=1) = 1 "# of flow segments"
     annotation (Dialog(tab="Internal Interface"));
   input SI.Acceleration g_n=Modelica.Constants.g_n "Gravitational acceleration"
     annotation (Dialog(group="Inputs", tab="Internal Interface"));
@@ -12,9 +12,9 @@ partial model PartialDistributedStaggeredFlow
   parameter Dynamics momentumDynamics = Dynamics.DynamicFreeInitial "Formulation of momentum balance"
     annotation (Dialog(tab="Internal Interface", group="Initialization"));
   parameter SI.PressureDifference[nFM] dps_start
-    "Pressure changes {p[2]-p[1],...,p[n+1]-p[n]}"
+    "Start values of the pressure drop {p[1]-p[2],...,p[n]-p[n+1]}"
     annotation (Dialog(tab="Internal Interface", group="Initialization"));
-  parameter SI.MassFlowRate[nFM] m_flows_start "Mass flow rates"
+  parameter SI.MassFlowRate[nFM] m_flows_start "Start value of m_flows"
     annotation (Dialog(tab="Internal Interface", group="Initialization"));
   // State parameters
   input Medium.ThermodynamicState states[nFM + 1] "State at volumes"
@@ -35,7 +35,7 @@ partial model PartialDistributedStaggeredFlow
     annotation (Dialog(group="Inputs", tab="Internal Interface"));
   input SI.Length perimeters[nFM + 1] "Wetted perimeter"
     annotation (Dialog(group="Inputs", tab="Internal Interface"));
-  input SI.Length dlengths[nFM] "Length of flow model"
+  input SI.Length dlengths[nFM] "Length of each flow segment"
     annotation (Dialog(group="Inputs", tab="Internal Interface"));
   input SI.Height[nFM + 1] roughnesses "Average height of surface asperities"
     annotation (Dialog(group="Inputs", tab="Internal Interface"));
@@ -50,7 +50,7 @@ partial model PartialDistributedStaggeredFlow
   parameter SI.ReynoldsNumber Re_turb(min=Re_lam) = 4000
     "Turbulent transition Reynolds number" annotation (Dialog(tab="Advanced"));
   parameter Boolean from_dp=momentumDynamics >= Modelica.Fluid.Types.Dynamics.SteadyStateInitial
-    "= true, use m_flow = f(dp), otherwise dp = f(m_flow)"
+    "= true to use m_flow = f(dp), false dp = f(m_flow)"
     annotation (Dialog(tab="Advanced"), Evaluate=true);
   parameter SI.MassFlowRate m_flow_small=0.001 "Within regularization if |m_flows| < m_flow_small (may be wider for large discontinuities in static head)"
     annotation (Dialog(tab="Advanced",enable=not from_dp));

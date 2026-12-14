@@ -1,25 +1,25 @@
 within TRANSFORM.Fluid.ClosureRelations.InternalVolumeHeatGeneration.Models.DistributedVolume_1D;
-partial model PartialInternalHeatGeneration
+partial model PartialInternalHeatGeneration "Base model of heat generation in the fluid"
   replaceable package Medium = Modelica.Media.Water.StandardWater
     constrainedby Modelica.Media.Interfaces.PartialMedium "Medium properties"
     annotation (choicesAllMatching=true, Dialog(tab="Internal Interface"));
-  parameter Integer nV(min=1) = 1 "Number of discrete volumes"
+  parameter Integer nV(min=1) = 1 "# of discrete volumes"
     annotation(Dialog(tab="Internal Interface"));
   input Medium.ThermodynamicState[nV] states "Volume thermodynamic state"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
   input SI.Volume Vs[nV]
-    "Volumes"
+    "Fluid volumes of one parallel component"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
   input SI.Diameter dimensions[nV]
     "Characteristic dimension (e.g. hydraulic diameter)"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
-  input SI.Area crossAreas[nV] "Volumes cross sectional area"
+  input SI.Area crossAreas[nV] "Flow cross section of each volume"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
   input SI.Length dlengths[nV]
-    "Volumes length"
+    "Flow length of each volume"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
   // Variables defined by model
-  output SI.HeatFlowRate Q_flows[nV] "Internal heat generated" annotation (
+  output SI.HeatFlowRate Q_flows[nV] "Heat generated in each volume, all parallel pipes together" annotation (
       Dialog(
       group="Outputs",
       tab="Internal Interface",

@@ -1,14 +1,14 @@
 within TRANSFORM.Blocks.Sources;
-block EasingRamp "Generate ramp signal with smooth curves in/out of ramp"
-  parameter Real height=1 "Height of ramps" annotation (Evaluate=false,Dialog(groupImage="modelica://Modelica/Resources/Images/Blocks/Sources/Ramp.png"));
+block EasingRamp "Ramp with rounded corners"
+  parameter Real height=1 "Height of the ramp" annotation (Evaluate=false,Dialog(groupImage="modelica://Modelica/Resources/Images/Blocks/Sources/Ramp.png"));
   parameter Modelica.Units.SI.Time duration(min=0.0, start=2)
-    "Duration of ramp (= 0.0 gives a Step)" annotation (Evaluate=false);
+    "Duration of the ramp" annotation (Evaluate=false);
   extends Modelica.Blocks.Interfaces.SignalSource;
 
-  parameter Real curvature = 0.5 "Fraction of maximum possible corner curvature from 0 to <1.0. Can go higher if use_RampSlope=true";
+  parameter Real curvature = 0.5 "Rounding from 0 (none) to < 1, or more with use_RampSlope";
 
   parameter Boolean use_RampSlope=false
-    "=true to hold slope = height/duration (i.e., shifts start to before startTime)";
+    "= true to keep slope height/duration, false to keep the times";
 
 protected
   final parameter Real xi(fixed=false, start=0.5*radius);
@@ -180,10 +180,12 @@ equation
           color={0,0,255},
           thickness=0.5)}),
     Documentation(info="<html>
-<p>The Real output y is a ramp signal with circular easing into and out of the ramp: </p>
-<p><img src=\"modelica://Modelica/Resources/Images/Blocks/Sources/Ramp.png\" alt=\"Ramp.png\"/> </p>
-<p>If parameter duration is set to 0.0, the limiting case of a Step signal is achieved. </p>
-<p>If curvature is set to 0.0 then the exact behavior of Modelica.Blocks.Sources.Ramp is achieved.</p>
-<p>If curvature is set to 1.0 then the there is circular easing into and out of the change in height with no linear ramp.</p>
+<p>Ramp with rounded corners: an arc of a circle, a straight part and a second arc. With <code>curvature = 0</code> it is the ramp of <code>Modelica.Blocks.Sources.Ramp</code>.</p>
+<p><img src=\"modelica://Modelica/Resources/Images/Blocks/Sources/Ramp.png\" alt=\"Ramp without rounded corners\"/></p>
+<h4>Use</h4>
+<ul>
+<li>By default the ramp starts and ends at the given times and the straight part is steeper than <code>height/duration</code>; with <code>use_RampSlope = true</code> it has that slope, and the ramp starts before <code>startTime</code> and ends later by the same time.</li>
+<li>The arcs are circles in the plain numbers of output and seconds, with a radius of at most half of <code>duration</code> where <code>height</code> is the larger number. For a <code>height</code> much larger than <code>duration</code> the corners are therefore sharp again and the straight part is up to <code>1/(1 - curvature)</code> times as steep as <code>height/duration</code>. Make a ramp of height 1 and multiply it by the height wanted.</li>
+</ul>
 </html>"));
 end EasingRamp;

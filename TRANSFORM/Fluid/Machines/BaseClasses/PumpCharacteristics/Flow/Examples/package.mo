@@ -1,4 +1,4 @@
 within TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.Flow;
-package Examples
+package Examples "Examples of pump flow characteristics"
   extends Icons.ExamplesPackage;
 end Examples;

@@ -1,4 +1,4 @@
 within TRANSFORM.Fluid.Sensors;
-package BaseClasses "Base classes used in the Sensors package (only of interest to build new component models)"
+package BaseClasses "Base classes of the fluid sensors"
   extends TRANSFORM.Icons.BasesPackage;
 end BaseClasses;

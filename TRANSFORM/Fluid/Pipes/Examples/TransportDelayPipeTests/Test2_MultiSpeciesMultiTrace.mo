@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Pipes.Examples.TransportDelayPipeTests;
-model Test2_MultiSpeciesMultiTrace
+model Test2_MultiSpeciesMultiTrace "Natural gas with trace substances in a delay pipe, driven by pressure steps"
   extends Icons.Example;
   //package Medium=Modelica.Media.Air.MoistAir(extraPropertiesNames={"A"});
   //package Medium=Modelica.Media.Water.StandardWater(extraPropertiesNames={"A","B"});

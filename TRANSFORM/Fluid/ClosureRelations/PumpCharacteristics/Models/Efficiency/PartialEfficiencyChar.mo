@@ -1,6 +1,6 @@
 within TRANSFORM.Fluid.ClosureRelations.PumpCharacteristics.Models.Efficiency;
 partial model PartialEfficiencyChar
-  "Base class for pump efficiency characteristics."
+  "Base model for pump efficiency characteristics"
   extends PartialCharacteristic;
   SI.Efficiency eta "Efficiency";
 equation

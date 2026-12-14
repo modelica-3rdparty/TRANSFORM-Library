@@ -40,7 +40,7 @@ partial model PartialValve "Base model for valves"
   parameter Real leakageOpening(min=0,max=1)=1e-3
     "The opening signal is limited by leakageOpening (to improve the numerics)"
     annotation(Dialog(group="Filtered opening",enable=filteredOpening));
-  parameter Boolean checkValve=false "Reverse flow stopped"
+  parameter Boolean checkValve=false "= true to prevent reverse flow"
     annotation(Dialog(tab="Assumptions"));
   replaceable function valveCharacteristic =
       TRANSFORM.Fluid.Valves.BaseClasses.ValveCharacteristics.linear
@@ -48,7 +48,7 @@ partial model PartialValve "Base model for valves"
     "Inherent flow characteristic"
     annotation(choicesAllMatching=true);
   parameter SI.Pressure dp_small=dp_nominal/m_flow_nominal*m_flow_small
-    "Regularisation of zero flow"
+    "Regularization of zero flow if |dp| < dp_small"
    annotation(Dialog(tab="Advanced"));
 public
   constant SI.Area Kv2Av = 27.7e-6 "Conversion factor";
@@ -203,71 +203,41 @@ equation
           points={{40,60},{60,60}},
           color={0,0,127})}),
     Documentation(info="<html>
-<p>This is the base model for the <code>ValveIncompressible</code>, <code>ValveVaporizing</code>, and <code>ValveCompressible</code> valve models. The model is based on the IEC 534 / ISA S.75 standards for valve sizing.</p>
-<p>The model optionally supports reverse flow conditions (assuming symmetrical behaviour) or check valve operation, and has been suitably regularized, compared to the equations in the standard, in order to avoid numerical singularities around zero pressure drop operating conditions.</p>
-<p>The model assumes adiabatic operation (no heat losses to the ambient); changes in kinetic energy
-from inlet to outlet are neglected in the energy balance.</p>
-<p><b>Modelling options</b></p>
-<p>The following options are available to specify the valve flow coefficient in fully open conditions:
-<ul><li><code>CvData = Modelica.Fluid.Types.CvTypes.Av</code>: the flow coefficient is given by the metric <code>Av</code> coefficient (m^2).
-<li><code>CvData = Modelica.Fluid.Types.CvTypes.Kv</code>: the flow coefficient is given by the metric <code>Kv</code> coefficient (m^3/h).
-<li><code>CvData = Modelica.Fluid.Types.CvTypes.Cv</code>: the flow coefficient is given by the US <code>Cv</code> coefficient (USG/min).
-<li><code>CvData = Modelica.Fluid.Types.CvTypes.OpPoint</code>: the flow is computed from the nominal operating point specified by <code>p_nominal</code>, <code>dp_nominal</code>, <code>m_flow_nominal</code>, <code>rho_nominal</code>, <code>opening_nominal</code>.
+<p>Base model of the valves with a flow coefficient, following the standards IEC 534 and ISA S.75 for valve sizing. The equations are regularized around zero pressure drop. The valve is adiabatic, and changes in kinetic energy from inlet to outlet are neglected.</p>
+<h4>Equations</h4>
+<p><code>CvData</code> selects how the flow coefficient of the fully open valve is given:</p>
+<ul>
+<li><code>Av</code>: metric coefficient, as an area in m<sup>2</sup></li>
+<li><code>Kv</code>: metric coefficient in m<sup>3</sup>/h</li>
+<li><code>Cv</code>: US coefficient in USG/min</li>
+<li><code>OpPoint</code>: calculated from the operating point <code>dp_nominal</code>, <code>m_flow_nominal</code>, <code>rho_nominal</code> and <code>opening_nominal</code>, and <code>p_nominal</code> in the compressible valves; set <code>rho_nominal</code> to the density at the inlet of the valve there, because it does not follow the other values</li>
 </ul>
-<p>The nominal pressure drop <code>dp_nominal</code> must always be specified; to avoid numerical singularities, the flow characteristic is modified for pressure drops less than <code>b*dp_nominal</code> (the default value is 1% of the nominal pressure drop). Increase this parameter if numerical problems occur in valves with very low pressure drops.
-<p>If <code>checkValve</code> is true, then the flow is stopped when the outlet pressure is higher than the inlet pressure; otherwise, reverse flow takes place. Use this option only when needed, as it increases the numerical complexity of the problem.
-<p>The valve opening characteristic <code>valveCharacteristic</code>, linear by default, can be replaced by any user-defined function. Quadratic and equal percentage with customizable rangeability are already provided by the library. The characteristics for constant port_a.p and port_b.p pressures with continuously changing opening are shown in the next two figures:
-</p>
-
+<p>With <code>Av</code>, <code>Kv</code> or <code>Cv</code>, <code>dp_nominal</code> and <code>m_flow_nominal</code> only set start values and the width of the smoothing around zero flow. The flow curve is smoothed below <code>dp_small</code>; increase it if a valve with a very low pressure drop causes numerical problems. The <a href=\"modelica://Modelica.Fluid.UsersGuide.ComponentDefinition.ValveCharacteristics\">User's Guide</a> of Modelica.Fluid explains <code>Kv</code> and <code>Cv</code> in detail.</p>
+<h4>Use</h4>
+<ul>
+<li>With <code>checkValve = true</code> the flow stops when the outlet pressure is above the inlet pressure; otherwise it reverses. Use the option only when needed, as it makes the model harder to solve.</li>
+<li><code>valveCharacteristic</code> sets how the flow coefficient depends on the opening. Quadratic and equal percentage characteristics are provided, and any function can be used. The figures show the flow at constant pressures while the opening changes steadily:</li>
+</ul>
 <blockquote>
 <img src=\"modelica://Modelica/Resources/Images/Fluid/Components/ValveCharacteristics1a.png\"
      alt=\"ValveCharacteristics1a.png\"><br>
 <img src=\"modelica://Modelica/Resources/Images/Fluid/Components/ValveCharacteristics1b.png\"
      alt=\"Components/ValveCharacteristics1b.png\">
 </blockquote>
-
-<p>
-The treatment of parameters <b>Kv</b> and <b>Cv</b> is
-explained in detail in the
-<a href=\"modelica://Modelica.Fluid.UsersGuide.ComponentDefinition.ValveCharacteristics\">User's Guide</a>.
-</p>
-
-<p>
-With the optional parameter \"filteredOpening\", the opening can be filtered with a
-<b>second order, criticalDamping</b> filter so that the
-opening demand is delayed by parameter \"riseTime\". The filtered opening is then available
-via the output signal \"opening_filtered\" and is used to control the valve equations.
-This approach approximates the driving device of a valve. The \"riseTime\" parameter
-is used to compute the cut-off frequency of the filter by the equation: f_cut = 5/(2*pi*riseTime).
-It defines the time that is needed until opening_filtered reaches 99.6 % of
-a step input of opening. The icon of a valve changes in the following way
-(left image: filteredOpening=false, right image: filteredOpening=true):
-</p>
-
+<ul>
+<li>With <code>filteredOpening = true</code> a second-order filter (critical damping) delays the opening, as the drive of a valve does. The filter reaches 99.6 % of a step after <code>riseTime</code>; its cut-off frequency is <code>5/(2*pi*riseTime)</code>. The valve then follows the output <code>opening_filtered</code>.</li>
+<li>The filter's input is kept at or above <code>leakageOpening</code>, so the valve never closes fully. A fully closed valve can change the structure of the flow network and make it singular.</li>
+</ul>
+<p>The icon without and with the filter:</p>
 <blockquote>
 <img src=\"modelica://Modelica/Resources/Images/Fluid/Components/FilteredValveIcon.png\"
      alt=\"FilteredValveIcon.png\">
 </blockquote>
-
-<p>
-If \"filteredOpening = <b>true</b>\", the input signal \"opening\" is limited
-by parameter <b>leakageOpening</b>, i.e., if \"opening\" becomes smaller as
-\"leakageOpening\", then \"leakageOpening\" is used instead of \"opening\" as input
-for the filter. The reason is that \"opening=0\" might structurally change the equations of the
-fluid network leading to a singularity. If a small leakage flow is introduced
-(which is often anyway present in reality), the singularity might be avoided.
-</p>
-
-<p>
-In the next figure, \"opening\" and \"filtered_opening\" are shown in the case that
-filteredOpening = <b>true</b>, riseTime = 1 s, and leakageOpening = 0.02.
-</p>
-
+<p><code>opening</code> and <code>opening_filtered</code> with <code>riseTime</code> = 1 s and <code>leakageOpening</code> = 0.02:</p>
 <blockquote>
 <img src=\"modelica://Modelica/Resources/Images/Fluid/Components/ValveFilteredOpening.png\"
      alt=\"ValveFilteredOpening.png\">
 </blockquote>
-
 </html>",
       revisions="<html>
 <ul>

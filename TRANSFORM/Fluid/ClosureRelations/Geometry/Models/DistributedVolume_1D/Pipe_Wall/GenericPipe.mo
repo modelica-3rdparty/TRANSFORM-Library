@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.ClosureRelations.Geometry.Models.DistributedVolume_1D.Pipe_Wall;
-model GenericPipe
+model GenericPipe "Generic with wall | Values for each volume"
   import TRANSFORM;
   import TRANSFORM.Math.fillArray_1D;
   extends TRANSFORM.Fluid.ClosureRelations.Geometry.Models.DistributedVolume_1D.GenericPipe;

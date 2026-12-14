@@ -1,11 +1,11 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.MassTransfer.Models;
-model AlphasM "Specify Mass Transfer Coefficient"
+model AlphasM "User specified | Mass transfer coefficient alphaM"
   import TRANSFORM.Math.fillArray_1D;
   extends PartialSinglePhase;
   input SItf.CoefficientOfMassTransfer alphaM0[nC]=fill(0, nC)
     "Coefficient of mass transfer" annotation (Dialog(group="Inputs"));
   input SItf.CoefficientOfMassTransfer alphasM0[nMT,nC]=fillArray_1D(
-      alphaM0, nMT) "If non-uniform then set"
+      alphaM0, nMT) "Coefficient of mass transfer per segment, if non-uniform"
     annotation (Dialog(group="Inputs"));
 equation
   for i in 1:nMT loop

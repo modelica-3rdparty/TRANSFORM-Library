@@ -1,19 +1,19 @@
 within TRANSFORM.Nuclear.ReactorKinetics.Functions;
-function Initial_FissionProducts
+function Initial_FissionProducts "Equilibrium fission product atoms at a constant fission power"
   input Integer nC "# of fission products";
-  input Integer nFS "# of fission product sources";
+  input Integer nFS "# of fissile sources";
   input Integer nT
-    "# of fission product types (e.g., fast/thermal)";
+    "# of fission types (e.g., thermal/fast)";
   input Real[nC,nC] parents
-    "Matrix of parent-daughter sources";
+    "# of atoms of the row substance per decay of the column one";
   input SItf.NonDim fissionSources_start[nFS]=fill(1/nFS, nFS)
-    "Fission source material fractional composition (sum=1)"
+    "Fraction of fissions in each fissile source, sum = 1"
     annotation (Dialog(tab="Initialization", group="Fission Sources"));
   input SItf.NonDim fissionTypes_start[nFS,nT]=fill(
       1/nT,
       nFS,
       nT)
-    "Fraction of fission from each fission type per fission source, sum(row) = 1"
+    "Fraction of each fission type per source, sum(row) = 1"
     annotation (Dialog(tab="Initialization", group="Fission Sources"));
   input SI.Energy w_f_start=200e6*1.6022e-19 "Energy released per fission"
     annotation (Dialog(tab="Initialization", group="Fission Sources"));
@@ -21,22 +21,22 @@ function Initial_FissionProducts
     "Macroscopic fission cross-section of fissile material"
     annotation (Dialog(tab="Initialization", group="Fission Sources"));
   input SI.Area sigmasA_start[nC]
-    "Microscopic absorption cross-section for reactivity feedback"
+    "Microscopic absorption cross-section"
     annotation (Dialog(tab="Initialization", group="Fission Products"));
   input Real fissionYields_start[nC,nFS,nT]
-    "# fission product atoms yielded per fission per fissile source [#/fission]"
+    "# of product atoms per fission, by source and type"
     annotation (Dialog(tab="Initialization", group="Fission Products"));
   input SItf.InverseTime lambdas_start[nC]
     "Decay constants for each fission product"
     annotation (Dialog(tab="Initialization", group="Fission Products"));
-  input SItf.ExtraPropertyExtrinsic mCs_guess[nC] "Number of fission product atoms per group per volume" annotation (Dialog(tab="Initialization"));
+  input SItf.ExtraPropertyExtrinsic mCs_guess[nC] "Guess of the result, starts the iteration" annotation (Dialog(tab="Initialization"));
   input SI.Power Qs_fission_start=1e6
-    "Power determined from kinetics. Does not include fission product decay heat"
+    "Fission power, without decay heat"
     annotation (Dialog(tab="Initialization"));
   input SI.Volume Vs_start=0.1
-    "Volume for fisson product concentration basis"
+    "Fuel volume that holds the fission products"
     annotation (Dialog(tab="Initialization"));
-    output SItf.ExtraPropertyExtrinsic mCs[nC];
+    output SItf.ExtraPropertyExtrinsic mCs[nC] "# of atoms of each fission product in the fuel volume at equilibrium";
 protected
   SItf.ExtraPropertyExtrinsic mCs_start[nC] = mCs_guess;
   Real it = 0;

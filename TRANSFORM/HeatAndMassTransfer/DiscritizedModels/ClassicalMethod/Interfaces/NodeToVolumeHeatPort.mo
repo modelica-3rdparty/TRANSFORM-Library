@@ -1,10 +1,10 @@
 within TRANSFORM.HeatAndMassTransfer.DiscritizedModels.ClassicalMethod.Interfaces;
-model NodeToVolumeHeatPort "Converts nodal heat port to volume heat port"
+model NodeToVolumeHeatPort "Connects nodes on a surface to the heat ports of pipe volumes"
   parameter Integer nNodes(min=3)
-    "# nodes (axial or radial) in finite difference";
-  final parameter Integer nV=nNodes - 1;
+    "# of nodes on the surface";
+  final parameter Integer nV=nNodes - 1 "# of pipe volumes";
   Modelica.Fluid.Interfaces.HeatPorts_a heatPorts_FD[nNodes]
-    "Finite difference connector" annotation (Placement(transformation(
+    "Heat ports of the finite difference nodes" annotation (Placement(transformation(
         extent={{-10,-10},{10,10}},
         rotation=-90,
         origin={-100,0}), iconTransformation(
@@ -12,7 +12,7 @@ model NodeToVolumeHeatPort "Converts nodal heat port to volume heat port"
         rotation=-90,
         origin={-100,0})));
   Modelica.Fluid.Interfaces.HeatPorts_b heatPorts_DynP[nV]
-    "Dynamic pipe connector" annotation (Placement(transformation(
+    "Heat ports of the pipe volumes" annotation (Placement(transformation(
         extent={{-10,-10},{10,10}},
         rotation=-90,
         origin={100,0}), iconTransformation(
@@ -96,5 +96,8 @@ equation
         Text(
           extent={{-18,18},{18,-18}},
           textColor={0,0,0},
-          textString="TO")}));
+          textString="TO")}),
+    Documentation(info="<html>
+<p>Each pipe volume lies between two neighboring nodes: its heat port is at the mean of their temperatures, and the sum of the heat flow rates is the same on both sides. A node inside gives half of its heat flow rate to each of its two volumes, which is right for evenly spaced nodes.</p>
+</html>"));
 end NodeToVolumeHeatPort;

@@ -1,3 +1,3 @@
 within TRANSFORM.Fluid.ClosureRelations.VoidFraction.Functions;
-package SlipRatio
+package SlipRatio "Slip ratio functions"
 end SlipRatio;

@@ -1,5 +1,5 @@
 within TRANSFORM.Examples.SodiumFastReactor;
-model SFR
+model SFR "Sodium fast reactor with intermediate loops and decay heat removal loops"
   extends BaseClasses.Partial_SubSystem(
     redeclare replaceable CS_Default CS,
     redeclare replaceable ED_Default ED,
@@ -9,10 +9,10 @@ model SFR
     "Primary heat system medium" annotation (Dialog(enable=false));
   package Medium_IHTS =
       TRANSFORM.Media.Fluids.Sodium.ConstantPropertyLiquidSodium
-    "Primary heat system medium" annotation (Dialog(enable=false));
+    "Intermediate heat system medium" annotation (Dialog(enable=false));
   package Medium_DRACS =
       TRANSFORM.Media.Fluids.Sodium.ConstantPropertyLiquidSodium
-    "Primary heat system medium" annotation (Dialog(enable=false));
+    "Decay heat removal system medium" annotation (Dialog(enable=false));
   SI.HeatFlowRate Q_total_shell=sum(IHX.shell.heatTransfer.Q_flows);
   SI.HeatFlowRate Q_total_tube=sum(IHX.tube.heatTransfer.Q_flows);
   SI.Temperature T_up = upperPlenum.medium.T;

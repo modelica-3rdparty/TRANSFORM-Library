@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Machines.Examples.SteamTurbineStodolaTests;
-model SteamTurbineStodola_Test
+model SteamTurbineStodola_Test "Steam turbine with a falling inlet and a rising outlet pressure"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
   TRANSFORM.Fluid.BoundaryConditions.Boundary_ph source(

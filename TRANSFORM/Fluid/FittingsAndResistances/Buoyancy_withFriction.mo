@@ -1,19 +1,19 @@
 within TRANSFORM.Fluid.FittingsAndResistances;
-model Buoyancy_withFriction
+model Buoyancy_withFriction "Buoyancy-driven flow model, calculated friction factor"
   extends BaseClasses.PartialResistancenew;
   input SI.Length dimension = 1 "Characteristic dimension" annotation(Dialog(group="Inputs"));
   input SI.Length length = 1 "Characteristic length" annotation(Dialog(group="Inputs"));
-  input SI.Angle angle = 0 "Inclination angle. -90 < x < 90" annotation(Dialog(group="Inputs"));
-  input SItf.NonDim K = 0 "Minor losses" annotation(Dialog(group="Inputs"));
+  input SI.Angle angle = 0 "Angle from the horizontal (-pi/2 < x < pi/2)" annotation(Dialog(group="Inputs"));
+  input SItf.NonDim K = 0 "Minor loss coefficient" annotation(Dialog(group="Inputs"));
   input SI.Length roughness = 2.5e-5 "Average height of surface asperities" annotation(Dialog(group="Inputs"));
   input SI.Acceleration g_n = Modelica.Constants.g_n "Gravitational acceleration" annotation(Dialog(group="Inputs"));
-  SI.Length dheight = length*sin(angle);
-  SI.Density d_delta = Medium.density(state_b)-Medium.density(state_a);
+  SI.Length dheight = length*sin(angle) "Height(port_b) - Height(port_a)";
+  SI.Density d_delta = Medium.density(state_b)-Medium.density(state_a) "Density at port_b minus density at port_a";
   SI.ReynoldsNumber Re "Reynolds number";
   SI.Velocity v "Velocity";
-  Real fRe2_lam;
-  Real fRe2_turb;
-  Real fRe2;
+  Real fRe2_lam "Laminar friction factor*Re^2";
+  Real fRe2_turb "Turbulent friction factor*Re^2";
+  Real fRe2 "Friction factor*Re^2";
 equation
   Re = 4.0*abs(m_flow)/(Modelica.Constants.pi*dimension*Medium.dynamicViscosity(state));
   fRe2_lam =

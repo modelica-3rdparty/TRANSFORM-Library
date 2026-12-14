@@ -1,19 +1,19 @@
 within TRANSFORM.Fluid.ClosureRelations.HeatTransfer.Models.Lumped;
-partial model PartialHeatTransfer_setQ_flows
+partial model PartialHeatTransfer_setQ_flows "Base model of convection and radiation"
   extends PartialHeatTransfer_setT(final flagIdeal=0);
   import Modelica.Constants.sigma;
-  parameter Boolean use_RadHT=false "=true to turn on radiative heat transfer"
+  parameter Boolean use_RadHT=false "= true to add radiation between wall and fluid"
     annotation (Evaluate=true);
   input SI.Emissivity epsilon=1 "Emissivity"
     annotation (Dialog(group="Inputs", enable=use_RadHT));
   input SI.Emissivity epsilons[nSurfaces]=fill(
       epsilon,
-      nSurfaces) "if non-uniform then set"
+      nSurfaces) "Emissivity per surface, if non-uniform"
     annotation (Dialog(group="Inputs", enable=use_RadHT));
   SI.HeatFlowRate Q_flows_radHT[nSurfaces]
-    "Radiation heat transfer flow rate";
+    "Radiation heat flow rate into the fluid";
   SI.HeatFlowRate Qs_add[nSurfaces]=zeros(nSurfaces)
-    "Additional sources of heat transfer";
+    "Added heat flow rate into the fluid";
 equation
   if use_RadHT then
       for i in 1:nSurfaces loop

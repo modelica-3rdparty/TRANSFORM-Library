@@ -1,18 +1,18 @@
 within TRANSFORM.Nuclear.ReactorKinetics.SparseMatrix.Functions;
-function Initial_FissionProducts
+function Initial_FissionProducts "Equilibrium isotope atoms, under construction"
 extends TRANSFORM.Icons.UnderConstruction;
   extends TRANSFORM.Icons.Function;
 
   input Integer nC "# of isotopes";
   input SItf.NeutronFlux phi "Neutron flux";
-  input SItf.InverseTime[nC] lambdas "Half-life of fission product";
+  input SItf.InverseTime[nC] lambdas "Decay constants for each fission product";
   input Integer l_lambdas_col[:];
   input Integer l_lambdas_count[nC];
   input Real l_lambdas[size(l_lambdas_col, 1)]=fill(0, size(l_lambdas_col, 1))
     "need to correct uni - Matrix of parent sources (e.g., sum(column) = 0, 1, or 2)*lambdas for each fission product 'daughter'. Row is daughter, Column is parent.";
 
   input SI.Area sigmasA[nC]=fill(0, nC)
-    "Microscopic absorption cross-section for reactivity feedback";
+    "Microscopic absorption cross-section";
   input Integer f_sigmasA_col[:];
   input Integer f_sigmasA_count[nC];
   input Real f_sigmasA[size(f_sigmasA_col, 1)]=fill(0, size(f_sigmasA_col, 1))

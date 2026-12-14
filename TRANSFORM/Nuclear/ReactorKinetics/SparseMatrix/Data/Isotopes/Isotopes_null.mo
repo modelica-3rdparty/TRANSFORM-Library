@@ -1,5 +1,5 @@
 within TRANSFORM.Nuclear.ReactorKinetics.SparseMatrix.Data.Isotopes;
-record Isotopes_null
+record Isotopes_null "Placeholder isotope to be replaced"
   extends PartialIsotopes(
     extraPropertiesNames=fill("", 1),
     SIZZZAAA= fill(0, nC),

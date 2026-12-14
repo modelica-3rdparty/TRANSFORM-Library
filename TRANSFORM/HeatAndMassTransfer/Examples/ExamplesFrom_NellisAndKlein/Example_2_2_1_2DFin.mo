@@ -1,6 +1,6 @@
 within TRANSFORM.HeatAndMassTransfer.Examples.ExamplesFrom_NellisAndKlein;
 model Example_2_2_1_2DFin
-  "Uniform thermaly energy generation in a plane wall (Figure 1-8) | pg. 28"
+  "Example 2.2-1: two-dimensional temperature in a fin cooled by convection"
   import TRANSFORM;
   extends Icons.Example;
   TRANSFORM.HeatAndMassTransfer.BoundaryConditions.Heat.Temperature T_base[

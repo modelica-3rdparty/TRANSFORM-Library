@@ -1,5 +1,5 @@
 within TRANSFORM.Math.Examples;
-model check_logspace
+model check_logspace "Logarithmically spaced points and their differences"
   extends TRANSFORM.Icons.Example;
   parameter Integer n=10;
   Real[n] y "Function value";

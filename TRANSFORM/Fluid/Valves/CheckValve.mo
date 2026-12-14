@@ -1,10 +1,10 @@
 within TRANSFORM.Fluid.Valves;
-model CheckValve
+model CheckValve "Check valve model with linear resistance"
   extends TRANSFORM.Fluid.Valves.BaseClasses.PartialTwoPort(final allowFlowReversal=checkValve);
-  input SItf.HydraulicResistance R = Modelica.Constants.eps "Hydraulic resistance" annotation(Dialog(group="Inputs"));
-  parameter Boolean checkValve=true "Reverse flow stopped";
-  parameter SI.MassFlowRate m_flow_start = 0 "Mass flow rate" annotation(Dialog(tab="Initialization"));
-  SI.MassFlowRate m_flow;
+  input SItf.HydraulicResistance R = Modelica.Constants.eps "Hydraulic resistance when open" annotation(Dialog(group="Inputs"));
+  parameter Boolean checkValve=true "= true to prevent reverse flow";
+  parameter SI.MassFlowRate m_flow_start = 0 "Start mass flow rate" annotation(Dialog(tab="Initialization"));
+  SI.MassFlowRate m_flow "Mass flow rate from port_a to port_b";
 protected
   SI.Pressure dp;
   Real s(start=m_flow_start);
@@ -42,5 +42,8 @@ equation
           fillColor={0,0,0},
           fillPattern=FillPattern.Solid),
         Line(points={{0,50},{0,0}})}),                           Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Lets fluid pass only from <code>port_a</code> to <code>port_b</code>, with the linear resistance <code>R</code> while open and no leakage while closed. For a check valve with the loss of a real valve, use <a href=\"modelica://TRANSFORM.Fluid.Valves.ValveIncompressible\">ValveIncompressible</a> or another valve with a flow coefficient and set its <code>checkValve</code>.</p>
+</html>"));
 end CheckValve;

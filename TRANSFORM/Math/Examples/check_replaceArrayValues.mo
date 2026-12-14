@@ -1,5 +1,5 @@
 within TRANSFORM.Math.Examples;
-model check_replaceArrayValues
+model check_replaceArrayValues "Vector with selected elements replaced"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
   parameter Real array[:] = {1,2,1,2,1,2};

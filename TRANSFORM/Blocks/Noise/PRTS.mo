@@ -1,12 +1,12 @@
 within TRANSFORM.Blocks.Noise;
-model PRTS
-  parameter Real amplitude=1 "Amplitude of signal";
-  parameter SI.Frequency freqHz(start=1) "Frequency of signal";
-  parameter Real offset=0 "Offset of output signal";
+model PRTS "Pseudo random ternary sequence"
+  parameter Real amplitude=1 "Difference between neighboring levels";
+  parameter SI.Frequency freqHz(start=1) "# of steps of the sequence per time";
+  parameter Real offset=0 "Output before startTime, base of the signal after it";
   parameter SI.Time startTime=0 "Output = offset for time < startTime";
   extends Modelica.Blocks.Interfaces.SO;
-  parameter Real bias = 0 "Bias from nominal middle value of signal" annotation (Dialog(group="Sequence"));
-  parameter Integer nBits = 3 "Sequence bit length"
+  parameter Real bias = 0 "Added to the levels of the sequence before amplitude" annotation (Dialog(group="Sequence"));
+  parameter Integer nBits = 3 "Length of the shift register, sets the sequence length"
     annotation(Dialog(group="Sequence"),
       choices(
         choice=3,
@@ -16,7 +16,7 @@ model PRTS
         choice=7,
         choice=8));
   parameter Integer seed[nBits]=cat(1,{-1},fill(1,nBits-2),{0})
-    "Seed sequence array of -1, 1, and 0, size(seed) = nBits"
+    "Start values of the shift register (-1, 0, 1), size = nBits"
     annotation (Dialog(group="Sequence"));
   parameter Integer generator[nBits]=
     if nBits == 3 then {1,2,2}
@@ -25,9 +25,9 @@ model PRTS
     elseif nBits == 6 then {1,1,1,0,1,1}
     elseif nBits == 7 then {2,1,1,1,1,1,2}
     elseif nBits == 8 then {2,1,2,1,2,1,1,1}
-    else fill(0,nBits) "Generator for sequence. size(generator) = nBits" annotation (Dialog(group="Sequence"));
+    else fill(0,nBits) "Generator of the sequence, size(generator) = nBits" annotation (Dialog(group="Sequence"));
   final parameter Real mls[integer(3^nBits - 1)]=
-      TRANSFORM.Math.max_len_seq_ternary(seed, generator, bias);
+      TRANSFORM.Math.max_len_seq_ternary(seed, generator, bias) "Levels of one sequence with bias";
 protected
   Real dy;
   Real i(start=1);
@@ -56,5 +56,8 @@ equation
         Line(points={{-80,-40},{-54,-40},{-54,40},{-44,40},{-44,0},{-20,0},{-20,
               -40},{18,-40},{18,40},{46,40},{46,-40},{66,-40}},
                                               color={0,0,0})}),  Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Pseudo random ternary sequence: like <a href=\"modelica://TRANSFORM.Blocks.Noise.PRBS\">PRBS</a>, but with the three levels -1, 0 and 1, to each of which <code>bias</code> is added before it is multiplied by <code>amplitude</code>. The sequence repeats after <code>(3^nBits - 1)/freqHz</code>.</p>
+</html>"));
 end PRTS;

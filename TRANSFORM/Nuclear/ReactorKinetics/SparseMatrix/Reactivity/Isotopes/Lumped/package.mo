@@ -1,3 +1,3 @@
 within TRANSFORM.Nuclear.ReactorKinetics.SparseMatrix.Reactivity.Isotopes;
-package Lumped
+package Lumped "Isotope models with one balance for the whole fuel"
 end Lumped;

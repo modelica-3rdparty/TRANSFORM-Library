@@ -1,5 +1,5 @@
 within TRANSFORM.Utilities.Visualizers.PlotMap.Examples;
-model PlotMap_Test
+model PlotMap_Test "Maps with one moving point"
   extends TRANSFORM.Icons.Example;
   Modelica.Blocks.Sources.Sine y_coordinate(
     amplitude=3000,

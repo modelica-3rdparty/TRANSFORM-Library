@@ -1,5 +1,5 @@
 within TRANSFORM.Examples.Demonstrations.Examples;
-model BatemanEquations_Test
+model BatemanEquations_Test "Decay chain of four isotopes with constant production"
   import TRANSFORM;
   extends Icons.Example;
   TRANSFORM.Examples.Demonstrations.Models.BatemanEquations

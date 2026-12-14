@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.Examples.SinglePhase.InternalFlow;
-model check_Nu_DittusBoelter
+model check_Nu_DittusBoelter "Dittus-Boelter correlation against Reynolds number"
   extends TRANSFORM.Icons.Example;
   parameter SI.PrandtlNumber Pr = 1.5 "Prandtl Number";
     Real y[1];

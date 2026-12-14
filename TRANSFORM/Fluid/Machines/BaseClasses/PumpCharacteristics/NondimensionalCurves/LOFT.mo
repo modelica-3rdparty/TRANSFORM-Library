@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.NondimensionalCurves;
-model LOFT "LOFT pump converted"
+model LOFT "LOFT | LOFT system description"
   //https://www.nrc.gov/docs/ML0702/ML070250396.pdf Fig 97 pg 161
   extends PartialNonDimCurve(table_h=[0.000000, 0.2400; 0.371856, 0.2864;
   0.380506, 0.2328; 0.554996, 0.3467; 0.732815, 0.4586; 0.785398, 0.5000;
@@ -20,5 +20,10 @@ model LOFT "LOFT pump converted"
   4.909785,-0.8365; 5.003846,-0.8257; 5.497787,-0.5000; 5.991729,-0.8257;
   6.183517,-0.5149; 6.283185,-0.4700]);
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Head and torque of the LOFT pump [Reeder1978, Fig. 97].</p>
+<h4>References</h4>
+<p>[Reeder1978] Reeder, D. L. <i>LOFT System and Test Description (5.5-ft Nuclear Core 1 LOCEs)</i>. NUREG/CR-0247, TREE-1208, 1978. https://www.nrc.gov/docs/ML0702/ML070250396.pdf</p>
+</html>"));
 end LOFT;

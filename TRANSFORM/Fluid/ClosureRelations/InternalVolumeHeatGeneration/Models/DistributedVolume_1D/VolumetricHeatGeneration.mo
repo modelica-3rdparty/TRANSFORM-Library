@@ -1,9 +1,9 @@
 within TRANSFORM.Fluid.ClosureRelations.InternalVolumeHeatGeneration.Models.DistributedVolume_1D;
-model VolumetricHeatGeneration
+model VolumetricHeatGeneration "User specified | Heat generation per unit volume"
   extends PartialInternalHeatGeneration;
-  input SItf.VolumetricHeatGenerationRate q_ppp = 0 "Volumetric heat generation" annotation(Dialog(group="Inputs"));
+  input SItf.VolumetricHeatGenerationRate q_ppp = 0 "Volumetric heat generation rate" annotation(Dialog(group="Inputs"));
   input SItf.VolumetricHeatGenerationRate q_ppps[nV]=fill(q_ppp, nV)
-    "if non-uniform then set q_ppps"
+    "Volumetric generation rate in each volume, if non-uniform"
     annotation (Dialog(group="Inputs"));
 equation
   for i in 1:nV loop

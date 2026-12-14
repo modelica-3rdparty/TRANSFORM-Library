@@ -1,21 +1,21 @@
 within TRANSFORM.HeatAndMassTransfer.Volumes;
-model UnitVolume_wTraceMass_withMedia
+model UnitVolume_wTraceMass_withMedia "Lumped solid volume model with trace substances"
   extends Volumes.UnitVolume_withMedia;
   import Modelica.Fluid.Types.Dynamics;
   parameter Integer nC=1 "# of substances";
   parameter Dynamics traceDynamics=Dynamics.DynamicFreeInitial
     "Formulation of trace substance balances"
     annotation (Dialog(tab="Initialization", group="Dynamics"));
-  parameter SI.Concentration C_start[nC]=zeros(nC) "Concentration" annotation (Dialog(
+  parameter SI.Concentration C_start[nC]=zeros(nC) "Start concentration" annotation (Dialog(
         tab="Initialization", group="Start Value: Trace Substance"));
-  input SI.MolarFlowRate nC_gen[nC]=zeros(nC) "Internal trace substance generation"
+  input SI.MolarFlowRate nC_gen[nC]=zeros(nC) "Molar generation rate in one parallel component"
     annotation (Dialog(group="Inputs"));
-  parameter SItf.NonDim C_nominal[nC] = fill(1e-6,nC) "Nominal concentration [mol/m3] for improved numeric stability" annotation(Dialog(tab="Advanced"));
+  parameter SItf.NonDim C_nominal[nC] = fill(1e-6,nC) "Nominal concentration that scales nCs_scaled [mol/m3]" annotation(Dialog(tab="Advanced"));
   SItf.Mole nCs[nC] "Trace substance moles";
-  SItf.Mole[nC] nCs_scaled "Scaled trace substance moles for improved numerical stability";
+  SItf.Mole[nC] nCs_scaled "Trace substance moles divided by C_nominal";
   SI.Concentration C[nC](each stateSelect=StateSelect.prefer, start=C_start)
     "Trace substance concentration";
-  Interfaces.MolePort_State portM(nC=nC) "Trace flow across boundary"
+  Interfaces.MolePort_State portM(nC=nC) "Trace substance port of the volume"
     annotation (Placement(transformation(extent={{30,-110},{50,-90}}),
         iconTransformation(extent={{30,-110},{50,-90}})));
 initial equation

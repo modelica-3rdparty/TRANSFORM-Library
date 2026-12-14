@@ -1,25 +1,25 @@
 within TRANSFORM.HeatAndMassTransfer.DiscritizedModels.ClassicalMethod.Interfaces;
 model AxialPowToNodeVolHeat_2DCyl
-  "Converts axial volumetrically divided power to nodal volumetric heat generation for 2D cylindrical"
+  "Converts axial section powers to volumetric heat at nodes"
   import Modelica.Constants.pi;
   parameter Real nParallel=1 "# of parallel elements for power scaling";
-  parameter Integer nR(min=3) "Nodes in radial direction";
-  parameter Integer nZ(min=3) "Nodes in axial direction";
-  input SI.Length r_inner "Centerline/Inner radius of cylinder"
+  parameter Integer nR(min=3) "# of nodes in radial direction";
+  parameter Integer nZ(min=3) "# of nodes in axial direction";
+  input SI.Length r_inner "Inner radius, 0 for a solid cylinder"
   annotation(Dialog(group="Inputs"));
   input SI.Length r_outer "Outer radius of cylinder"
   annotation(Dialog(group="Inputs"));
   input SI.Length length "Length of cylinder"
   annotation(Dialog(group="Inputs"));
   Modelica.Blocks.Interfaces.RealInput Power_in[nZ - 1]
-    "Input Axial Power Distribution (volume approach)"
+    "Power of each axial section, sum of the nParallel elements"
     annotation (Placement(transformation(extent={{-140,-20},{-100,20}})));
   Modelica.Blocks.Interfaces.RealOutput q_ppp[nR,nZ](each unit="W/m3")
-    "Volumetric heat source"
+    "Volumetric heat generation rate at each node of one element"
     annotation (Placement(transformation(extent={{100,-10},{120,10}})));
-  SI.Volume volTotal = pi*(r_outer^2-r_inner^2)*length;
-  SI.Volume volAxial=volTotal/(nZ - 1);
-  Real q_ppp_vol[nZ - 1](each unit="W/m3");
+  SI.Volume volTotal = pi*(r_outer^2-r_inner^2)*length "Volume of one element";
+  SI.Volume volAxial=volTotal/(nZ - 1) "Volume of one axial section of an element";
+  Real q_ppp_vol[nZ - 1](each unit="W/m3") "Volumetric heat generation rate of each axial section";
 equation
 q_ppp_vol =Power_in/(nParallel*volAxial);
   for i in 1:nR loop
@@ -107,5 +107,8 @@ end for;
         Text(
           extent={{50,2},{94,-26}},
           textColor={0,0,0},
-          textString="q_ppp")}));
+          textString="q_ppp")}),
+    Documentation(info="<html>
+<p>For the <code>NodeCentered</code> methods, with one section between each pair of neighboring axial nodes. The nodes have to be evenly spaced, and the power of a section is spread evenly over its cross section. A node between two sections gets the mean of the two, so a step in the power profile is smoothed.</p>
+</html>"));
 end AxialPowToNodeVolHeat_2DCyl;

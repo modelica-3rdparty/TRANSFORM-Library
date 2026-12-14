@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.Examples.SinglePhase.InternalFlow;
-model check_Nu_LiquidMetal_Developed_Circular
+model check_Nu_LiquidMetal_Developed_Circular "Liquid metal Nusselt number in a round pipe for both wall conditions"
   extends TRANSFORM.Icons.Example;
   parameter SI.PrandtlNumber Pr = 1.5 "Prandtl Number";
   parameter Boolean constantTwall=true

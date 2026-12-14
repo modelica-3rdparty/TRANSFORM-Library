@@ -1,6 +1,6 @@
 within TRANSFORM.Electrical.Interfaces;
 connector ElectricalPowerPort_Flow
-  "Electrical power connector at flow port"
+  "Electrical port of a component that sets the power"
   extends TRANSFORM.Electrical.Interfaces.ElectricalPowerPort;
   annotation (defaultComponentName="port_a",
               Diagram(coordinateSystem(preserveAspectRatio=false, extent={{-100,
@@ -21,6 +21,6 @@ connector ElectricalPowerPort_Flow
         fillPattern=FillPattern.Solid,
           pattern=LinePattern.None)}),
   Documentation(info="<html>
-<p>Temporary connector until decision on how to exchange &QUOT;electrical power&QUOT;.... Want to specify V and I? what about 2 phase or 3 phase...</p>
+<p>Electrical connection that carries the active power <code>W</code> and the frequency <code>f</code> only: voltage, current, phases and reactive power are not modeled. As for every flow variable, <code>W</code> is positive into the component, so a source has a negative <code>W</code> at its port. Each group of connected ports needs a component that sets the frequency, such as <a href=\"modelica://TRANSFORM.Electrical.Grid\">Grid</a>, <a href=\"modelica://TRANSFORM.Electrical.Sources.FrequencySource\">FrequencySource</a> or a generator. Two components that fix it, such as two frequency sources, cannot be connected to each other.</p>
 </html>"));
 end ElectricalPowerPort_Flow;

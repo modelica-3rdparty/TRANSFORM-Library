@@ -1,6 +1,6 @@
 within TRANSFORM.Fluid.Machines;
 model Pump_FourQuadrant
-  "Pump with a four-quadrant (Suter-form) map: head and shaft torque at any flow and speed"
+  "Centrifugal pump model with a four-quadrant map"
   // The body (ports, mass and energy balance, optional volume V, optional ports, nParallel, start
   // values) is PartialPump_Simple, for any medium; it takes m_flow_small as its regularization
   // band. NPSHa is in the optional Monitoring part (FourQuadrant.Monitoring.NPSH), which alone
@@ -27,7 +27,7 @@ model Pump_FourQuadrant
   parameter SI.Efficiency eta_nominal=if use_curve then (if use_powerCurve then
       dp_nominal*V_flow_nominal/max(W_curve_nominal, Modelica.Constants.eps) else
       TRANSFORM.Math.cspline(1, v_pts, eta_curve, deta_pts)) else 0.8
-    "Efficiency at the rated point (map torque; friction is added on top, except with curveIncludesFriction); from the user curve if given"
+    "Efficiency at the rated point, from the user curve if given"
     annotation (Dialog(group="Rated point (single pump)"));
 
   parameter SI.Length diameter_nominal=0.1524
@@ -42,8 +42,8 @@ model Pump_FourQuadrant
   final parameter Real n_D=if impellerScaling == TRANSFORM.Fluid.Types.ImpellerScaling.Similar
        then 3 else 1 "Exponent of the diameter ratio for the flow (head: 2, torque: n_D + 2)";
 
-  final parameter SI.VolumeFlowRate V_flow_nominal=m_flow_nominal/d_nominal;
-  final parameter SI.Height head_nominal=dp_nominal/(d_nominal*Modelica.Constants.g_n);
+  final parameter SI.VolumeFlowRate V_flow_nominal=m_flow_nominal/d_nominal "Rated volume flow rate";
+  final parameter SI.Height head_nominal=dp_nominal/(d_nominal*Modelica.Constants.g_n) "Rated head";
   final parameter SI.Torque tau_nominal=dp_nominal*V_flow_nominal/(max(eta_nominal,
     Modelica.Constants.eps)*omega_nominal)
     "Map (hydraulic) torque at the rated point (divisor at least eps; see eta_div)";
@@ -58,7 +58,7 @@ model Pump_FourQuadrant
       head_nominal) "Specific speed, US units (rpm, gpm, ft)";
   final parameter Integer suggestedSet=if Ns_US < sqrt(1800*7600) then 1 elseif Ns_US < sqrt(
       7600*13500) then 2 else 3
-    "Nearest of Wylie & Streeter's sets by specific speed (1 Radial 1800, 2 Mixed 7600, 3 Axial 13500); a suggestion only, NonDimCurve is not changed";
+    "Nearest reference set: 1 Radial, 2 Mixed, 3 Axial";
 
   // ---------------------------------------------------------------- map data
   replaceable model NonDimCurve =
@@ -67,31 +67,31 @@ model Pump_FourQuadrant
     TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.NondimensionalCurves.PartialNonDimCurve
     "Reference set (whole map, or outside the user's arc)"
     annotation (choicesAllMatching=true, Dialog(group="Map data"));
-  NonDimCurve nonDimCurve;
+  NonDimCurve nonDimCurve "Four-quadrant reference set";
 
   parameter Boolean use_curve=false
-    "= true: the user's rated-speed curve on the normal-pumping arc, joined to the reference set"
+    "= true to use the user curve at rated speed"
     annotation (Evaluate=true, Dialog(group="Map data"));
   parameter SI.VolumeFlowRate V_flow_curve[:]={0,1,1.5}*V_flow_nominal
-    "User curve: volume flow rates at rated speed, strictly increasing; points below 0 (reverse flow) need shaft-power data (use_powerCurve)"
+    "User curve: volume flow rates at rated speed, increasing"
     annotation (Dialog(group="Map data", enable=use_curve));
   parameter SI.Height head_curve[size(V_flow_curve, 1)]={2,1,0}*head_nominal
     "User curve: head at V_flow_curve"
     annotation (Dialog(group="Map data", enable=use_curve));
   parameter Boolean use_powerCurve=false
-    "= true: shaft power W_curve given; false: efficiency eta_curve"
+    "= true to give shaft power W_curve, false for efficiency eta_curve"
     annotation (Evaluate=true, Dialog(group="Map data", enable=use_curve));
   parameter SI.Efficiency eta_curve[size(V_flow_curve, 1)]=fill(0.8, size(V_flow_curve, 1))
-    "User curve: efficiency at V_flow_curve, flows >= 0 only (from zero flow, the first point shapes the efficiency between the low-flow band and the second point)"
+    "User curve: efficiency at V_flow_curve (flows >= 0)"
     annotation (Dialog(group="Map data", enable=use_curve and not use_powerCurve));
   parameter SI.Power W_curve[size(V_flow_curve, 1)]=fill(0, size(V_flow_curve, 1))
     "User curve: shaft power at V_flow_curve"
     annotation (Dialog(group="Map data", enable=use_curve and use_powerCurve));
   parameter SI.Angle theta_band_a=theta_0 - pi/2
-    "Band below the user arc over which its offset from the reference set fades to 0 (default: to zero speed, theta = pi/2)"
+    "Suter angle below the user arc over which its offset fades out"
     annotation (Dialog(group="Map data", enable=use_curve));
   parameter SI.Angle theta_band_b=3*pi/2 - theta_1
-    "Band above the user arc over which its offset from the reference set fades to 0 (default: to zero speed, theta = 3*pi/2)"
+    "Suter angle above the user arc over which its offset fades out"
     annotation (Dialog(group="Map data", enable=use_curve));
 
   final parameter Integer n=size(V_flow_curve, 1);
@@ -146,7 +146,7 @@ model Pump_FourQuadrant
       v_b + h_b)/eta_b - h_b*v_b*Functions.splineSlope(v_b, v_pts, eta_curve, deta_pts)/eta_b^2)
     "Its slope d(beta)/dv";
   parameter Real v_eta_small=min(v_pts[2], 0.5)
-    "Efficiency data from zero flow: below this relative flow the torque runs from the reference set's shut-off torque to the efficiency data's"
+    "Relative flow below which the torque runs to the shut-off torque"
     annotation (Dialog(tab="Advanced", enable=use_curve and not use_powerCurve));
   // Join of value and slope: the user's WH and WB and their slopes d/dtheta at the arc ends; on the arc
   // WH = h(v)*cos(phi)^2, v = tan(phi), phi = theta - pi, so dWH/dtheta = h'(v) - h(v)*sin(2*phi).
@@ -167,7 +167,7 @@ model Pump_FourQuadrant
 
   // ---------------------------------------------------------------- drive
   parameter Boolean use_shaft=true
-    "= true: rotational flange (speed follows the shaft); false: speed, flow or pressure-rise set point"
+    "= true to drive by a shaft, false by a set point"
     annotation (Evaluate=true, Dialog(group="Drive"));
   parameter SI.MomentOfInertia J=0
     "Impeller and shaft inertia inside the pump (the motor's goes outside)"
@@ -185,7 +185,7 @@ model Pump_FourQuadrant
   parameter Real c2=0 "Friction torque, part times alpha^2, fraction of tau_nominal"
     annotation (Dialog(group="Drive: shaft friction", enable=use_shaft));
   parameter Real alpha_small=0.01
-    "Below this relative speed the friction sign is smoothed (friction ~ alpha/alpha_small)"
+    "Relative speed below which the friction sign is smoothed"
     annotation (Dialog(group="Drive: shaft friction", enable=use_shaft));
   // A measured shaft-power or efficiency curve already contains the bearing and seal losses (both
   // kinds of curve, not only power curves). With curveIncludesFriction the friction
@@ -194,40 +194,40 @@ model Pump_FourQuadrant
   // is unchanged and the join slopes use the shifted end values. The shaft power at rated speed is then
   // the user's curve, friction included, and the friction is not counted twice.
   parameter Boolean curveIncludesFriction=false
-    "= true: the user curve (W_curve or eta_curve) already contains the shaft friction; the friction at rated speed is taken out of it"
+    "= true to take the shaft friction out of the user curve"
     annotation (Evaluate=true, Dialog(group="Drive: shaft friction", enable=use_shaft and use_curve));
   final parameter Boolean frictionFromCurve=use_shaft and use_curve and curveIncludesFriction
     "= true: the friction at rated speed is taken out of the user curve";
-  parameter String controlType="RPM" "Set point without shaft"
+  parameter String controlType="RPM" "Quantity held at its set point"
     annotation (Dialog(group="Drive", enable=not use_shaft), choices(
       choice="RPM",
       choice="m_flow",
       choice="pressure_a",
       choice="pressure_b",
       choice="dp"));
-  parameter Boolean use_port=false "= true: set point from inputSignal"
+  parameter Boolean use_port=false "= true to take the set point from inputSignal, false from an input"
     annotation (Evaluate=true, Dialog(group="Drive", enable=not use_shaft));
-  parameter Real k_inputSignal=1.0 "Set point = k_inputSignal*inputSignal"
+  parameter Real k_inputSignal=1.0 "Factor on inputSignal"
     annotation (Dialog(group="Drive", enable=not use_shaft and use_port));
   // The set points are inputs, as in Pump and Pump_Controlled: a modifier may bind them to a
   // time-varying expression without the port.
   input NonSI.AngularVelocity_rpm N_input=Modelica.Units.Conversions.to_rpm(
-      omega_nominal) "Speed set point (RPM, no port)"
+      omega_nominal) "Speed set point"
     annotation (Dialog(group="Drive", enable=not use_shaft and not use_port));
   input SI.MassFlowRate m_flow_input=m_flow_nominal
-    "Flow set point per pump (m_flow, no port)"
+    "Mass flow rate set point of one pump"
     annotation (Dialog(group="Drive", enable=not use_shaft and not use_port));
   input SI.Pressure p_input=if controlType == "pressure_a" then p_a_start else p_b_start
-    "Absolute pressure set point at port_a (pressure_a) or port_b (pressure_b), no port"
+    "Pressure set point at port_a (pressure_a) or port_b (pressure_b)"
     annotation (Dialog(group="Drive", enable=not use_shaft and not use_port));
-  input SI.PressureDifference dp_input=dp_nominal "Pressure-rise set point (dp, no port)"
+  input SI.PressureDifference dp_input=dp_nominal "Pressure rise set point"
     annotation (Dialog(group="Drive", enable=not use_shaft and not use_port));
 
   parameter SI.MassFlowRate m_flow_small(min=0)=0.01*m_flow_nominal
     "Without storage (V = 0) the enthalpy rise and the heat and trace substances of the optional ports are regularized where |m_flow| is below this value"
     annotation (Dialog(tab="Advanced"));
   parameter Boolean checkValve=false
-    "= true: no reverse flow; a pump that cannot reach the outlet pressure holds zero flow"
+    "= true to prevent reverse flow"
     annotation (Evaluate=true, Dialog(group="Drive"));
 
   // ---------------------------------------------------------------- degradation and monitoring
@@ -243,20 +243,20 @@ model Pump_FourQuadrant
     v=v,
     alpha=alpha,
     h1=h1,
-    beta1=beta1);
+    beta1=beta1) "Head and torque degradation";
   replaceable model Monitoring =
     TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.FourQuadrant.Monitoring.Base
     constrainedby
     TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.FourQuadrant.Monitoring.Base
     "Optional monitoring; Monitoring.NPSH gives monitoring.NPSHa (two-phase media only)"
     annotation (choicesAllMatching=true, Dialog(group="Degradation"));
-  Monitoring monitoring(redeclare final package Medium = Medium, final state_in=state_a);
+  Monitoring monitoring(redeclare final package Medium = Medium, final state_in=state_a) "Inlet monitoring";
 
-  Modelica.Mechanics.Rotational.Interfaces.Flange_a shaft(phi=phi, tau=tau) if use_shaft
+  Modelica.Mechanics.Rotational.Interfaces.Flange_a shaft(phi=phi, tau=tau) if use_shaft "Shaft driving the pump"
     annotation (Placement(transformation(extent={{-10,50},{10,70}}),
         iconTransformation(extent={{-10,50},{10,70}})));
   Modelica.Blocks.Interfaces.RealInput inputSignal if use_port and not use_shaft
-    "Set point: speed in rpm (RPM), flow per pump in kg/s (m_flow), absolute pressure in Pa (pressure_a, pressure_b), pressure rise in Pa (dp)"
+    "Set point by controlType [rpm, kg/s per pump, or Pa]"
     annotation (Placement(transformation(extent={{-20,-20},{20,20}}, rotation=-90,
         origin={0,80}), iconTransformation(extent={{-10,-10},{10,10}}, rotation=-90,
         origin={0,70})));
@@ -554,9 +554,8 @@ negative resistance); a curve that breaks this stops at initialization.</p>
 the pump, optional friction). Without it, <code>controlType</code> sets the speed (<code>RPM</code>),
 the flow per pump (<code>m_flow</code>), the absolute pressure at <code>port_a</code> or
 <code>port_b</code> (<code>pressure_a</code>, <code>pressure_b</code>) or the pressure rise
-(<code>dp</code>), from a parameter or from <code>inputSignal</code> (<code>use_port</code>); the speed
-is then solved from the map. <code>N</code> is the speed in rpm, <code>W</code> the shaft power of
-one pump and <code>W_total</code> that of all <code>nParallel</code> pumps. All shaft power, friction
+(<code>dp</code>), from an input of the pump or from <code>inputSignal</code> (<code>use_port</code>); the speed
+is then solved from the map. All shaft power, friction
 included, goes into the fluid. The efficiency <code>eta_is</code> is reported only in normal pumping
 (flow, pressure rise and enthalpy rise above <code>dh_small</code> all positive) and is 0 elsewhere: an
 efficiency has no meaning in reverse flow, as a resistance or as a turbine.</p>
@@ -579,8 +578,7 @@ pressure set point (<code>controlType</code> <code>m_flow</code>, <code>dp</code
 or <code>pressure_b</code>) must be one the closed valve allows, with no reverse flow; otherwise the
 solve fails.</p>
 <h4>Density</h4>
-<p>The flow, the head-to-pressure conversion and gamma use the density at the discharge pressure with
-the inlet's enthalpy and composition, as Modelica.Fluid's pumps. For a liquid this differs from the
+<p>The flow, the head-to-pressure conversion and gamma use the density at the discharge pressure with the enthalpy and composition arriving at <code>port_a</code>, also in reverse flow. For a liquid this differs from the
 inlet density only by the compressibility times the pump's rise. The class is meant for liquids; for
 gases use a compressor model.</p>
 <h4>Slots</h4>
@@ -589,13 +587,8 @@ two-phase inlet; the default changes nothing. <code>Monitoring</code> computes v
 read; <code>Monitoring.NPSH</code> gives <code>monitoring.NPSHa</code> for media with a saturation
 pressure, while the pump itself takes any medium. Both are in
 <code>BaseClasses.PumpCharacteristics.FourQuadrant</code>.</p>
-<h4>Optional ports</h4>
-<p>All off by default: a heat port (<code>use_HeatPort</code>), a trace-substance port
-(<code>use_TraceMassPort</code>) and extra fluid ports at the fluid held in the pump
-(<code>use_FluidPorts</code>, which needs <code>V &gt; 0</code>). Without a volume the heat and trace
-substances go into the fluid leaving and are regularized below <code>m_flow_small</code>;
-<code>Q_lost</code> and <code>mC_lost</code> report what the flow does not carry. They are described in
-<code>BaseClasses.PartialPump_Simple</code>.</p>
+<h4>Optional ports, volume and behavior at zero flow</h4>
+<p>These are described in <code>BaseClasses.PartialPump_Simple</code>.</p>
 <h4>Options not offered</h4>
 <ul>
 <li><code>exposeState_a</code>, <code>exposeState_b</code>: with <code>V</code> = 0 the pump has no

@@ -1,12 +1,12 @@
 within TRANSFORM.Blocks;
-block ArrayToMatrix
-  parameter Integer n=1;
-  parameter Integer nrows=1;
-  parameter Integer ncolumns=1;
-  Modelica.Blocks.Interfaces.RealInput u[n] annotation (Placement(
+block ArrayToMatrix "Arranges a vector as a matrix, row by row"
+  parameter Integer n=1 "# of elements of u, nrows*ncolumns";
+  parameter Integer nrows=1 "# of rows of y";
+  parameter Integer ncolumns=1 "# of columns of y";
+  Modelica.Blocks.Interfaces.RealInput u[n] "Vector, first row of the matrix first" annotation (Placement(
         transformation(extent={{-140,-20},{-100,20}}),
         iconTransformation(extent={{-140,-20},{-100,20}})));
-  Modelica.Blocks.Interfaces.RealOutput y[nrows,ncolumns]
+  Modelica.Blocks.Interfaces.RealOutput y[nrows,ncolumns] "Matrix"
     annotation (Placement(transformation(extent={{100,-10},{120,10}})));
 
 equation

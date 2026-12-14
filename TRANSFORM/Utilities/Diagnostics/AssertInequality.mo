@@ -1,5 +1,5 @@
 within TRANSFORM.Utilities.Diagnostics;
-block AssertInequality "Assert when condition is violated"
+block AssertInequality "Stops the run when u1 is not larger than u2"
   extends BaseClasses.PartialInputCheck(message = "Inputs differ by more than threshold",
      threshold = 0);
 equation
@@ -15,11 +15,7 @@ annotation (
 defaultComponentName="check",
 Documentation(
 info="<html>
-<p>
-Model that triggers an assert if
-<i>u1 &gt; u2 - threShold</i>
-and <i>t &gt; t<sub>0</sub></i>.
-</p>
+<p>Stops the simulation unless <code>u1 &gt; u2 - threshold</code>. With <code>threshold = 0</code> equal inputs also stop it.</p>
 </html>",
 revisions="<html>
 </html>"),

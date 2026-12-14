@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.Examples;
-model ClosedGeometry_Test
+model ClosedGeometry_Test "Locally heated ring closed on itself, in one, two and three dimensions"
   extends TRANSFORM.Icons.Example;
   SI.Temperature Ts_1D[conduction_1D.geometry.nTheta]=conduction_1D.materials.T;
   SI.Temperature Ts_2D[conduction_2D.geometry.nTheta]=conduction_2D.materials[1,:].T;

@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Volumes.Examples;
-model SimpleVolume_Test
+model SimpleVolume_Test "Volumes with a steady inflow and with a varying inlet pressure"
   extends TRANSFORM.Icons.Example;
   SimpleVolume volume(redeclare package Medium =
         Modelica.Media.Water.StandardWater, redeclare model Geometry =

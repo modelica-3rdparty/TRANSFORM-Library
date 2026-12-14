@@ -1,12 +1,12 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.SinglePhase.ExternalFlow;
-function Nu_Grimison_FlowAcrossTubeBanks
-  input SI.ReynoldsNumber Re "Reynolds Number";
-  input SI.PrandtlNumber Pr "Prandtl Number";
+function Nu_Grimison_FlowAcrossTubeBanks "Grimison | Flow across tube bundles | 1.13*C_1*C_2*Re_Dmax^m*Pr^(1/3)"
+  input SI.ReynoldsNumber Re "Reynolds number of the velocity in front of the bank, based on D";
+  input SI.PrandtlNumber Pr "Prandtl number";
   input SI.Length D "Tube diameter";
   input SI.Length S_T "Transverse (within same row) tube pitch";
   input SI.Length S_L "Longitudinal (between rows) tube pitch";
-  input Real nRows=10 "Not necessary if nRows >= 10";
-  input Boolean tubesAligned=false " = false if staggered";
+  input Real nRows=10 "# of tube rows in flow direction, no effect above 10";
+  input Boolean tubesAligned=false "= true for aligned tube rows, false for staggered";
   output SI.NusseltNumber Nu "Nusselt number - Eq. 7.60 and 7.61";
 protected
   SItf.NonDim A "Maximum velocity correction factor - S1:Eq. 7.62 or 7.63";
@@ -85,16 +85,15 @@ algorithm
   Re_Dmax := A*Re;
   Nu := 1.13*C_1*C_2*Re_Dmax^m*Pr^(1/3);
   annotation (Documentation(info="<html>
-<p>The Grimison average Nusselt number correlation for flow across tube bundles.</p>
-<p>Range of validity:</p>
+<p>Nusselt number of round tubes in cross flow, as the average over the whole bank, from the correlation of Grimison [Grimison1937] with the constants tabulated in [Incropera2007].</p>
+<h4>Assumptions and limits</h4>
 <ul>
-<li>2000 &lt; Re_Dmax &lt; 40e3</li>
-<li>Pr &gt; 0.7</li>
+<li>For Prandtl numbers above 0.7 and 2000 &lt; <code>Re_Dmax</code> &lt; 40000. <code>Re_Dmax</code> belongs to the velocity in the narrowest gap. The function computes it from <code>Re</code>, which belongs to the velocity in front of the bank.</li>
+<li>The constants are tabulated for <code>S_T/D</code> from 1.25 to 3 and for <code>S_L/D</code> from 1.25 to 3 (aligned) or 0.6 to 3 (staggered). Outside, the value at the edge of the table is used.</li>
 </ul>
-<p><br><img src=\"modelica://TRANSFORM/Resources/Images/Information/Grimison_tubeArrangement.jpg\" alt=\"Aligned and staggered tube arrangements with pitches S_L, S_T, S_D and diameter D\"/></p>
+<p><img src=\"modelica://TRANSFORM/Resources/Images/Information/Grimison_tubeArrangement.jpg\" alt=\"Aligned and staggered tube arrangements with pitches S_L, S_T, S_D and diameter D\"/></p>
 <h4>References</h4>
-<ol>
-<li>Incropera &amp; DeWitt, Fundamentals of Heat and Mass Transfer 6E 2007.</li>
-</ol>
+<p>[Grimison1937] Grimison, E. D. <i>Correlation and Utilization of New Data on Flow Resistance and Heat Transfer for Cross Flow of Gases over Tube Banks</i>. Transactions of the ASME 59, 583-594, 1937. https://doi.org/10.1115/1.4020557</p>
+<p>[Incropera2007] Incropera, F. P. and DeWitt, D. P. <i>Fundamentals of Heat and Mass Transfer</i>, 6th edition, 2007.</p>
 </html>"));
 end Nu_Grimison_FlowAcrossTubeBanks;

@@ -3,9 +3,9 @@ function dp_fric_of_m_flow
   "Calculate pressure drop as a function of mass flow rate"
   extends Modelica.Icons.Function;
   //input records
-  input dp_IN_con IN_con "Input record for function dp_overall_MFLOW"
+  input dp_IN_con IN_con "Geometry and constants of the friction relation"
     annotation (Dialog(group="Constant inputs"));
-  input dp_IN_var IN_var "Input record for function dp_overall_MFLOW"
+  input dp_IN_var IN_var "Fluid properties at both ports"
     annotation (Dialog(group="Variable inputs"));
   input SI.MassFlowRate m_flow "Mass flow rate from port_a to port_b";
   //Outputs

@@ -1,5 +1,5 @@
 within TRANSFORM.Math.Examples;
-model check_psi_math
+model check_psi_math "Digamma function at negative and positive arguments"
   extends TRANSFORM.Icons.Example;
 
   Real y "Function value";

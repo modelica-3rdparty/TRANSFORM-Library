@@ -1,15 +1,23 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.SinglePhase.InternalFlow;
-function Nu_SiederTate "Sieder-Tate correlation based on Peclet number"
+function Nu_SiederTate "Sieder-Tate | Turbulent | A*Re^alpha*Pr^beta*(mu_b/mu_w)^delta"
   input SI.ReynoldsNumber Re "Reynolds number";
   input SI.PrandtlNumber Pr "Prandtl number";
-  input Real R_mu "Ratio of dynamic viscosity (@T_bulk/@T_wall)";
+  input Real R_mu "Bulk-to-wall ratio of dynamic viscosity";
   input Real A = 0.027 "Multiplication value";
   input Real alpha = 0.8 "Exponent to Reynolds number";
   input Real beta = 1/3 "Exponent to Prandtl number";
-  input Real delta = 0.14 "Exponent on viscosity ratio";
+  input Real delta = 0.14 "Exponent to bulk-to-wall viscosity ratio";
   output SI.NusseltNumber Nu "Nusselt number";
 algorithm
   Nu := A*Re^alpha*Pr^beta*R_mu^delta;
   annotation (Documentation(info="<html>
+<p>Nusselt number of fully developed turbulent flow in a smooth tube, corrected for the viscosity at the wall. For liquids with a large temperature difference between wall and fluid [Lienhard2024, p. 368].</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li><code>Re</code> and <code>Pr</code> are taken at the bulk temperature. Only the wall viscosity in <code>R_mu</code> is at the wall temperature.</li>
+<li>The default factor <code>A</code> is 0.027; [Lienhard2024, Eq. 7.40] gives 0.023.</li>
+</ul>
+<h4>References</h4>
+<p>[Lienhard2024] Lienhard, J. H. V and Lienhard, J. H. IV. <i>A Heat Transfer Textbook</i>, 6th edition. Phlogiston Press, 2024. https://ahtt.mit.edu</p>
 </html>"));
 end Nu_SiederTate;

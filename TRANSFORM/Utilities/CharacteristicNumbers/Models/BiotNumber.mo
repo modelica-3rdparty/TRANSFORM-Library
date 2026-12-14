@@ -1,10 +1,10 @@
 within TRANSFORM.Utilities.CharacteristicNumbers.Models;
-model BiotNumber
-  input SI.CoefficientOfHeatTransfer alpha "Heat transfer coefficient" annotation(Dialog(group="Inputs"));
+model BiotNumber "Biot number model with alpha, L and lambda as inputs"
+  input SI.CoefficientOfHeatTransfer alpha "Heat transfer coefficient at the surface" annotation(Dialog(group="Inputs"));
   input SI.Length L "Characteristic length" annotation(Dialog(group="Inputs"));
-  input SI.ThermalConductivity lambda "Thermal conductivity (e.g., of the solid)" annotation(Dialog(group="Inputs"));
+  input SI.ThermalConductivity lambda "Thermal conductivity of the solid" annotation(Dialog(group="Inputs"));
   SItf.NonDim Bi "Biot number";
-  Modelica.Blocks.Interfaces.RealOutput y "Connector of Real output signal" annotation (Placement(
+  Modelica.Blocks.Interfaces.RealOutput y "Biot number as an output signal" annotation (Placement(
         transformation(extent={{100,-10},{120,10}})));
 algorithm
   Bi :=alpha*L/lambda;

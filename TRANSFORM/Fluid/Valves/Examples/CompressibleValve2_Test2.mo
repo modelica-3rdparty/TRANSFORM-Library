@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Valves.Examples;
-model CompressibleValve2_Test2
+model CompressibleValve2_Test2 "Hydrogen through a valve whose opening oscillates at a limited rate"
   extends TRANSFORM.Icons.Example;
   replaceable package Medium = Modelica.Media.IdealGases.SingleGases.H2;
   Medium.ThermodynamicState state_x = Medium.setState_ph(valveCompressible2.port_a.p,valveCompressible2.port_a.h_outflow);

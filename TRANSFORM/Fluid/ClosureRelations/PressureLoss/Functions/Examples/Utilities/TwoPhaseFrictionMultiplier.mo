@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.Examples.Utilities;
-model TwoPhaseFrictionMultiplier
+model TwoPhaseFrictionMultiplier "Two-phase friction multiplier of water against tabulated values"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
   package Medium = Modelica.Media.Water.StandardWater;

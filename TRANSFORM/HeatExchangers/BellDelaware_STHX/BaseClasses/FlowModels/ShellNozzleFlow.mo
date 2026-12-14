@@ -1,6 +1,6 @@
 within TRANSFORM.HeatExchangers.BellDelaware_STHX.BaseClasses.FlowModels;
 model ShellNozzleFlow
-  "ShellFlow Nozzle: Shell-side Nozzle (of a shell and tube heat exchanger) flow pressure loss and gravity with replaceable WallFriction package"
+  "Shell side pressure loss model of a nozzle"
   extends TRANSFORM.Fluid.ClosureRelations.PressureLoss.Models.DistributedPipe_1D.PartialSinglePhase;
   // Shell Model (Nozzle) Parameters
   parameter SI.Length d_N "Nozzle diameter"
@@ -135,29 +135,9 @@ equation
     end if;
   end if;
     annotation (Documentation(info="<html>
-<p>
-This model describes pressure losses due to <b>wall friction</b> in a pipe
-and due to <b>gravity</b>.
-Correlations of different complexity and validity can be
-selected via the replaceable package <b>WallFriction</b> (see parameter menu below).
-The details of the pipe wall friction model are described in the
-<a href=\"modelica://Modelica.Fluid.UsersGuide.ComponentDefinition.WallFriction\">UsersGuide</a>.
-Basically, different variants of the equation
-</p>
-
-<pre>
-   dp = &lambda;(Re,<font face=\"Symbol\">D</font>)*(L/D)*&rho;*v*|v|/2.
-</pre>
-
-<p>
-
-By default, the correlations are computed with media data at the actual time instant.
-In order to reduce non-linear equation systems, the parameters
-<b>use_mu_nominal</b> and <b>use_rho_nominal</b> provide the option
-to compute the correlations with constant media values
-at the desired operating point. This might speed-up the
-simulation and/or might give a more robust simulation.
-</p>
+<p>Shell side pressure loss of an inlet or outlet nozzle of the shell, by the Bell-Delaware method [Gaddis2010, pp. 1092-1105], plus the static head.</p>
+<h4>References</h4>
+<p>[Gaddis2010] Gaddis, E. S. and Gnielinski, V. In: <i>VDI Heat Atlas</i>, 2nd edition, 2010.</p>
 </html>"),
     Diagram(coordinateSystem(
         preserveAspectRatio=false,

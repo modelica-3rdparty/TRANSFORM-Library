@@ -52,15 +52,6 @@ equation
     end for;
   end if;
   annotation (Documentation(info="<html>
-<p>The following boundary flow and source terms are part of the energy balance and must be specified in an extending class: </p>
-<ul>
-<li>Hb_flows[nVs[1]], enthalpy flow rate (e.g., moving solid through boundaries)</li>
-<li>Qb_flows[nVs[1]], heat flow term (e.g., conductive heat flows across discritized boundaries)</li>
-<li>Qb_volumes[nVs[1]], sources of energy that are calculated from volume element state (e.g., convection or internal heat generation)</li>
-</ul>
-<p>The following Inputs need to be set in an extending class to complete the model: </p>
-<ul>
-<li>Vs[nVs[1]], distributed volumes</li>
-</ul>
+<p>Energy balance of the volumes of <code>Conduction_1D</code>. An extending class sets <code>Vs</code> and gives the equation for <code>Ubs</code>, the sum of all energy flow rates into each volume: conduction, internal heat generation, external heat transfer and, for a moving solid, enthalpy.</p>
 </html>"));
 end PartialDistributedVolume;

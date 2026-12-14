@@ -1,14 +1,14 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.Geometry.Models;
-partial model PartialGeometry_2D
+partial model PartialGeometry_2D "Base geometry model divided in two dimensions"
   parameter Integer figure=1 "Index for Icon figure" annotation (choices(
       choice=1 "Plane",
       choice=2 "Cylinder",
       choice=3 "Sphere"));
   parameter Integer ns[2](each min=1) = {1,1}
     "# of nodes in each dimension {1,2}";
-  final parameter Integer n_total=ns[1]*ns[2] "Total number of nodes";
-  parameter Boolean closedDim_1[ns[2]](each fixed=false) "=true if the conduction path is closed on itself for specified dimension" annotation(Dialog(tab="Internal Interface"));
-  parameter Boolean closedDim_2[ns[1]](each fixed=false) "=true if the conduction path is closed on itself for specified dimension" annotation(Dialog(tab="Internal Interface"));
+  final parameter Integer n_total=ns[1]*ns[2] "Total # of nodes";
+  parameter Boolean closedDim_1[ns[2]](each fixed=false) "= true if the conduction path of dimension 1 is closed on itself" annotation(Dialog(tab="Internal Interface"));
+  parameter Boolean closedDim_2[ns[1]](each fixed=false) "= true if the conduction path of dimension 2 is closed on itself" annotation(Dialog(tab="Internal Interface"));
   output SI.Volume Vs[ns[1],ns[2]] "Unit volumes" annotation (Dialog(
       tab="Internal Interface",
       group="Outputs",

@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Models.Utilities.Internal.GroeneveldCorrectionFactors;
-function K_2 "Bundle Geometry Factor"
+function K_2 "Bundle geometry factor"
   input SI.Length D_htr "Heater element diameter";
   input SI.Length Pitch "Center distance between heating elements";
   input SItf.NonDim x_abs "Absolute quality";

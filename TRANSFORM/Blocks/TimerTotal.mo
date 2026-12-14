@@ -1,16 +1,16 @@
 within TRANSFORM.Blocks;
 block TimerTotal
-  "Timer measuring total time that the Boolean input is true"
+  "Total time for which the input has been true"
   extends Modelica.Blocks.Icons.PartialBooleanBlock;
   Modelica.Blocks.Interfaces.BooleanInput u "Connector of Boolean input signal"
     annotation (Placement(transformation(extent={{-140,-20},{-100,20}})));
-  Modelica.Blocks.Interfaces.RealOutput y "Connector of Real output signal"
+  Modelica.Blocks.Interfaces.RealOutput y "Total time for which u has been true"
     annotation (Placement(transformation(extent={{100,-10},{120,10}})));
 protected
   discrete Modelica.Units.SI.Time entryTime
     "Time instant when u became true";
   discrete Modelica.Units.SI.Time y_last
-    "y output instant when u became false";
+    "Output at the instant u became false";
 initial equation
   pre(entryTime) = 0;
   pre(y) = 0;
@@ -47,8 +47,6 @@ equation
     Diagram(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{
             100,100}})),
     Documentation(info="<html>
-<p>When the Boolean input &QUOT;u&QUOT; becomes <b>true</b>, the timer is started and the output &QUOT;y&QUOT; is the time from the time instant where u became true.</p>
-<p>When the timer is stopped the output retains its value and then continues when &QUOT;u&QUOT; becomes true again.</p>
-<p>This enables a measurement of the total time the input was true over the simulation.</p>
+<p>Total time for which the input has been true: the output grows while <code>u</code> is true and keeps its value while <code>u</code> is false. <a href=\"modelica://Modelica.Blocks.Logical.Timer\">Modelica.Blocks.Logical.Timer</a> starts again from zero each time.</p>
 </html>"));
 end TimerTotal;

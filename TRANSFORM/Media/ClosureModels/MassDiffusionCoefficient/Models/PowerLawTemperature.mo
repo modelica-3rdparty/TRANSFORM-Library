@@ -1,20 +1,20 @@
 within TRANSFORM.Media.ClosureModels.MassDiffusionCoefficient.Models;
-model PowerLawTemperature "Power Law Temperature y = A*T^n"
+model PowerLawTemperature "Mass diffusion | Power law | D_ab0*T^n"
   extends PartialMassDiffusionCoefficient;
-  parameter Boolean use_RecordData=false "=true then use predefined data";
+  parameter Boolean use_RecordData=false "= true to use rows of data, false to enter coefficients";
   parameter Integer iTable[nC]=fill(1, nC)
-    "Index of pre-defined values in data table: See Info page."
+    "Row of data for each substance, listed on the info page"
     annotation (Dialog(enable=use_RecordData));
-  parameter SI.DiffusionCoefficient D_ab0=0 "Pre-exponential factor"
+  parameter SI.DiffusionCoefficient D_ab0=0 "Factor on T^n"
     annotation (Dialog(enable=not use_RecordData));
   parameter SI.DiffusionCoefficient D_abs0[nC]=fill(D_ab0, nC)
-    "if non-uniform then set" annotation (Dialog(enable=not use_RecordData));
-  parameter SI.MolarEnergy n=0 "Activation energy"
+    "Factor on T^n for each substance" annotation (Dialog(enable=not use_RecordData));
+  parameter SI.MolarEnergy n=0 "Exponent of the temperature"
     annotation (Dialog(enable=not use_RecordData));
-  parameter SI.MolarEnergy ns[nC]=fill(n, nC) "if non-uniform then set"
+  parameter SI.MolarEnergy ns[nC]=fill(n, nC) "Exponent of the temperature for each substance"
     annotation (Dialog(enable=not use_RecordData));
   TRANSFORM.Blocks.DataTable data(table=[6.4854e-26,5.7227])
-    "Col 1 = D_ab0; Col 2 = n"
+    "Coefficients, column 1 = D_ab0, column 2 = n"
     annotation (Placement(transformation(extent={{-10,-10},{10,10}})));
 equation
   if use_RecordData then
@@ -30,26 +30,12 @@ equation
     Icon(coordinateSystem(preserveAspectRatio=false)),
     Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>This model returns the coefficient D_abs using the equation:</p>
-<p>D_abs = D_ab0*T^n</p>
-<p><br>If pre-defined parameters are to be used then specify the row number of the desired substance(s).</p>
-<p><br>Below is the definition associated with each entry of the dataTable:</p>
-<table cellspacing=\"2\" cellpadding=\"0\" border=\"1\"><tr>
-<td style=\"background-color: #11d200\"><p align=\"center\"><b><span style=\"font-family: Arial,Helvetica,sans-serif; color: #ffffff; background-color: #11d200;\">Index</span></b></p></td>
-<td style=\"background-color: #11d200\"><p align=\"center\"><b><span style=\"font-family: Arial,Helvetica,sans-serif; color: #ffffff; background-color: #11d200;\">Description</span></b></p></td>
-<td style=\"background-color: #11d200\"><p align=\"center\"><b><span style=\"font-family: Arial,Helvetica,sans-serif; color: #ffffff; background-color: #11d200;\">D_ab0 [m2/s]</span></b></p></td>
-<td style=\"background-color: #11d200\"><p align=\"center\"><b><span style=\"font-family: Arial,Helvetica,sans-serif; color: #ffffff; background-color: #11d200;\">n [-]</span></b></p></td>
-<td style=\"background-color: #11d200\"><p align=\"center\"><b><span style=\"font-family: Arial,Helvetica,sans-serif; color: #ffffff; background-color: #11d200;\">Source</span></b></p></td>
-</tr>
-<tr>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">1</span></p></td>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">TF_LiFBeF2</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">6.49E-26</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">5.7227</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">1. Eq. 2.15, pg. 74</span></p></td>
-</tr>
+<p>Diffusion coefficient that depends on temperature by <code>D_abs = D_ab0*T^n</code>, with <code>T</code> in K. With <code>use_RecordData = true</code>, <code>iTable</code> picks a row of the table below for each substance. The temperature range of the data is not checked.</p>
+<table border=\"1\" cellspacing=\"0\" cellpadding=\"2\">
+<tr><th>Index</th><th>Substance and material</th><th>D_ab0 [m2/s]</th><th>n</th><th>Source</th></tr>
+<tr><td>1</td><td>TF_LiFBeF2</td><td>6.4854e-26</td><td>5.7227</td><td>[Stempien2015, Eq. 2.15, p. 74]</td></tr>
 </table>
-<p><br><br>Source:</p>
-<p><br>1. Stempien thesis</p>
+<h4>References</h4>
+<p>[Stempien2015] Stempien, J. D. <i>Tritium Transport, Corrosion, and Fuel Performance Modeling in the Fluoride Salt-Cooled High-Temperature Reactor (FHR)</i>. PhD thesis, Massachusetts Institute of Technology, 2015. http://hdl.handle.net/1721.1/103727.</p>
 </html>"));
 end PowerLawTemperature;

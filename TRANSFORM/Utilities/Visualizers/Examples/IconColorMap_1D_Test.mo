@@ -1,5 +1,5 @@
 within TRANSFORM.Utilities.Visualizers.Examples;
-model IconColorMap_1D_Test
+model IconColorMap_1D_Test "Three elements colored by their own values"
   extends TRANSFORM.Icons.Example;
   IconColorMap_1D iconColorMap_1D(
     n=3,

@@ -1,10 +1,10 @@
 within TRANSFORM.HeatAndMassTransfer.DiscritizedModels.ClassicalMethod.Interfaces;
-model ScalePower "Scales power from one heating element to nElem elements"
+model ScalePower "Scales the heat flow rate of one element to nParallel elements"
   parameter Real nParallel=1 "# of parallel heated elements";
   parameter Integer nNodes = 1 "# of nodes";
   parameter Boolean counterCurrent = false
-    "Swap temperature and flux vector order";
-  Modelica.Fluid.Interfaces.HeatPorts_a heatPorts_a[nNodes] annotation (Placement(
+    "= true to reverse the node order between the two sides";
+  Modelica.Fluid.Interfaces.HeatPorts_a heatPorts_a[nNodes] "Heat ports of one element" annotation (Placement(
         transformation(
         extent={{-10,-10},{10,10}},
         rotation=-90,
@@ -12,7 +12,7 @@ model ScalePower "Scales power from one heating element to nElem elements"
         extent={{-40,-10},{40,10}},
         rotation=-90,
         origin={-100,0})));
-  Modelica.Fluid.Interfaces.HeatPorts_b heatPorts_b[nNodes] annotation (Placement(
+  Modelica.Fluid.Interfaces.HeatPorts_b heatPorts_b[nNodes] "Heat ports of the nParallel elements together" annotation (Placement(
         transformation(
         extent={{-10,-10},{10,10}},
         rotation=-90,
@@ -20,7 +20,7 @@ model ScalePower "Scales power from one heating element to nElem elements"
         extent={{-40,-10},{40,10}},
         rotation=-90,
         origin={100,0})));
-  Modelica.Thermal.HeatTransfer.Sources.PrescribedHeatFlow prescribedHeatFlow[nNodes]
+  Modelica.Thermal.HeatTransfer.Sources.PrescribedHeatFlow prescribedHeatFlow[nNodes] "Heat flow source at each node of heatPorts_b"
     annotation (Placement(transformation(extent={{-8,-10},{12,10}})));
 equation
   if not counterCurrent then

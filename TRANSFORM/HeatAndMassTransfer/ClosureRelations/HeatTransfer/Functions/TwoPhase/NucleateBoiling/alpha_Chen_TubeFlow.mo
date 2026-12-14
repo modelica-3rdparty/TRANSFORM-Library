@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.TwoPhase.NucleateBoiling;
-function alpha_Chen_TubeFlow "Chen's correlation for two-phase flow in a tube"
+function alpha_Chen_TubeFlow "Chen | Saturated boiling | Flow in a tube"
   import TRANSFORM;
   /*
   Correlation for the following conditions:
@@ -31,15 +31,15 @@ Saturated fluid properties are based on the bulk fluid temperature and pressure.
   input SI.Length D "Characteristic dimension (e.g., hydraulic diameter)";
   // Variables
   input SItf.MassFlux G "Mass flux";
-  input SItf.NonDim x(min=0.0, max=1.0) "Absolute Steam quality";
+  input SItf.NonDim x(min=0.0, max=1.0) "Absolute steam quality";
   input SI.Density rho_fsat "Saturated liquid density";
   input SI.DynamicViscosity mu_fsat "Liquid dynamic viscosity";
   input SI.ThermalConductivity lambda_fsat "Liquid thermal conductivity";
   input SI.SpecificHeatCapacity cp_fsat
     "Liquid constant pressure heat capacity";
-  input SI.SurfaceTension sigma "Surface Tension";
-  input SI.Density rho_gsat "Vapour density";
-  input SI.DynamicViscosity mu_gsat "Vapour dynamic viscosity";
+  input SI.SurfaceTension sigma "Surface tension";
+  input SI.Density rho_gsat "Vapor density";
+  input SI.DynamicViscosity mu_gsat "Vapor dynamic viscosity";
   input SI.SpecificEnthalpy h_fg "Latent heat of vaporization";
   input SI.TemperatureDifference Delta_Tsat
     "Saturation temperature difference (Twall-Tsat)";
@@ -50,7 +50,7 @@ Saturated fluid properties are based on the bulk fluid temperature and pressure.
   output Real X_tt_inv "Inverse of the Martinelli parameter";
   output Real F
     "Correction factor for two-phase impact on liquid-phase convection";
-  output Real S "Nucleare boiling suppresion factor";
+  output Real S "Nucleate boiling suppression factor";
   output Real Re_tp "Two-phase Reynolds number";
 protected
   Real Re_fsat "Liquid-phase Reynolds number";
@@ -96,6 +96,13 @@ algorithm
   alpha_nb :=alpha_FZ*S;
   alpha :=alpha_nb + alpha_cb;
   annotation (Documentation(info="<html>
-<p>Chen&apos;s correlation for the computation of the heat transfer coefficient in two-phase flows. </p>
+<p>Heat transfer coefficient of saturated boiling in a tube, as the sum of a convection part and a nucleate boiling part, from the correlation of Chen [Chen1966].</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>Made for vertical flow of nonmetallic fluids below the critical heat flux, at qualities of about 1 to 70 % [Chen1962, p. 3 and 16]. The function has no critical heat flux: above it the coefficient stays high.</li>
+</ul>
+<h4>References</h4>
+<p>[Chen1966] Chen, J. C. <i>Correlation for Boiling Heat Transfer to Saturated Fluids in Convective Flow</i>. Industrial and Engineering Chemistry Process Design and Development 5, 322-329, 1966. https://doi.org/10.1021/i260019a023</p>
+<p>[Chen1962] Chen, J. C. <i>A Correlation for Boiling Heat Transfer to Saturated Fluids in Convective Flow</i>. Brookhaven National Laboratory, BNL-6672, 1962. https://doi.org/10.2172/4636495</p>
 </html>"));
 end alpha_Chen_TubeFlow;

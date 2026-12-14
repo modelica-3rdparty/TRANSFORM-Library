@@ -1,13 +1,13 @@
 within TRANSFORM.Utilities.Visualizers.PlotMap;
-model PlotMap_2D_2points
+model PlotMap_2D_2points "Two dots on an image of a diagram"
 
   extends TRANSFORM.Utilities.Visualizers.PlotMap.PlotMap_2D;
 
-  parameter Real x_scale_2[2]=x_scale "x-axis bounds" annotation(Dialog(tab="More Dots"));
-  parameter Real y_scale_2[2]=y_scale "y-axis bounds" annotation(Dialog(tab="More Dots"));
+  parameter Real x_scale_2[2]=x_scale "Values at the ends of the x-axis for the second dot" annotation(Dialog(tab="More Dots"));
+  parameter Real y_scale_2[2]=y_scale "Values at the ends of the y-axis for the second dot" annotation(Dialog(tab="More Dots"));
 
-  parameter Real dotSize_2=dotSize "Dot size" annotation(Dialog(tab="More Dots",group="Effects"));
-  parameter Integer[3] dotColor_2=dotColor "Dot color" annotation (choices(
+  parameter Real dotSize_2=dotSize "Radius of the second dot, where the image is 100 wide" annotation(Dialog(tab="More Dots",group="Effects"));
+  parameter Integer[3] dotColor_2=dotColor "Color of the second dot" annotation (choices(
       choice={0,0,0} "Black",
       choice={255,0,0} "Red",
       choice={255,230,0} "Yellow",
@@ -15,16 +15,16 @@ model PlotMap_2D_2points
       choice={50,205,50} "Green",
       choice={255,255,255} "White"),Dialog(tab="More Dots",group="Effects"));
 
-  input Real x_2=0 "Units (i.e., scale) should match x-scale"
+  input Real x_2=0 "Horizontal value of the second dot, in the unit of x_scale_2"
     annotation (Dialog(tab="More Dots",group="Inputs"));
-  input Real y_2=0 "Units (i.e., scale) should match y-scale"
+  input Real y_2=0 "Vertical value of the second dot, in the unit of y_scale_2"
     annotation (Dialog(tab="More Dots",group="Inputs"));
 
-  Real x_scaled_2 "Normalized space";
-  Real y_scaled_2 "Normalized space";
+  Real x_scaled_2 "x_2 as a fraction of the x-axis";
+  Real y_scaled_2 "y_2 as a fraction of the y-axis";
 
-  Real x_pixel_2 "Coordinates in pixel space";
-  Real y_pixel_2 "Coordinates in pixel space";
+  Real x_pixel_2 "Horizontal position of the second dot in the image";
+  Real y_pixel_2 "Vertical position of the second dot in the image";
 
 equation
 

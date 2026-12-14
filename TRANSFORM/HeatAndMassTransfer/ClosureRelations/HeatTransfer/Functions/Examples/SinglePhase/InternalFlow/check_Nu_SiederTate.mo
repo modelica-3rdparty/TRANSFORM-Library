@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.Examples.SinglePhase.InternalFlow;
-model check_Nu_SiederTate
+model check_Nu_SiederTate "Sieder-Tate correlation against Reynolds number"
   extends TRANSFORM.Icons.Example;
   parameter SI.PrandtlNumber Pr = 1.5 "Prandtl Number";
   parameter Real R_mu = 2 "Ratio of dynamic viscosity (@T_bulk/@T_wall)";

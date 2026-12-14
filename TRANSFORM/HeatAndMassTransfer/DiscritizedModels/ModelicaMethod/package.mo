@@ -1,3 +1,3 @@
 within TRANSFORM.HeatAndMassTransfer.DiscritizedModels;
-package ModelicaMethod "Finite differencing using the \"modelica\" approach"
+package ModelicaMethod "Conduction models built from connected volumes and resistances"
 end ModelicaMethod;

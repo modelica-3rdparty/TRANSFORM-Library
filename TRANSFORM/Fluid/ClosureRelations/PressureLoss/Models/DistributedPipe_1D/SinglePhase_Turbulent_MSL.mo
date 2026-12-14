@@ -1,6 +1,6 @@
 within TRANSFORM.Fluid.ClosureRelations.PressureLoss.Models.DistributedPipe_1D;
 model SinglePhase_Turbulent_MSL
-  "Single Phase | Turbulent | Numerically Stable Method"
+  "Single Phase | Rough Turbulent | Circular Pipe | Numerically Stable Method"
   extends PartialSinglePhase;
   TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.TubesAndConduits.SinglePhase.LaminarAndQuadraticTurbulent_MSL.dp_IN_con[
     nFM] IN_con(
@@ -22,12 +22,12 @@ model SinglePhase_Turbulent_MSL
     annotation (Placement(transformation(extent={{-60,20},{-40,40}})));
   // Parameters
   parameter SI.AbsolutePressure dp_nominal(start=1, fixed=false)
-    "Nominal pressure loss (only for nominal models)" annotation (Dialog(tab="Advanced", group="Nominal Conditions", enable=false));
+    "Pressure drop at m_flow_nominal, calculated" annotation (Dialog(tab="Advanced", group="Nominal Conditions", enable=false));
   parameter SI.MassFlowRate m_flow_nominal=1e2*m_flow_small
-    "Nominal mass flow rate"
+    "Nominal mass flow rate of one pipe, for the start solution"
     annotation (Dialog(tab="Advanced", group="Nominal Conditions"));
   parameter Boolean use_d_nominal=false
-    "= true, if d_nominal is used, otherwise computed from medium" annotation (
+    "= true to use d_nominal, false the density of the medium" annotation (
       Dialog(tab="Advanced", group="Nominal Conditions"), Evaluate=true);
   parameter SI.Density d_nominal=Medium.density_phX(
       Medium.p_default,
@@ -39,7 +39,7 @@ model SinglePhase_Turbulent_MSL
       group="Nominal Conditions",
       enable=use_d_nominal));
   parameter Boolean use_mu_nominal=false
-    "= true, if mu_nominal is used, otherwise computed from medium" annotation (
+    "= true to use mu_nominal, false the viscosity of the medium" annotation (
      Dialog(tab="Advanced", group="Nominal Conditions"), Evaluate=true);
   parameter SI.DynamicViscosity mu_nominal=Medium.dynamicViscosity(
       Medium.setState_phX(
@@ -175,6 +175,6 @@ equation
               Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>By default (useUpstreamScheme = true) friction and static head use the properties of the upstream volume. With useUpstreamScheme = false they use the mean density and viscosity of the two neighbouring volumes, so the pressure drop stays smooth through zero flow; use it for natural circulation and for low or reversing flow with a static head. The name and description are those of Modelica.Fluid's pipe flow models, but here allowFlowReversal = false does not override it.</p>
+<p>Friction of rough turbulent flow, where the friction factor depends on the roughness alone, with static head; toward zero flow it goes over to laminar friction. Use it for circular pipes only: friction follows from the hydraulic diameter, and the cross-sectional area given is not used.</p><p>By default (useUpstreamScheme = true) friction and static head use the properties of the upstream volume. With useUpstreamScheme = false they use the mean density and viscosity of the two neighbouring volumes, so the pressure drop stays smooth through zero flow; use it for natural circulation and for low or reversing flow with a static head. The name and description are those of Modelica.Fluid's pipe flow models, but here allowFlowReversal = false does not override it.</p>
 </html>"));
 end SinglePhase_Turbulent_MSL;

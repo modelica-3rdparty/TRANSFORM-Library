@@ -1,5 +1,5 @@
 within TRANSFORM.Examples.GenericModular_PWR.Examples;
-model Test2
+model Test2 "Modular PWR with built-in steam side boundaries"
   extends Modelica.Icons.Example;
   GenericModule_standAlone PHS
     annotation (Placement(transformation(extent={{-40,-42},{40,38}})));

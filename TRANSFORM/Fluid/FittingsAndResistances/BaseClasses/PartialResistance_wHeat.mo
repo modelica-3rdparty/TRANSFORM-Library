@@ -1,21 +1,21 @@
 within TRANSFORM.Fluid.FittingsAndResistances.BaseClasses;
-partial model PartialResistance_wHeat
+partial model PartialResistance_wHeat "Base class for flow resistances with heat input"
   extends PartialResistanceInterface;
 
-  Medium.ThermodynamicState state;
-  SI.PressureDifference dp;
-  SI.MassFlowRate m_flow;
-  SI.SpecificEnthalpy dh;
+  Medium.ThermodynamicState state "Fluid state used for the properties";
+  SI.PressureDifference dp "Pressure drop, port_a.p - port_b.p";
+  SI.MassFlowRate m_flow "Mass flow rate from port_a to port_b";
+  SI.SpecificEnthalpy dh "Enthalpy rise of the fluid by the heat input";
   parameter Boolean showName=true "= true to show the component name on the icon" annotation (Dialog(tab="Visualization"));
 
-  parameter Boolean use_HeatPort=false "=true to toggle heat port"
+  parameter Boolean use_HeatPort=false "= true to add a heat port"
     annotation (Dialog(tab="Advanced", group="Heat Transfer"), Evaluate=true);
   input SI.HeatFlowRate Q_gen=0 "Internal heat generation"
     annotation (Dialog(tab="Advanced", group="Heat Transfer"));
 
   HeatAndMassTransfer.Interfaces.HeatPort_State heatPort(T=Medium.temperature(
         state), Q_flow=Q_flow_internal)
-                            if use_HeatPort annotation (Placement(
+                            if use_HeatPort "Heat into the fluid" annotation (Placement(
         transformation(extent={{-10,50},{10,70}}), iconTransformation(extent={{-10,
             50},{10,70}})));
 protected

@@ -53,5 +53,8 @@ connector FluidPorts_State
           extent={{-50,-80},{50,-180}},
           lineColor={0,127,255},
           fillColor={255,255,255},
-          fillPattern=FillPattern.Solid)}));
+          fillPattern=FillPattern.Solid)}),
+    Documentation(info="<html>
+<p>Array form of <a href=\"modelica://TRANSFORM.Fluid.Interfaces.FluidPort_State\">FluidPort_State</a>, with a tall icon that gives room for several connections.</p>
+</html>"));
 end FluidPorts_State;

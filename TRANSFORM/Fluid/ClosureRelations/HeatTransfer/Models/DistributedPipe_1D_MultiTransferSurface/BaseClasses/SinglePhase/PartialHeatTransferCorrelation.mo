@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface.BaseClasses.SinglePhase;
-partial model PartialHeatTransferCorrelation
+partial model PartialHeatTransferCorrelation "Base model of a Nusselt number correlation"
 
   extends TRANSFORM.Icons.NusseltNumber;
 
@@ -16,7 +16,7 @@ partial model PartialHeatTransferCorrelation
   input TRANSFORM.Media.MediaProps1Phase mediaProps "Fluid properties"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
 
-  input Medium.ThermodynamicState state_wall
+  input Medium.ThermodynamicState state_wall "Fluid state at the wall temperature"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
 
   output SI.NusseltNumber Nu "Nusselt number"

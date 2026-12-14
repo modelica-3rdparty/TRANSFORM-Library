@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Volumes.Examples;
-model Seperator_Test
+model Seperator_Test "Separator with steady, varying and reversing flows"
   extends TRANSFORM.Icons.Example;
   Separator volume(
     redeclare package Medium = Modelica.Media.Water.StandardWater,

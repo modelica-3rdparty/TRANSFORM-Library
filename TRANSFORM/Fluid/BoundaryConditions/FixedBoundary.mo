@@ -1,8 +1,8 @@
 within TRANSFORM.Fluid.BoundaryConditions;
-model FixedBoundary "Boundary source component"
+model FixedBoundary "Fluid boundary model with constant conditions"
   import Modelica.Media.Interfaces.Choices.IndependentVariables;
   extends BaseClasses.PartialSource;
-  parameter Boolean use_p=true "select p or d"
+  parameter Boolean use_p=true "= true to set the pressure, false the density"
     annotation (Evaluate = true,
                 Dialog(group = "Boundary pressure or Boundary density"));
   parameter Medium.AbsolutePressure p=Medium.p_default "Boundary pressure"
@@ -16,7 +16,7 @@ parameter Medium.Density d=
     "Boundary density"
     annotation (Dialog(group = "Boundary pressure or Boundary density",
                        enable=not use_p));
-  parameter Boolean use_T=true "select T or h"
+  parameter Boolean use_T=true "= true to set the temperature, false the specific enthalpy"
     annotation (Evaluate = true,
                 Dialog(group = "Boundary temperature or Boundary specific enthalpy"));
   parameter Medium.Temperature T=Medium.T_default "Boundary temperature"
@@ -94,20 +94,6 @@ equation
           fillPattern=FillPattern.Sphere,
           fillColor={0,127,255})}),
     Documentation(info="<html>
-<p>
-Model <b>FixedBoundary</b> defines constant values for boundary conditions:
-</p>
-<ul>
-<li> Boundary pressure or boundary density.</li>
-<li> Boundary temperature or boundary specific enthalpy.</li>
-<li> Boundary composition (only for multi-substance or trace-substance flow).</li>
-</ul>
-<p>
-Note, that boundary temperature, density, specific enthalpy,
-mass fractions and trace substances have only an effect if the mass flow
-is from the Boundary into the port. If mass is flowing from
-the port into the boundary, the boundary definitions,
-with exception of boundary pressure, do not have an effect.
-</p>
+<p>Fluid boundary with constant values: the pressure or the density, and the temperature or the specific enthalpy. With the density given, the pressure follows from the density and the temperature or enthalpy, so these then change the pressure that the system sees. When the composition and the trace substances have an effect, and what to connect, is on the page of <a href=\"modelica://TRANSFORM.Fluid.BoundaryConditions\">BoundaryConditions</a>.</p>
 </html>"));
 end FixedBoundary;

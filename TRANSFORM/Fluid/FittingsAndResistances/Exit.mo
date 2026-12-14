@@ -29,13 +29,13 @@ equation
           fillPattern=FillPattern.Solid)}),
     Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Minor-loss resistance for the <b>exit</b> of a pipe discharging into a large plenum/reservoir. The pressure loss is</p>
-<blockquote><code>dp = K*m_flow^2/(2*rho*A^2)</code></blockquote>
-<p>referenced to the pipe velocity head. For a submerged discharge into a large quiescent volume essentially all of the
-kinetic energy is dissipated, so <code>K = 1</code> (default). (Occasionally <code>K&asymp;2</code> for laminar flow, or
-slightly above 1 for turbulent profiles.) The loss opposes the flow (design direction is pipe &rarr; plenum). Circular
-cross-section.</p>
+<p>Loss where a pipe ends in a large vessel, with <code>port_a</code> on the pipe side. <code>dp = K*m_flow^2/(2*rho*A^2)</code>, with the flow area <code>A</code> of the pipe. All kinetic energy of the flow is lost in the vessel, which is <code>K = 1</code>; it is slightly higher for a turbulent velocity profile and about 2 for a laminar one.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>The same <code>K</code> is used at reversed flow. The fluid then enters the pipe, which usually has the lower loss of an <a href=\"modelica://TRANSFORM.Fluid.FittingsAndResistances.Entrance\">Entrance</a>.</li>
+</ul>
 <h4>References</h4>
-<p>Rennels &amp; Hudson, <i>Pipe Flow: A Practical and Comprehensive Guide</i> (2012); Idelchik, <i>Handbook of Hydraulic Resistance</i>.</p>
+<p>[Rennels2012] Rennels, D. C. and Hudson, H. M. <i>Pipe Flow: A Practical and Comprehensive Guide</i>. Wiley, 2012.</p>
+<p>Idelchik, I. E. <i>Handbook of Hydraulic Resistance</i>. Begell House.</p>
 </html>"));
 end Exit;

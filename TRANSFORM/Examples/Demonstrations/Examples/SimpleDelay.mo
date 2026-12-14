@@ -1,5 +1,5 @@
 within TRANSFORM.Examples.Demonstrations.Examples;
-model SimpleDelay
+model SimpleDelay "First-order lags next to a true time delay of a sine"
 
   extends Icons.Example;
 

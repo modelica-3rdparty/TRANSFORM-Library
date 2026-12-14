@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Volumes.Examples;
-model IdealCondenser_Test
+model IdealCondenser_Test "Ideal condenser with the two ways to set the drain flow"
   extends TRANSFORM.Icons.Example;
   Volumes.IdealCondenser condenser(
     redeclare package Medium = Modelica.Media.Water.StandardWater,

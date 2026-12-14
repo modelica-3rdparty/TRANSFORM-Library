@@ -26,15 +26,10 @@ equation
           fillPattern=FillPattern.Solid)}),
     Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Minor-loss resistance for a single-joint <b>mitered (sharp) pipe bend</b> &ndash; a pipe that changes direction at a
-sharp joint with no curvature radius. The pressure loss is</p>
-<blockquote><code>dp = K*m_flow^2/(2*rho*A^2)</code></blockquote>
-<p>with the resistance coefficient from the Rennels &amp; Hudson (2012) correlation
-(<a href=\"modelica://TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.Bends.K_miterBend\">K_miterBend</a>),
-<code>K = 0.42 sin(&alpha;/2) + 2.56 sin&sup3;(&alpha;/2)</code>, valid to about 150&deg;. A mitered bend is markedly more
-lossy than a smooth bend (<a href=\"modelica://TRANSFORM.Fluid.FittingsAndResistances.Elbow\">Elbow</a>) of the same
-angle. Flow reversal is supported (the loss opposes the flow). Circular cross-section.</p>
+<p>Loss of a round pipe that turns at one sharp joint. From 90&deg; on it is several times the loss of the smooth bend of <a href=\"modelica://TRANSFORM.Fluid.FittingsAndResistances.Elbow\">Elbow</a>; for small angles the two are similar.</p>
+<h4>Equations</h4>
+<p><code>dp = K*m_flow^2/(2*rho*A^2)</code>, with the flow area <code>A</code> of the pipe and <code>K = 0.42*sin(angle/2) + 2.56*sin(angle/2)^3</code> [Rennels2012], valid to about 150&deg;.</p>
 <h4>References</h4>
-<p>Rennels, D. C. &amp; Hudson, H. M. <i>Pipe Flow: A Practical and Comprehensive Guide</i>. John Wiley &amp; Sons (2012).</p>
+<p>[Rennels2012] Rennels, D. C. and Hudson, H. M. <i>Pipe Flow: A Practical and Comprehensive Guide</i>. Wiley, 2012.</p>
 </html>"));
 end MiterBend;

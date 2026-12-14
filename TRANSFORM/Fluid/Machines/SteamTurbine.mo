@@ -1,25 +1,25 @@
 within TRANSFORM.Fluid.Machines;
 model SteamTurbine
-  "Steam turbine: Includes options for Stodola's ellipse law, multiple units, etc."
+  "Steam turbine model with Stodola's law"
   extends TRANSFORM.Fluid.Machines.BaseClasses.SteamTurbineBase;
-  parameter Real partialArc_nominal=1 "Nominal partial arc";
-  parameter SI.MassFlowRate m_flow_nominal=m_flow_start "Nominal mass flowrate";
+  parameter Real partialArc_nominal=1 "Nominal partial arc admission fraction";
+  parameter SI.MassFlowRate m_flow_nominal=m_flow_start "Nominal mass flow rate";
   // Nominal Inlet Parameters for Kt
   parameter Boolean use_Stodola=true
-    "=true to use Stodola's law, i.e., infinite stages per unit"
+    "= true to use Stodola's law, false for flow ~ inlet pressure"
     annotation (Dialog(group="Stodola's Law Coefficient"));
-  parameter SI.Area Kt_constant=0.01 "Constant coefficient of Stodola's law"
+  parameter SI.Area Kt_constant=0.01 "User specified flow area coefficient"
     annotation (Dialog(group="Stodola's Law Coefficient", enable=if not
           use_NominalInlet and use_Stodola then true else false));
   parameter Boolean use_NominalInlet=true
-    "=true then Kt is calculated from nominal inlet conditions"
+    "= true to size Kt at the nominal point, false to use Kt_constant"
     annotation (Dialog(group="Stodola's Law Coefficient", enable=use_Stodola));
   parameter SI.Pressure p_inlet_nominal=p_a_start "Nominal inlet pressure";
   parameter SI.Pressure p_outlet_nominal=p_b_start "Nominal outlet pressure"
     annotation (Dialog(group="Stodola's Law Coefficient", enable=if
           use_NominalInlet and use_Stodola then true else false));
   parameter Boolean use_T_nominal=true
-    "=true then use temperature for Kt else density" annotation (Dialog(group="Stodola's Law Coefficient",
+    "= true to size Kt from T_nominal, false from d_nominal" annotation (Dialog(group="Stodola's Law Coefficient",
         enable=if use_NominalInlet and use_Stodola then true else false));
   parameter SI.Temperature T_nominal=T_a_start "Nominal inlet temperature"
     annotation (Dialog(group="Stodola's Law Coefficient", enable=if
@@ -54,23 +54,20 @@ equation
       partialArc/partialArc_nominal*m_flow_nominal/p_inlet_nominal*p_in);
   end if;
   annotation (defaultComponentName="steamTurbine", Documentation(info="<html>
-<p>This model extends <code>SteamTurbineBase</code> by adding the actual performance characteristics: </p>
+<p>A steam turbine whose flow follows Stodola's law, the ellipse relation between flow and pressures of a turbine with many stages [Cooke1985]. Its outlet enthalpy follows from the isentropic efficiency <code>Eta_wetSteam</code>, which can fall with moisture. <code>MultiStageTurbine</code> joins several of these with extraction taps between them.</p>
+<h4>Equations</h4>
+<pre>m_flow = Kt*partialArc*sqrt(p_in*d_in)*sqrt(1 - (p_out/p_in)^2)</pre>
+<h4>Assumptions and limits</h4>
 <ul>
-<li>Stodola&apos;s law with an optional correction due to degradation using Baumann&apos;s formula</li>
-<li>Constant isentropic efficiency </li>
+<li><code>partialArc</code> is admission over part of the arc: it reduces the flow without a loss of efficiency. For throttling, put a valve before the turbine.</li>
+<li>The turbine has no shaft inertia; if needed, connect a <code>Modelica.Mechanics.Rotational.Components.Inertia</code> to the shaft.</li>
 </ul>
-<p>The inlet flowrate is also proportional to the <code>partialArc</code> signal if the corresponding connector is wired. In this case, it is assumed that the flow rate is reduced by partial arc admission, not by throttling (i.e., no loss of thermodynamic efficiency occurs). To simulate throttling, insert a valve model before the turbine inlet. </p>
-<p>Parameter use_NominalInlet decides if the flow area coefficient is given as a parameter Kt or calculated from nominal values at an operating point. The flow area coefficient Kt, defined at design conditions by Kt = m_flow*sqrt(R*T)/sqrt(p1^2 - p2^2), can be interpreted as effective turbine flow area. </p>
-<h4>Isentropic efficiency</h4>
-<p>By default is the isentropic efficiency a parmeter equal to eta_is_nom. But if use_Baumann is true the efficiency is degraded if the fluid enters the two-phase region according to Baumans formula: eta_is = eta_is_nom*(1 - a_Baumann*(1 - x)), where a_Baumann is a parameter and x is the inlet steam quality.</p>
-<h4>Assumptions</h4>
-<p>Stodola&apos;s law (infinite number of stages) </p>
-<p>Constant isentropic efficiency with an optional efficiency degradation using Baumann&apos;s formula </p>
-<p>No energy or mass storage</p>
-<p>No shaft inertia. If needed, connect a Modelica.Mechanics.Rotational.Components.Inertia model to one of the shaft connectors. </p>
+<h4>Use</h4>
+<ul>
+<li>With <code>use_T_start = false</code>, set <code>T_nominal</code> (or <code>d_nominal</code> with <code>use_T_nominal = false</code>): it follows <code>T_a_start</code>, not <code>h_a_start</code>. A temperature on the liquid side makes <code>Kt</code>, and so the flow, far too small.</li>
+</ul>
 <h4>References</h4>
-<p>Cooke, D. H., &apos;On Prediction of Off-Design Multistage Turbine Pressures by Stodola&apos;s Ellipse,&apos;</p>
-<p>J. Eng. Gas Turbines Power, Volume 107, Issue 3, pp. 596, 1985.</p>
+<p>[Cooke1985] Cooke, D. H. <i>On Prediction of Off-Design Multistage Turbine Pressures by Stodola's Ellipse</i>. Journal of Engineering for Gas Turbines and Power, 107(3), 596-606, 1985. doi:10.1115/1.3239778</p>
 </html>", revisions="<html>
 </html>"));
 end SteamTurbine;

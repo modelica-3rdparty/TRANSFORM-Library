@@ -1,5 +1,5 @@
 within TRANSFORM.Math.Examples;
-model check_radialspace
+model check_radialspace "Radii that divide a circle or ring into equal areas"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
   Real y[5];

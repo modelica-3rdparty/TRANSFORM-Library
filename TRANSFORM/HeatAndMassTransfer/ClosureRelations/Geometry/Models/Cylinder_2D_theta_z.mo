@@ -1,13 +1,13 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.Geometry.Models;
-model Cylinder_2D_theta_z
+model Cylinder_2D_theta_z "Cylinder | 2D | Divided in theta and z"
   extends TRANSFORM.HeatAndMassTransfer.ClosureRelations.Geometry.Models.PartialGeometry_2D(
       final ns={nTheta,nZ}, final figure=2);
   parameter Integer nTheta(min=1) = 1 "# of nodes in theta-direction";
   parameter Integer nZ(min=1) = 1 "# of nodes in z-direction";
   input SI.Length r_inner=0
-    "Specify inner radius or dthetas in r-dimension and r_outer"
+    "Inner radius"
     annotation (Dialog(group="Inputs"));
-  input SI.Length r_outer=1 "Specify outer radius or dthetas in r-dimension"
+  input SI.Length r_outer=1 "Specify outer radius or drs in r-dimension"
     annotation (Dialog(group="Inputs"));
   input SI.Angle angle_theta(
     min=0,
@@ -24,7 +24,7 @@ model Cylinder_2D_theta_z
   input SI.Angle dthetas[nTheta,nZ](each min=0) = fill(
     angle_theta/nTheta,
     nTheta,
-    nZ) "Unit volume lengths of theta-dimension"
+    nZ) "Unit volume angles of theta-dimension"
     annotation (Dialog(group="Inputs"));
   input SI.Length dzs[nTheta,nZ](each min=0) = fill(
     (length_z)/nZ,

@@ -1,19 +1,19 @@
 within TRANSFORM.Fluid.TraceComponents;
-model SimpleSeparator
+model SimpleSeparator "Separator model that removes trace substances from the fluid"
   replaceable package Medium =
     Modelica.Media.Interfaces.PartialMedium "Medium properties" annotation (
       choicesAllMatching=true);
 
   Interfaces.FluidPort_Flow port_a(redeclare package Medium = Medium, m_flow(
-        min=0))
+        min=0)) "Fluid port a (design inlet)"
     annotation (Placement(transformation(extent={{-110,-10},{-90,10}}),
         iconTransformation(extent={{-110,-10},{-90,10}})));
   Interfaces.FluidPort_Flow port_b(redeclare package Medium = Medium, m_flow(
-        max=0))
+        max=0)) "Fluid port b (design outlet)"
     annotation (Placement(transformation(extent={{90,-10},{110,10}}),
         iconTransformation(extent={{90,-10},{110,10}})));
 
-  input SItf.NonDim[Medium.nC] eta=fill(0, Medium.nC) "Separation efficiency"
+  input SItf.NonDim[Medium.nC] eta=fill(0, Medium.nC) "Fraction of each trace substance removed"
     annotation (Dialog(group="Inputs"));
 
   SItf.ExtraPropertyFlowRate[Medium.nC] mC_flows
@@ -78,5 +78,12 @@ equation
           pattern=LinePattern.None,
           fillColor={0,202,0},
           fillPattern=FillPattern.Solid)}),                      Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Removes the fraction <code>eta</code> of each trace substance from the fluid that passes; the fluid's flow, enthalpy and pressure do not change. The removed substances leave the model: <code>mC_flows_sep</code> gives their flow rates. <a href=\"modelica://TRANSFORM.Fluid.TraceComponents.TraceSeparator\">TraceSeparator</a> passes them to a second fluid.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>The flow must go from <code>port_a</code> to <code>port_b</code> and stay above zero.</li>
+</ul>
+</html>"));
 end SimpleSeparator;

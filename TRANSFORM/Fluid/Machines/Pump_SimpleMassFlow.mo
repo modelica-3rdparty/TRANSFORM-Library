@@ -1,21 +1,21 @@
 within TRANSFORM.Fluid.Machines;
-model Pump_SimpleMassFlow "Prescribes mass flow rate across the component"
+model Pump_SimpleMassFlow "Ideal pump model with a set mass flow rate"
   replaceable package Medium =
     Modelica.Media.Interfaces.PartialMedium "Medium model"
     annotation(choicesAllMatching = true);
-  parameter Boolean use_input=false "Use connector input for the mass flow" annotation(choices(checkBox=true));
-  parameter SI.MassFlowRate m_flow_nominal=0 "Nominal mass flowrate" annotation(Dialog(enable=not use_input));
+  parameter Boolean use_input=false "= true to take the flow from in_m_flow, false from m_flow_nominal" annotation(choices(checkBox=true));
+  parameter SI.MassFlowRate m_flow_nominal=0 "Nominal mass flow rate" annotation(Dialog(enable=not use_input));
   parameter Boolean allowFlowReversal=true
     "= true to allow flow reversal, false restricts to design direction" annotation(Dialog(tab="Advanced"));
-  SI.MassFlowRate m_flow "Mass flowrate";
+  SI.MassFlowRate m_flow "Mass flow rate";
   Interfaces.FluidPort_Flow port_a(redeclare package Medium = Medium, m_flow(
-        min=if allowFlowReversal then -Modelica.Constants.inf else 0))
+        min=if allowFlowReversal then -Modelica.Constants.inf else 0)) "Inlet (suction) port"
     annotation (Placement(transformation(extent={{-110,-10},{-90,10}})));
   Interfaces.FluidPort_Flow port_b(redeclare package Medium = Medium, m_flow(
-        max=if allowFlowReversal then +Modelica.Constants.inf else 0))
+        max=if allowFlowReversal then +Modelica.Constants.inf else 0)) "Outlet (discharge) port"
     annotation (Placement(transformation(extent={{90,-10},{110,10}})));
   Modelica.Blocks.Interfaces.RealInput in_m_flow = m_flow_internal
-                                             if use_input annotation (
+                                             if use_input "Mass flow rate [kg/s]" annotation (
       Placement(transformation(
         origin={0,80},
         extent={{-20,-20},{20,20}},
@@ -65,13 +65,9 @@ equation
                    Text(extent={{-22,18},{28,-14}},
           textString="m_flow",
           textColor={0,0,0})}),
-    Documentation(info="<HTML>
-This component prescribes the flow rate passing through it. The change of
-specific enthalpy due to the pressure difference between the inlet and the
-outlet is ignored; use <t>Pump</t> models if this has to be taken into account correctly.
-<p><b>Modelling options</b></p>
-<p>If <code>use_input</code> is false, the flow rate is the parameter <code>m_flow_nominal</code>; otherwise the input <code>in_m_flow</code> must be connected and gives the (possibly varying) flow rate.</p>
-</HTML>",
+    Documentation(info="<html>
+<p>An ideal pump that fixes the mass flow rate, in either direction. The fluid passes with its enthalpy unchanged, so neither the pump power nor the heating of the fluid is computed; use <code>Pump</code> where they matter.</p>
+</html>",
         revisions="<html>
 <ul>
 <li><i>18 Mar 2005</i>

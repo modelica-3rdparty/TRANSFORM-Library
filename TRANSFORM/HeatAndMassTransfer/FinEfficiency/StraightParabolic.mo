@@ -1,15 +1,15 @@
 within TRANSFORM.HeatAndMassTransfer.FinEfficiency;
-model StraightParabolic
+model StraightParabolic "Parabolic straight fin efficiency model"
   extends TRANSFORM.HeatAndMassTransfer.FinEfficiency.BaseClasses.PartialFinEfficiency;
-  parameter Boolean use_NonDimensional = false;
+  parameter Boolean use_NonDimensional = false "= true to set mL, false to compute it from the inputs";
   input SI.CoefficientOfHeatTransfer alpha "Average heat transfer coefficient" annotation(Dialog(group="Inputs",enable=not use_NonDimensional));
   input SI.ThermalConductivity lambda "Thermal conductivity" annotation(Dialog(group="Inputs",enable=not use_NonDimensional));
-  input SI.Length th "Fin thickness" annotation(Dialog(group="Inputs",enable=not use_NonDimensional));
+  input SI.Length th "Fin thickness at the base" annotation(Dialog(group="Inputs",enable=not use_NonDimensional));
   input SI.Length L "Fin length" annotation(Dialog(group="Inputs",enable=not use_NonDimensional));
-  input SI.Length W "Fin width" annotation(Dialog(group="Inputs",enable=not use_NonDimensional));
+  input SI.Length W "Fin width along the wall" annotation(Dialog(group="Inputs",enable=not use_NonDimensional));
   input SItf.NonDim mL = sqrt(2*alpha/(lambda*th))*L "Non-dimensional fin parameter" annotation(Dialog(group="Inputs",enable=use_NonDimensional));
   SItf.NonDim c1 = sqrt(1+(th/L)^2);
-  SI.Area surfaceArea=W*(c1*L + L^2/th*log(th/L + c1));
+  SI.Area surfaceArea=W*(c1*L + L^2/th*log(th/L + c1)) "Fin surface area that eta refers to";
 equation
   eta = 2/(sqrt(4*(mL)^2+1)+1);
   annotation (defaultComponentName="finEfficiency",Icon(coordinateSystem(preserveAspectRatio=false), graphics={

@@ -1,3 +1,3 @@
 within TRANSFORM.Nuclear.ReactorKinetics.Data;
-package Tritium
+package Tritium "Records of substances that form tritium"
 end Tritium;

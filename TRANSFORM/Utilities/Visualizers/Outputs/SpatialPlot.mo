@@ -1,12 +1,12 @@
 within TRANSFORM.Utilities.Visualizers.Outputs;
-model SpatialPlot "Polyline with coordinate system"
-  input Real x[:]={1} "Horizontal values for curve" annotation (Dialog);
-  input Real y[size(x, 1)]={1} "Vertical values for curve" annotation (Dialog);
-  parameter Real minX=0;
-  parameter Real maxX=1;
-  parameter Real minY=0;
-  parameter Real maxY=1;
-  parameter TRANSFORM.Utilities.Visualizers.BaseClasses.Color color={255,0,0} "Color (RGB) of curve";
+model SpatialPlot "Curve through points, with axes"
+  input Real x[:]={1} "Horizontal values of the curve" annotation (Dialog);
+  input Real y[size(x, 1)]={1} "Vertical values of the curve" annotation (Dialog);
+  parameter Real minX=0 "Horizontal value at the left edge";
+  parameter Real maxX=1 "Horizontal value at the right edge";
+  parameter Real minY=0 "Vertical value at the lower edge";
+  parameter Real maxY=1 "Vertical value at the upper edge";
+  parameter TRANSFORM.Utilities.Visualizers.BaseClasses.Color color={255,0,0} "Color of the curve";
 
   TRANSFORM.Utilities.Visualizers.Outputs.PolyLine PolyLine1(
     x=x,
@@ -15,7 +15,7 @@ model SpatialPlot "Polyline with coordinate system"
     maxX=maxX,
     minY=minY,
     maxY=maxY,
-    color=color) annotation (__Dymola_layer="icon", Placement(transformation(extent={{-80,-80},{80,80}}, rotation=0)));
+    color=color) "Curve" annotation (__Dymola_layer="icon", Placement(transformation(extent={{-80,-80},{80,80}}, rotation=0)));
   annotation (Icon(coordinateSystem(preserveAspectRatio=false, extent={{-100,
             -100},{100,100}}), graphics={
         Rectangle(extent={{-80,80},{80,-80}}, lineColor={0,0,255}),

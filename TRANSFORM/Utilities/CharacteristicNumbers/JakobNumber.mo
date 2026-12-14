@@ -1,5 +1,5 @@
 within TRANSFORM.Utilities.CharacteristicNumbers;
-function JakobNumber "Returns Jakob number"
+function JakobNumber "Jakob number, sensible over latent heat"
   extends Modelica.Icons.Function;
   input SI.SpecificHeatCapacity cp "Specific heat capacity";
   input SI.Temperature T_s "Surface temperature";
@@ -11,7 +11,7 @@ algorithm
   annotation (Documentation(info="<html>
 <p>Defined to be the ratio of sensible to latent energy absorbed during liquid-vapor phase change.</p>
 <ul>
-<li>Ja = cp*(Ts-Tsat)/h_fg</li>
+<li><code>Ja = cp*abs(T_s - T_sat)/h_fg</code>, positive for boiling and for condensation</li>
 </ul>
 </html>"));
 end JakobNumber;

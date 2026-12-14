@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface.BaseClasses.SinglePhase;
-model Nu_Gnielinski "Gnielinski"
+model Nu_Gnielinski "Gnielinski | Turbulent | (f/8)*(Re-1000)*Pr/(1+12.7*(f/8)^0.5*(Pr^(2/3)-1))"
   extends PartialHeatTransferCorrelation;
 
   Real f "Friction factor (Darcy)";

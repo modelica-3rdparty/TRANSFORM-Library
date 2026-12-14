@@ -1,3 +1,3 @@
 within TRANSFORM.HeatExchangers.Utilities;
-package Functions
+package Functions "Log mean temperature difference and conductance functions"
 end Functions;

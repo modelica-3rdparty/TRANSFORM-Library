@@ -1,5 +1,5 @@
 within TRANSFORM.Nuclear.ReactorKinetics.SparseMatrix.Reactivity.Isotopes.Lumped;
-model Isotopes_sparseMatrix
+model Isotopes_sparseMatrix "Isotopes | Balance and reactivity"
 import Modelica.Fluid.Types.Dynamics;
 
 extends PartialIsotopes(rhos_start = {-data.sigmasA[j]*mCs_start[j]/sum(data.nus[1]*data.sigmasF[k]*mCs_start[data.actinideIndex[k]] for k in 1:data.nA) for j in 1:nC});
@@ -21,8 +21,8 @@ extends PartialIsotopes(rhos_start = {-data.sigmasA[j]*mCs_start[j]/sum(data.nus
   //      annotation (Dialog(tab="Initialization"));
 
   parameter Boolean use_noGen=false
-    "=true to set mC_gen = 0 for indices in i_noGen" annotation (Evaluate=true);
-  parameter Integer i_noGen[:]=data.actinideIndex "Index of isotopes to be held constant if use_noGen";
+    "= true to hold the isotopes in i_noGen constant" annotation (Evaluate=true);
+  parameter Integer i_noGen[:]=data.actinideIndex "Indices of the isotopes held constant if use_noGen";
 
 protected
   final parameter Integer l_lambdas_count_sum[nC]={sum(data.l_lambdas_count[1:j - 1])

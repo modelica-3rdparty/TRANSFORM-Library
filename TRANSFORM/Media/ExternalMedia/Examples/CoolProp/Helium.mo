@@ -1,5 +1,5 @@
 within TRANSFORM.Media.ExternalMedia.Examples.CoolProp;
-model Helium
+model Helium "Heated volume of helium whose outlet valve opens further"
   extends TRANSFORM.Icons.Example;
   extends ExternalMedia.Test.GenericModels.TestBasePropertiesDynamic(
     redeclare package Medium =

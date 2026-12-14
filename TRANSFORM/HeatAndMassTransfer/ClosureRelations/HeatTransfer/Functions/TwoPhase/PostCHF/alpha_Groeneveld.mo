@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.TwoPhase.PostCHF;
-function alpha_Groeneveld
+function alpha_Groeneveld "Groeneveld | Post-CHF | Upward flow in vertical tubes and annular gaps"
   // VDI Heat Atlas H3.6-2.2 pg. 873
   // Upward Flow Through Straight Vertical Tubes and Annular Gaps Under Thermodynamic Equilibrium
   input SI.Length D_hyd "Hydraulic diameter";
@@ -13,8 +13,8 @@ function alpha_Groeneveld
   input SI.ThermalConductivity lambda_vsat "Vapor phase thermal conductivity";
   input SI.PrandtlNumber Pr_vw
     "Prandtl number for the vapor at the wall temperature";
-  output SI.CoefficientOfHeatTransfer alpha;
-  output Real status "Success/Failure (0/1) status";
+  output SI.CoefficientOfHeatTransfer alpha "Coefficient of heat transfer";
+  output Real status "0 inside the limits, +1 density ratio above 6, +10 mass flux below 2000";
 protected
   Real A=0.00327;
   Real B=0.9;

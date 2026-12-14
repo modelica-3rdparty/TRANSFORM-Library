@@ -1,3 +1,3 @@
 within TRANSFORM.Utilities;
-package Strings
+package Strings "Functions for strings"
 end Strings;

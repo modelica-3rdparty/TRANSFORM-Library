@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Pipes.BaseClasses;
-model PipeWithWallIcons
+model PipeWithWallIcons "Icon of a pipe with a wall"
   annotation (Icon(graphics={
         Rectangle(
           extent={{-86,40},{86,-40}},

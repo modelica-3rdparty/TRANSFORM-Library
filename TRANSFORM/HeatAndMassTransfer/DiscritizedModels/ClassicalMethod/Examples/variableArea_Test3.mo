@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.DiscritizedModels.ClassicalMethod.Examples;
-model variableArea_Test3
+model variableArea_Test3 "Heated winding whose inner surface meets two zones of hotter fluid, of fixed area"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
   Cylinder_FD Winding(

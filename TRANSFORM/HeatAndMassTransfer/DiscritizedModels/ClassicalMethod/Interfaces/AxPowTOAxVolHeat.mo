@@ -1,27 +1,27 @@
 within TRANSFORM.HeatAndMassTransfer.DiscritizedModels.ClassicalMethod.Interfaces;
 model AxPowTOAxVolHeat
-  "Converts axial volumetrically divided power to axial volumetric heating"
+  "Converts axial section powers to volumetric heat at volume centers"
   import Modelica.Constants.pi;
   parameter Real nParallel=1 "# of parallel elements for power scaling";
-  parameter Integer nR(min=2) "Nodes in radial direction"
+  parameter Integer nR(min=2) "# of nodes in radial direction"
   annotation(Dialog(group="Nodalization"));
-  parameter Integer nZ(min=2) "Nodes in axial direction"
+  parameter Integer nZ(min=2) "# of nodes in axial direction"
   annotation(Dialog(group="Nodalization"));
-  input SI.Length r_inner "Centerline/Inner radius of cylinder"
+  input SI.Length r_inner "Inner radius, 0 for a solid cylinder"
   annotation(Dialog(group="Inputs"));
   input SI.Length r_outer "Outer radius of cylinder"
   annotation(Dialog(group="Inputs"));
   input SI.Length length "Length of cylinder"
   annotation(Dialog(group="Inputs"));
   Modelica.Blocks.Interfaces.RealInput Power_in[nZ]
-    "Input Axial Power Distribution (volume approach)"
+    "Power of each axial section, sum of the nParallel elements"
     annotation (Placement(transformation(extent={{-140,-20},{-100,20}})));
   Modelica.Blocks.Interfaces.RealOutput q_ppp[nR,nZ](each unit="W/m3")
-    "Volumetric heat source"
+    "Volumetric heat generation rate at each node of one element"
     annotation (Placement(transformation(extent={{100,-10},{120,10}})));
-  SI.Volume volTotal = pi*(r_outer^2-r_inner^2)*length;
-  SI.Volume volAxial=volTotal/(nZ);
-  Real q_ppp_vol[nZ](each unit="W/m3");
+  SI.Volume volTotal = pi*(r_outer^2-r_inner^2)*length "Volume of one element";
+  SI.Volume volAxial=volTotal/(nZ) "Volume of one axial section of an element";
+  Real q_ppp_vol[nZ](each unit="W/m3") "Volumetric heat generation rate of each axial section";
 equation
 q_ppp_vol =Power_in/(nParallel*volAxial);
   for i in 1:nR loop
@@ -100,5 +100,8 @@ end for;
           color={0,0,0},
           pattern=LinePattern.Dot,
           thickness=0.5)}), Diagram(coordinateSystem(preserveAspectRatio=false,
-          extent={{-100,-100},{100,100}})));
+          extent={{-100,-100},{100,100}})),
+    Documentation(info="<html>
+<p>For the <code>AxVolCentered</code> methods; <code>AxialPowToNodeVolHeat_2DCyl</code> is the one for the <code>NodeCentered</code> methods. The axial sections have equal heights, and the power of a section is spread evenly over its cross section.</p>
+</html>"));
 end AxPowTOAxVolHeat;

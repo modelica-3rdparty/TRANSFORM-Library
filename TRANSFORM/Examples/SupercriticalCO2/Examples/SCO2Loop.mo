@@ -1,5 +1,5 @@
 within TRANSFORM.Examples.SupercriticalCO2.Examples;
-model SCO2Loop
+model SCO2Loop "Supercritical CO2 loop heated by salt, with three recuperators"
   extends TRANSFORM.Icons.Example;
   package Medium = TRANSFORM.Media.ExternalMedia.CoolProp.CarbonDioxide(p_default=8e6);
   package Medium_salt =

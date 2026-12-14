@@ -1,14 +1,14 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.TwoPhase.CHF;
-function EPRI_quality
+function EPRI_quality "EPRI | Critical quality | Rod bundles"
   input SI.HeatFlux q_flux "Local heat flux";
   input SI.HeatFlux q_avg "Average heat flux";
   input Real x_th "Local thermodynamic quality";
   input SItf.MassFlux G "Mass flux";
   input SI.Pressure P_red "Reduced pressure (i.e., P/P_crit)";
-  input SItf.NonDim K_g=1.0 "Grid spacer pressure loss coefficient";
-  input Boolean cwall=false "=true to use cold wall correction factor";
-  input Boolean nu=false "=true to use nonuniform heat flux correction factor";
-  output SI.HeatFlux x_CHF "Critical heat flux prediction";
+  input SItf.NonDim K_g=1.0 "Grid spacer pressure loss coefficient, 1 for no correction";
+  input Boolean cwall=false "= true to use the cold wall correction factor";
+  input Boolean nu=false "= true to use the nonuniform heat flux correction factor";
+  output SI.HeatFlux x_CHF "Critical quality prediction";
 protected
   Real P[8]={0.5328,0.1212,1.6151,1.4066,-0.3040,0.4843,-0.3285,-2.0749} "EPRI Regressed Constants";
   // Convert from SI to English Units
@@ -27,23 +27,6 @@ protected
 algorithm
   x_CHF :=A*F_A - q_flux*C*F_g*F_C*F_nu;
   annotation (Documentation(info="<html>
-<p>Prediction of the critical heat flux using the EPRI correlation as presented in 1982 EPRI Parametric Study of CHF Data Vol. 1-3</p>
-<p><br>      &quot;Outputs&quot;</p>
-<p>CHF_EPRI =&gt; Critical heat flux predicted by EPRI              [kW/m^2]</p>
-<p>CHF_EPRI_Avg =&gt; Average heat flux based on total heater power [kW/m^2]</p>
-<p>L_EPRI =&gt; Location of CHF event                               [m]</p>
-<p>x_EPRI_local =&gt; quality at location of predicted CHF          [-]</p>
-<p>      &quot;Inputs&quot;</p>
-<p>G =&gt; mass flux per subchannel                     [kg/m^2s]</p>
-<p>A_heated =&gt; total heated area per heater element  [m^2]</p>
-<p>A_test =&gt; flow area per subchannel                [m^2]</p>
-<p>L_heated =&gt; heated length per heater element      [m]</p>
-<p>x_in =&gt; inlet quality                             [-]</p>
-<p>h_fg =&gt; latent heat of vaporization               [J/kg]</p>
-<p>Pr =&gt; reduced pressure                            [-]</p>
-<p>K_g =&gt; grid spacer pressure loss coefficient [-]. Set default K_g = 1.</p>
-<p>cwall toggels cold wall effect correction factor -&gt; 1/0 = on/off</p>
-<p>nu toggels nonuniform heat flux effect correction factor -&gt; 1/0 = on/off</p>
-<p>toggle_vis =&gt; toggle visibility of the convergence plot. &apos;on&apos;/&apos;off&apos;</p>
+<p>Quality at which the heat flux becomes critical, from the same correlation as <code>EPRI_flux</code>, solved for the quality. Range and references are on the page of that function.</p>
 </html>"));
 end EPRI_quality;

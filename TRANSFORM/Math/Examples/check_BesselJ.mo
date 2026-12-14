@@ -1,9 +1,9 @@
 within TRANSFORM.Math.Examples;
-model check_BesselJ
+model check_BesselJ "Bessel functions J0 and J1 against Matlab values"
   extends TRANSFORM.Icons.Example;
   final parameter Integer n=100 "Number of values of x in Jk(x)";
   Real[n] J0 "J0 function value";
-  Real[n] J1 "J0 function value";
+  Real[n] J1 "J1 function value";
   Utilities.ErrorAnalysis.UnitTests unitTests(
     n=2,
     x={J0[10],J1[10]},

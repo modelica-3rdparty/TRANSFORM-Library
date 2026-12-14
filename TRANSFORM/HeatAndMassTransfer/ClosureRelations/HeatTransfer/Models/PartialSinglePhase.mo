@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Models;
-partial model PartialSinglePhase "Base model"
+partial model PartialSinglePhase "Base heat transfer model for single phase flow"
 extends TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Models.PartialHeatTransfer(
       final flagIdeal=0);
   TRANSFORM.Media.BaseProperties1Phase[nHT] mediums(redeclare package Medium =

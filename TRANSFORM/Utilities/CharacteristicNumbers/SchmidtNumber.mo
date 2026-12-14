@@ -1,5 +1,5 @@
 within TRANSFORM.Utilities.CharacteristicNumbers;
-function SchmidtNumber "Returns Schmidt Number"
+function SchmidtNumber "Schmidt number, momentum over mass diffusivity"
   extends Modelica.Icons.Function;
   input SI.DynamicViscosity mu "Dynamic viscosity";
   input SI.Density d "Density";
@@ -8,8 +8,6 @@ function SchmidtNumber "Returns Schmidt Number"
 algorithm
   Sc := mu./(d.*D_ab);
   annotation (Documentation(info="<html>
-<ul>
-<li></li>
-</ul>
+<p>Ratio of momentum diffusivity to mass diffusivity, <code>Sc = mu/(d*D_ab)</code></p>
 </html>"));
 end SchmidtNumber;

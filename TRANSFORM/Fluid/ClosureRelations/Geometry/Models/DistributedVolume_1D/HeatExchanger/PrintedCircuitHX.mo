@@ -1,17 +1,17 @@
 within TRANSFORM.Fluid.ClosureRelations.Geometry.Models.DistributedVolume_1D.HeatExchanger;
-model PrintedCircuitHX
+model PrintedCircuitHX "Printed circuit heat exchanger | One unit of channels"
   // wall thickness is based of squishing the channels to rectangles and then
   // taking the average of the remaining heights
-  input SI.Length length=1.0 "HX length"
+  input SI.Length length=1.0 "Channel length"
     annotation (Dialog(group="Inputs"));
-  input SI.Length th_tube=0.01 "Tube duct thickness"
+  input SI.Length th_tube=0.01 "Thickness of the plate with the tube channels"
     annotation (Dialog(group="Inputs"));
-  input SI.Length th_shell=th_tube "Shell duct thickness"
+  input SI.Length th_shell=th_tube "Thickness of the plate with the shell channels"
     annotation (Dialog(group="Inputs"));
-    input SI.Length r_tube=th_tube/2 "Radius of tube channel" annotation (Dialog(group="Inputs"));
-    input SI.Length r_shell=th_shell/2 "Radius of shell channels" annotation (Dialog(group="Inputs"));
-    input SI.Length pitch_tube = 2*r_tube "Distance between tube channels" annotation (Dialog(group="Inputs"));
-    input SI.Length pitch_shell = 2*r_shell "Distance between shell channels" annotation (Dialog(group="Inputs"));
+    input SI.Length r_tube=th_tube/2 "Radius of the half-circle tube channels" annotation (Dialog(group="Inputs"));
+    input SI.Length r_shell=th_shell/2 "Radius of the half-circle shell channels" annotation (Dialog(group="Inputs"));
+    input SI.Length pitch_tube = 2*r_tube "Center-to-center distance of the tube channels" annotation (Dialog(group="Inputs"));
+    input SI.Length pitch_shell = 2*r_shell "Center-to-center distance of the shell channels" annotation (Dialog(group="Inputs"));
   extends StraightPipeHX(
     final nTubes=if plateStructure == "Tube-Shell-Tube" then 2
          elseif plateStructure == "Shell-Tube-Shell" then 1
@@ -32,20 +32,20 @@ model PrintedCircuitHX
     final length_shell=length,
     final th_wall=CF_th_wall*0.5*((th_tube - 0.5*Modelica.Constants.pi*r_tube^2/pitch_tube) + (th_shell - 0.5*Modelica.Constants.pi*r_shell^2/pitch_shell)),
     final drs=fill(th_wall/nR,nR,nV));
-  parameter String plateStructure="Tube-Shell" annotation (choices(
+  parameter String plateStructure="Tube-Shell" "Order of the channels in one unit" annotation (choices(
       choice="Tube-Shell-Tube",
       choice="Tube-Shell",
       choice="Shell-Tube-Shell"));
-  parameter SItf.NonDim CF_th_wall = 1.0 "Correction factor for scaling tube thickness";
+  parameter SItf.NonDim CF_th_wall = 1.0 "Correction factor of the wall thickness";
   final parameter Real nShells=if plateStructure == "Tube-Shell-Tube" then
       nTubes - 1 elseif plateStructure == "Shell-Tube-Shell" then nTubes + 1
-       else nTubes "# of shell channels";
+       else nTubes "# of shell channels in one unit";
 equation
   assert(pitch_tube >= 2*r_tube,"PlateCircuitHX pitch_tube is < r_tube");
   assert(pitch_shell >= 2*r_shell,"PlateCircuitHX pitch_shell is < r_shell");
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p><img src=\"modelica://TRANSFORM/Resources/Images/Information/Geometry_PrintedCircuitHX.jpg\"/></p>
+<p>One unit, as in <code>CompactPlateHX</code>, with channels that are half circles in the faces of the plates. The wall between the two sides gets the average plate thickness that the channels leave, times <code>CF_th_wall</code>.</p><p><img src=\"modelica://TRANSFORM/Resources/Images/Information/Geometry_PrintedCircuitHX.jpg\"/></p>
 </html>"));
 end PrintedCircuitHX;

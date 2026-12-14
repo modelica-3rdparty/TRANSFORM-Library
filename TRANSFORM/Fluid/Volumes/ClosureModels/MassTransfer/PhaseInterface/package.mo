@@ -1,3 +1,3 @@
 within TRANSFORM.Fluid.Volumes.ClosureModels.MassTransfer;
-package PhaseInterface "Models for interphase of phases"
+package PhaseInterface "Heat and mass transfer at the liquid-vapor surface"
 end PhaseInterface;

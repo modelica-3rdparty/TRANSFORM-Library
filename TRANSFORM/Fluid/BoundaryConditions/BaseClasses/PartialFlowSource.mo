@@ -1,18 +1,18 @@
 within TRANSFORM.Fluid.BoundaryConditions.BaseClasses;
 partial model PartialFlowSource
-    "Partial component source with one fluid connector"
+    "Base model of a boundary that sets the mass flow rate"
   import Modelica.Constants;
     extends TRANSFORM.Fluid.Interfaces.Records.Visualization_showName;
-  parameter Integer nPorts=0 "Number of ports" annotation(Dialog(connectorSizing=true));
+  parameter Integer nPorts=0 "# of ports" annotation(Dialog(connectorSizing=true));
   replaceable package Medium =
       Modelica.Media.Interfaces.PartialMedium
       "Medium model within the source"
      annotation (choicesAllMatching=true);
-  Medium.BaseProperties medium "Medium in the source";
+  Medium.BaseProperties medium "Fluid that leaves the boundary";
   Modelica.Fluid.Interfaces.FluidPort_b ports[nPorts](redeclare each package Medium =
                Medium, m_flow(each max=if flowDirection == Modelica.Fluid.Types.PortFlowDirection.Leaving
            then 0 else +Constants.inf, each min=if flowDirection == Modelica.Fluid.Types.PortFlowDirection.Entering
-           then 0 else -Constants.inf))
+           then 0 else -Constants.inf)) "Fluid ports"
     annotation (Placement(transformation(extent={{90,10},{110,-10}})));
 protected
   parameter Modelica.Fluid.Types.PortFlowDirection flowDirection=Modelica.Fluid.Types.PortFlowDirection.Bidirectional
@@ -31,17 +31,7 @@ of the modeller. Increase nPorts to add an additional port.
      ports[i].Xi_outflow = medium.Xi;
   end for;
   annotation (defaultComponentName="boundary", Documentation(info="<html>
-<p>
-Partial component to model the <b>volume interface</b> of a <b>source</b>
-component, such as a mass flow source. The essential
-features are:
-</p>
-<ul>
-<li> The pressure in the connection port (= ports.p) is identical to the
-     pressure in the volume.</li>
-<li> The outflow enthalpy rate (= port.h_outflow) and the composition of the
-     substances (= port.Xi_outflow) are identical to the respective values in the volume.</li>
-</ul>
+<p>Base of the mass flow sources. As in <a href=\"modelica://TRANSFORM.Fluid.BoundaryConditions.BaseClasses.PartialSource\">PartialSource</a> all ports give off the fluid of one state, <code>medium</code>, but its pressure comes from the connected component. The extending class sets the sum of the port flows; only one port may carry flow.</p>
 </html>"),
     Icon(graphics={
         Text(

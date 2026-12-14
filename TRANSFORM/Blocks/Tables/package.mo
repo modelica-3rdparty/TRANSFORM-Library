@@ -1,3 +1,3 @@
 within TRANSFORM.Blocks;
-package Tables
+package Tables "Table blocks"
 end Tables;

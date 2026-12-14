@@ -1,8 +1,8 @@
 within TRANSFORM.HeatExchangers;
-model LMTD_HX_UA "Calculate UA using LMTD method"
+model LMTD_HX_UA "Steady log mean heat exchanger model that calculates UA"
   extends TRANSFORM.HeatExchangers.BaseClasses.Partial_LMTD_HX(UA(start=1e5));
 
-  input SI.Power Q_flow0=0.5e6 annotation(Dialog(group="Inputs"));
+  input SI.Power Q_flow0=0.5e6 "Heat flow rate from side 1 to side 2" annotation(Dialog(group="Inputs"));
 
 //   SIadd.NonDim epsilon "Effectiveness";
 
@@ -36,7 +36,6 @@ equation
           visible=DynamicSelect(true,showName))}),               Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Assumption:</p>
-<p>Side 1 is the hot side: Q_flow &gt; 0 is heat going from side 1 to side 2.</p>
+<p>Steady log mean heat exchanger that calculates the <code>UA</code> needed for a given heat flow. Which side is the hot one and where the log mean fails is on <a href=\"modelica://TRANSFORM.HeatExchangers.BaseClasses.Partial_LMTD_HX\">Partial_LMTD_HX</a>.</p>
 </html>"));
 end LMTD_HX_UA;

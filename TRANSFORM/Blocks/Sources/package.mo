@@ -1,3 +1,3 @@
 within TRANSFORM.Blocks;
-package Sources
+package Sources "Signals that depend on time only"
 end Sources;

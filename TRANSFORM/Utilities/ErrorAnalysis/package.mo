@@ -1,3 +1,3 @@
 within TRANSFORM.Utilities;
-package ErrorAnalysis
+package ErrorAnalysis "Errors against reference values and regression test data"
 end ErrorAnalysis;

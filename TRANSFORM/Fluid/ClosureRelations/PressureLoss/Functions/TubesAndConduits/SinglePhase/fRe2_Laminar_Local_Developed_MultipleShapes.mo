@@ -1,9 +1,9 @@
 within TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.TubesAndConduits.SinglePhase;
 function fRe2_Laminar_Local_Developed_MultipleShapes
   "f*Re^2 | Laminar | Local | Fully Developed | Specify Shape"
-  input SI.ReynoldsNumber Re "Reynolds Number";
+  input SI.ReynoldsNumber Re "Reynolds number";
   input String shape = "Circle" "Geometry shape" annotation(choices(choice= "Circle",choice= "Rectangle",choice= "Ellipse",choice= "Isosceles Triangle"));
-  input SItf.NonDim ab = 1 "Ratio of major (a)/minor (b) length (only for rectangle and elipse)";
+  input SItf.NonDim ab = 1 "Ratio of major to minor length (only for rectangle and ellipse)";
   input SI.Angle theta = 10 "Angle (only for triangle)";
   output SItf.NonDim fRe2 "Friction factor*Re^2";
 algorithm

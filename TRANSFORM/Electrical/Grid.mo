@@ -1,9 +1,9 @@
 within TRANSFORM.Electrical;
-model Grid "Ideal grid with finite droop"
-  parameter SI.Frequency f_nominal=60 "Nominal frequency";
-  parameter SI.Power Q_nominal "Nominal power installed on the network";
-  parameter Real droop=Modelica.Constants.eps "Network droop";
-  TRANSFORM.Electrical.Interfaces.ElectricalPowerPort_State port annotation (
+model Grid "Grid whose frequency depends on the power it receives"
+  parameter SI.Frequency f_nominal=60 "Frequency without power flow";
+  parameter SI.Power Q_nominal "Nominal power of the grid, reference of droop";
+  parameter Real droop=Modelica.Constants.eps "Relative rise of the frequency when port.W = Q_nominal";
+  TRANSFORM.Electrical.Interfaces.ElectricalPowerPort_State port "Connection to the grid" annotation (
       Placement(transformation(extent={{-114,-14},{-86,14}}, rotation=0),
         iconTransformation(extent={{-110,-10},{-90,10}})));
 equation
@@ -61,5 +61,8 @@ equation
               extent={{0,-34},{6,-40}},
               lineColor={0,0,0},
               fillColor={255,255,255},
-              fillPattern=FillPattern.Solid)}));
+              fillPattern=FillPattern.Solid)}),
+    Documentation(info="<html>
+<p>Grid that takes up or supplies any amount of power. Its frequency is <code>f_nominal</code> while no power flows, and higher by the fraction <code>droop</code> while it receives <code>Q_nominal</code>.</p>
+</html>"));
 end Grid;

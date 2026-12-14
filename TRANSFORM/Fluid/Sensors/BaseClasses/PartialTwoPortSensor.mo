@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Sensors.BaseClasses;
-partial model PartialTwoPortSensor
+partial model PartialTwoPortSensor "Base model of a two port sensor"
   extends TRANSFORM.Fluid.Interfaces.Records.Medium_fluid;
   parameter Boolean allowFlowReversal=true
     "= true to allow flow reversal, false restricts to design direction (port_a -> port_b)"
@@ -21,7 +21,7 @@ partial model PartialTwoPortSensor
     annotation (Placement(transformation(extent={{110,-10},{90,10}}, rotation=0),
         iconTransformation(extent={{110,-10},{90,10}})));
   parameter Medium.MassFlowRate m_flow_small(min=0) = 1e-4
-    "Regularization for zero flow:|m_flow| < m_flow_small"
+    "Regularization of zero flow if |m_flow| < m_flow_small"
     annotation(Dialog(tab="Advanced"));
   parameter SI.AbsolutePressure p_start=Medium.p_default "Pressure" annotation (
      Dialog(tab="Initialization", group="Start Value: Absolute Pressure"));

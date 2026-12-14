@@ -1,6 +1,6 @@
 within TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.HomologousSets;
 model Axial
-  "Axial pump, converted from NondimensionalCurves.Axial"
+  "Axial | Ns = 261 SI, 13500 US units | Wylie and Streeter"
   extends PartialHomoSet(
   table_BAN=[ 0.000000,  1.9500;
                0.071521,  1.8353;

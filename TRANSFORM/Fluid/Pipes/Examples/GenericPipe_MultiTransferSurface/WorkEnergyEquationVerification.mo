@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Pipes.Examples.GenericPipe_MultiTransferSurface;
-model WorkEnergyEquationVerification
+model WorkEnergyEquationVerification "Flow work in closed pumped loops for all port state choices"
   extends TRANSFORM.Icons.Example;
 
   TRANSFORM.Fluid.Volumes.ExpansionTank tank(

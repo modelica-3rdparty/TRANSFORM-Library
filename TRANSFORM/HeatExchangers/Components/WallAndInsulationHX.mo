@@ -1,15 +1,15 @@
 within TRANSFORM.HeatExchangers.Components;
-model WallAndInsulationHX
+model WallAndInsulationHX "Insulated shell wall model with heat loss to the ambient"
 
   import Modelica.Fluid.Types.Dynamics;
-  parameter Integer nV = 1;
+  parameter Integer nV = 1 "# of volumes, equal to nV of the exchanger";
 
-  input SI.Length dlengths[nV] "Length" annotation (Dialog(group="Inputs"));
-  input SI.Area surfaceAreas[nV] "Surface area" annotation (Dialog(group="Inputs"));
+  input SI.Length dlengths[nV] "Length of each shell volume" annotation (Dialog(group="Inputs"));
+  input SI.Area surfaceAreas[nV] "Inner surface area of the shell wall at each volume" annotation (Dialog(group="Inputs"));
   input SI.Length ths_wall[nV] = fill(0.001, nV) "Wall thickness" annotation (Dialog(group="Inputs"));
   input SI.Length ths_insulation[nV]=fill(0.1, nV) "Insulation thickness"
     annotation (Dialog(group="Inputs"));
-  input SI.Temperature Ts_ambient[nV]=fill(293.15, nV) "Ambient temperature of each sectionAmbient temperature"
+  input SI.Temperature Ts_ambient[nV]=fill(293.15, nV) "Ambient temperature at each volume"
                           annotation (Dialog(group="Inputs"));
   input SI.CoefficientOfHeatTransfer alphas_ambient[nV]=fill(10,
       nV) "Heat transfer coefficient to ambient" annotation (Dialog(group="Inputs"));
@@ -19,14 +19,14 @@ model WallAndInsulationHX
     "Wall material properties" annotation (choicesAllMatching=true);
   replaceable package Material_insulation =
       TRANSFORM.Media.Solids.FiberGlassGeneric constrainedby
-    TRANSFORM.Media.Interfaces.Solids.PartialAlloy "Wall material properties"
+    TRANSFORM.Media.Interfaces.Solids.PartialAlloy "Insulation material properties"
     annotation (choicesAllMatching=true);
   // Initialization: Wall
   parameter Dynamics energyDynamics_wall=Dynamics.DynamicFreeInitial
-    "Formulation of energy balances"
+    "Formulation of wall energy balances"
     annotation (Dialog(tab="Initialization: Wall", group="Dynamics"));
   parameter Dynamics energyDynamics_insulation=Dynamics.DynamicFreeInitial
-    "Formulation of energy balances"
+    "Formulation of insulation energy balances"
     annotation (Dialog(tab="Initialization: Wall", group="Dynamics"));
   parameter SI.Temperature T_wall_start[nV]=fill(298.15,nV)
     "Wall temperature" annotation (Dialog(tab="Initialization: Wall", group="Start Value: Temperature"));
@@ -43,22 +43,22 @@ model WallAndInsulationHX
     redeclare package Material = Material_insulation,
     each energyDynamics=energyDynamics_insulation,
     T_start=T_insulation_start,
-    r_outer=ths_insulation + wall.r_outer) annotation (Placement(transformation(
+    r_outer=ths_insulation + wall.r_outer) "Insulation" annotation (Placement(transformation(
         extent={{-10,-10},{10,10}},
         rotation=90,
         origin={0,-26})));
   HeatAndMassTransfer.Resistances.Heat.Convection convection[nV](
-      surfaceArea=insulation.surfaceArea_outer, alpha=alphas_ambient)
+      surfaceArea=insulation.surfaceArea_outer, alpha=alphas_ambient) "Convection to the ambient"
                                                 annotation (Placement(
         transformation(
         extent={{10,-10},{-10,10}},
         rotation=90)));
   HeatAndMassTransfer.BoundaryConditions.Heat.Temperature_multi boundary(nPorts=nV,
-      use_port=true) annotation (Placement(transformation(
+      use_port=true) "Ambient" annotation (Placement(transformation(
         extent={{10,-10},{-10,10}},
         rotation=90,
         origin={0,26})));
-  Modelica.Blocks.Sources.RealExpression boundaryT[nV](y=Ts_ambient)
+  Modelica.Blocks.Sources.RealExpression boundaryT[nV](y=Ts_ambient) "Ambient temperature"
     annotation (Placement(transformation(
         extent={{10,-10},{-10,10}},
         rotation=90,
@@ -72,12 +72,12 @@ model WallAndInsulationHX
     T_start=T_wall_start,
     r_outer=ths_wall + wall.r_inner,
     Q_gen=Q_gen,
-    each exposeState_a=true) annotation (Placement(transformation(
+    each exposeState_a=true) "Shell wall" annotation (Placement(transformation(
         extent={{-10,-10},{10,10}},
         rotation=90,
         origin={0,-56})));
 
-  HeatAndMassTransfer.Interfaces.HeatPort_Flow port[size(wall, 1)] annotation (
+  HeatAndMassTransfer.Interfaces.HeatPort_Flow port[size(wall, 1)] "Heat ports at the inner wall surface" annotation (
       Placement(transformation(rotation=0, extent={{-10,-110},{10,-90}})));
 
 
@@ -128,5 +128,14 @@ equation
         Text(
           extent={{-100,100},{-60,60}},
           textColor={0,0,0},
-          textString="T")}));
+          textString="T")}),
+    Documentation(info="<html>
+<p>Shell wall of a <a href=\"modelica://TRANSFORM.HeatExchangers.GenericDistributed_HX\">GenericDistributed_HX</a> with insulation that loses heat to the ambient by convection. Along each shell volume, wall and insulation have one temperature each, and no heat flows along them.</p>
+<h4>Use</h4>
+<ul>
+<li>Connect <code>port</code> to <code>heatPorts_addShell</code> of the exchanger and give <code>surfaceAreas</code> and <code>dlengths</code> of the shell: they set the radius of the wall.</li>
+<li>It is the wall of one exchanger. With <code>nParallel</code> above one, put a <a href=\"modelica://TRANSFORM.HeatAndMassTransfer.BoundaryConditions.Heat.ParallelFlow\">ParallelFlow</a> between the two.</li>
+<li><code>T_wall_start</code> does not follow the start temperatures of the exchanger: set it too.</li>
+</ul>
+</html>"));
 end WallAndInsulationHX;

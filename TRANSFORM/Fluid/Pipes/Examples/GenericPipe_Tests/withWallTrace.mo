@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Pipes.Examples.GenericPipe_Tests;
-model withWallTrace
+model withWallTrace "Water pipe with a wall that a trace substance passes through"
   import TRANSFORM;
 extends TRANSFORM.Icons.Example;
   package Medium=Modelica.Media.Water.StandardWater(extraPropertiesNames={"Tritium"},
@@ -44,7 +44,7 @@ extends TRANSFORM.Icons.Example;
   inner TRANSFORM.Fluid.System    system
     annotation (Placement(transformation(extent={{60,80},{80,100}})));
   Modelica.Blocks.Sources.Constant C(k=0.3*1.519E-3)
-    "substance concentration, raising to 1000 PPM CO2"
+    "Tritium concentration of the inlet flow"
     annotation (Placement(transformation(extent={{-132,-20},{-112,0}})));
   TRANSFORM.HeatAndMassTransfer.BoundaryConditions.Mass.Concentration boundary[
     pipe.nV] annotation (Placement(transformation(extent={{-38,12},{-18,32}})));
@@ -56,7 +56,7 @@ extends TRANSFORM.Icons.Example;
     minY=0,
     maxY=4.5e-4,
     y=pipe.pipe.Cs[:, 1],
-    x=x) "X - Axial Location (m) | T - Temperature (C)" annotation (Placement(transformation(extent={{-24,-72},{30,-18}})));
+    x=x) "X - Axial location (m) | C - Tritium concentration of the fluid" annotation (Placement(transformation(extent={{-24,-72},{30,-18}})));
     Real x[pipe.pipe.nV] = TRANSFORM.Math.cumulativeSum(pipe.pipe.geometry.dxs);
   TRANSFORM.Utilities.ErrorAnalysis.UnitTests unitTests(n=2, x={pipe.pipe.mediums[
         5].T,pipe.pipe.Cs[5, 1]})

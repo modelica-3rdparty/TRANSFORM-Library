@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Machines.BaseClasses;
-partial model SteamTurbineBaseold "Steam turbine"
+partial model SteamTurbineBaseold "Base model for steam turbines without unit dynamics"
   replaceable package Medium = Modelica.Media.Water.StandardWater
    constrainedby Modelica.Media.Interfaces.PartialTwoPhaseMedium "Medium in the component"
     annotation(choicesAllMatching = true);
@@ -7,20 +7,20 @@ partial model SteamTurbineBaseold "Steam turbine"
   TRANSFORM.Fluid.Interfaces.FluidPort_Flow portHP(
       redeclare package Medium = Medium,
       m_flow(min=if allowFlowReversal then -Modelica.Constants.inf else 0),
-      h_outflow(start=h_a_start)) "high pressure port"
+      h_outflow(start=h_a_start)) "High pressure port (inlet)"
     annotation (Placement(transformation(extent={{-100,60},{-60,100}}, rotation=
            0), iconTransformation(extent={{-110,50},{-90,70}})));
   TRANSFORM.Fluid.Interfaces.FluidPort_Flow portLP(
       redeclare package Medium = Medium,
       m_flow(max=if allowFlowReversal then +Modelica.Constants.inf else 0),
-      p(start=p_b_start)) "low pressure port"
+      p(start=p_b_start)) "Low pressure port (outlet)"
                           annotation (Placement(transformation(extent={{50,-120},
             {90,-80}},
           rotation=0), iconTransformation(extent={{60,-110},{80,-90}})));
-  Modelica.Mechanics.Rotational.Interfaces.Flange_a shaft_a annotation (
+  Modelica.Mechanics.Rotational.Interfaces.Flange_a shaft_a "Shaft at the portHP end" annotation (
       Placement(transformation(extent={{-110,-10},{-90,10}},rotation=0),
         iconTransformation(extent={{-110,-10},{-90,10}})));
-  Modelica.Mechanics.Rotational.Interfaces.Flange_b shaft_b annotation (
+  Modelica.Mechanics.Rotational.Interfaces.Flange_b shaft_b "Shaft at the portLP end" annotation (
       Placement(transformation(extent={{90,-10},{110,10}},rotation=0),
         iconTransformation(extent={{90,-10},{110,10}})));
   // Assumptions
@@ -35,7 +35,7 @@ partial model SteamTurbineBaseold "Steam turbine"
       "Isentropic efficiency" annotation(Dialog(group="Efficiency"),choicesAllMatching=true);
   Eta_wetSteam eta_wetSteam(
   x_abs_in = x_abs_in,
-  x_abs_out = x_abs_out);
+  x_abs_out = x_abs_out) "Isentropic efficiency model";
  //Initialization
   parameter Medium.AbsolutePressure p_a_start=system.p_start
       "Pressure at port a"
@@ -43,7 +43,7 @@ partial model SteamTurbineBaseold "Steam turbine"
   parameter Medium.AbsolutePressure p_b_start=p_a_start
       "Pressure at port b"
     annotation(Dialog(tab = "Initialization",group="Start Value: Absolute Pressure"));
-  parameter Boolean use_T_start=true "Use T_start if true, otherwise h_start"
+  parameter Boolean use_T_start=true "= true to start from T_a_start, false from h_a_start"
      annotation(Evaluate=true, Dialog(tab = "Initialization",group="Start Value: Temperature"));
   parameter Medium.Temperature T_a_start=system.T_start
       "Temperature at port a"
@@ -67,9 +67,9 @@ partial model SteamTurbineBaseold "Steam turbine"
   parameter Medium.MassFlowRate m_flow_start = system.m_flow_start
      "Mass flow rate"
       annotation(Dialog(tab = "Initialization",group="Start Value: Mass Flow Rate"));
-  Medium.ThermodynamicState state_a;
-  Medium.ThermodynamicState state_b;
-  Real p_ratio "p_out/p_in pressure ratio";
+  Medium.ThermodynamicState state_a "Inlet state";
+  Medium.ThermodynamicState state_b "State of the fluid arriving at portLP";
+  Real p_ratio "Outlet to inlet pressure ratio";
   SI.Angle phi(start=0) "Shaft rotation angle";
   SI.Torque tau "Net torque acting on the turbine";
   SI.AngularVelocity omega "Shaft angular velocity";
@@ -91,16 +91,16 @@ partial model SteamTurbineBaseold "Steam turbine"
   SI.SpecificEnthalpy h_fsat_in=bubble_in.h
      "Saturated liquid specific enthalpy at inlet";
   SI.SpecificEnthalpy h_gsat_in=dew_in.h
-     "Saturated vapor specific enthalpy  at inlet";
+     "Saturated vapor specific enthalpy at inlet";
   SI.SpecificEnthalpy h_fsat_out=bubble_out.h
      "Saturated liquid specific enthalpy at outlet";
   SI.SpecificEnthalpy h_gsat_out=dew_out.h
-     "Saturated vapor specific enthalpy  at outlet";
+     "Saturated vapor specific enthalpy at outlet";
   SItf.NonDim x_th_in "Inlet thermodynamic quality";
   SItf.NonDim x_abs_in "Inlet absolute mass quality";
   SItf.NonDim x_th_out "Outlet thermodynamic quality";
   SItf.NonDim x_abs_out "Outlet absolute mass quality";
-  Modelica.Blocks.Interfaces.RealInput partialArc annotation (Placement(
+  Modelica.Blocks.Interfaces.RealInput partialArc "Partial arc admission fraction, 1 if not connected" annotation (Placement(
         transformation(extent={{-60,-50},{-40,-30}}, rotation=0),
         iconTransformation(extent={{-60,-50},{-40,-30}})));
 equation
@@ -192,11 +192,7 @@ equation
           textString="%name",
           visible=DynamicSelect(true,showName))}),
     Documentation(info="<html>
-<p>This base model contains the basic interface, parameters and definitions for steam turbine models. It lacks the actual performance characteristics, i.e. two more equations to determine the flow rate and the efficiency.
-<p>This model does not include any shaft inertia by itself; if that is needed, connect a <tt>Modelica.Mechanics.Rotational.Inertia</tt> model to one of the shaft connectors.
-<p><b>Modelling options</b></p>
-<p>The following options are available to calculate the enthalpy of the outgoing steam:
-<ul><li><tt>explicitIsentropicEnthalpy = true</tt>: the isentropic enthalpy <tt>h_out_iso</tt> is calculated by the <tt>Medium.isentropicEnthalpy</tt> function. <li><tt>explicitIsentropicEnthalpy = false</tt>: the isentropic enthalpy is given equating the specific entropy of the inlet steam <tt>steam_in</tt> and of a fictional steam state <tt>steam_iso</tt>, which has the same pressure of the outgoing steam, both computed with the function <tt>Medium.specificEntropy</tt>.</pp></ul>
+<p>Base for a steam turbine without the division into units of <code>SteamTurbineBase</code>. An extending model adds one equation, for the mass flow rate; the efficiency comes from <code>Eta_wetSteam</code>.</p>
 </html>",
       revisions="<html>
 <ul>

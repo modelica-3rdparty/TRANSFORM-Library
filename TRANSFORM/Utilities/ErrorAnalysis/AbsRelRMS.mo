@@ -1,18 +1,18 @@
 within TRANSFORM.Utilities.ErrorAnalysis;
 function AbsRelRMS
-  "Calculation of absolute, relative, and rms errors"
+  "Absolute, relative and root mean square errors"
   extends Icons.Function;
 input Real[:] x_1 "Values of interest" annotation(Dialog(group="Inputs"));
 input Real[:] x_2 "Reference values" annotation(Dialog(group="Inputs"));
-input Real errorExpected = 1e-6 "if Error_rms < errorExpected then test = Passed";
-input Real tolerance = 100*Modelica.Constants.eps "To avoid division by 0";
-output Real Error_rms "Root Mean Square error sqrt(sum(Error_abs.^2)/n)";
-output Real Error_rmsRel "Root Mean Square error sqrt(sum(Error_rel.^2)/n)";
+input Real errorExpected = 1e-6 "Error_rms below which the test passes";
+input Real tolerance = 100*Modelica.Constants.eps "Magnitude up to which a value counts as zero";
+output Real Error_rms "Root mean square of the absolute errors";
+output Real Error_rmsRel "Root mean square of the relative errors";
 output Real[size(x_1,1)] Error_abs "Absolute error (x_1 - x_2)";
 output SItf.NonDim[size(x_1,1)] Error_rel "Relative error (x_1 - x_2)/x_2";
-output Real passedTest "if 0 (false) then expected and actual values to not match within the expected error";
+output Real passedTest "1 if Error_rms < errorExpected, otherwise 0";
 protected
-  Integer n=size(x_1,1) "Size of variable array";
+  Integer n=size(x_1,1) "# of values";
   Real[n] Error_absRaw "Absolute error not filtered by machine tolerance";
   SItf.NonDim[n] Error_relRaw "Relative error not filtered by machine tolerance";
 algorithm
@@ -39,6 +39,10 @@ algorithm
           textString="%name")}),                     Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Note: If abs(x_2[i]) &LT;= eps then the relative error is simply x_1[i].</p>
+<p>Differences between <code>x_1</code> and the reference values <code>x_2</code>, element by element and as root mean square values.</p>
+<ul>
+<li>Where <code>abs(x_2[i]) &lt;= tolerance</code>, the relative error is simply <code>x_1[i]</code>.</li>
+<li><code>passedTest</code> uses the absolute errors, so elements with large numbers, such as a pressure in Pa, decide the result.</li>
+</ul>
 </html>"));
 end AbsRelRMS;

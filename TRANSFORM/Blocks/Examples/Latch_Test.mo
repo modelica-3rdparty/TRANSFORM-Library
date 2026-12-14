@@ -1,5 +1,5 @@
 within TRANSFORM.Blocks.Examples;
-model Latch_Test
+model Latch_Test "Latch that stays true after the first pulse"
   extends TRANSFORM.Icons.Example;
 
   Logical.Latch latch

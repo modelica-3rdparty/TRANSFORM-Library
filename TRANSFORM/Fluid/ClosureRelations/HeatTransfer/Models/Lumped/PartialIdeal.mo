@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.ClosureRelations.HeatTransfer.Models.Lumped;
-partial model PartialIdeal
+partial model PartialIdeal "Base model of ideal heat transfer"
 extends PartialHeatTransfer_setT(final flagIdeal=1);
   TRANSFORM.Media.BaseProperties1Phase mediums(redeclare package Medium =
         Medium, state=state) "Bulk fluid properties"

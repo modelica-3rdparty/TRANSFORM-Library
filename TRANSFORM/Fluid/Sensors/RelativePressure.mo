@@ -35,11 +35,6 @@ equation
           rotation=360),
         Line(points={{-70,18},{-40,18}})}),
     Documentation(info="<html>
-<p>
-The relative pressure \"port_a.p - port_b.p\" is determined between
-the two ports of this component and is provided as output signal. The
-sensor should be connected in parallel with other equipment, no flow
-through the sensor is allowed.
-</p>
+<p>Pressure at <code>port_a</code> minus the pressure at <code>port_b</code>. It is a relative sensor; <a href=\"modelica://TRANSFORM.Fluid.Sensors\">Sensors</a> compares the kinds.</p>
 </html>"));
 end RelativePressure;

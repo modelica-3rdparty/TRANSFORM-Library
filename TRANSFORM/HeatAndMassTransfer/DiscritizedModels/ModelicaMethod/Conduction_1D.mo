@@ -1,8 +1,8 @@
 within TRANSFORM.HeatAndMassTransfer.DiscritizedModels.ModelicaMethod;
-model Conduction_1D
+model Conduction_1D "1-D conduction model built from connected volumes and resistances"
   extends TRANSFORM.HeatAndMassTransfer.ClosureRelations.Geometry.ConductionIcons(
       final figure=geometry.figure);
-  final parameter Integer nVs[1]=geometry.ns;
+  final parameter Integer nVs[1]=geometry.ns "# of volumes in each dimension";
   extends TRANSFORM.HeatAndMassTransfer.Interfaces.Records.InitialConditions.DistributedVolume_solid1D(
       final ns=nVs);
   extends TRANSFORM.HeatAndMassTransfer.Interfaces.Records.EnergyDynamics;
@@ -13,23 +13,23 @@ model Conduction_1D
   Geometry geometry "Shape and dimensions"
     annotation (Placement(transformation(extent={{-78,82},{-62,98}})));
   parameter Real nParallel = 1 "# of parallel components";
-  parameter Boolean use_HeatTransfer=false "Use external heat transfer port";
+  parameter Boolean use_HeatTransfer=false "= true to add the external heat ports";
   /* Advanced Tab */
-  parameter Boolean use_Density = false "=true to use uniform input thermal conductivity" annotation(Dialog(tab="Advanced"));
+  parameter Boolean use_Density = false "= true to use the user specified d, false the density of Material" annotation(Dialog(tab="Advanced"));
    input SI.Density d = 1 "Density" annotation (Dialog(group="Inputs",tab="Advanced",enable=use_Density));
-  parameter Boolean use_HeatCapacity = false "=true to use uniform input thermal conductivity" annotation(Dialog(tab="Advanced"));
+  parameter Boolean use_HeatCapacity = false "= true to use the user specified cp, false the cp of Material" annotation(Dialog(tab="Advanced"));
    input SI.SpecificHeatCapacity cp = 1 "Specific heat capacity"
      annotation (Dialog(group="Inputs",tab="Advanced",enable=use_HeatCapacity));
-  parameter Boolean use_Lambda = false "=true to use uniform input thermal conductivity" annotation(Dialog(tab="Advanced"));
+  parameter Boolean use_Lambda = false "= true to use the user specified lambda, false that of Material" annotation(Dialog(tab="Advanced"));
    input SI.ThermalConductivity lambda = 1 "Thermal conductivity"
       annotation (Dialog(group="Inputs",tab="Advanced",enable=use_Lambda));
   parameter Boolean exposeState_a1=true
-    "=true, T is calculated at port_a1 else Q_flow" annotation(Dialog(group="Model Structure",tab="Advanced"),choices(checkBox=true));
+    "= true to define T at port_a1, false to define Q_flow" annotation(Dialog(group="Model Structure",tab="Advanced"),choices(checkBox=true));
   parameter Boolean exposeState_b1=false
-    "=true, T is calculated at port_b1 else Q_flow" annotation(Dialog(group="Model Structure",tab="Advanced"),choices(checkBox=true));
+    "= true to define T at port_b1, false to define Q_flow" annotation(Dialog(group="Model Structure",tab="Advanced"),choices(checkBox=true));
   final parameter Integer nFM_1=if exposeState_a1 and exposeState_b1 then nVs[1]
        - 1 else if not exposeState_a1 and not exposeState_b1 then nVs[1] + 1
-       else nVs[1] "# of flow models";
+       else nVs[1] "# of flow models in dimension 1";
   Volumes.UnitVolume                      unitCell[nVs[1]](
     T_start=Ts_start,
     each energyDynamics=energyDynamics,
@@ -37,36 +37,36 @@ model Conduction_1D
     cp=if use_HeatCapacity then fill(cp, nVs[1]) else
         Material.specificHeatCapacityCp_T(unitCell.T),
     V=geometry.Vs,
-    Q_gen=nFlow_Q_gen.port_n)
+    Q_gen=nFlow_Q_gen.port_n) "Energy balance of each volume"
     annotation (Placement(transformation(extent={{-10,-30},{10,-10}})));
-  Modelica.Blocks.Interfaces.RealInput Q_gen[nVs[1]](each unit="W")
+  Modelica.Blocks.Interfaces.RealInput Q_gen[nVs[1]](each unit="W") "Heat generation rate in each volume, all parallel components"
     annotation (Placement(transformation(extent={{-120,40},{-100,60}}),
         iconTransformation(extent={{-120,40},{-100,60}})));
   Resistances.Heat.Plane                           conductor_1[nFM_1](
     L=lengths_1FM,
     crossArea=crossAreas_1FM,
     lambda=if use_Lambda then fill(lambda, nFM_1) else
-        Material.thermalConductivity_T(0.5*(conductor_1.port_a.T + conductor_1.port_b.T)))
+        Material.thermalConductivity_T(0.5*(conductor_1.port_a.T + conductor_1.port_b.T))) "Conduction along dimension 1"
     annotation (Placement(transformation(extent={{-10,10},{10,30}})));
-  Interfaces.HeatPort_Flow port_a1 annotation (Placement(
+  Interfaces.HeatPort_Flow port_a1 "Heat port of volume [1]" annotation (Placement(
         transformation(extent={{-110,-10},{-90,10}}), iconTransformation(extent=
            {{-110,-10},{-90,10}})));
-  TRANSFORM.HeatAndMassTransfer.Interfaces.HeatPort_State port_b1 annotation (
+  TRANSFORM.HeatAndMassTransfer.Interfaces.HeatPort_State port_b1 "Heat port of volume [end]" annotation (
       Placement(transformation(extent={{90,-10},{110,10}}), iconTransformation(
           extent={{90,-10},{110,10}})));
-  BoundaryConditions.Parallel_Real nFlow_Q_gen[nVs[1]](each nParallel=nParallel)
+  BoundaryConditions.Parallel_Real nFlow_Q_gen[nVs[1]](each nParallel=nParallel) "Division of Q_gen among the parallel components"
     annotation (Placement(transformation(extent={{-80,40},{-60,60}})));
-  BoundaryConditions.Heat.ParallelFlow nFlow_a1(nParallel=nParallel)
+  BoundaryConditions.Heat.ParallelFlow nFlow_a1(nParallel=nParallel) "Division of port_a1 heat among the parallel components"
     annotation (Placement(transformation(extent={{-80,-10},{-60,10}})));
-  BoundaryConditions.Heat.ParallelFlow nFlow_b1(nParallel=nParallel)
+  BoundaryConditions.Heat.ParallelFlow nFlow_b1(nParallel=nParallel) "Division of port_b1 heat among the parallel components"
     annotation (Placement(transformation(extent={{80,-10},{60,10}})));
-  Interfaces.HeatPort_Flow heatPort_external[nVs[1]] if use_HeatTransfer annotation (Placement(
+  Interfaces.HeatPort_Flow heatPort_external[nVs[1]] if use_HeatTransfer "External heat transfer in non-discretized dimensions" annotation (Placement(
         transformation(extent={{-90,-90},{-70,-70}}),
                                                     iconTransformation(extent={{-90,-90},
             {-70,-70}})));
   BoundaryConditions.Heat.ParallelFlow nFlow_heatPort_external[nVs[1]](each
       nParallel=nParallel)
-    if use_HeatTransfer annotation (Placement(transformation(
+    if use_HeatTransfer "Division of external heat among the parallel components" annotation (Placement(transformation(
         extent={{-10,-10},{10,10}},
         rotation=45,
         origin={-60,-60})));
@@ -213,5 +213,12 @@ equation
             rotation=45,
             visible=use_HeatTransfer)}),
           Diagram(coordinateSystem(
-            preserveAspectRatio=false)));
+            preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Heat conduction along one dimension of a solid, with a <code>UnitVolume</code> for each volume and a plane resistance between them. Use <code>DiscritizedModels.Conduction_1D</code> for a new model: it takes the same geometry models and adds a choice of flow and heat generation models and a moving solid, and <code>HMTransfer_1D</code> adds trace substances.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>The stored energy is <code>m*cp*(T - T_reference)</code>, as in <code>UnitVolume</code>. Where <code>cp</code> depends on the temperature, transients therefore differ from those of <code>DiscritizedModels.Conduction_1D</code>, which uses the internal energy of the material.</li>
+</ul>
+</html>"));
 end Conduction_1D;

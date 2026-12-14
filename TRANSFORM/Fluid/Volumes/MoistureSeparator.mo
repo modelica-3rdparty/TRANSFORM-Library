@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Volumes;
-model MoistureSeparator
+model MoistureSeparator "Moisture separator model with dried steam at the outlet"
   extends BaseClasses.PartialSimpleVolume(
     redeclare replaceable package Medium =
         Modelica.Media.Interfaces.PartialTwoPhaseMedium,
@@ -15,19 +15,19 @@ model MoistureSeparator
         port_Liquid.m_flow*actualStream(port_Liquid.C_outflow));
 
   Interfaces.FluidPort_Flow port_Liquid(redeclare package Medium = Medium, p(
-        start=p_start)) annotation (Placement(transformation(extent={{-50,-50},{
+        start=p_start)) "Fluid port for the separated liquid" annotation (Placement(transformation(extent={{-50,-50},{
             -30,-30}}), iconTransformation(extent={{-50,-50},{-30,-30}})));
 
   input SI.Efficiency eta_sep(
     min=0,
-    max=1) = 1.0 "Separation efficiency" annotation(Dialog(group="Inputs"));
+    max=1) = 1.0 "Fraction of the liquid in the inflow that is separated" annotation(Dialog(group="Inputs"));
 
-  SI.MassFlowRate m_cond;
-  SI.MassFraction x_abs;
-  SI.Pressure p_crit=Medium.fluidConstants[1].criticalPressure;
-  SI.SpecificEnthalpy h_lsat;
-  SI.SpecificEnthalpy h_vsat;
-  SI.SpecificEnthalpy enthalpy_usedfor_inlet;
+  SI.MassFlowRate m_cond "Mass flow rate at port_Liquid";
+  SI.MassFraction x_abs "Steam quality of the volume";
+  SI.Pressure p_crit=Medium.fluidConstants[1].criticalPressure "Critical pressure";
+  SI.SpecificEnthalpy h_lsat "Saturated liquid specific enthalpy";
+  SI.SpecificEnthalpy h_vsat "Saturated vapor specific enthalpy";
+  SI.SpecificEnthalpy enthalpy_usedfor_inlet "Specific enthalpy of the flow at port_a";
 
 equation
 
@@ -59,10 +59,11 @@ equation
   enthalpy_usedfor_inlet = actualStream(port_a.h_outflow);
 
   annotation (defaultComponentName="separator", Documentation(info="<html>
-<p>Model updated to avoid breakdowns in situations where x_abs &gt; eta_sep in previous model. </p>
-<p>Model based on the equations m_steam_in + m_steam_out + m_liq = dm/dt = 0 at steady state and m_steam_in*h_steam_in + m_steam_out*h_steam_out + m_liq*h_liq = m*du/dt = 0 at steady state. </p>
-<p>Eta_sep is now defined as the fraction of liquid present removed by the moisture separator. Given this definition and h_liq = h_f, the expression for h_steam_out is found based on current moisture separator properties and the mass flow rate of liquid. </p>
-<p>The system tends towards equilibrium at x_abs = (h_steam_in - h_f)/(h_g-h_f). </p>
+<p>Steam volume that takes the fraction <code>eta_sep</code> of the liquid in the steam flow out through <code>port_Liquid</code>, and sends the steam out of <code>port_b</code> with only the rest of that liquid. In <code>Separator</code> the steam leaves at the mixed state of the volume; <code>port_Liquid</code> works as in <code>Separator_2phaseOnly</code>: only the larger of two inflows is separated, and the run stops when the volume is all liquid.</p>
+<h4>Use</h4>
+<ul>
+<li>Let the steam enter at <code>port_a</code> and leave at <code>port_b</code>: fluid that flows out of <code>port_a</code> is not dried.</li>
+</ul>
 </html>", revisions="<html>
 <p>2020-04 | Daniel Mikkelson (dmmikkel@ncsu.edu, daniel.mikkelson@inl.gov)</p>
 </html>"));

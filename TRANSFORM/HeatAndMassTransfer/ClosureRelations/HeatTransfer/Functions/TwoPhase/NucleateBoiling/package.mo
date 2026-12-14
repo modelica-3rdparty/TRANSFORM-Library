@@ -1,3 +1,3 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.TwoPhase;
-package NucleateBoiling
+package NucleateBoiling "Nucleate boiling"
 end NucleateBoiling;

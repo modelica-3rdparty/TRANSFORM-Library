@@ -1,10 +1,10 @@
 within TRANSFORM.Nuclear.ReactorKinetics.SparseMatrix.Reactivity.Isotopes.Distributed;
-model Isotopes_external_sparseMatrix
+model Isotopes_external_sparseMatrix "Isotopes | Sources and reactivity"
   extends PartialIsotopesExternal;
 
   parameter Boolean use_noGen=false
-    "=true to set mC_gen = 0 for indices in i_noGen" annotation (Evaluate=true);
-  parameter Integer i_noGen[:]=data.actinideIndex "Index of isotopes to be held constant if use_noGen";
+    "= true to hold the isotopes in i_noGen constant" annotation (Evaluate=true);
+  parameter Integer i_noGen[:]=data.actinideIndex "Indices of the isotopes held constant if use_noGen";
 
 protected
   final parameter Integer l_lambdas_count_sum[nC]={sum(data.l_lambdas_count[1:j - 1])

@@ -1,5 +1,5 @@
 within TRANSFORM.Examples.GenericModular_PWR.Examples;
-model Test
+model Test "Modular PWR between fixed feedwater and steam pressures"
   extends Modelica.Icons.Example;
   GenericModule PHS
     annotation (Placement(transformation(extent={{-40,-42},{40,38}})));

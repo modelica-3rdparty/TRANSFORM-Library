@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.NondimensionalCurves;
-model Bingham "Bingham pump converted from TRACE manuals"
+model Bingham "Bingham | TRACE manual"
   //https://www.nrc.gov/docs/ML0717/ML071720510.pdf pg 148-149 figures 2-61 and 2-63
   extends PartialNonDimCurve(table_h=[0.000000, -0.1000; 0.148890, 0.0489;
    0.336675, 0.1782; 0.502843, 0.2303; 0.610726, 0.2685; 0.710271, 0.3449;
@@ -27,5 +27,10 @@ model Bingham "Bingham pump converted from TRACE manuals"
    5.497787,-1.0000; 5.991729,-1.3761; 6.105092,-1.3076; 6.213299,-0.9951;
    6.283185,-0.9200]);
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Head and torque of the Bingham pump in the TRACE manual [NRC2007, Figs. 2-61 and 2-63].</p>
+<h4>References</h4>
+<p>[NRC2007] U.S. Nuclear Regulatory Commission. <i>TRACE V5.0 User's Manual, Volume 2: Modeling Guidelines</i>. ML071720510, 2007. https://www.nrc.gov/docs/ML0717/ML071720510.pdf</p>
+</html>"));
 end Bingham;

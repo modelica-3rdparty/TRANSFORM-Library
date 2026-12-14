@@ -1,5 +1,5 @@
 within TRANSFORM.Math.Examples;
-model check_arrheniusEquation
+model check_arrheniusEquation "Arrhenius equation with an oscillating correction factor"
   extends TRANSFORM.Icons.Example;
   parameter SI.Temperature T=350 "Temperature";
   parameter Real A=10 "Pre-exponential factor";

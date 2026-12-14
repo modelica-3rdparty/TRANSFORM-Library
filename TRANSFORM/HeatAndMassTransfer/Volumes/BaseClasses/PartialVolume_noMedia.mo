@@ -1,12 +1,12 @@
 within TRANSFORM.HeatAndMassTransfer.Volumes.BaseClasses;
-partial model PartialVolume_noMedia
+partial model PartialVolume_noMedia "Base class for lumped solid volumes with properties as inputs"
   import Modelica.Fluid.Types.Dynamics;
   extends TRANSFORM.Fluid.Interfaces.Records.Visualization_showName;
   input SI.Volume V "Volume" annotation (Dialog(group="Inputs"));
   parameter Dynamics energyDynamics=Dynamics.DynamicFreeInitial
     "Formulation of energy balances"
     annotation (Dialog(tab="Initialization", group="Dynamics"));
-  parameter SI.Temperature T_start=298.15 "Temperature"
+  parameter SI.Temperature T_start=298.15 "Start temperature"
     annotation (Dialog(tab="Initialization", group="Start Value: Temperature"));
   parameter SI.Temperature T_reference=273.15
     "Reference temperature for zero internal energy"

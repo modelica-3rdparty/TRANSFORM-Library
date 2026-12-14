@@ -1,22 +1,22 @@
 within TRANSFORM.Fluid.Machines.BaseClasses;
-partial model PartialTurbine
+partial model PartialTurbine "Base model for turbines"
   import TRANSFORM.Types.Dynamics;
   Interfaces.FluidPort_State port_a(
     redeclare package Medium = Medium,
     m_flow(min=if allowFlowReversal then -Modelica.Constants.inf else 0),
-    h_outflow(start=h_a_start)) "high pressure port" annotation (Placement(
+    h_outflow(start=h_a_start)) "High pressure port (inlet)" annotation (Placement(
         transformation(extent={{-120,40},{-80,80}}, rotation=0),
         iconTransformation(extent={{-110,50},{-90,70}})));
   Interfaces.FluidPort_Flow port_b(
     redeclare package Medium = Medium,
     m_flow(max=if allowFlowReversal then +Modelica.Constants.inf else 0),
-    p(start=p_b_start)) "low pressure port" annotation (Placement(
+    p(start=p_b_start)) "Low pressure port (outlet)" annotation (Placement(
         transformation(extent={{80,40},{120,80}}, rotation=0),
         iconTransformation(extent={{90,50},{110,70}})));
-  Modelica.Mechanics.Rotational.Interfaces.Flange_b shaft_a annotation (
+  Modelica.Mechanics.Rotational.Interfaces.Flange_b shaft_a "Shaft at the port_a end" annotation (
       Placement(transformation(extent={{-110,-10},{-90,10}}, rotation=0),
         iconTransformation(extent={{-110,-10},{-90,10}})));
-  Modelica.Mechanics.Rotational.Interfaces.Flange_b shaft_b annotation (
+  Modelica.Mechanics.Rotational.Interfaces.Flange_b shaft_b "Shaft at the port_b end" annotation (
       Placement(transformation(extent={{90,-10},{110,10}}, rotation=0),
         iconTransformation(extent={{90,-10},{110,10}})));
   replaceable package Medium = Modelica.Media.Interfaces.PartialMedium
@@ -37,7 +37,7 @@ partial model PartialTurbine
     "Pressure at port a" annotation (Dialog(tab="Initialization", group="Start Value: Absolute Pressure"));
   parameter Medium.AbsolutePressure p_b_start=p_a_start "Pressure at port b"
     annotation (Dialog(tab="Initialization", group="Start Value: Absolute Pressure"));
-  parameter Boolean use_T_start=true "Use T_start if true, otherwise h_start"
+  parameter Boolean use_T_start=true "= true to start from T_a_start, false from h_a_start"
     annotation (Evaluate=true, Dialog(tab="Initialization", group="Start Value: Temperature"));
   parameter Medium.Temperature T_a_start=Medium.T_default
     "Temperature at port a" annotation (Dialog(
@@ -87,7 +87,7 @@ partial model PartialTurbine
   input SI.Efficiency eta_is "Isentropic or aerodynamic efficiency"
     annotation (Dialog(group="Inputs"));
 
-  Medium.ThermodynamicState state_a;
+  Medium.ThermodynamicState state_a "Inlet state";
   //   Medium.ThermodynamicState state_b;
 
   SI.Angle phi(start=0) "Shaft rotation angle";
@@ -189,11 +189,7 @@ equation
           textString="%name",
           visible=DynamicSelect(true, showName))}),
     Documentation(info="<html>
-<p>This base model contains the basic interface, parameters and definitions for steam turbine models. It lacks the actual performance characteristics, i.e. two more equations to determine the flow rate and the efficiency.
-<p>This model does not include any shaft inertia by itself; if that is needed, connect a <tt>Modelica.Mechanics.Rotational.Inertia</tt> model to one of the shaft connectors.
-<p><b>Modelling options</b></p>
-<p>The following options are available to calculate the enthalpy of the outgoing steam:
-<ul><li><tt>explicitIsentropicEnthalpy = true</tt>: the isentropic enthalpy <tt>h_out_iso</tt> is calculated by the <tt>Medium.isentropicEnthalpy</tt> function. <li><tt>explicitIsentropicEnthalpy = false</tt>: the isentropic enthalpy is given equating the specific entropy of the inlet steam <tt>steam_in</tt> and of a fictional steam state <tt>steam_iso</tt>, which has the same pressure of the outgoing steam, both computed with the function <tt>Medium.specificEntropy</tt>.</pp></ul>
+<p>Base of turbines for any medium, with the isentropic and the mechanical efficiency as inputs. An extending model adds one equation, for the mass flow rate. There is no shaft inertia; if needed, connect a <code>Modelica.Mechanics.Rotational.Components.Inertia</code> to the shaft.</p>
 </html>", revisions="<html>
 <ul>
 <li><i>20 Apr 2005</i>

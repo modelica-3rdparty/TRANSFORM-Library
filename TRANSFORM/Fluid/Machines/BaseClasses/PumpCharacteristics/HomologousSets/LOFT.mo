@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.HomologousSets;
-model LOFT "LOFT pump"
+model LOFT "LOFT | LOFT system description"
   //https://www.nrc.gov/docs/ML0702/ML070250396.pdf Fig 97 pg 161
   extends PartialHomoSet(
   table_BAN=[ 0.00, 0.60; 0.10, 0.61; 0.20, 0.63; 0.60, 0.83; 1.00, 1.00],

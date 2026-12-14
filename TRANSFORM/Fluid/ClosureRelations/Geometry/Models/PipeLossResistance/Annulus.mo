@@ -1,5 +1,5 @@
 ﻿within TRANSFORM.Fluid.ClosureRelations.Geometry.Models.PipeLossResistance;
-model Annulus
+model Annulus "Annulus | Concentric or eccentric"
   // Source: Idelčik, I. E. & Ginevskiĭ, A. S. Handbook of hydraulic resistance. (Begell House, 2007).
   // Diagram 2.7 - Circular correction factor for stabilized flow - Concentric Annulus
   input SI.Length d0=0.01 "Small diameter"
@@ -7,7 +7,7 @@ model Annulus
   input SI.Length d1=0.02 "Large diameter"
     annotation (Dialog(group="Inputs"));
   parameter Boolean use_e_abs=true
-    "=true then use absolute eccentricity else relative";
+    "= true to use e_abs, false e_rel";
   input SI.Length e_abs=0.0 "Absolute off-center distance"
     annotation (Dialog(group="Inputs", enable=use_e_abs));
   input SItf.NonDim e_rel(
@@ -18,7 +18,7 @@ model Annulus
     final dimension=4*crossArea/perimeter,
     final crossArea=0.25*Modelica.Constants.pi*(d1^2 - d0^2),
     final perimeter=Modelica.Constants.pi*(d1 + d0));
-  SItf.NonDim e_bar=if use_e_abs then 2*e_abs/(d1 - d0) else e_rel;
+  SItf.NonDim e_bar=if use_e_abs then 2*e_abs/(d1 - d0) else e_rel "Relative off-center distance";
   Real R_d0d1=d0/d1 "Ratio of small/large (d0/d1) diameters";
 protected
   Real data_R[11]={0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1.0};
@@ -32,7 +32,7 @@ protected
       useBound=true);
   Real CF_e_lam=1/(1 + B*e_bar)^2 "Laminar eccentricity correction factor";
   Real CF_e_turb=1 - 0.9*(1 - 2/3*e_bar)*e_bar^2
-    "Laminar eccentricity correction factor";
+    "Turbulent eccentricity correction factor";
 equation
   ks[1] = CF_e_lam*Math.interpolate_wLimit(
     data_R,
@@ -49,7 +49,6 @@ equation
     Icon(coordinateSystem(preserveAspectRatio=false)),
     Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p><img src=\"modelica://TRANSFORM/Resources/Images/Information/Resistences_ Geometry_PipeLoss_Annulus.jpg\"/></p>
-<p>Source: perimeter definition: Approximation 3 - https://www.mathsisfun.com/geometry/ellipse-perimeter.html</p>
+<p><img src=\"modelica://TRANSFORM/Resources/Images/Information/Resistences_ Geometry_PipeLoss_Annulus.jpg\"/></p><p>The flow area is <code>0.25*pi*(d1^2 - d0^2)</code>; the figure leaves out the factor 0.25.</p>
 </html>"));
 end Annulus;

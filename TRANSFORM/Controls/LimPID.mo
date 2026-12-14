@@ -94,7 +94,7 @@ block LimPID
     y_reset=y_reset) if with_I "Integral part"
     annotation (Placement(transformation(extent={{-40,-60},{-20,-40}})));
   Modelica.Blocks.Continuous.Derivative D(
-    k=Td/unitTime,
+    k=if derMeas then -Td/unitTime else Td/unitTime,
     T=max([Td/Nd,1.e-14]),
     x_start=xd_start,
     initType=if initType ==InitPID.SteadyState  or initType ==InitPID.InitialOutput
@@ -285,7 +285,7 @@ P = wp*k_s*u_s - k_m*u_m</pre>
 <h4>Use</h4>
 <ul>
 <li>Where a larger output lowers the measurement, as with a cooling flow, <code>k</code> must be negative.</li>
-<li>With <code>derMeas = true</code> the derivative part uses the measurement only and <code>wd</code> has no effect. With <code>derMeas = false</code> it uses <code>wd*k_s*u_s - k_m*u_m</code>: for the derivative of the control error also set <code>wd = 1</code>.</li>
+<li>With <code>derMeas = true</code> the derivative part uses <code>-k_m*u_m</code> only and <code>wd</code> has no effect. With <code>derMeas = false</code> it uses <code>wd*k_s*u_s - k_m*u_m</code>: for the derivative of the control error also set <code>wd = 1</code>.</li>
 <li>A reset changes the integrator so that <code>k*(P + I + D)</code> takes the reset value; <code>yb</code> and the feed forward are added to it. It needs a PI or PID controller: with P or PD it does nothing.</li>
 </ul>
 <h4>References</h4>

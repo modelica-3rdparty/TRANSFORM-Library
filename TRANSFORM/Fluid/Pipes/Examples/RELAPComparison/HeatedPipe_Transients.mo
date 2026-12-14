@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Pipes.Examples.RELAPComparison;
-model HeatedPipe_Transients "Boiling water in a heated vertical pipe after a drop in inlet flow"
+model HeatedPipe_Transients "Water in a heated vertical pipe after a drop in inlet flow"
   extends TRANSFORM.Icons.Example;
   import      Modelica.Units.SI;
   package Medium = Modelica.Media.Water.StandardWater;

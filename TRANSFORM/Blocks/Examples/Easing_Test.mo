@@ -1,5 +1,5 @@
 within TRANSFORM.Blocks.Examples;
-model Easing_Test "Eased step up and down with the default and a cubic easing function"
+model Easing_Test "Eased step down with the default and a cubic easing function"
   extends TRANSFORM.Icons.Example;
 
   Blocks.Sources.Easing easing(

@@ -1,6 +1,6 @@
 within TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.TubesAndConduits.SinglePhase;
-function fRe2_SinglePhase_2Region
-  input SI.ReynoldsNumber Re "Reynolds Number";
+function fRe2_SinglePhase_2Region "f*Re^2 | Laminar and turbulent | Local | Fully developed | Circular"
+  input SI.ReynoldsNumber Re "Reynolds number";
   input SI.Length dimension "Hydraulic diameter";
   input SI.Length roughness "Average height of surface asperities";
   input SI.ReynoldsNumber Re_center "Re smoothing transition center";

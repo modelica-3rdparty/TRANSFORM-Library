@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.HeatExchangers.BellDelawareSTHX_ShellSide.Internal;
-function f_L_baffact
+function f_L_baffact "Factor for leakage through the gaps at a baffle"
   input Real gamma;
   input SI.Length D_l;
   input SI.Length D_i;

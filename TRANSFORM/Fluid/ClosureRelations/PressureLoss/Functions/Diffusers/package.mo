@@ -1,3 +1,3 @@
 within TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions;
-package Diffusers
+package Diffusers "Loss coefficients of gradual expansions and contractions"
 end Diffusers;

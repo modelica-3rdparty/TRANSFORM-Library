@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.ClosureRelations.Geometry.Models.DistributedVolume_1D;
-model GenericDuct
+model GenericDuct "Rectangular duct | Values for each volume"
   import Modelica.Constants.pi;
   input SI.Length widths_inner[nV] = zeros(nV) "Inner duct width"
     annotation (Dialog(group="Inputs"));
@@ -18,5 +18,8 @@ model GenericDuct
         heights_inner,
     surfaceAreas={{if j ==1 then 2*widths_inner[i]*dlengths[i] + 2*heights_inner[i]*dlengths[i] + 2*widths_outer[i]* dlengths[i] + 2*heights_outer[i]* dlengths[i] else 0 for j in 1:nSurfaces} for i in 1:nV});
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Duct between an outer and an inner rectangle. The area of transfer surface 1 is that of all the inner and outer walls together; set <code>surfaceAreas</code> when only some of them transfer heat.</p>
+</html>"));
 end GenericDuct;

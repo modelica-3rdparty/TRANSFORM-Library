@@ -1,3 +1,3 @@
 within TRANSFORM.Fluid.ClosureRelations.VoidFraction;
-package Functions
+package Functions "Void fraction functions"
 end Functions;

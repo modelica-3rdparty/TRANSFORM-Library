@@ -1,12 +1,12 @@
 within TRANSFORM.Fluid.ClosureRelations.PressureLoss.Models.DistributedPipe_1D;
-partial model PartialMomentumBalance
+partial model PartialMomentumBalance "Base pipe flow model with momentum balance"
   import Modelica.Fluid.Types.Dynamics;
   extends PartialDistributedStaggeredFlow;
   input SItf.NonDim Ks_ab[nFM]=fill(0, nFM)
-    "Minor loss coefficients. Flow in direction a -> b"
+    "Minor loss coefficients for flow from a to b"
     annotation (Dialog(group="Inputs"));
   input SItf.NonDim Ks_ba[nFM]=fill(0, nFM)
-    "Minor loss coefficients. Flow in direction b -> a"
+    "Minor loss coefficients for flow from b to a"
     annotation (Dialog(group="Inputs"));
 //   input SI.PressureDifference dps_add_ab[nFM]=fill(0, nFM)
 //     "Additional pressure losses. Flow in direction a -> b"
@@ -17,14 +17,14 @@ partial model PartialMomentumBalance
   parameter Boolean use_I_flows=momentumDynamics <> Dynamics.SteadyState
     "= true to consider differences in flow of momentum through boundaries"
     annotation (Dialog(tab="Advanced"), Evaluate=true);
-  parameter SI.Time taus[2]={0.01,0.01} "Time Constant for first order delay of {dps_K,dps_add}"
+  parameter SI.Time taus[2]={0.01,0.01} "Time constants, the first for the lag of dps_K"
     annotation (Dialog(tab="Advanced"));
   // Source terms and forces to be defined by an extending model (zero if not used)
   SI.Force[nFM] I_flows "Flow of momentum across boundaries";
   SI.Force[nFM] Fs_p "Pressure forces";
   SI.Force[nFM] Fs_fg "Friction and gravity forces";
-  SI.Pressure[nFM] dps_fg(start=dps_start) "Pressure drop between states";
-  SI.PressureDifference dps_K[nFM] "Minor form-losses (K-loss)";
+  SI.Pressure[nFM] dps_fg(start=dps_start) "Pressure drop from friction and static head";
+  SI.PressureDifference dps_K[nFM] "Pressure drop from minor losses";
 //   SI.PressureDifference dps_add[nFM] "Minor additional pressure losses";
   Modelica.Blocks.Continuous.FirstOrder firstOrder_dps_K[nFM](
     each initType=Modelica.Blocks.Types.Init.InitialOutput,
@@ -52,5 +52,8 @@ equation
    firstOrder_dps_K[:].u = dps_K;
 //    firstOrder_dps_add[:].u = dps_add;
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Base of the pipe flow models: the momentum balance between two neighboring volumes, with pressure, friction, static head, minor losses and the momentum carried by the flow. An extending model gives friction and static head together as <code>dps_fg</code>.</p><h4>Use</h4><ul><li><code>Ks_ab</code> and <code>Ks_ba</code> refer to the velocity in the volume that the flow comes from.</li><li>The minor losses start at zero and follow the flow with a lag, so a steady-state start is found without them.</li></ul>
+</html>"));
 end PartialMomentumBalance;

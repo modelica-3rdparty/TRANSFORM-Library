@@ -1,6 +1,6 @@
 within TRANSFORM.Fluid.ClosureRelations.PressureLoss.Models.DistributedPipe_1D;
 model TwoPhase_Developed_2Region_NumStable_alternate
-  "Two Phase | Fully Developed | 2 Region - Laminar & Turbulent | Numerically Stable Method"
+  "Two Phase | Fully Developed | 2 Region - Laminar & Turbulent | Two-Phase Friction Multiplier"
   extends PartialTwoPhase;
   TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.TubesAndConduits.TwoPhase.LaminarTurbulent_MSLDetailed.dp_IN_con[
     nFM] IN_con(
@@ -32,12 +32,12 @@ model TwoPhase_Developed_2Region_NumStable_alternate
     annotation (Placement(transformation(extent={{-60,20},{-40,40}})));
   // Parameters
   parameter SI.AbsolutePressure dp_nominal(start=1, fixed=false)
-    "Nominal pressure loss (only for nominal models)" annotation (Dialog(tab="Advanced", group="Nominal Conditions", enable=false));
+    "Pressure drop at m_flow_nominal, calculated" annotation (Dialog(tab="Advanced", group="Nominal Conditions", enable=false));
   parameter SI.MassFlowRate m_flow_nominal=1e2*m_flow_small
-    "Nominal mass flow rate"
+    "Nominal mass flow rate of one pipe, for the start solution"
     annotation (Dialog(tab="Advanced", group="Nominal Conditions"));
   parameter Boolean use_d_nominal=false
-    "= true, if d_nominal is used, otherwise computed from medium" annotation (
+    "= true to use d_nominal, false the density of the medium" annotation (
       Dialog(tab="Advanced", group="Nominal Conditions"), Evaluate=true);
   parameter SI.Density d_nominal=Medium.density_phX(
       Medium.p_default,
@@ -49,7 +49,7 @@ model TwoPhase_Developed_2Region_NumStable_alternate
       group="Nominal Conditions",
       enable=use_d_nominal));
   parameter Boolean use_mu_nominal=false
-    "= true, if mu_nominal is used, otherwise computed from medium" annotation (
+    "= true to use mu_nominal, false the viscosity of the medium" annotation (
      Dialog(tab="Advanced", group="Nominal Conditions"), Evaluate=true);
   parameter SI.DynamicViscosity mu_nominal=Medium.dynamicViscosity(
       Medium.setState_phX(
@@ -233,6 +233,6 @@ equation
               Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>By default (useUpstreamScheme = true) friction and static head use the properties of the upstream volume. With useUpstreamScheme = false they use the mean density and viscosity of the two neighbouring volumes, and also the mean saturation densities and viscosities and the mean quality, so the pressure drop stays smooth through zero flow; use it for natural circulation and for low or reversing flow with a static head. The name and description are those of Modelica.Fluid's pipe flow models, but here allowFlowReversal = false does not override it.</p>
+<p>Same as <code>TwoPhase_Developed_2Region_NumStable</code>, with the friction multiplied by the homogeneous two-phase multiplier.</p><p>By default (useUpstreamScheme = true) friction and static head use the properties of the upstream volume. With useUpstreamScheme = false they use the mean density and viscosity of the two neighbouring volumes, and also the mean saturation densities and viscosities and the mean quality, so the pressure drop stays smooth through zero flow; use it for natural circulation and for low or reversing flow with a static head. The name and description are those of Modelica.Fluid's pipe flow models, but here allowFlowReversal = false does not override it.</p>
 </html>"));
 end TwoPhase_Developed_2Region_NumStable_alternate;

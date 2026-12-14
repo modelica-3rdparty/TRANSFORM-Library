@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.HeatExchangers.BellDelawareSTHX_ShellSide;
-function fRe2_Nozzle
+function fRe2_Nozzle "f*Re^2 | Shell side | One nozzle"
   input SI.Length d_N "Nozzle diameter";
   input SI.Length d_o "Outer diameter of tubes";
   input Real n_T "Total # of tubes (including blind and support)";
@@ -7,7 +7,7 @@ function fRe2_Nozzle
   input SI.Length D_BE "Diameter of circle that touches outermost tubes";
   input SI.DynamicViscosity mu "Upstream dynamic viscosity";
   input SI.MassFlowRate m_flow "Mass flow rate";
-  input Boolean isReducingNozzle "=true if flow from large nozzle (d_N) to small tubes (d_o)";
+  input Boolean isReducingNozzle "= true for the inlet nozzle (d_N) into the shell, false the outlet";
   output SItf.NonDim fRe2 "Modified friction coefficient (= f*Re^2)";
 protected
   Real A_NF = d_N*d_N/(D_i*D_i-n_T*d_o*d_o)

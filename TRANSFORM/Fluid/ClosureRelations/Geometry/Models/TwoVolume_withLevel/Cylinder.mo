@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.ClosureRelations.Geometry.Models.TwoVolume_withLevel;
-model Cylinder
+model Cylinder "Cylinder | Vertical or horizontal"
   extends TRANSFORM.Fluid.ClosureRelations.Geometry.Models.TwoVolume_withLevel.GenericVolume(
       V_liquid(start=pi*r_inner^2*length/2),
       V_vapor(start=pi*r_inner^2*length/2),
@@ -32,5 +32,8 @@ equation
   surfaceArea_WV = surfaceArea - surfaceArea_WL;
   surfaceArea_outer = 2*pi*r_outer*length + 2*pi*r_outer^2;
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p><code>level</code> is counted from the bottom, <code>level_meas</code> from <code>level_0</code>, which is the middle of the cylinder unless given: <code>level_meas</code> is then zero in a half-full vessel and negative below that.</p>
+</html>"));
 end Cylinder;

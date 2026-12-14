@@ -1,3 +1,3 @@
 within TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions;
-package HeatExchangers
+package HeatExchangers "Friction functions for heat exchangers"
 end HeatExchangers;

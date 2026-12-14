@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.HeatExchangers.BellDelawareSTHX_ShellSide.Internal;
-function f_LeakFactors
+function f_LeakFactors "Factors for the viscosity at the wall, laminar and turbulent"
   input SI.ReynoldsNumber Re;
   input Real a;
   input Real b;

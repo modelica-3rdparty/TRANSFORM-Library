@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.ClosureRelations.Geometry.Models.PipeLossResistance;
-partial model PartialGeometry
+partial model PartialGeometry "Base pipe cross section model"
   input SI.Length dimension=0.01
     "Characteristic dimension (e.g., hydraulic diameter)" annotation (Dialog(group="Inputs"));
   input SI.Area crossArea=0.25*Modelica.Constants.pi*dimension*dimension

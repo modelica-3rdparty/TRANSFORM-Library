@@ -1,3 +1,3 @@
 within TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions;
-package Bends
+package Bends "Loss coefficients of pipe bends"
 end Bends;

@@ -1,5 +1,5 @@
 ﻿within TRANSFORM.Fluid.ClosureRelations.Geometry.Models.PipeLossResistance;
-model CircleSector
+model CircleSector "Circle sector"
   // Source: Idelčik, I. E. & Ginevskiĭ, A. S. Handbook of hydraulic resistance. (Begell House, 2007).
   // Diagram 2.8 - Circular correction factor for stabilized flow - Triangular
   // The three triangles have been condensed to 1 implementation due to the
@@ -32,6 +32,5 @@ equation
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
 <p><img src=\"modelica://TRANSFORM/Resources/Images/Information/Resistences_ Geometry_PipeLoss_CircleSector.jpg\"/></p>
-<p>Source: perimeter definition: Approximation 3 - https://www.mathsisfun.com/geometry/ellipse-perimeter.html</p>
 </html>"));
 end CircleSector;

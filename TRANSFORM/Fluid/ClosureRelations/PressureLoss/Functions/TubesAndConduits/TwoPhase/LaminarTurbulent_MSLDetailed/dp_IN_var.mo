@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.TubesAndConduits.TwoPhase.LaminarTurbulent_MSLDetailed;
-record dp_IN_var "Input record for function dp_DP and dp_MFLOW"
+record dp_IN_var "Fluid properties at both ports, input record of dp_DP and dp_MFLOW"
   extends TRANSFORM.Icons.Record;
   SI.Density rho_a "Density at port_a";
   SI.Density rho_b "Density at port_b";
@@ -14,5 +14,5 @@ record dp_IN_var "Input record for function dp_DP and dp_MFLOW"
   SI.DynamicViscosity mu_vsat_a "Vapor dynamic viscosity at port_a";
   SI.DynamicViscosity mu_vsat_b "Vapor dynamic viscosity at port_b";
   SItf.NonDim x_abs_a "Absolute quality at port_a";
-  SItf.NonDim x_abs_b "Absolute quality at port_a";
+  SItf.NonDim x_abs_b "Absolute quality at port_b";
 end dp_IN_var;

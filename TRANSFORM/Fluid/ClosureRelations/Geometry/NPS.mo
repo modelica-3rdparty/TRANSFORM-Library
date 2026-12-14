@@ -1,6 +1,6 @@
 within TRANSFORM.Fluid.ClosureRelations.Geometry;
-package NPS
-  partial model PartialNPSrecord
+package NPS "Nominal pipe sizes (NPS) and their schedules"
+  partial model PartialNPSrecord "Base nominal pipe size model"
     parameter Modelica.Units.SI.Length d_o "Outside diameter";
     parameter Modelica.Units.SI.Length th_wall "Wall thickness";
     final parameter Modelica.Units.SI.Length dimension=d_o - 2*th_wall
@@ -8,238 +8,238 @@ package NPS
     final parameter Modelica.Units.SI.Length perimeter=Modelica.Constants.pi
         *dimension "Wetted perimeter";
     final parameter Modelica.Units.SI.Area crossArea=Modelica.Constants.pi
-        /4*dimension^2 "Cross area";
+        /4*dimension^2 "Cross-sectional flow area";
     annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
           coordinateSystem(preserveAspectRatio=false)));
   end PartialNPSrecord;
 
-  model NPS_6 "one_eighth"
+  model NPS_6 "NPS 1/8 pipe (DN 6)"
     extends PartialNPSrecord(
              d_o = 0.01029,
              final th_wall = ths[schedule]);
 
     parameter Integer schedule = 1 "Pipe schedule" annotation(choices(choice=1 "5s",choice=2 "10s/20",choice=3 "30",choice=4 "40s/40/STD",choice=5 "80s/80/XS"));
-    constant Real ths[:] = {0.000889,0.001245,0.001448,0.001727,0.00241};
+    constant Real ths[:] = {0.000889,0.001245,0.001448,0.001727,0.00241} "Wall thickness of each schedule [m]";
     annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
           coordinateSystem(preserveAspectRatio=false)));
   end NPS_6;
 
-  model NPS_8 "one_quarter"
+  model NPS_8 "NPS 1/4 pipe (DN 8)"
     extends PartialNPSrecord(
              d_o = 0.01372,
              final th_wall = ths[schedule]);
 
     parameter Integer schedule = 1 "Pipe schedule" annotation(choices(choice=1 "5s",choice=2 "10s/20",choice=3 "30",choice=4 "40s/40/STD",choice=5 "80s/80/XS"));
-    constant Real ths[:] = {0.001245,0.001651,0.001854,0.002235,0.003023};
+    constant Real ths[:] = {0.001245,0.001651,0.001854,0.002235,0.003023} "Wall thickness of each schedule [m]";
     annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
           coordinateSystem(preserveAspectRatio=false)));
   end NPS_8;
 
-  model NPS_10 "three_eighths"
+  model NPS_10 "NPS 3/8 pipe (DN 10)"
     extends PartialNPSrecord(
              d_o = 0.01715,
              final th_wall = ths[schedule]);
 
     parameter Integer schedule = 1 "Pipe schedule" annotation(choices(choice=1 "5s",choice=2 "10s/20",choice=3 "30",choice=4 "40s/40/STD",choice=5 "80s/80/XS"));
-    constant Real ths[:] = {0.001245,0.001651,0.001854,0.002311,0.003200};
+    constant Real ths[:] = {0.001245,0.001651,0.001854,0.002311,0.003200} "Wall thickness of each schedule [m]";
     annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
           coordinateSystem(preserveAspectRatio=false)));
   end NPS_10;
 
-  model NPS_15 "one_half"
+  model NPS_15 "NPS 1/2 pipe (DN 15)"
     extends PartialNPSrecord(
              d_o = 0.02134,
              final th_wall= ths[schedule]);
 
     parameter Integer schedule = 1 "Pipe schedule" annotation(choices(choice=1 "5s",choice=2 "10s/20",choice=3 "30",choice=4 "40s/40/STD",choice=5 "80s/80/XS",choice=6 "160",choice=7 "XXS"));
-    constant Real ths[:] = {0.001651,0.002108,0.002413,0.002769,0.003734,0.004775,0.007468};
+    constant Real ths[:] = {0.001651,0.002108,0.002413,0.002769,0.003734,0.004775,0.007468} "Wall thickness of each schedule [m]";
     annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
           coordinateSystem(preserveAspectRatio=false)));
   end NPS_15;
 
-  model NPS_20 "three_quarters"
+  model NPS_20 "NPS 3/4 pipe (DN 20)"
     extends PartialNPSrecord(
              d_o = 0.02667,
              final th_wall= ths[schedule]);
 
     parameter Integer schedule = 1 "Pipe schedule" annotation(choices(choice=1 "5s",choice=2 "10s/20",choice=3 "30",choice=4 "40s/40/STD",choice=5 "80s/80/XS",choice=6 "160",choice=7 "XXS"));
-    constant Real ths[:] = {0.001651,0.002108,0.002413,0.002870,0.003912,0.005563,0.007823};
+    constant Real ths[:] = {0.001651,0.002108,0.002413,0.002870,0.003912,0.005563,0.007823} "Wall thickness of each schedule [m]";
     annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
           coordinateSystem(preserveAspectRatio=false)));
   end NPS_20;
 
-  model NPS_25 "one"
+  model NPS_25 "NPS 1 pipe (DN 25)"
     extends PartialNPSrecord(
              d_o = 0.03340,
              final th_wall= ths[schedule]);
 
     parameter Integer schedule = 1 "Pipe schedule" annotation(choices(choice=1 "5s",choice=2 "10s/20",choice=3 "30",choice=4 "40s/40/STD",choice=5 "80s/80/XS",choice=6 "160",choice=7 "XXS"));
-    constant Real ths[:] = {0.001651,0.002769,0.002896,0.003378,0.004547,0.006350,0.009093};
+    constant Real ths[:] = {0.001651,0.002769,0.002896,0.003378,0.004547,0.006350,0.009093} "Wall thickness of each schedule [m]";
     annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
           coordinateSystem(preserveAspectRatio=false)));
   end NPS_25;
 
-  model NPS_32 "one_and_one_quarter"
+  model NPS_32 "NPS 1 1/4 pipe (DN 32)"
     extends PartialNPSrecord(
              d_o = 0.04216,
              final th_wall= ths[schedule]);
 
     parameter Integer schedule = 1 "Pipe schedule" annotation(choices(choice=1 "5s",choice=2 "10s/20",choice=3 "30",choice=4 "40s/40/STD",choice=5 "80s/80/XS",choice=6 "160",choice=7 "XXS"));
-    constant Real ths[:] = {0.001651,0.002769,0.002972,0.003556,0.004851,0.006350,0.009703};
+    constant Real ths[:] = {0.001651,0.002769,0.002972,0.003556,0.004851,0.006350,0.009703} "Wall thickness of each schedule [m]";
     annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
           coordinateSystem(preserveAspectRatio=false)));
   end NPS_32;
 
-  model NPS_40 "one_and_one_half"
+  model NPS_40 "NPS 1 1/2 pipe (DN 40)"
     extends PartialNPSrecord(
              d_o = 0.04826,
              final th_wall= ths[schedule]);
 
     parameter Integer schedule = 1 "Pipe schedule" annotation(choices(choice=1 "5s",choice=2 "10s/20",choice=3 "30",choice=4 "40s/40/STD",choice=5 "80s/80/XS",choice=6 "160",choice=7 "XXS"));
-    constant Real ths[:] = {0.001651,0.002769,0.003175,0.003683,0.005080,0.007137,0.010160};
+    constant Real ths[:] = {0.001651,0.002769,0.003175,0.003683,0.005080,0.007137,0.010160} "Wall thickness of each schedule [m]";
     annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
           coordinateSystem(preserveAspectRatio=false)));
   end NPS_40;
 
-  model NPS_50 "two"
+  model NPS_50 "NPS 2 pipe (DN 50)"
     extends PartialNPSrecord(
              d_o = 0.06033,
              final th_wall= ths[schedule]);
 
     parameter Integer schedule = 1 "Pipe schedule" annotation(choices(choice=1 "5s",choice=2 "10s/20",choice=3 "30",choice=4 "40s/40/STD",choice=5 "80s/80/XS",choice=6 "160",choice=7 "XXS"));
-    constant Real ths[:] = {0.001651,0.002769,0.003175,0.003912,0.005537,0.008738,0.011074};
+    constant Real ths[:] = {0.001651,0.002769,0.003175,0.003912,0.005537,0.008738,0.011074} "Wall thickness of each schedule [m]";
     annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
           coordinateSystem(preserveAspectRatio=false)));
   end NPS_50;
 
-  model NPS_65 "two_and_one_half"
+  model NPS_65 "NPS 2 1/2 pipe (DN 65)"
     extends PartialNPSrecord(
              d_o = 0.07303,
              final th_wall= ths[schedule]);
 
     parameter Integer schedule = 1 "Pipe schedule" annotation(choices(choice=1 "5s",choice=2 "10s/20",choice=3 "30",choice=4 "40s/40/STD",choice=5 "80s/80/XS",choice=6 "120",choice=7 "160",choice=8 "XXS"));
-    constant Real ths[:] = {0.002108,0.003048,0.004775,0.005156,0.007010,0.007620,0.009525,0.014021};
+    constant Real ths[:] = {0.002108,0.003048,0.004775,0.005156,0.007010,0.007620,0.009525,0.014021} "Wall thickness of each schedule [m]";
     annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
           coordinateSystem(preserveAspectRatio=false)));
   end NPS_65;
 
-  model NPS_80 "three"
+  model NPS_80 "NPS 3 pipe (DN 80)"
     extends PartialNPSrecord(
              d_o = 0.08890,
              final th_wall= ths[schedule]);
 
     parameter Integer schedule = 1 "Pipe schedule" annotation(choices(choice=1 "5s",choice=2 "10s/20",choice=3 "30",choice=4 "40s/40/STD",choice=5 "80s/80/XS",choice=6 "120",choice=7 "160",choice=8 "XXS"));
-    constant Real ths[:] = {0.002108,0.003048,0.004775,0.005486,0.007620,0.008890,0.011125,0.015240};
+    constant Real ths[:] = {0.002108,0.003048,0.004775,0.005486,0.007620,0.008890,0.011125,0.015240} "Wall thickness of each schedule [m]";
     annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
           coordinateSystem(preserveAspectRatio=false)));
   end NPS_80;
 
-  model NPS_90 "three_and_one_half"
+  model NPS_90 "NPS 3 1/2 pipe (DN 90)"
     extends PartialNPSrecord(
              d_o = 0.10160,
              final th_wall= ths[schedule]);
 
     parameter Integer schedule = 1 "Pipe schedule" annotation(choices(choice=1 "5s",choice=2 "10s/20",choice=3 "30",choice=4 "40s/40/STD",choice=5 "80s/80/XS",choice=6 "XXS"));
-    constant Real ths[:] = {0.002108,0.003048,0.004775,0.005740,0.008077,0.016154};
+    constant Real ths[:] = {0.002108,0.003048,0.004775,0.005740,0.008077,0.016154} "Wall thickness of each schedule [m]";
     annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
           coordinateSystem(preserveAspectRatio=false)));
   end NPS_90;
 
-  model NPS_100 "four"
+  model NPS_100 "NPS 4 pipe (DN 100)"
     extends PartialNPSrecord(
              d_o = 0.11430,
              final th_wall= ths[schedule]);
 
     parameter Integer schedule = 1 "Pipe schedule" annotation(choices(choice=1 "5s",choice=2 "10s/10",choice=3 "30",choice=4 "40s/40/STD",choice=5 "80s/80/XS",choice=6 "120",choice=7 "160",choice=8 "XXS"));
-    constant Real ths[:] = {0.002108,0.003048,0.004775,0.006020,0.008560,0.011100,0.013487,0.017120};
+    constant Real ths[:] = {0.002108,0.003048,0.004775,0.006020,0.008560,0.011100,0.013487,0.017120} "Wall thickness of each schedule [m]";
     annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
           coordinateSystem(preserveAspectRatio=false)));
   end NPS_100;
 
-  model NPS_115 "four"
+  model NPS_115 "NPS 4 1/2 pipe (DN 115)"
     extends PartialNPSrecord(
              d_o = 0.12700,
              final th_wall= ths[schedule]);
 
     parameter Integer schedule = 1 "Pipe schedule" annotation(choices(choice=1 "40s/40/STD",choice=2 "80s/80/XS",choice=3 "XXS"));
-    constant Real ths[:] = {0.006274,0.009017,0.018034};
+    constant Real ths[:] = {0.006274,0.009017,0.018034} "Wall thickness of each schedule [m]";
     annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
           coordinateSystem(preserveAspectRatio=false)));
   end NPS_115;
 
-  model NPS_125 "five"
+  model NPS_125 "NPS 5 pipe (DN 125)"
     extends PartialNPSrecord(
              d_o = 0.14130,
              final th_wall= ths[schedule]);
 
     parameter Integer schedule = 1 "Pipe schedule" annotation(choices(choice=1 "5s",choice=2 "10s/10",choice=3 "40s/40/STD",choice=4 "80s/80/XS",choice=5 "120",choice=6 "160",choice=7 "XXS"));
-    constant Real ths[:] = {0.002769,0.003404,0.006553,0.009525,0.012700,0.015875,0.019050};
+    constant Real ths[:] = {0.002769,0.003404,0.006553,0.009525,0.012700,0.015875,0.019050} "Wall thickness of each schedule [m]";
     annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
           coordinateSystem(preserveAspectRatio=false)));
   end NPS_125;
 
-  model NPS_150 "six"
+  model NPS_150 "NPS 6 pipe (DN 150)"
     extends PartialNPSrecord(
              d_o = 0.16828,
              final th_wall= ths[schedule]);
 
     parameter Integer schedule = 1 "Pipe schedule" annotation(choices(choice=1 "5s",choice=2 "10s/10",choice=3 "40s/40/STD",choice=4 "80s/80/XS",choice=5 "120",choice=6 "160",choice=7 "XXS"));
-    constant Real ths[:] = {0.002769,0.003404,0.007112,0.010973,0.014275,0.018263,0.021946};
+    constant Real ths[:] = {0.002769,0.003404,0.007112,0.010973,0.014275,0.018263,0.021946} "Wall thickness of each schedule [m]";
     annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
           coordinateSystem(preserveAspectRatio=false)));
   end NPS_150;
 
-  model NPS_175 "seven"
+  model NPS_175 "NPS 7 pipe (DN 175)"
     extends PartialNPSrecord(
              d_o = 0.19368,
              final th_wall= ths[schedule]);
 
     parameter Integer schedule = 1 "Pipe schedule" annotation(choices(choice=1 "40s/40/STD",choice=2 "80s/80/XS",choice=3 "XXS"));
-    constant Real ths[:] = {0.007645,0.012700,0.022225};
+    constant Real ths[:] = {0.007645,0.012700,0.022225} "Wall thickness of each schedule [m]";
     annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
           coordinateSystem(preserveAspectRatio=false)));
   end NPS_175;
 
-  model NPS_200 "eight"
+  model NPS_200 "NPS 8 pipe (DN 200)"
     extends PartialNPSrecord(
              d_o = 0.21908,
              final th_wall= ths[schedule]);
 
     parameter Integer schedule = 1 "Pipe schedule" annotation(choices(choice=1 "5s",choice=2 "10s/10",choice=3 "20",choice=4 "30",choice=5 "40s/40/STD",choice=6 "60",choice=7 "80s/80/XS",choice=8 "100",choice=9 "120",choice=10 "140",choice=11 "160",choice=12 "XXS"));
-    constant Real ths[:] = {0.002769,0.003759,0.006350,0.00736,0.008179,0.010312,0.012700,0.015062,0.018263,0.020625,0.023012,0.022225};
+    constant Real ths[:] = {0.002769,0.003759,0.006350,0.00736,0.008179,0.010312,0.012700,0.015062,0.018263,0.020625,0.023012,0.022225} "Wall thickness of each schedule [m]";
     annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
           coordinateSystem(preserveAspectRatio=false)));
   end NPS_200;
 
-  model NPS_225 "nine"
+  model NPS_225 "NPS 9 pipe (DN 225)"
     extends PartialNPSrecord(
              d_o = 0.24448,
              final th_wall= ths[schedule]);
 
     parameter Integer schedule = 1 "Pipe schedule" annotation(choices(choice=1 "40s/40/STD",choice=2 "80s/80/XS"));
-    constant Real ths[:] = {0.008687,0.012700};
+    constant Real ths[:] = {0.008687,0.012700} "Wall thickness of each schedule [m]";
     annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
           coordinateSystem(preserveAspectRatio=false)));
   end NPS_225;
 
-  model NPS_250 "ten"
+  model NPS_250 "NPS 10 pipe (DN 250)"
     extends PartialNPSrecord(
              d_o = 0.27305,
              final th_wall= ths[schedule]);
 
     parameter Integer schedule = 1 "Pipe schedule" annotation(choices(choice=1 "5s",choice=2 "10",choice=3 "20",choice=4 "30",choice=5 "40/STD"));
-    constant Real ths[:] = {0.003404,0.004191,0.006350,0.007798,0.009271};
+    constant Real ths[:] = {0.003404,0.004191,0.006350,0.007798,0.009271} "Wall thickness of each schedule [m]";
     annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
           coordinateSystem(preserveAspectRatio=false)));
   end NPS_250;
 
-  model NPS_300 "twelve"
+  model NPS_300 "NPS 12 pipe (DN 300)"
     extends PartialNPSrecord(
              d_o = 0.32385,
              final th_wall= ths[schedule]);
 
     parameter Integer schedule = 1 "Pipe schedule" annotation(choices(choice=1 "5s",choice=2 "10",choice=3 "20",choice=4 "30",choice=5 "40/STD"));
-    constant Real ths[:] = {0.003962,0.004572,0.006350,0.008382,0.009525};
+    constant Real ths[:] = {0.003962,0.004572,0.006350,0.008382,0.009525} "Wall thickness of each schedule [m]";
     annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
           coordinateSystem(preserveAspectRatio=false)));
   end NPS_300;

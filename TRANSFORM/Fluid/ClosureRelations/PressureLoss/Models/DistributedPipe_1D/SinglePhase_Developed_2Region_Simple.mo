@@ -1,6 +1,6 @@
 within TRANSFORM.Fluid.ClosureRelations.PressureLoss.Models.DistributedPipe_1D;
 model SinglePhase_Developed_2Region_Simple
-  "Single Phase | Fully Developed | 2 Region - Laminar & Turbulent | Simple Method"
+  "Single Phase | Fully Developed | 2 Region - Laminar & Turbulent | Friction Factor as Input"
   import TRANSFORM;
   extends PartialSinglePhase;
   input SItf.NonDim[nFM] fRe2=
@@ -9,7 +9,7 @@ model SinglePhase_Developed_2Region_Simple
       dimensionsAvg,
       roughnessesAvg,
       Re_center,
-      Re_width) "Turbulent Friction factor"
+      Re_width) "Friction factor*Re^2"
     annotation (Dialog(group="Inputs"));
   SI.Pressure[nFM] dps_f "Frictional pressure drop";
   SI.Pressure[nFM] dps_g "Gravitational pressure drop";
@@ -45,5 +45,8 @@ equation
       m_flow_small);
   end for;
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Same flow regimes as <code>SinglePhase_Developed_2Region_NumStable</code>, but the friction factor is an input: give <code>fRe2</code>, the friction factor times Re^2, to use another correlation. The pressure drop always follows from the mass flow rate, so <code>from_dp</code> has no effect.</p>
+</html>"));
 end SinglePhase_Developed_2Region_Simple;

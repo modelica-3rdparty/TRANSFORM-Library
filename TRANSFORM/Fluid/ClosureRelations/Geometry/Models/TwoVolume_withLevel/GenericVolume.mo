@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.ClosureRelations.Geometry.Models.TwoVolume_withLevel;
-partial model GenericVolume
+partial model GenericVolume "Base vessel model with liquid level and vapor volume"
 //   Real Region "Liquid-Vapor surface location region identifier";
 //   SI.Area crossArea_liquid "Average liquid cross sectional area";
 //   SI.Area crossArea_vapor "Average vapor cross sectional area";
@@ -8,10 +8,10 @@ partial model GenericVolume
   SI.Volume V_wall "Wall volume";
   SI.Volume V "Total volume";
   SItf.NonDim Vfrac_liquid = V_liquid/V "Fraction of volume filled with liquid";
-  parameter SI.Length level_0(min=0) = 0 "Location of zero level for level_meas" annotation(Dialog(group="Parameters: Zero-level control"));
-  parameter SI.Length level_meas_min "Minimum level" annotation(Dialog(group="Parameters: Zero-level control"));
-  parameter SI.Length level_meas_max "Maximum level" annotation(Dialog(group="Parameters: Zero-level control"));
-  SI.Length level "Liquid level";
+  parameter SI.Length level_0(min=0) = 0 "Level at which level_meas is zero" annotation(Dialog(group="Parameters: Zero-level control"));
+  parameter SI.Length level_meas_min "Minimum of level_meas, 0 % in level_meas_percentage" annotation(Dialog(group="Parameters: Zero-level control"));
+  parameter SI.Length level_meas_max "Maximum of level_meas, 100 % in level_meas_percentage" annotation(Dialog(group="Parameters: Zero-level control"));
+  SI.Length level "Liquid level above the vessel bottom";
   SI.Height level_meas = level - level_0 "Measured fluid level (level - level_0)";
   SItf.NonDim level_meas_percentage = 100*(level_meas - level_meas_min)/(level_meas_max - level_meas_min) "Percentage full based on max/min level";
   SI.Area surfaceArea_WL "Wall-Liquid surface area";

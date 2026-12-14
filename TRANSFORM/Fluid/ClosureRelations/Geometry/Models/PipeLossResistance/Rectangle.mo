@@ -1,5 +1,5 @@
 ﻿within TRANSFORM.Fluid.ClosureRelations.Geometry.Models.PipeLossResistance;
-model Rectangle
+model Rectangle "Rectangle"
   // Source: Idelčik, I. E. & Ginevskiĭ, A. S. Handbook of hydraulic resistance. (Begell House, 2007).
   // Diagram 2.6 - Non-circular correction factor for stabilized flow - Rectangle
   input SI.Length a0=0.02 "Major dimension"

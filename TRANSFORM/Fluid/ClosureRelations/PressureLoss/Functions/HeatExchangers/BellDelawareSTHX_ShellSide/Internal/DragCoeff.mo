@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.HeatExchangers.BellDelawareSTHX_ShellSide.Internal;
-function DragCoeff
+function DragCoeff "Drag coefficient of a tube bundle in cross flow"
    import Modelica.Math.exp "Exponential function";
    input Boolean toggleStaggered;
    input SI.ReynoldsNumber Re;

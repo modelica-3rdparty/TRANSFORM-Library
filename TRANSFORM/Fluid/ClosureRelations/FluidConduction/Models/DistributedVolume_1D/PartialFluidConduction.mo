@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.ClosureRelations.FluidConduction.Models.DistributedVolume_1D;
-partial model PartialFluidConduction
+partial model PartialFluidConduction "Base fluid conduction model"
   replaceable package Medium = Modelica.Media.Water.StandardWater
     constrainedby Modelica.Media.Interfaces.PartialMedium "Medium properties"
     annotation (choicesAllMatching=true, Dialog(tab="Internal Interface"));

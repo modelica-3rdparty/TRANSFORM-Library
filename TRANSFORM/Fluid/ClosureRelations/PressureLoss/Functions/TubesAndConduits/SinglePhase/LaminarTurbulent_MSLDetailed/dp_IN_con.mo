@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.TubesAndConduits.SinglePhase.LaminarTurbulent_MSLDetailed;
-record dp_IN_con "Input record for function dp_DP and dp_MFLOW"
+record dp_IN_con "Geometry and constants, input record of dp_DP and dp_MFLOW"
   extends TRANSFORM.Icons.Record;
   SI.Diameter diameter_a "Inner (hydraulic) diameter at port_a";
   SI.Diameter diameter_b "Inner (hydraulic) diameter at port_b";

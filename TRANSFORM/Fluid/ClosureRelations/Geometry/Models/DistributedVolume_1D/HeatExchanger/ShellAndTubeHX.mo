@@ -1,8 +1,8 @@
 within TRANSFORM.Fluid.ClosureRelations.Geometry.Models.DistributedVolume_1D.HeatExchanger;
-model ShellAndTubeHX
-  input SI.Diameter D_i_shell=0  "Inner diameter of shell (if shell is an annulus)"
+model ShellAndTubeHX "Shell-and-tube heat exchanger"
+  input SI.Diameter D_i_shell=0  "Inner diameter of the empty shell-side flow area, if an annulus"
     annotation(Dialog(tab="Shell Side",group="Inputs"));
-  input SI.Diameter D_o_shell=4*crossAreaEmpty_shell/perimeterEmpty_shell  "Outer diameter of shell"
+  input SI.Diameter D_o_shell=4*crossAreaEmpty_shell/perimeterEmpty_shell  "Outer diameter of the empty shell-side flow area"
     annotation(Dialog(tab="Shell Side",group="Inputs"));
   input SI.Area crossAreaEmpty_shell = 0.25*pi*(D_o_shell^2-D_i_shell^2) "Cross-sectional area of an empty shell (i.e., no tubes)"
     annotation(Dialog(tab="Shell Side",group="Inputs"));
@@ -23,5 +23,8 @@ protected
 equation
   assert(crossAreaNew_shell > 0, "Cross flow area of tubes is greater than the area of the empty shell");
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>The shell side is that of <code>ShellSide_STHX</code>: tubes longer than the shell are allowed, and the flow area is along the tubes.</p>
+</html>"));
 end ShellAndTubeHX;

@@ -1,4 +1,4 @@
 within TRANSFORM.Fluid.ClosureRelations.PressureLoss;
-package Functions
+package Functions "Pressure loss functions"
     extends Icons.FunctionPackage;
 end Functions;

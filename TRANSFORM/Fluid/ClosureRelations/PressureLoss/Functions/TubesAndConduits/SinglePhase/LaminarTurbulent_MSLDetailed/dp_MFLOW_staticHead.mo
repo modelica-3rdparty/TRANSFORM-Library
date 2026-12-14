@@ -1,19 +1,19 @@
 within TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.TubesAndConduits.SinglePhase.LaminarTurbulent_MSLDetailed;
-function dp_MFLOW_staticHead "calculate mass flow rate with static head"
+function dp_MFLOW_staticHead "Mass flow rate as a function of pressure drop with static head"
   extends Modelica.Icons.Function;
   //input records
-  input dp_IN_con IN_con "Input record for function dp_overall_MFLOW"
+  input dp_IN_con IN_con "Geometry and constants of the friction relation"
     annotation (Dialog(group="Constant inputs"));
-  input dp_IN_var IN_var "Input record for function dp_overall_MFLOW"
+  input dp_IN_var IN_var "Fluid properties at both ports"
     annotation (Dialog(group="Variable inputs"));
   input SI.Pressure dp "Pressure loss"
     annotation (Dialog(group="Input"));
   input SI.AbsolutePressure dp_small=1
-    "Regularization of zero flow if |dp| < dp_small (dummy if use_dp_small = false)";
+    "Regularization of zero flow if |dp| < dp_small";
   input Real g_times_height_ab
     "Gravity times (Height(port_b) - Height(port_a))";
   //Outputs
-  output SI.MassFlowRate M_FLOW "Output of function dp_overall_MFLOW";
+  output SI.MassFlowRate M_FLOW "Mass flow rate from port_a to port_b";
 protected
     Real diameter = 0.5*(IN_con.diameter_a+IN_con.diameter_b)
     "Average diameter";

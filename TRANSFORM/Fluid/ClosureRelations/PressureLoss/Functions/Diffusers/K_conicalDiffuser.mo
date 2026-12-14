@@ -33,7 +33,7 @@ protected
       Re_center,
       Re_width);
   SItf.NonDim f=fRe2/max(Re, 1.0)^2 "Darcy friction factor (Re floored at 1)";
-  SItf.NonDim Kfr=f*(1.0 - beta4)/(8.0*sin(a_half)) "Arc-friction term";
+  SItf.NonDim Kfr=f*(1.0 - beta4)/(8.0*sin(a_half)) "Wall friction term";
 algorithm
   // Rennels (2012) gradual-expansion correlation, piecewise in the total cone angle.
   // Branches are continuous in value at the 20 deg / 60 deg breakpoints and at beta = 0.5.
@@ -60,10 +60,7 @@ algorithm
 <p>Resistance coefficient <code>K</code> for a gradual expansion (conical diffuser) per Rennels &amp; Hudson (2012),
 referenced to the velocity head in the smaller (inlet) cross-section, i.e. used as
 <code>dp = K*m_flow^2/(2*rho*min(A)^2)</code>.</p>
-<p>The input <code>angle</code> is the <b>total included cone (divergence) angle</b>. The correlation is piecewise in
-this angle and the diameter ratio <code>beta = d_small/d_large</code>; the pieces are constructed to be continuous
-in value across the 20&deg;/60&deg; breakpoints and across <code>beta = 0.5</code>. At <code>angle = 180&deg;</code>
-the correlation reduces to the Borda-Carnot sudden-expansion limit <code>K = (1 - beta^2)^2</code>.</p>
+<p>The input <code>angle</code> is the <b>total included cone (divergence) angle</b>. The correlation is piecewise in this angle and the diameter ratio <code>beta = d_small/d_large</code>. At <code>angle = 180&deg;</code> it is close to the Borda-Carnot value of a sudden expansion, <code>K = (1 - beta^2)^2</code>.</p>
 <h4>References</h4>
 <p>Rennels, D. C. &amp; Hudson, H. M. <i>Pipe Flow: A Practical and Comprehensive Guide</i>. John Wiley &amp; Sons (2012).</p>
 </html>"));

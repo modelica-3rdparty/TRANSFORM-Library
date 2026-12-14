@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.ClosureRelations.PressureLoss.Models.DistributedPipe_1D;
-partial model PartialTwoPhase
+partial model PartialTwoPhase "Base pipe flow model for two-phase media"
   extends PartialMomentumBalance(
       redeclare replaceable package Medium =
         Modelica.Media.Water.StandardWater

@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.ClosureRelations.Geometry.Models.DistributedVolume_1D.HeatExchanger;
-model StraightPipeHX
+model StraightPipeHX "Generic heat exchanger | Constant cross sections"
   extends GenericHX(
     final dimensions_shell=fill(dimension_shell, nV),
     final crossAreas_shell=fill(crossArea_shell, nV),
@@ -28,45 +28,45 @@ model StraightPipeHX
     "Characteristic dimension; or give the area and perimeter"
     annotation (Dialog(tab="Shell Side", group="Inputs"));
   input SI.Area crossArea_shell=0.25*pi*dimension_shell*dimension_shell
-    "Cross-sectional flow areas"
+    "Cross-sectional flow area of the shell side"
     annotation (Dialog(tab="Shell Side", group="Inputs"));
   input SI.Length perimeter_shell=4*crossArea_shell/dimension_shell
-    "Wetted perimeters"
+    "Wetted perimeter of the shell side"
     annotation (Dialog(tab="Shell Side", group="Inputs"));
-  input SI.Length length_shell=1.0 "Pipe length"
+  input SI.Length length_shell=1.0 "Shell length"
     annotation (Dialog(tab="Shell Side", group="Inputs"));
   input SI.Height roughness_shell=2.5e-5
     "Average heights of surface asperities"
     annotation (Dialog(tab="Shell Side", group="Inputs"));
-  input SI.Area surfaceArea_shell[nSurfaces_shell]={if i == 1 then pi*D_o_tube*length_tube*nTubes else 0 for i in 1:nSurfaces_shell} "Outer surface area"
+  input SI.Area surfaceArea_shell[nSurfaces_shell]={if i == 1 then pi*D_o_tube*length_tube*nTubes else 0 for i in 1:nSurfaces_shell} "Area per transfer surface, outside of all tubes"
     annotation (Dialog(tab="Shell Side", group="Inputs"));
   // Static head
   input SI.Angle angle_shell=0.0 "Vertical angle from the horizontal  (-pi/2 < x <= pi/2)"
     annotation (Dialog(tab="Shell Side", group="Inputs Elevation"));
   input SI.Length dheight_shell= length_shell*sin(angle_shell)
-    "Height(port_b) - Height(port_a) distributed by flow segment"
+    "Height(port_b) - Height(port_a), split evenly over the volumes"
     annotation (Dialog(tab="Shell Side", group="Inputs Elevation"));
   // Tube Side
   input SI.Length dimension_tube=4*crossArea_tube/perimeter_tube
     "Characteristic dimension; or give the area and perimeter"
     annotation (Dialog(tab="Tube Side", group="Inputs"));
   input SI.Area crossArea_tube=0.25*pi*dimension_tube*dimension_tube
-    "Cross-sectional flow areas"
+    "Cross-sectional flow area of one tube"
     annotation (Dialog(tab="Tube Side", group="Inputs"));
   input SI.Length perimeter_tube=4*crossArea_tube/dimension_tube
-    "Wetted perimeters"
+    "Wetted perimeter of one tube"
     annotation (Dialog(tab="Tube Side", group="Inputs"));
-  input SI.Length length_tube=1.0 "Pipe length"
+  input SI.Length length_tube=1.0 "Tube length"
     annotation (Dialog(tab="Tube Side", group="Inputs"));
   input SI.Height roughness_tube=2.5e-5 "Average heights of surface asperities"
     annotation (Dialog(tab="Tube Side", group="Inputs"));
-  input SI.Area surfaceArea_tube[nSurfaces_tube]={if i ==1 then perimeter_tube*length_tube else 0 for i in 1:nSurfaces_tube} "Inner surface area"
+  input SI.Area surfaceArea_tube[nSurfaces_tube]={if i ==1 then perimeter_tube*length_tube else 0 for i in 1:nSurfaces_tube} "Area per transfer surface, inside of one tube"
     annotation (Dialog(tab="Tube Side", group="Inputs"));
   // Static head
   input SI.Angle angle_tube=0.0 "Vertical angle from the horizontal  (-pi/2 < x <= pi/2)"
     annotation (Dialog(tab="Tube Side", group="Inputs Elevation"));
   input SI.Length dheight_tube= length_tube*sin(angle_tube)
-    "Height(port_b) - Height(port_a) distributed by flow segment"
+    "Height(port_b) - Height(port_a), split evenly over the volumes"
     annotation (Dialog(tab="Tube Side", group="Inputs Elevation"));
   input SI.Length th_wall=0.001 "Tube wall thickness"
     annotation (Dialog(tab="Tube Side",group="Inputs: Tube Wall"));

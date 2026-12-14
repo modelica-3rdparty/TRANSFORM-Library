@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.ClosureRelations.Geometry.Models.DistributedVolume_1D;
-model GenericAnnulus
+model GenericAnnulus "Annulus | Values for each volume"
   import Modelica.Constants.pi;
   input SI.Length rs_inner[nV] = zeros(nV) "Inner radius"
     annotation (Dialog(group="Inputs"));
@@ -12,5 +12,8 @@ model GenericAnnulus
     final perimeters=2*pi*(rs_outer + rs_inner),
     surfaceAreas={{if j == 1 then 2*pi*rs_inner[i]*dlengths[i] + 2*pi*rs_outer[i]*dlengths[i] else 0 for j in 1:nSurfaces} for i in 1:nV});
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Annular channel between an inner and an outer wall. The area of transfer surface 1 is that of both walls together; set <code>surfaceAreas</code> when only one of them transfers heat.</p>
+</html>"));
 end GenericAnnulus;

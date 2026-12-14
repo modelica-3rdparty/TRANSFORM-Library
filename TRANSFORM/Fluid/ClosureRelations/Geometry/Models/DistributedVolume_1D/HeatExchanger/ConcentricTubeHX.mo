@@ -1,6 +1,6 @@
 within TRANSFORM.Fluid.ClosureRelations.Geometry.Models.DistributedVolume_1D.HeatExchanger;
-model ConcentricTubeHX
-  input SI.Diameter D_o_shell=4*crossAreaEmpty_shell/perimeterEmpty_shell  "Outer diameter of shell"
+model ConcentricTubeHX "Concentric tube heat exchanger"
+  input SI.Diameter D_o_shell=4*crossAreaEmpty_shell/perimeterEmpty_shell  "Outer diameter of the empty shell-side flow area"
     annotation(Dialog(tab="Shell Side",group="Inputs"));
   input SI.Area crossAreaEmpty_shell = 0.25*pi*D_o_shell^2 "Cross-sectional area of an empty shell (i.e., no tubes)"
     annotation(Dialog(tab="Shell Side",group="Inputs"));

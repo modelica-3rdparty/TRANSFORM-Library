@@ -102,7 +102,7 @@ partial model PartialPump_nom "Base model for centrifugal pumps with flow from h
       /d_start "Start head";
 
   parameter SI.MassFlowRate m_flow_small(min=0)=0.01*m_flow_nominal
-    "Flow per pump below which the balances are regularized (V = 0)"
+    "Without storage (V = 0) and with use_powerCharacteristic = true the enthalpy rise is regularized where |m_flow| is below this value, and with V = 0 the heat and trace substances of the optional ports; 0 for none (dh is then singular at zero flow)"
     annotation (Dialog(tab="Advanced"));
 
   NonSI.AngularVelocity_rpm N(start=N_nominal) "Shaft rotational speed";

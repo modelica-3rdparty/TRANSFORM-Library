@@ -28,7 +28,7 @@ model Semiscale "Semiscale | RELAP4 manual"
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Head of the Semiscale MOD-1 pump [ANC1976, Fig. 27].</p>
+<p>Head of the Semiscale MOD-1 pump [ANC1976, Fig. 27]. The source of the torque table is not recorded.</p>
 <h4>References</h4>
 <p>[ANC1976] Aerojet Nuclear Company. <i>RELAP4/MOD5: A Computer Program for Transient Thermal-Hydraulic Analysis of Nuclear Reactors and Related Systems. User's Manual, Volume I</i>. ANCR-NUREG-1335, 1976. doi:10.2172/7349779</p>
 </html>"));

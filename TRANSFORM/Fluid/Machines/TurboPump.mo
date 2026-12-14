@@ -75,7 +75,7 @@ region = integer(a_tan*4/Modelica.Constants.pi)+1;
     annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>A shaft-driven pump whose head and torque come from a published four-quadrant set in the Suter form: one table each over a single angle (<code>NonDimCurve</code>). <code>TurboPump_homologouscurves</code> takes the same data as homologous curves. The nominal values, the volume and the behavior at zero flow are described in <code>BaseClasses.PartialPump_Simple</code>.</p>
+<p>A shaft-driven pump whose head and torque come from a published four-quadrant set in the Suter form: one table each over a single angle (<code>NonDimCurve</code>). <code>TurboPump_homologouscurves</code> takes the same data as homologous curves. The nominal values, the volume, the optional ports and the behavior at zero flow are described in <code>BaseClasses.PartialPump_Simple</code>.</p>
 <h4>Assumptions and limits</h4>
 <ul>
 <li>The flow is nearly incompressible: the pressure rise and the torque scale with the density at <code>port_a</code>. A gas at a large pressure ratio needs a compressor model.</li>

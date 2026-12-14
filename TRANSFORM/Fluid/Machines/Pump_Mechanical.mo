@@ -28,7 +28,7 @@ equation
     Icon(coordinateSystem(preserveAspectRatio=false)),
     Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>The pump of <code>Pump_Controlled</code>, driven through the flange <code>shaft</code> instead of a set point; the speed follows the shaft. With <code>nParallel</code> pumps, the shaft drives one of them. The characteristics are described in <code>Pump_Controlled</code>; the nominal values, the volume and the behavior at zero flow in <code>BaseClasses.PartialPump_Simple</code>.</p>
+<p>The pump of <code>Pump_Controlled</code>, driven through the flange <code>shaft</code> instead of a set point; the speed follows the shaft. With <code>nParallel</code> pumps, the shaft drives one of them. The characteristics are described in <code>Pump_Controlled</code>; the nominal values, the volume, the optional ports and the behavior at zero flow in <code>BaseClasses.PartialPump_Simple</code>.</p>
 <h4>Use</h4>
 <ul>
 <li>Start the shaft with a speed above zero: the torque is the shaft power over the speed. For a start from rest use <code>Pump_FourQuadrant</code>.</li>

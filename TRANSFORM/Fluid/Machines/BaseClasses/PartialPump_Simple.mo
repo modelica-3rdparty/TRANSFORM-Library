@@ -24,7 +24,7 @@ partial model PartialPump_Simple "Base model for pumps with a flow connector at 
     "Pressure at port a" annotation (Dialog(tab="Initialization", group="Start Value: Absolute Pressure"));
   parameter Medium.AbsolutePressure p_b_start=p_a_start "Pressure at port b"
     annotation (Dialog(tab="Initialization", group="Start Value: Absolute Pressure"));
-  parameter Boolean use_T_start=true "= true to start from T_a_start, false from h_a_start"
+  parameter Boolean use_T_start=true "= true to start from T_b_start, false from h_b_start"
     annotation (Evaluate=true, Dialog(tab="Initialization", group="Start Value: Temperature"));
   parameter Medium.Temperature T_a_start=Medium.T_default
     "Temperature at port a" annotation (Dialog(
@@ -98,16 +98,16 @@ partial model PartialPump_Simple "Base model for pumps with a flow connector at 
     h(start=h_b_start),
     T(start=Medium.temperature_phX(p_b_start, h_b_start, X_start)),
     Xi(start=X_start[1:Medium.nXi]))
-    "Fluid held in the pump, at the port_b pressure (V > 0)";
+    "Fluid held in the pump, at the port_b pressure (V > 0); at the start values without storage";
   Medium.SpecificEnthalpy h_V=medium.h
     "Specific enthalpy of the fluid held in the pump (V > 0)";
   SI.Mass m "Mass of the fluid held in the pump";
   SI.InternalEnergy U "Internal energy of the fluid held in the pump";
   SI.Power W_lost
-    "Shaft power not given to the fluid near zero flow (V = 0)";
+    "Shaft power not given to the fluid where the enthalpy rise is regularized (V = 0); 0 with V > 0";
   SI.Mass mXi[Medium.nXi] "Species masses of the fluid held in the pump";
   SItf.ExtraProperty C[Medium.nC](each stateSelect=StateSelect.prefer, start=C_start)
-    "Trace substances of the fluid held in the pump, mass-specific";
+    "Trace substances of the fluid held in the pump, mass-specific (V > 0); C_start without storage";
   SItf.ExtraPropertyExtrinsic mC[Medium.nC] "Trace substances of the fluid held in the pump";
   SI.HeatFlowRate Q_lost
     "Heat from heatPort not given to the fluid near zero flow (V = 0)";
@@ -135,7 +135,7 @@ partial model PartialPump_Simple "Base model for pumps with a flow connector at 
         Medium.temperature(Medium.setState_phX(port_b.p, port_b.h_outflow, port_b.Xi_outflow)),
         Medium.temperature(Medium.setState_phX(port_a.p, port_a.h_outflow, port_a.Xi_outflow)),
         m_flow_band), Q_flow=Q_flow_internal) if use_HeatPort
-    "Heat into the fluid held in or leaving the pump"
+    "Heat into the fluid held in the pump (V > 0) or into the fluid leaving it (V = 0)"
     annotation (Placement(transformation(extent={{-10,-70},{10,-50}}),
         iconTransformation(extent={{-10,-70},{10,-50}})));
   HeatAndMassTransfer.Interfaces.MolePort_State traceMassPort(
@@ -147,7 +147,7 @@ partial model PartialPump_Simple "Base model for pumps with a flow connector at 
       port_a.Xi_outflow)),
       m_flow_band)) ./ MMs,
     n_flow=mC_flow_internal ./ MMs) if use_TraceMassPort
-    "Trace substances into the fluid held in or leaving the pump"
+    "Trace substances into the fluid held in the pump (V > 0) or into the fluid leaving it (V = 0)"
     annotation (Placement(transformation(extent={{30,-50},{50,-30}}),
         iconTransformation(extent={{30,-50},{50,-30}})));
   Interfaces.FluidPort_State fluidPorts[nFluidPorts](redeclare each package Medium = Medium)
@@ -418,14 +418,15 @@ equation
 <p>Base of <code>Pump_Controlled</code>, <code>Pump_Mechanical</code>, the two <code>TurboPump</code> classes and <code>Pump_FourQuadrant</code>. The shaft power and torque are those of one pump; the fluid takes <code>nParallel</code> times that power.</p>
 <h4>Assumptions and limits</h4>
 <ul>
-<li>Without a volume (<code>V = 0</code>) the outlet temperature is not physical below <code>m_flow_small</code>, where the enthalpy rise is limited; <code>W_lost</code>, <code>Q_lost</code> and <code>mC_lost</code> show what the flow does not carry.</li>
+<li>Without a volume (<code>V = 0</code>) the outlet temperature is not physical below <code>m_flow_small</code> in a pump with a given shaft power (the <code>TurboPump</code> classes, <code>Pump_FourQuadrant</code>, or <code>use_powerCharacteristic = true</code>): the enthalpy rise is limited there, and <code>W_lost</code> shows the power that the flow does not carry. The same holds in every pump for heat and trace substances from the optional ports (<code>Q_lost</code>, <code>mC_lost</code>).</li>
 <li>With <code>m_flow_small = 0</code>, also the result of a zero <code>m_flow_nominal</code>, a pump with a given shaft power needs a volume to pass zero flow.</li>
 </ul>
 <h4>Use</h4>
 <ul>
 <li>Set <code>V</code> to the pump's fluid volume when the flow can stop or reverse and the temperature matters.</li>
 <li>With a volume, the <code>port_b</code> pressure becomes a state: connect <code>port_b</code> to a flow element, not directly to a volume.</li>
-<li>Set <code>dp_nominal</code>, <code>m_flow_nominal</code> and <code>d_nominal</code>. Except in <code>Pump_FourQuadrant</code> their defaults follow the start values, so a new start value would change the pump.</li>
+<li>Connect each of the extra fluid ports to one component only.</li>
+<li>Set <code>dp_nominal</code>, <code>m_flow_nominal</code> and <code>d_nominal</code>. Their defaults follow the start values (in <code>Pump_FourQuadrant</code> only that of <code>d_nominal</code>), so a new start value would change the pump.</li>
 </ul>
 </html>", revisions="<html>
 <ul>

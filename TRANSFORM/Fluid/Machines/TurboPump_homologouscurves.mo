@@ -154,6 +154,6 @@ equation
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>The pump of <code>TurboPump</code>, with the four-quadrant set given as homologous curves: eight tables each for head and torque (<code>HomoSet</code>). Its limits and the choice of the set are described there; the nominal values, the volume and the behavior at zero flow in <code>BaseClasses.PartialPump_Simple</code>.</p>
+<p>The pump of <code>TurboPump</code>, with the four-quadrant set given as homologous curves: eight tables each for head and torque (<code>HomoSet</code>). Its limits and the choice of the set are described there; the nominal values, the volume, the optional ports and the behavior at zero flow in <code>BaseClasses.PartialPump_Simple</code>.</p>
 </html>"));
 end TurboPump_homologouscurves;

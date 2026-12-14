@@ -61,13 +61,13 @@ partial model PartialPump "Base model for centrifugal pumps"
   SI.Power W_ideal "Hydraulic power of one pump";
   SI.Efficiency eta "Efficiency";
   parameter SI.MassFlowRate m_flow_small(min=0)=0.01*m_flow_nominal
-    "Flow per pump below which the balances are regularized (V = 0)"
+    "Without storage (V = 0) the balances are regularized where |m_flow| is below this value"
     annotation (Dialog(tab="Advanced"));
   parameter SI.Power W_small(min=0)=1e-6*W_nominal
-    "eta is reported as 0 where |W| is at most this value"
+    "With use_powerCharacteristic = true, eta is reported as 0 where |W| is at most this value"
     annotation (Dialog(tab="Advanced"));
   SI.Power W_lost=nParallel*dm_reg*(medium.h - h_up)
-    "Power not given to the flowing fluid near zero flow (V = 0)";
+    "Power (shaft and heat port) not given to the flowing fluid where the balances are regularized (V = 0); 0 with V > 0";
   // In forward flow the fluid leaves at port_b's pressure, so the volume flow and the head use the
   // density there, as in Modelica.Fluid.Machines (which also keeps it in reverse flow). The pump's own
   // state is at port_a's pressure with exposeState_a, and from a saturated inlet its density there
@@ -285,7 +285,7 @@ equation
 <h4>Assumptions and limits</h4>
 <ul>
 <li><code>impellerScaling = Similar</code> is a geometrically similar pump (flow ~ D<sup>3</sup>, head ~ D<sup>2</sup>, power ~ D<sup>5</sup>); <code>Trimmed</code> is the same pump with its impeller cut down (flow ~ D, head ~ D<sup>2</sup>, power ~ D<sup>3</sup>, same efficiency). The trimming law is an approximation for small cuts; a manufacturer's curve for the trimmed diameter is more accurate.</li>
-<li>Without a volume (<code>V = 0</code>) the outlet temperature is not physical below <code>m_flow_small</code>, where <code>W_lost</code> shows the power the flow does not carry. Set <code>V</code> to the pump's fluid volume when the flow can stop or reverse and that matters.</li>
+<li>Without a volume (<code>V = 0</code>) the outlet temperature is not physical below <code>m_flow_small</code>, where <code>W_lost</code> shows the power the flow does not carry. Set <code>V</code> to the pump's fluid volume when the flow can stop or reverse and that matters. With <code>m_flow_small = 0</code> the pump needs a volume to pass zero flow.</li>
 </ul>
 <h4>Use</h4>
 <ul>

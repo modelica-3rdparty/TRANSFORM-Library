@@ -224,7 +224,7 @@ model Pump_FourQuadrant
     annotation (Dialog(group="Drive", enable=not use_shaft and not use_port));
 
   parameter SI.MassFlowRate m_flow_small(min=0)=0.01*m_flow_nominal
-    "Flow per pump below which the balances are regularized (V = 0)"
+    "Without storage (V = 0) the enthalpy rise and the heat and trace substances of the optional ports are regularized where |m_flow| is below this value"
     annotation (Dialog(tab="Advanced"));
   parameter Boolean checkValve=false
     "= true to prevent reverse flow"
@@ -272,7 +272,7 @@ model Pump_FourQuadrant
   Real alpha(start=1) "Relative speed omega/omega_nominal";
   Real v(start=m_flow_start/nParallel/d_nominal/V_flow_nominal) "Relative flow V_flow/V_flow_nominal";
   Real s_cv(start=max(0, m_flow_start/nParallel/d_nominal/V_flow_nominal))
-    "Check valve variable: open above 0, closed at or below 0";
+    "With checkValve: open (> 0), the relative flow v; closed (<= 0), minus the head the valve holds over head_nominal*(diameter/diameter_nominal)^2; 0 without checkValve";
   Real gamma "Density ratio d/d_nominal";
   SI.Angle theta "Suter angle pi + atan2(v, alpha)";
   SI.Angle theta_c "theta clamped to the user arc";
@@ -587,7 +587,7 @@ two-phase inlet; the default changes nothing. <code>Monitoring</code> computes v
 read; <code>Monitoring.NPSH</code> gives <code>monitoring.NPSHa</code> for media with a saturation
 pressure, while the pump itself takes any medium. Both are in
 <code>BaseClasses.PumpCharacteristics.FourQuadrant</code>.</p>
-<h4>Volume and behavior at zero flow</h4>
+<h4>Optional ports, volume and behavior at zero flow</h4>
 <p>These are described in <code>BaseClasses.PartialPump_Simple</code>.</p>
 <h4>Options not offered</h4>
 <ul>

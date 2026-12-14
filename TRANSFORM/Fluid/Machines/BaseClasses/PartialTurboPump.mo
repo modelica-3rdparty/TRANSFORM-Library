@@ -51,7 +51,7 @@ partial model PartialTurboPump "Base model for shaft-driven four-quadrant pumps"
   SI.Acceleration g_n = Modelica.Constants.g_n "Gravitational acceleration";
 
   parameter SI.MassFlowRate m_flow_small(min=0)=0.01*m_flow_nominal
-    "Flow per pump below which the balances are regularized (V = 0)"
+    "Without storage (V = 0) the enthalpy rise and the heat and trace substances of the optional ports are regularized where |m_flow| is below this value; 0 for none (dh is then singular at zero flow)"
     annotation (Dialog(tab="Advanced"));
 
 equation

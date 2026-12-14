@@ -45,6 +45,6 @@ equation
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Volume flow rate from a cubic spline through the points of <code>head_curve</code> and <code>V_flow_curve</code>, scaled by the affinity laws. Each head must have one flow, so a curve whose head first rises with flow cannot be used; for such a curve use <code>Pump</code> or <code>Pump_FourQuadrant</code>. Outside the points it continues as a straight line.</p>
+<p>Volume flow rate from a cubic spline through the points of <code>head_curve</code> and <code>V_flow_curve</code>, scaled by the affinity laws. Each head must have one flow, so a curve whose head first rises with flow cannot be used; for such a curve use <code>Pump</code> or <code>Pump_FourQuadrant</code>. Outside the points it continues as a straight line, so a head above the shut-off head gives reverse flow.</p>
 </html>"));
 end PerformanceCurve;

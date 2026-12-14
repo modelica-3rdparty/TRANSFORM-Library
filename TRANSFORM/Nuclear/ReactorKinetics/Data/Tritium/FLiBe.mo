@@ -1,5 +1,5 @@
 within TRANSFORM.Nuclear.ReactorKinetics.Data.Tritium;
-record FLiBe
+record FLiBe "Li-6, Li-7, Be-9 and He-6 of FLiBe salt"
   extends PartialTritium(
     extraPropertiesNames={"Li-6","Li-7","Be-9","He-6"},
     C_nominal=fill(1e14, nC),

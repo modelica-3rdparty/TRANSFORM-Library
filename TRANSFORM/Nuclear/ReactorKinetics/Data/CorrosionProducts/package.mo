@@ -1,3 +1,3 @@
 within TRANSFORM.Nuclear.ReactorKinetics.Data;
-package CorrosionProducts
+package CorrosionProducts "Corrosion product records"
 end CorrosionProducts;

@@ -1,5 +1,5 @@
 within TRANSFORM.Nuclear.ReactorKinetics.Data.FissionProducts;
-record fissionProducts_0 "Choose to define no fission products"
+record fissionProducts_0 "No fission products"
   extends PartialFissionProduct(
     extraPropertiesNames=fill("", 0),
     fissionSourceNames=fill("", 0),

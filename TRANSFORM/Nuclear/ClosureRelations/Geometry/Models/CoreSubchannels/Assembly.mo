@@ -1,16 +1,16 @@
 within TRANSFORM.Nuclear.ClosureRelations.Geometry.Models.CoreSubchannels;
-model Assembly
-  input SI.Length width_FtoF_inner = 0.1 "Inner flat to flat distance" annotation(Dialog(group="Inputs"));
+model Assembly "Assembly | Pin bundle in a square or hexagonal duct"
+  input SI.Length width_FtoF_inner = 0.1 "Distance between opposite inner walls of the duct" annotation(Dialog(group="Inputs"));
   input SI.Length D_wireWrap = 0 "Wire wrap diameter" annotation(Dialog(group="Inputs"));
   extends TRANSFORM.Nuclear.ClosureRelations.Geometry.Models.CoreSubchannels.Generic(
   final dimension = 4*crossArea/perimeter,
   final crossArea = crossArea_empty - pi*rs_outer[end]^2*(nPins+nPins_nonFuel) - 0.25*pi*D_wireWrap^2*nPins,
   final perimeter = perimeter_empty + 2*pi*rs_outer[end]*(nPins+nPins_nonFuel) + pi*D_wireWrap*nPins,
   surfaceArea={2*pi*rs_outer[end]*length*nPins});
-  parameter String assemblyType = "Square" "Assembly type" annotation(choices(choice="Square",choice="Hexagonal"),Evaluate=true);
+  parameter String assemblyType = "Square" "Shape of the duct" annotation(choices(choice="Square",choice="Hexagonal"),Evaluate=true);
 protected
-  SI.Area crossArea_empty;
-  SI.Length perimeter_empty;
+  SI.Area crossArea_empty "Cross-sectional area inside the duct";
+  SI.Length perimeter_empty "Inner perimeter of the duct";
 equation
   if assemblyType == "Square" then
     crossArea_empty = width_FtoF_inner^2;
@@ -22,5 +22,12 @@ equation
     assert(false,"Unknown channel type");
   end if;
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>One channel is the inside of a square or hexagonal duct with all its pins; <code>nPins</code> and <code>nPins_nonFuel</code> are the numbers in one duct.</p>
+<ul>
+<li>The inner wall of the duct counts as wetted; for an assembly without a duct, use <code>Generic</code>.</li>
+<li>The pins without fuel have the same outer radius as the fuel pins and no wire wrap.</li>
+</ul>
+</html>"));
 end Assembly;

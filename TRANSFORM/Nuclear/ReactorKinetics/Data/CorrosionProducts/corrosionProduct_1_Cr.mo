@@ -1,5 +1,5 @@
 within TRANSFORM.Nuclear.ReactorKinetics.Data.CorrosionProducts;
-record corrosionProduct_1_Cr
+record corrosionProduct_1_Cr "Chromium"
   extends PartialCorrosionProduct(
   extraPropertiesNames={"Chromium"},
   C_nominal=fill(1e-6, nC));

@@ -1,5 +1,5 @@
 within TRANSFORM.Nuclear.ReactorKinetics;
-package SparseMatrix
+package SparseMatrix "Kinetics with isotope chains stored as sparse matrices"
 
   import Modelica.Units.SI;
 

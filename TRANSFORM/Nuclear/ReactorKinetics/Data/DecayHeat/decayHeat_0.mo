@@ -1,5 +1,5 @@
 within TRANSFORM.Nuclear.ReactorKinetics.Data.DecayHeat;
-record decayHeat_0 "Choose to define to no decay heat groups"
+record decayHeat_0 "No decay heat groups"
   extends PartialDecayHeat_powerBased(
     extraPropertiesNames=fill("", 0),
     C_nominal=fill(1e-6, nC),

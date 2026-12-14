@@ -1,3 +1,3 @@
 within TRANSFORM.Nuclear.ReactorKinetics.Data;
-package PrecursorGroups
+package PrecursorGroups "Delayed neutron precursor group records"
 end PrecursorGroups;

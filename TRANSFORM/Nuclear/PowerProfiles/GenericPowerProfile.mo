@@ -1,13 +1,13 @@
 within TRANSFORM.Nuclear.PowerProfiles;
 model GenericPowerProfile
-  "Transalets a total power input to user defined power profile (or shape)"
+  "Power profile model that splits a total power by given fractions"
   parameter Integer nNodes = 4 "# of discrete volumes";
   parameter SItf.NonDim Q_shape[nNodes]=1/nNodes*ones(nNodes)
-    "Fractional power profile. Note: sum(Q_shape) = 1";
-  Modelica.Blocks.Interfaces.RealInput Q_total "Total input power"
+    "Fraction of the power in each volume, sum = 1";
+  Modelica.Blocks.Interfaces.RealInput Q_total "Total power"
     annotation (Placement(transformation(extent={{-140,-20},{-100,20}})));
   Modelica.Blocks.Interfaces.RealOutput[nNodes] Q_totalshaped
-    "Total power shaped to desired power profile"
+    "Power of each volume"
     annotation (Placement(transformation(extent={{100,-10},{120,10}})));
 equation
   Q_totalshaped = Q_total*Q_shape;

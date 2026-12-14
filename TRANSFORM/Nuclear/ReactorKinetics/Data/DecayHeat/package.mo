@@ -1,3 +1,3 @@
 within TRANSFORM.Nuclear.ReactorKinetics.Data;
-package DecayHeat
+package DecayHeat "Decay heat group records"
 end DecayHeat;

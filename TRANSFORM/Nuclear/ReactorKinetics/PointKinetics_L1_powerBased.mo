@@ -1,75 +1,75 @@
 within TRANSFORM.Nuclear.ReactorKinetics;
-model PointKinetics_L1_powerBased
+model PointKinetics_L1_powerBased "Point kinetics model with its own precursor balances"
   import TRANSFORM;
   import TRANSFORM.Types.Dynamics;
   import TRANSFORM.Math.fillArray_1D;
   parameter SI.Power Q_nominal=1e6
     "Total nominal reactor power (fission + decay)";
   parameter Boolean specifyPower=false
-    "=true to specify power (i.e., no der(P) equation)";
+    "= true to specify the fission power, false to solve for it";
   replaceable record Data =
       TRANSFORM.Nuclear.ReactorKinetics.Data.PrecursorGroups.precursorGroups_6_TRACEdefault
     constrainedby TRANSFORM.Nuclear.ReactorKinetics.Data.PrecursorGroups.PartialPrecursorGroup
-    "Neutron Precursor Data" annotation (choicesAllMatching=true);
-  Data data;
+    "Precursor group data" annotation (choicesAllMatching=true);
+  Data data "Precursor group data";
   replaceable record Data_DH =
       TRANSFORM.Nuclear.ReactorKinetics.Data.DecayHeat.decayHeat_0
     constrainedby TRANSFORM.Nuclear.ReactorKinetics.Data.DecayHeat.PartialDecayHeat_powerBased
-    "Decay-Heat Data" annotation (choicesAllMatching=true);
-  Data_DH data_DH;
+    "Decay heat data" annotation (choicesAllMatching=true);
+  Data_DH data_DH "Decay heat data";
   // Inputs
   input SI.Power Q_fission_input=Q_nominal
-    "Fission power (if specifyPower=true)"
+    "Fission power if specifyPower"
     annotation (Dialog(group="Inputs", enable=specifyPower));
   input SI.Power Q_external=0 "Power from external source of neutrons"
     annotation (Dialog(group="Inputs"));
-  input SItf.NonDim rho_input=0 "External Reactivity"
+  input SItf.NonDim rho_input=0 "Reactivity from outside, e.g., control rods"
     annotation (Dialog(group="Inputs"));
   // Reactivity Feedback
   parameter Integer nFeedback=0
-    "# of reactivity feedbacks (alpha*(val-val_ref)"
+    "# of linear reactivity feedbacks"
     annotation (Dialog(tab="Kinetics", group="Inputs: Reactivity Feedback"));
   input Real alphas_feedback[nFeedback]=fill(0, nFeedback)
-    "Reactivity feedback coefficient (e.g., temperature [1/K])"
+    "Reactivity change per unit of vals_feedback"
     annotation (Dialog(tab="Kinetics", group="Inputs: Reactivity Feedback"));
   input Real vals_feedback[nFeedback]=vals_feedback_reference
-    "Variable value for reactivity feedback (e.g. fuel temperature)"
+    "Value that drives each feedback, e.g., fuel temperature"
     annotation (Dialog(tab="Kinetics", group="Inputs: Reactivity Feedback"));
   input Real vals_feedback_reference[nFeedback]=fill(1, nFeedback)
-    "Reference value for reactivity feedback (e.g. fuel reference temperature)"
+    "Value at which each feedback is zero"
     annotation (Dialog(tab="Kinetics", group="Inputs: Reactivity Feedback"));
   // Neutron Kinetics
-  final parameter Integer nC=data.nC "# of delayed-neutron precursors groups";
+  final parameter Integer nC=data.nC "# of delayed neutron precursor groups";
   input SItf.InverseTime dlambdas[nC]=fill(0, nC)
     "Change in decay constants for each precursor group" annotation (Dialog(tab=
          "Parameter Change", group="Inputs: Neutron Kinetics"));
   input SItf.NonDim dalphas[nC]=fill(0, nC)
-    "Change in normalized precursor fractions [betas = alphas*Beta]"
+    "Change in normalized precursor fractions"
     annotation (Dialog(tab="Parameter Change", group="Inputs: Neutron Kinetics"));
   input SItf.NonDim dBeta=0
-    "Change in effective delayed neutron fraction [e.g., Beta = sum(beta_i)]"
+    "Change in effective delayed neutron fraction"
     annotation (Dialog(tab="Parameter Change", group="Inputs: Neutron Kinetics"));
   input SI.Time dLambda=0 "Change in prompt neutron generation time"
     annotation (Dialog(tab="Parameter Change", group="Inputs: Neutron Kinetics"));
   SItf.InverseTime lambdas[nC]=lambdas_start + dlambdas
     "Decay constants for each precursor group";
   SItf.NonDim alphas[nC]=alphas_start + dalphas
-    "Normalized precursor fractions [beta_i = alpha_i*Beta]";
+    "Normalized precursor fractions [betas = alphas*Beta]";
   SItf.NonDim Beta=Beta_start + dBeta
-    "Effective delayed neutron fraction [e.g., Beta = sum(beta_i)]";
+    "Effective delayed neutron fraction [Beta = sum(betas)]";
   SI.Time Lambda=Lambda_start + dLambda "Prompt neutron generation time";
   // Decay-heat
-  final parameter Integer nDH=data_DH.nC "# of decay-heat groups"
+  final parameter Integer nDH=data_DH.nC "# of decay heat groups"
     annotation (Dialog(tab="Kinetics", group="Decay-Heat"));
   input SItf.InverseTime dlambdas_dh[nDH]=fill(0, nDH)
-    "Change in decay constant"
+    "Change in decay constant of each decay heat group"
     annotation (Dialog(tab="Parameter Change", group="Inputs: Decay-Heat"));
   input SItf.NonDim defs_dh[nDH]=fill(0, nDH)
-    "Change in effective energy fraction"
+    "Change in fraction of fission power into each decay heat group"
     annotation (Dialog(tab="Parameter Change", group="Inputs: Decay-Heat"));
   SItf.InverseTime lambdas_dh[nDH]=lambdas_dh_start + dlambdas_dh
-    "Decay constant";
-  SItf.NonDim efs_dh[nDH]=efs_dh_start + defs_dh "Effective energy fraction";
+    "Decay constant of each decay heat group";
+  SItf.NonDim efs_dh[nDH]=efs_dh_start + defs_dh "Fraction of fission power into each decay heat group";
   // Initialization
   final parameter SItf.InverseTime lambdas_start[nC]=data.lambdas
     "Decay constants for each precursor group"
@@ -78,44 +78,44 @@ model PointKinetics_L1_powerBased
     "Normalized precursor fractions [betas = alphas*Beta]"
     annotation (Dialog(tab="Kinetics", group="Neutron Kinetics"));
   final parameter SItf.NonDim Beta_start=data.Beta
-    "Effective delayed neutron fraction [e.g., Beta = sum(beta_i)]"
+    "Effective delayed neutron fraction [Beta = sum(betas)]"
     annotation (Dialog(tab="Kinetics", group="Neutron Kinetics"));
   parameter SI.Time Lambda_start=1e-5 "Prompt neutron generation time"
     annotation (Dialog(tab="Kinetics", group="Neutron Kinetics"));
   final parameter SItf.NonDim betas_start[nC]=alphas_start*Beta_start
-    "Delayed neutron precursor fractions";
+    "Delayed neutron fraction of each precursor group";
   final parameter SItf.InverseTime lambdas_dh_start[nDH]=data_DH.lambdas
-    "Decay constant" annotation (Dialog(tab="Kinetics", group="Decay-Heat"));
+    "Decay constant of each decay heat group" annotation (Dialog(tab="Kinetics", group="Decay-Heat"));
   final parameter SItf.NonDim efs_dh_start[nDH]=data_DH.efs
-    "Effective energy fraction"
+    "Fraction of fission power into each decay heat group"
     annotation (Dialog(tab="Kinetics", group="Decay-Heat"));
   parameter SI.Power Q_fission_start=Q_nominal/(1 + sum(efs_dh_start))
-    "Initial reactor fission power"
+    "Initial fission power"
     annotation (Dialog(tab="Initialization"));
   parameter SI.Power[nC] Cs_start={betas_start[j]/(lambdas_start[j]*
       Lambda_start)*Q_fission_start for j in 1:nC}
-    "Power of the initial delayed-neutron precursor concentrations"
+    "Initial precursor amounts expressed as power"
     annotation (Dialog(tab="Initialization", enable=not use_history));
   parameter SI.Energy Es_start[nDH]={Q_fission_start*efs_dh_start[j]/
       lambdas_dh_start[j] for j in 1:nDH}
-    "Initial decay heat group energy"
+    "Initial decay heat energy of each group"
     annotation (Dialog(tab="Initialization", enable=not use_history));
-  parameter Boolean use_history=false "=true to provide power history"
+  parameter Boolean use_history=false "= true to start precursors and decay heat from a power history"
     annotation (Dialog(tab="Kinetics", group="Decay-Heat"));
   parameter SI.Power[:,2] history=fill(
       0,
       0,
-      2) "Power history up to simulation time=0, [t,Q]" annotation (Dialog(
+      2) "Power history up to the start of the run, rows of {time, power}" annotation (Dialog(
       tab="Kinetics",
       group="Decay-Heat",
       enable=use_history));
   parameter Boolean includeDH=false
-    "=true if power history includes decay heat" annotation (Dialog(
+    "= true if the power history includes decay heat" annotation (Dialog(
       tab="Kinetics",
       group="Decay-Heat",
       enable=use_history));
-  final parameter SI.Power Cs_start_history[nC](each fixed=false);
-  final parameter SI.Energy Es_start_history[nDH](each fixed=false);
+  final parameter SI.Power Cs_start_history[nC](each fixed=false) "Initial precursor amounts from the power history";
+  final parameter SI.Energy Es_start_history[nDH](each fixed=false) "Initial decay heat energy from the power history";
   // Advanced
   parameter Dynamics energyDynamics=Dynamics.DynamicFreeInitial
     "Formulation of nuclear kinetics balances"
@@ -124,22 +124,22 @@ model PointKinetics_L1_powerBased
     "Formulation of neutron precursor balances"
     annotation (Dialog(tab="Advanced", group="Dynamics"));
   parameter Dynamics decayheatDynamics=energyDynamics
-    "Formulation of decay-heat balances"
+    "Formulation of decay heat balances"
     annotation (Dialog(tab="Advanced", group="Dynamics"));
-  SItf.NonDim betas[nC]=alphas*Beta "Delayed neutron precursor fractions";
-  SItf.NonDim[nFeedback] rhos_feedback "Linear reactivity feedback";
-  SItf.NonDim rho "Total reactivity feedback";
-  SI.Power Q_total "Total power determined from kinetics and decay-heat";
+  SItf.NonDim betas[nC]=alphas*Beta "Delayed neutron fraction of each precursor group";
+  SItf.NonDim[nFeedback] rhos_feedback "Reactivity of each linear feedback";
+  SItf.NonDim rho "Total reactivity";
+  SI.Power Q_total "Fission power and decay heat";
   SI.Power Q_fission(start=Q_fission_start)
-    "Fission power determined from kinetics, excluding decay-heat";
-  SI.Power Qs_decay[nDH] "Decay-heat per group";
-  SI.Power Q_decay=sum(Qs_decay[:]) "Total decay-heat";
+    "Fission power, without decay heat";
+  SI.Power Qs_decay[nDH] "Decay heat of each group";
+  SI.Power Q_decay=sum(Qs_decay[:]) "Total decay heat";
   SItf.NonDim eta=Q_decay/max(1, Q_fission)
-    "Ratio of decay heat to fisson power";
+    "Ratio of decay heat to fission power";
   SI.Power Cs[nC](start=if use_history then {Cs_start_history[j] for j in 1:nC}
-         else Cs_start) "Power of the delayed-neutron precursor concentration";
+         else Cs_start) "Precursor amounts expressed as power";
   SI.Energy Es[nDH](start=if use_history then {Es_start_history[j] for j in 1:
-        nDH} else Es_start) "Energy of the decay-heat precursor group";
+        nDH} else Es_start) "Decay heat energy still to be released by each group";
   TRANSFORM.Nuclear.ReactorKinetics.Reactivity.FissionProducts fissionProducts(
     nC_add=nC_add,
     Q_fission=Q_fission,
@@ -166,27 +166,27 @@ model PointKinetics_L1_powerBased
     dfissionTypes=dfissionTypes,
     Q_fission_start=Q_fission_start,
     V_start=V_start,
-    mCs_start=mCs_start)
+    mCs_start=mCs_start) "Fission product model"
     annotation (Placement(transformation(extent={{-10,-10},{10,10}})));
   replaceable record Data_FP =
       TRANSFORM.Nuclear.ReactorKinetics.Data.FissionProducts.fissionProducts_0
     constrainedby TRANSFORM.Nuclear.ReactorKinetics.Data.FissionProducts.PartialFissionProduct
-    "Fission Product Data" annotation (choicesAllMatching=true);
+    "Fission product data" annotation (choicesAllMatching=true);
   final parameter Integer nFP=fissionProducts.data.nC "# of fission products";
   final parameter Integer nFS=fissionProducts.data.nFS
-    "# of fission product sources";
+    "# of fissile sources";
   final parameter Integer nT=fissionProducts.data.nT
-    "# of fission product types (e.g., fast/thermal)";
+    "# of fission types (e.g., thermal/fast)";
   parameter Integer nC_add=0
     "# of additional substances (i.e., trace fluid substances)";
   parameter SItf.NonDim fissionSources_start[nFS]=fill(1/nFS, nFS)
-    "Source of fissile material fractional composition (sum=1)"
+    "Fraction of fissions in each fissile source, sum = 1"
     annotation (Dialog(tab="Kinetics", group="Fission Sources"));
   parameter SItf.NonDim fissionTypes_start[nFS,nT]=fill(
       1/nT,
       nFS,
       nT)
-    "Fraction of fission from each fission type per fission source, sum(row) = 1"
+    "Fraction of each fission type per source, sum(row) = 1"
     annotation (Dialog(tab="Kinetics", group="Fission Sources"));
   parameter SItf.NonDim nu_bar_start=2.4 "Neutrons per fission"
     annotation (Dialog(tab="Kinetics", group="Fission Sources"));
@@ -196,13 +196,13 @@ model PointKinetics_L1_powerBased
     "Macroscopic fission cross-section of fissile material"
     annotation (Dialog(tab="Kinetics", group="Fission Sources"));
   input SItf.NonDim dfissionSources[nFS]=fill(0, nFS)
-    "Change in source of fissile material fractional composition (sum=1)"
+    "Change in fraction of fissions in each fissile source"
     annotation (Dialog(tab="Parameter Change", group="Inputs: Fission Sources"));
   input SItf.NonDim dfissionTypes[nFS,nT]=fill(
       0,
       nFS,
       nT)
-    "Change in fraction of fission from each fission type per fission source, sum(row) = 1"
+    "Change in fraction of each fission type per source"
     annotation (Dialog(tab="Parameter Change", group="Inputs: Fission Sources"));
   input SItf.NonDim dnu_bar=0 "Change in neutrons per fission" annotation (
       Dialog(tab="Parameter Change", group="Inputs: Fission Sources"));
@@ -212,22 +212,22 @@ model PointKinetics_L1_powerBased
     "Change in macroscopic fission cross-section of fissile material"
     annotation (Dialog(tab="Parameter Change", group="Inputs: Fission Sources"));
   input SI.Area dsigmasA[nFP]=fill(0, nFP)
-    "Change in microscopic absorption cross-section for reactivity feedback"
+    "Change in microscopic absorption cross-section"
     annotation (Dialog(tab="Parameter Change", group="Inputs: Fission Products"));
   input Real dfissionYields[nFP,nFS,nT]=fill(
       0,
       nFP,
       nFS,
       nT)
-    "Change in # fission product atoms yielded per fission per fissile source [#/fission]"
+    "Change in # of product atoms per fission, by source and type"
     annotation (Dialog(tab="Parameter Change", group="Inputs: Fission Products"));
   input SItf.InverseTime dlambdas_FP[nFP]=fill(0, nFP)
     "Change in decay constants for each fission product" annotation (Dialog(tab=
          "Parameter Change", group="Inputs: Fission Products"));
   parameter SI.Volume V_start(fixed=false)
-    "Volume for fisson product concentration basis"
+    "Fuel volume that holds the fission products"
     annotation (Dialog(tab="Initialization"));
-  input SI.Volume V=0.1 "Volume for fisson product concentration basis"
+  input SI.Volume V=0.1 "Fuel volume that holds the fission products"
     annotation (Dialog(group="Inputs: Fission Products"));
   parameter SItf.ExtraPropertyExtrinsic mCs_start[nFP]=
       Functions.Initial_FissionProducts(
@@ -245,25 +245,25 @@ model PointKinetics_L1_powerBased
       fill(1e10, fissionProducts.nC),
       fissionProducts.Q_fission_start,
       fissionProducts.V_start)
-    "Number of fission product atoms per group per volume"
+    "Initial # of atoms of each fission product in the fuel volume"
     annotation (Dialog(tab="Initialization"));
   parameter Dynamics fissionProductDynamics=traceDynamics
     "Formulation of fission product balances"
     annotation (Evaluate=true, Dialog(tab="Advanced", group="Dynamics"));
   parameter Real mC_nominal[nFP]=fill(1e-6, nFP)
-    "Nominal fission product atoms. For numeric purposes only."
+    "Nominal # of fission product atoms, for scaling only"
     annotation (Dialog(tab="Advanced"));
   input SItf.ExtraPropertyExtrinsic mCs_add[nC_add]=fill(0, nC_add)
-    "Number of atoms" annotation (Dialog(group="Inputs: Additional Reactivity"));
-  input SI.Volume Vs_add=0.1 "Volume for fisson product concentration basis"
+    "# of atoms of each additional substance" annotation (Dialog(group="Inputs: Additional Reactivity"));
+  input SI.Volume Vs_add=0.1 "Volume that holds the additional substances"
     annotation (Dialog(group="Inputs: Additional Reactivity"));
   parameter SI.Area sigmasA_add_start[nC_add]=fill(0, nC_add)
-    "Microscopic absorption cross-section for reactivity feedback";
+    "Microscopic absorption cross-section";
   input SI.Area dsigmasA_add[nC_add]=fill(0, nC_add)
-    "Change in microscopic absorption cross-section for reactivity feedback"
+    "Change in microscopic absorption cross-section"
     annotation (Dialog(group="Inputs: Additional Reactivity"));
   parameter Boolean toggle_ReactivityFP=true
-    "=true to include fission product reacitivity feedback"
+    "= true to include the fission product reactivity"
     annotation (Dialog(tab="Advanced"));
 initial equation
   V_start = V;
@@ -533,6 +533,15 @@ equation
           lineColor={0,0,0})}),
     Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>For point kinetics leave nV = 1</p>
+<p>Point kinetics for fuel that stays in place: the model balances the precursors, decay heat and fission products itself. For fuel that flows, use <a href=\"modelica://TRANSFORM.Nuclear.ReactorKinetics.PointKinetics_L1_atomBased_external\">PointKinetics_L1_atomBased_external</a>, where the fluid volumes balance them. The models in <code>SparseMatrix</code> also track the fissile isotopes and suit long lists of isotopes.</p>
+<h4>Use</h4>
+<ul>
+<li>Reactivity is an absolute fraction, not pcm or dollars: 1 pcm is 1e-5. A feedback adds <code>alphas_feedback*(vals_feedback - vals_feedback_reference)</code>, so with a negative coefficient a rising value lowers the reactivity.</li>
+<li>Fission products count with the change of their reactivity from that of <code>mCs_start</code>, additional substances (<code>mCs_add</code>) in full. A steady start without a neutron source needs <code>rho</code> = 0; otherwise zero power is the only steady state.</li>
+<li>Unless given, the start values of precursors, decay heat and fission products are those of long operation at <code>Q_fission_start</code>. Products that neither decay nor absorb neutrons have no such equilibrium: with them, give <code>mCs_start</code>.</li>
+<li><code>use_history</code> sets only precursors and decay heat: set <code>Q_fission_start</code> to the last fission power of the history yourself. A history begins without precursors or decay heat, so let it cover the operation before the event.</li>
+<li>Decay heat comes only from <code>Data_DH</code>; the decay energies in <code>Data_FP</code> are not added.</li>
+<li>With fission products, give <code>V</code> and <code>SigmaF_start</code> of the fuel: they set the neutron flux and the reactivity of the products. The precursors <code>Cs</code> are in watts: multiply by <code>Lambda*nu_bar/w_f</code> for atoms.</li>
+</ul>
 </html>"));
 end PointKinetics_L1_powerBased;

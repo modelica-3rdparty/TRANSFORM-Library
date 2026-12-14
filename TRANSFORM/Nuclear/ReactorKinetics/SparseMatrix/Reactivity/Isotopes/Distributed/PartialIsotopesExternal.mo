@@ -1,5 +1,5 @@
 within TRANSFORM.Nuclear.ReactorKinetics.SparseMatrix.Reactivity.Isotopes.Distributed;
-partial model PartialIsotopesExternal
+partial model PartialIsotopesExternal "Base class for isotope models with external balances"
 
   parameter Integer nV=1 "# of discrete volumes"
 annotation (Dialog(tab="Internal Interface", group="Inputs"));
@@ -7,36 +7,36 @@ annotation (Dialog(tab="Internal Interface", group="Inputs"));
   replaceable record Data =
       TRANSFORM.Nuclear.ReactorKinetics.SparseMatrix.Data.Isotopes.Isotopes_null
     constrainedby TRANSFORM.Nuclear.ReactorKinetics.SparseMatrix.Data.Isotopes.PartialIsotopes
-    "Data" annotation (choicesAllMatching=true);
-  Data data;
+    "Isotope data" annotation (choicesAllMatching=true);
+  Data data "Isotope data";
 
-  constant Integer nC=data.nC "# of istotopes";
+  constant Integer nC=data.nC "# of isotopes";
 
   parameter SI.Power Q_fission_start=1e6
-    "Power determined from kinetics. Does not include decay heat"
+    "Initial fission power, without decay heat"
     annotation (Dialog(tab="Internal Interface", group="Initialization"));
   input SI.Power Q_fission=Q_fission_start
-    "Power determined from kinetics. Does not include decay heat"
+    "Fission power, without decay heat"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
   input SItf.NonDim SF_Q_fission[nV]=fill(1/nV, nV)
-    "Shape factor for Q_fission, sum() = 1"
+    "Fraction of Q_fission in each volume, sum = 1"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
   input SItf.ExtraPropertyExtrinsic[nV,nC] mCs(start=mCs_start)={{0 for j in 1:nC} for i in 1:nV}
-    "# of isotope atoms per volume [atoms]"
+    "# of atoms of each isotope in each volume"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
   parameter SItf.ExtraPropertyExtrinsic[nV,nC] mCs_start=fill(0,nV,nC)
-    "# of isotope atoms per volume [atoms]"
+    "Initial # of atoms of each isotope in each volume"
     annotation (Dialog(tab="Initialization"));
 
   SItf.NeutronFlux phi[nV] "Neutron flux";
   SItf.ExtraPropertyFlowRate mC_gens[nV,nC]
-    "Generation rate of isotopes [atoms/s]";
-  SItf.NonDim rhos[nV,nC] "Reactivity feedback (not including rhos_ext)";
+    "Net generation rate of each isotope";
+  SItf.NonDim rhos[nV,nC] "Reactivity of each isotope";
 
   SI.Power Qs_near[nV] = zeros(nV)
-    "Near field (e.g, beta) power released from isotope decay";
+    "Near-field decay power in each volume";
   SI.Power Qs_far[nV] = zeros(nV)
-    "Far field (e.g., gamma) power released from isotope decay";
+    "Far-field decay power in each volume";
 
 equation
   for i in 1:nV loop

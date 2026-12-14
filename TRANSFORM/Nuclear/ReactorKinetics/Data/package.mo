@@ -1,5 +1,5 @@
 within TRANSFORM.Nuclear.ReactorKinetics;
-package Data
+package Data "Data records for precursors, decay heat and trace substances"
   annotation (Documentation(info="<html>
 <p>Data records for the trace substances tracked with reactor kinetics: delayed-neutron precursor groups, fission products, decay heat, tritium and corrosion products.</p>
 <h4>Nominal values (<code>C_nominal</code>)</h4>

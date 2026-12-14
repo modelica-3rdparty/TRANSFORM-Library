@@ -1,5 +1,5 @@
 within TRANSFORM.Nuclear.ReactorKinetics.Data.PrecursorGroups;
-partial record PartialPrecursorGroup
+partial record PartialPrecursorGroup "Base class for delayed neutron precursor group records"
   extends TRANSFORM.Icons.Record;
   constant String[:] extraPropertiesNames= fill("",0) "Names of precursor groups";
   final constant Integer nC=size(extraPropertiesNames, 1) "# of precursor groups";
@@ -8,11 +8,11 @@ partial record PartialPrecursorGroup
   parameter SItf.NonDim[nC] alphas "Normalized precursor fractions [betas = alphas*Beta]";
   parameter SItf.NonDim Beta "Effective delayed neutron fraction";
   parameter SItf.InverseTime[nC] lambdas "Decay constants for each precursor group";
-  constant Real[nC,nC] parents = fill(0,nC,nC) "Matrix of parent sources (sum(column) = 0 or 1) for each fission product 'daughter'. Row is daughter, Column is parent.";
+  constant Real[nC,nC] parents = fill(0,nC,nC) "# of atoms of the row substance per decay of the column one";
   parameter SI.Energy w_near_decay[nC]=fill(0, nC)
-    "Energy release (near field - beta) per fission product decay per type";
+    "Near-field energy released per decay (e.g., beta)";
   parameter SI.Energy w_far_decay[nC]=fill(0, nC)
-    "Energy release (far field - gamma) per fission product decay per type";
+    "Far-field energy released per decay (e.g., gamma)";
   annotation (defaultComponentName="data",Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)));
 end PartialPrecursorGroup;

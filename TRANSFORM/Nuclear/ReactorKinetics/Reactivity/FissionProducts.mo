@@ -1,28 +1,28 @@
 within TRANSFORM.Nuclear.ReactorKinetics.Reactivity;
-model FissionProducts
+model FissionProducts "Fission product balance and reactivity model"
   import Modelica.Fluid.Types.Dynamics;
   // Fission products
   replaceable record Data =
       TRANSFORM.Nuclear.ReactorKinetics.Data.FissionProducts.fissionProducts_0
     constrainedby TRANSFORM.Nuclear.ReactorKinetics.Data.FissionProducts.PartialFissionProduct
-    "Fission Product Data" annotation (choicesAllMatching=true);
-  Data data;
+    "Fission product data" annotation (choicesAllMatching=true);
+  Data data "Fission product data";
   final parameter Integer nC=data.nC "# of fission products";
-  final parameter Integer nFS=data.nFS "# of fission product sources";
+  final parameter Integer nFS=data.nFS "# of fissile sources";
   final parameter Integer nT=data.nT
-    "# of fission product types (e.g., fast/thermal)";
+    "# of fission types (e.g., thermal/fast)";
   final parameter Real[nC,nC] parents=data.parents
-    "Matrix of parent-daughter sources";
+    "# of atoms of the row substance per decay of the column one";
   parameter Integer nC_add=0
     "# of additional substances (i.e., trace fluid substances)";
   parameter SItf.NonDim fissionSources_start[nFS]=fill(1/nFS, nFS)
-    "Fission source material fractional composition (sum=1)"
+    "Fraction of fissions in each fissile source, sum = 1"
     annotation (Dialog(tab="Initialization", group="Fission Sources"));
   parameter SItf.NonDim fissionTypes_start[nFS,nT]=fill(
       1/nT,
       nFS,
       nT)
-    "Fraction of fission from each fission type per fission source, sum(row) = 1"
+    "Fraction of each fission type per source, sum(row) = 1"
     annotation (Dialog(tab="Initialization", group="Fission Sources"));
   parameter SItf.NonDim nu_bar_start=2.4 "Neutrons per fission"
     annotation (Dialog(tab="Initialization", group="Fission Sources"));
@@ -32,22 +32,22 @@ model FissionProducts
     "Macroscopic fission cross-section of fissile material"
     annotation (Dialog(tab="Initialization", group="Fission Sources"));
   parameter SI.Area sigmasA_start[nC]=data.sigmasA
-    "Microscopic absorption cross-section for reactivity feedback"
+    "Microscopic absorption cross-section"
     annotation (Dialog(tab="Initialization", group="Fission Products"));
   parameter Real fissionYields_start[nC,nFS,nT]=data.fissionYields
-    "# fission product atoms yielded per fission per fissile source [#/fission]"
+    "# of product atoms per fission, by source and type"
     annotation (Dialog(tab="Initialization", group="Fission Products"));
   parameter SItf.InverseTime lambdas_start[nC]=data.lambdas
     "Decay constants for each fission product"
     annotation (Dialog(tab="Initialization", group="Fission Products"));
   input SItf.NonDim dfissionSources[nFS]=fill(0, nFS)
-    "Change in source of fissile material fractional composition (sum=1)"
+    "Change in fraction of fissions in each fissile source"
     annotation (Dialog(tab="Parameter Change", group="Inputs: Fission Sources"));
   input SItf.NonDim dfissionTypes[nFS,nT]=fill(
       0,
       nFS,
       nT)
-    "Change in fraction of fission from each fission type per fission source, sum(row) = 1"
+    "Change in fraction of each fission type per source"
     annotation (Dialog(tab="Parameter Change", group="Inputs: Fission Sources"));
   input SItf.NonDim dnu_bar=0 "Change in neutrons per fission" annotation (
       Dialog(tab="Parameter Change", group="Inputs: Fission Sources"));
@@ -57,42 +57,42 @@ model FissionProducts
     "Change in macroscopic fission cross-section of fissile material"
     annotation (Dialog(tab="Parameter Change", group="Inputs: Fission Sources"));
   input SI.Area dsigmasA[nC]=fill(0, nC)
-    "Change in microscopic absorption cross-section for reactivity feedback"
+    "Change in microscopic absorption cross-section"
     annotation (Dialog(tab="Parameter Change", group="Inputs: Fission Products"));
   input Real dfissionYields[nC,nFS,nT]=fill(
       0,
       nC,
       nFS,
       nT)
-    "Change in # fission product atoms yielded per fission per fissile source [#/fission]"
+    "Change in # of product atoms per fission, by source and type"
     annotation (Dialog(tab="Parameter Change", group="Inputs: Fission Products"));
   input SItf.InverseTime dlambdas[nC]=fill(0, nC)
     "Change in decay constants for each fission product" annotation (Dialog(tab=
          "Parameter Change", group="Inputs: Fission Products"));
   SItf.NonDim fissionSources[nFS]=fissionSources_start + dfissionSources
-    "Source of fissile material fractional composition (sum=1)";
+    "Fraction of fissions in each fissile source, sum = 1";
   SItf.NonDim fissionTypes[nFS,nT]=fissionTypes_start + dfissionTypes
-    "Fraction of fission from each fission type per fission source, sum(row) = 1";
+    "Fraction of each fission type per source, sum(row) = 1";
   SItf.NonDim nu_bar=nu_bar_start + dnu_bar "Neutrons per fission";
   SI.Energy w_f=w_f_start + dw_f "Energy released per fission";
   SI.MacroscopicCrossSection SigmaF=SigmaF_start + dSigmaF
     "Macroscopic fission cross-section of fissile material";
   SI.Area sigmasA[nC]=sigmasA_start + dsigmasA
-    "Microscopic absorption cross-section for reactivity feedback";
+    "Microscopic absorption cross-section";
   Real fissionYields[nC,nFS,nT]=fissionYields_start + dfissionYields
-    "# fission product atoms yielded per fission per fissile source [#/fission]";
+    "# of product atoms per fission, by source and type";
   SItf.InverseTime lambdas[nC]=lambdas_start + dlambdas
     "Decay constants for each fission product";
   parameter SI.Power Q_fission_start=1e6
-    "Power determined from kinetics. Does not include fission product decay heat"
+    "Initial fission power, without decay heat"
     annotation (Dialog(tab="Initialization"));
   input SI.Power Q_fission=Q_fission_start
-    "Power determined from kinetics. Does not include fission product decay heat"
+    "Fission power, without decay heat"
     annotation (Dialog(group="Inputs"));
-  input SI.Volume V=V_start "Volume for fisson product concentration basis"
+  input SI.Volume V=V_start "Fuel volume that holds the fission products"
     annotation (Dialog(group="Inputs"));
   parameter SI.Volume V_start=0.1
-    "Volume for fisson product concentration basis"
+    "Fuel volume that holds the fission products"
     annotation (Dialog(tab="Initialization"));
   parameter SItf.ExtraPropertyExtrinsic mCs_start[nC]=
       Functions.Initial_FissionProducts(
@@ -109,47 +109,47 @@ model FissionProducts
       lambdas_start,
       fill(1e10, nC),
       Q_fission_start,
-      V_start) "Number of fission product atoms per group"
+      V_start) "Initial # of atoms of each fission product in the fuel volume"
     annotation (Dialog(tab="Initialization"));
   parameter Dynamics traceDynamics=Dynamics.DynamicFreeInitial
     "Formulation of trace substance balances"
     annotation (Evaluate=true, Dialog(tab="Advanced", group="Dynamics"));
   parameter Real mC_nominal[nC]=fill(1e-6, nC)
-    "Nominal fission product atoms. For numeric purposes only."
+    "Nominal # of fission product atoms, for scaling only"
     annotation (Dialog(tab="Advanced"));
   SItf.NeutronFlux phi "Neutron flux";
   SItf.ExtraPropertyFlowRate mC_gens[nC]
-    "Generation rate of fission products [atoms/s]";
+    "Net generation rate of each fission product";
   SItf.ExtraPropertyExtrinsic mCs[nC](each stateSelect=StateSelect.prefer,
-      start=mCs_start) "Number of fission product atoms";
+      start=mCs_start) "# of atoms of each fission product in the fuel volume";
   SItf.ExtraPropertyExtrinsic mCs_scaled[nC]
-    "Scaled number of fission product atoms for improved numerical stability";
+    "mCs scaled by mC_nominal";
   input SItf.ExtraPropertyExtrinsic mCs_add[nC_add]=fill(0, nC_add)
-    "Number of atoms" annotation (Dialog(group="Inputs: Additional Reactivity"));
-  input SI.Volume Vs_add=0.1 "Volume for fisson product concentration basis"
+    "# of atoms of each additional substance" annotation (Dialog(group="Inputs: Additional Reactivity"));
+  input SI.Volume Vs_add=0.1 "Volume that holds the additional substances"
     annotation (Dialog(group="Inputs: Additional Reactivity"));
   parameter SI.Area sigmasA_add_start[nC_add]=fill(0, nC_add)
-    "Microscopic absorption cross-section for reactivity feedback"
+    "Microscopic absorption cross-section"
     annotation (Dialog(group="Additional Reactivity", tab="Initialization"));
   input SI.Area dsigmasA_add[nC_add]=fill(0, nC_add)
-    "Change in microscopic absorption cross-section for reactivity feedback"
+    "Change in microscopic absorption cross-section"
     annotation (Dialog(group="Inputs: Additional Reactivity", tab="Parameter Change"));
   SI.Area sigmasA_add[nC_add]=sigmasA_add_start + dsigmasA_add
-    "Microscopic absorption cross-section for reactivity feedback";
+    "Microscopic absorption cross-section";
   parameter SItf.NonDim rhos_start[nC]={-sigmasA_start[j]*mCs_start[j]/(
       nu_bar_start*SigmaF_start)/V_start for j in 1:nC}
-    "Initial fission product reactivity feedback"
+    "Initial reactivity of each fission product"
     annotation (Dialog(tab="Outputs", enable=false));
-  output SItf.NonDim rhos[nC] "Fission product reactivity feedback"
+  output SItf.NonDim rhos[nC] "Reactivity of each fission product"
     annotation (Dialog(tab="Outputs", enable=false));
   output SItf.ExtraPropertyFlowRate[nC_add] mC_gens_add
-    "Generation rate of additional substances [atoms/s] (e.g., Boron in fluid)"
+    "Generation rate of the additional substances, negative"
     annotation (Dialog(
       group="Additional Reactivity",
       tab="Outputs",
       enable=false));
   output SItf.NonDim rhos_add[nC_add]
-    "Additional subtances reactivity feedback" annotation (Dialog(
+    "Reactivity of each additional substance" annotation (Dialog(
       group="Additional Reactivity",
       tab="Outputs",
       enable=false));
@@ -182,5 +182,10 @@ equation
   annotation (defaultComponentName="fissionProducts", Icon(coordinateSystem(
           preserveAspectRatio=false, extent={{-100,-100},{100,100}}), graphics={
           Bitmap(extent={{-100,-100},{100,100}}, fileName=
-              "modelica://TRANSFORM/Resources/Images/Icons/BatemanEquations.jpg")}));
+              "modelica://TRANSFORM/Resources/Images/Icons/BatemanEquations.jpg")}),
+    Documentation(info="<html>
+<p>Balance and reactivity of fission products that stay in the fuel, all in one volume <code>V</code> at one neutron flux. When fluid volumes hold the products, use <a href=\"modelica://TRANSFORM.Nuclear.ReactorKinetics.Reactivity.FissionProducts_externalBalance_withTritium\">FissionProducts_externalBalance_withTritium</a>; for substances that only absorb neutrons, such as boron, use <a href=\"modelica://TRANSFORM.Nuclear.ReactorKinetics.Reactivity.TraceSubstances\">TraceSubstances</a>.</p>
+<h4>Equations</h4>
+<p>The reactivity of a product is <code>-sigmasA*mCs/(nu_bar*SigmaF*V)</code>: its absorption relative to the neutrons from fission, for small amounts of absorber.</p>
+</html>"));
 end FissionProducts;

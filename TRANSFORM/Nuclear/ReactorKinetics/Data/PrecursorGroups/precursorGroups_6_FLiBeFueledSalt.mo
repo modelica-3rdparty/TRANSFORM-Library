@@ -1,5 +1,5 @@
 within TRANSFORM.Nuclear.ReactorKinetics.Data.PrecursorGroups;
-record precursorGroups_6_FLiBeFueledSalt
+record precursorGroups_6_FLiBeFueledSalt "6 groups | FLiBe fuel salt, longest-lived first"
   extends PartialPrecursorGroup(
   extraPropertiesNames=TRANSFORM.Utilities.Strings.fillNumString(6,"PreGroup"),
   C_nominal=fill(1e14, nC),

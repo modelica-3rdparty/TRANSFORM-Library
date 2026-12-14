@@ -1,5 +1,5 @@
 within TRANSFORM.Nuclear.ReactorKinetics.Data.Tritium;
-record tritium_0 "Choose to define no fission products"
+record tritium_0 "No tritium contributors"
   extends PartialTritium(
     extraPropertiesNames=fill("", 0),
     C_nominal=fill(1e14, nC),

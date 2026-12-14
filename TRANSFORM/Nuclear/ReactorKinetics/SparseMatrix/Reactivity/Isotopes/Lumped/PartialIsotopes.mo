@@ -1,24 +1,24 @@
 within TRANSFORM.Nuclear.ReactorKinetics.SparseMatrix.Reactivity.Isotopes.Lumped;
-partial model PartialIsotopes
+partial model PartialIsotopes "Base class for isotope models with their own balances"
   import Modelica.Fluid.Types.Dynamics;
 
   replaceable record Data =
       TRANSFORM.Nuclear.ReactorKinetics.SparseMatrix.Data.Isotopes.Isotopes_null
     constrainedby TRANSFORM.Nuclear.ReactorKinetics.SparseMatrix.Data.Isotopes.PartialIsotopes
-    "Data" annotation (choicesAllMatching=true);
-  Data data;
+    "Isotope data" annotation (choicesAllMatching=true);
+  Data data "Isotope data";
 
-  constant Integer nC=data.nC "# of istotopes";
+  constant Integer nC=data.nC "# of isotopes";
 
   parameter SI.Power Q_fission_start=1e6
-    "Power determined from kinetics. Does not include decay heat"
+    "Initial fission power, without decay heat"
     annotation (Dialog(tab="Internal Interface", group="Initialization"));
   input SI.Power Q_fission=Q_fission_start
-    "Power determined from kinetics. Does not include decay heat"
+    "Fission power, without decay heat"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
 
   parameter SItf.ExtraPropertyExtrinsic mCs_start[nC]=zeros(nC)
-    "Number of isotope atoms per group" annotation (Dialog(tab="Initialization"));
+    "Initial # of atoms of each isotope" annotation (Dialog(tab="Initialization"));
   parameter Dynamics traceDynamics=Dynamics.DynamicFreeInitial
     "Formulation of trace substance balances"
     annotation (Evaluate=true, Dialog(tab="Advanced", group="Dynamics"));
@@ -27,34 +27,34 @@ partial model PartialIsotopes
     "# of externally tracked substances (e.g., boron as a trace substance)"
     annotation (Dialog(group="Inputs: External Substances"));
   input SItf.ExtraPropertyExtrinsic mCs_ext[nC_ext]=fill(0, nC_ext)
-    "# externally tracked atoms"
+    "# of atoms of each externally tracked substance"
     annotation (Dialog(group="Inputs: External Substances"));
   input SI.Area sigmasA_ext[nC_ext]=fill(0, nC_ext)
-    "Microscopic absorption cross-section for reactivity feedback"
+    "Microscopic absorption cross-section"
     annotation (Dialog(group="Inputs: External Substances"));
 
   SItf.NeutronFlux phi "Neutron flux";
   SItf.ExtraPropertyFlowRate mC_gens[nC]
-    "Generation rate of isotopes [atoms/s]";
+    "Net generation rate of each isotope";
   SItf.ExtraPropertyExtrinsic mCs[nC](each stateSelect=StateSelect.prefer,
-      start=mCs_start) "Number of isotope atoms";
-  SItf.NonDim rhos[nC] "Reactivity feedback (not including rhos_ext)";
+      start=mCs_start) "# of atoms of each isotope";
+  SItf.NonDim rhos[nC] "Reactivity of each isotope";
 
   SItf.ExtraPropertyFlowRate[nC_ext] mC_gens_ext
-    "Generation rate of external substances [atoms/s]";
-  SItf.NonDim rhos_ext[nC_ext] "External subtances reactivity feedback";
+    "Generation rate of the external substances, negative";
+  SItf.NonDim rhos_ext[nC_ext] "Reactivity of each externally tracked substance";
 
-  SI.Power Q_near=0 "Near field (e.g, beta) power released from isotope decay";
-  SI.Power Q_far=0 "Far field (e.g., gamma) power released from isotope decay";
+  SI.Power Q_near=0 "Near-field decay power";
+  SI.Power Q_far=0 "Far-field decay power";
 
 
   parameter SItf.NonDim rhos_start[nC]=zeros(nC)
-    "Initial isotope reactivity feedback"
+    "Initial reactivity of each isotope"
     annotation (Dialog(tab="Internal Interface"), enable=false);
 
 protected
   SItf.ExtraPropertyExtrinsic mCs_scaled[nC]
-    "Scaled number of isotope atoms for improved numerical stability";
+    "mCs scaled by the C_nominal of the data";
 
 initial equation
   if traceDynamics == Dynamics.FixedInitial then

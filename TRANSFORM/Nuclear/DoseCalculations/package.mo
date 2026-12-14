@@ -1,4 +1,4 @@
 within TRANSFORM.Nuclear;
-package DoseCalculations
+package DoseCalculations "Absorbed dose models"
   extends TRANSFORM.Icons.Package;
 end DoseCalculations;

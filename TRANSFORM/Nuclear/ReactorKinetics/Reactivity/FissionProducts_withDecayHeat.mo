@@ -18,13 +18,13 @@ model FissionProducts_withDecayHeat "Fission product balance, reactivity and dec
   SI.Energy w_far_decay[nC]=w_far_decay_start+dw_far_decay
     "Far-field energy released per decay (e.g., gamma)";
   output SI.Power Qs_near
-    "Near-field decay power in each volume"
+    "Near-field decay power of all fission products"
     annotation (Dialog(
       tab="Outputs",
       group="Decay-Heat",
       enable=false));
   output SI.Power Qs_far
-    "Far-field decay power in each volume"
+    "Far-field decay power of all fission products"
     annotation (Dialog(
       tab="Outputs",
       group="Decay-Heat",

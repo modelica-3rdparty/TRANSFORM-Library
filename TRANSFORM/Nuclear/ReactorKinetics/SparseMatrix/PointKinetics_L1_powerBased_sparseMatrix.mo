@@ -425,7 +425,7 @@ equation
 <h4>Use</h4>
 <ul>
 <li>Redeclare the data of the <code>Reactivity</code> model and give its <code>mCs_start</code>, the atoms of the fissile isotopes included: without them the flux is undefined.</li>
-<li>The isotopes count with their full reactivity, not the change since the start, so a steady start needs a <code>rho_input</code> that offsets it. Fissile isotopes add no reactivity: give the effect of burnup through <code>rho_input</code>.</li>
+<li>The isotopes count with their full reactivity, not the change since the start, so a steady start needs a <code>rho_input</code> that offsets it. The isotopes listed in <code>actinideIndex</code> of the data add no reactivity, all others count as absorbers: give the effect of burnup through <code>rho_input</code>.</li>
 </ul>
 </html>"));
 end PointKinetics_L1_powerBased_sparseMatrix;

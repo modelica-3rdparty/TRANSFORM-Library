@@ -9,8 +9,8 @@ partial record PartialIsotopes "Base class for isotope records with sparse chain
   constant Real C_nominal[nC] = fill(1e14,nC) "Nominal amounts that scale the isotope balances" annotation(Evaluate=true, HideArray=true);
   constant SI.MolarMass molarMass[nC] "Molar mass";
 
-  constant Integer actinideIndex[:] "Indices of the fissile isotopes" annotation(Evaluate=true, HideArray=true);
-  constant Integer nA = size(actinideIndex,1) "# of fissile isotopes";
+  constant Integer actinideIndex[:] "Indices of the actinides, which add no reactivity" annotation(Evaluate=true, HideArray=true);
+  constant Integer nA = size(actinideIndex,1) "# of isotopes in actinideIndex";
 
   parameter SItf.InverseTime[nC] lambdas "Decay constants for each isotope" annotation(Evaluate=true, HideArray=true);
   parameter SI.Area sigmasA[nC]
@@ -20,7 +20,7 @@ partial record PartialIsotopes "Base class for isotope records with sparse chain
   parameter SI.Area sigmasF[nA]
     "Microscopic fission cross-section" annotation(Evaluate=true, HideArray=true);
   parameter SI.Energy w_f[nA] "Energy released per fission" annotation(Evaluate=true, HideArray=true);
-  parameter SItf.NonDim nus[1] "Neutrons per fission, one value for all fissile isotopes"; // todo: need to check this value with and length as length != nA right now
+  parameter SItf.NonDim nus[1] "Neutrons per fission, one value for all isotopes in actinideIndex"; // todo: need to check this value with and length as length != nA right now
 
   parameter SI.Energy w_near_decay[nC]=fill(0, nC)
     "Near-field energy released per decay (e.g., beta)" annotation(Evaluate=true, HideArray=true);

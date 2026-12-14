@@ -378,6 +378,7 @@ equation
 <h4>Use</h4>
 <ul>
 <li><code>mCs_all</code> and <code>mC_gens_all</code> hold the precursors first, then the isotopes in the order of the data; give the medium the same order.</li>
+<li>The atoms of the fissile isotopes come from the fluid, so set them in its start values; <code>mCs_start</code> here is only a guess value.</li>
 <li>Decay heat needs both <code>includeDH</code> and the <code>Reactivity</code> model with decay heat.</li>
 </ul>
 </html>"));

@@ -75,6 +75,6 @@ record fissionProducts_cut6_U235_Pu239
     Icon(coordinateSystem(preserveAspectRatio=false)),
     Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>A short list of the fission products of U-235 and Pu-239: tritium, I-135, Xe-135 and Xe-135m by themselves, and all others lumped into gases, noble metals and the rest. The groups with <code>-R-</code> decay, from <code>XS</code>, the shortest-lived, to <code>XXL</code>; those without are stable. Set the fissile sources and fission types as for <a href=\"modelica://TRANSFORM.Nuclear.ReactorKinetics.Data.FissionProducts.fissionProducts_91_U235_Pu239\">fissionProducts_91_U235_Pu239</a>.</p>
+<p>A short list of the fission products of U-235 and Pu-239: tritium, I-135, Xe-135 and Xe-135m by themselves, and all others lumped into gases, noble metals and the rest. The groups with <code>-R-</code> decay, from <code>XS</code>, the shortest-lived, to <code>XXL</code>; those without are stable. The lumped groups have yields for thermal fission only, so set <code>fissionTypes_start</code> to all thermal. Set the fissile sources as for <a href=\"modelica://TRANSFORM.Nuclear.ReactorKinetics.Data.FissionProducts.fissionProducts_91_U235_Pu239\">fissionProducts_91_U235_Pu239</a>.</p>
 </html>"));
 end fissionProducts_cut6_U235_Pu239;

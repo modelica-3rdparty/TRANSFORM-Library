@@ -39,7 +39,7 @@ model TraceSubstances
   output SItf.ExtraPropertyFlowRate[nV,nC] mC_gens
     "Generation rate by absorption, negative"
     annotation (Dialog(tab="Outputs", enable=false));
-  output SItf.NonDim rhos[nV,nC] "Reactivity of each substance"
+  output SItf.NonDim rhos[nV,nC] "Reactivity of each substance if the whole core were like the volume"
     annotation (Dialog(tab="Outputs", enable=false));
 equation
   // Additional substances from another source
@@ -61,6 +61,6 @@ equation
           textColor={28,108,200},
           textString="TS")}),
     Documentation(info="<html>
-<p>Absorption and reactivity of substances carried by a fluid, such as boron, in volumes where the fission power is given. Their amounts do not change here: add <code>mC_gens</code>, the loss by absorption, to the fluid volumes.</p>
+<p>Absorption and reactivity of substances carried by a fluid, such as boron, in volumes where the fission power is given. Their amounts do not change here: add <code>mC_gens</code>, the loss by absorption, to the fluid volumes. <code>rhos</code> of a volume is the reactivity if the whole core were like it: weight it by the share of the volume in the fission power before adding up the volumes.</p>
 </html>"));
 end TraceSubstances;

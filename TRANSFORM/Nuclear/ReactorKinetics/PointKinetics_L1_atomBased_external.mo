@@ -467,7 +467,7 @@ equation
 <li>Give <code>mCs</code>, <code>mCs_FP</code>, <code>mCs_TR</code> and <code>Vs</code> for all parallel components together, that is, multiplied by the <code>nParallel</code> of the pipe.</li>
 <li>Add <code>mC_gens</code>, <code>fissionProducts.mC_gens</code> and <code>fissionProducts.mC_gens_TR</code> to the core volumes, and no other decay there: they already contain decay and absorption. Volumes outside the core need the decay from you.</li>
 <li>Take <code>extraPropertiesNames</code> and <code>C_nominal</code> of the medium from <code>summary_data</code>; its <code>iPG</code>, <code>iFP</code>, <code>iTR</code> and <code>iCP</code> give the range of each kind. The model gives no source for the corrosion products.</li>
-<li>Fission products and tritium contributors count with their full reactivity, not the change since the start, so a steady start needs a <code>rho_input</code> that offsets it.</li>
+<li>Fission products and tritium contributors count with their full reactivity, not the change since the start, so a steady start needs a <code>rho_input</code> that offsets it. It also has to make up for the delayed neutrons of precursors that decay outside the core: the steady <code>rho</code> is above zero.</li>
 <li><code>Qs</code> contains the fission power and the near-field decay power; add <code>fissionProducts.Qs_far</code> where the gamma rays are absorbed. With fission product decay energies in <code>Data_FP</code>, leave them out of <code>w_f_start</code>; otherwise they count twice.</li>
 </ul>
 </html>"));

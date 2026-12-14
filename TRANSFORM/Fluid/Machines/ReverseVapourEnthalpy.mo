@@ -1,15 +1,15 @@
 within TRANSFORM.Fluid.Machines;
 model ReverseVapourEnthalpy
-  "Zero-loss pass-through: forward flow keeps its enthalpy, reverse flow (toward port_a) carries saturated-vapour enthalpy"
+  "Flow element model that returns saturated vapor on reverse flow"
   replaceable package Medium = Modelica.Media.Water.StandardWater
     constrainedby Modelica.Media.Interfaces.PartialTwoPhaseMedium "Medium"
     annotation (choicesAllMatching=true);
 
   TRANSFORM.Fluid.Interfaces.FluidPort_State port_a(redeclare package Medium = Medium)
-    "Machine side: reverse flow leaving here is saturated vapour"
+    "Machine side, where reverse flow leaves as saturated vapor"
     annotation (Placement(transformation(extent={{-110,-10},{-90,10}})));
   TRANSFORM.Fluid.Interfaces.FluidPort_Flow port_b(redeclare package Medium = Medium)
-    "Downstream side (typically a condenser or header)"
+    "Downstream side, for example a condenser or a header"
     annotation (Placement(transformation(extent={{90,-10},{110,10}})));
 
 equation
@@ -31,44 +31,16 @@ equation
         Text(extent={{-76,30},{76,-30}}, textString="h_v <-", textColor={0,127,255}),
         Text(extent={{-150,90},{150,50}}, textString="%name", textColor={0,0,255})}),
     Documentation(info="<html>
-<p>A two-port element with no storage and no pressure drop that treats the two flow
-directions differently:</p>
+<p>An element without storage or pressure drop between a steam machine and a two-phase volume. Forward flow, from <code>port_a</code> to <code>port_b</code>, keeps its enthalpy; reverse flow leaves <code>port_a</code> as saturated vapor, whatever arrives at <code>port_b</code>.</p>
+<h4>Assumptions and limits</h4>
 <ul>
-<li><b>Forward</b> (port_a &rarr; port_b): the enthalpy arriving at port_a passes through
-unchanged. In forward flow the element is transparent.</li>
-<li><b>Reverse</b> (port_b &rarr; port_a): the fluid leaving port_a carries the
-<em>saturated-vapour</em> enthalpy at the port pressure, whatever enthalpy arrives at
-port_b.</li>
+<li>Reverse flow does not conserve energy: the difference between the two enthalpies, times the flow, is created or destroyed here. Use it for small, short reverse flows only.</li>
+<li>The pressure must stay below the critical pressure.</li>
 </ul>
-
-<h4>When to use it</h4>
-<p>Place it between a steam machine's exhaust (port_a) and a lumped two-phase volume that
-the machine discharges into (port_b), when that volume can push flow back up the exhaust.
-A lumped two-phase volume usually hands any outflow the enthalpy of its <em>bulk
-mixture</em>. In a condenser or a heater shell that bulk is mostly liquid, so a small
-reverse flow (for example the slosh in a steam path left with no through-flow after its
-supply is isolated) carries liquid enthalpy up into the machine and the volumes behind
-it. What a real exhaust draws back from such a vessel is its steam space, which this
-element represents.</p>
-<p>Prefer fixing the vessel's own outflow rule when that is possible (for example
-<code>TRANSFORM.Fluid.Volumes.Condenser.steamSpaceOutflow</code>). This element exists for
-the case where the vessel's port is shared by other sources and changing its rule is
-undesirable: it applies the vapour rule to one connection only.</p>
-
-<h4>Limitations</h4>
+<h4>Use</h4>
 <ul>
-<li><b>Not energy-conserving in reverse flow.</b> The downstream side books the enthalpy it
-actually sends while the upstream side receives the saturated-vapour enthalpy; the
-difference, reverse mass flow times the enthalpy gap, is created or destroyed here. It is
-intended for small, short-lived reverse flows; check its size against the energy stored
-in the connected volumes before relying on it for sustained reverse flow.</li>
-<li>Requires a two-phase medium (<code>setSat_p</code>, <code>dewEnthalpy</code>). Above the
-critical pressure the saturation functions are undefined.</li>
-<li>Substance (<code>Xi</code>) and trace (<code>C</code>) streams pass straight through in
-both directions.</li>
+<li>Put <code>port_a</code> at the exhaust of the machine and <code>port_b</code> at a lumped two-phase volume that can push flow back. Such a volume usually gives its bulk mixture, in a condenser mostly liquid, where a real exhaust draws steam.</li>
+<li>Where possible, change the outflow of the volume itself, for example with <code>steamSpaceOutflow</code> of <code>Volumes.Condenser</code>; that conserves energy.</li>
 </ul>
-<p>Used optionally at the exhaust of
-<a href=\"modelica://TRANSFORM.Fluid.Machines.MultiStageTurbine\">MultiStageTurbine</a>
-(parameter <code>use_vapourBackflow_b</code>).</p>
 </html>"));
 end ReverseVapourEnthalpy;

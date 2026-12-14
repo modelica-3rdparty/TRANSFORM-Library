@@ -3,10 +3,10 @@ partial model PartialPump "Base model for centrifugal pumps"
   import         Modelica.Units.NonSI;
   import Modelica.Constants;
   Interfaces.FluidPort_Flow port_a(redeclare package Medium = Medium, m_flow(
-        min=if checkValve then 0 else -Modelica.Constants.inf))
+        min=if checkValve then 0 else -Modelica.Constants.inf)) "Inlet (suction) port"
     annotation (Placement(transformation(extent={{-110,-10},{-90,10}})));
   Interfaces.FluidPort_Flow port_b(redeclare package Medium = Medium, m_flow(
-        max=if checkValve then 0 else +Modelica.Constants.inf))
+        max=if checkValve then 0 else +Modelica.Constants.inf)) "Outlet (discharge) port"
     annotation (Placement(transformation(extent={{90,-10},{110,10}})));
   parameter Medium.AbsolutePressure p_a_start=1e5 "Pressure at port a"
     annotation (Dialog(tab="Initialization", group=
@@ -37,8 +37,8 @@ partial model PartialPump "Base model for centrifugal pumps"
   final parameter SI.Density d_start=Medium.density_pTX(
       p_b_start,
       T_start,
-      X_start);
-  final parameter SI.VolumeFlowRate V_flow_start=max(abs(m_flow_start/nParallel)/d_start,1e-5);
+      X_start) "Start density";
+  final parameter SI.VolumeFlowRate V_flow_start=max(abs(m_flow_start/nParallel)/d_start,1e-5) "Start volume flow rate";
   // Advanced
   parameter Boolean exposeState_a=true
     "=true, p is calculated at port_a else m_flow"
@@ -49,33 +49,33 @@ partial model PartialPump "Base model for centrifugal pumps"
   parameter Boolean checkValve=false "= true to prevent reverse flow"
     annotation (Dialog(tab="Advanced"), Evaluate=true);
   parameter SI.Acceleration g_n=Modelica.Constants.g_n
-    "Gravitational accelaration" annotation (Dialog(tab="Advanced"));
+    "Gravitational acceleration" annotation (Dialog(tab="Advanced"));
   SI.PressureDifference dp=port_b.p - port_a.p "Pressure increase";
-  SI.MassFlowRate m_flow(start=m_flow_start/nParallel) "Mass flow rate";
+  SI.MassFlowRate m_flow(start=m_flow_start/nParallel) "Mass flow rate of one pump";
   NonSI.AngularVelocity_rpm N(start=N_nominal) "Shaft rotational speed";
   // Variables defined by closure models
   SI.Height head "Pump head";
-  SI.Power W "Power consumption of one pump";
+  SI.Power W "Shaft power of one pump";
   SI.Power W_total=nParallel*W
-    "Power consumption of all nParallel pumps (the energy balance carries all of their flow)";
-  SI.Power W_ideal "Ideal power consumption of one pump";
+    "Shaft power of all nParallel pumps";
+  SI.Power W_ideal "Hydraulic power of one pump";
   SI.Efficiency eta "Efficiency";
   parameter SI.MassFlowRate m_flow_small(min=0)=0.01*m_flow_nominal
-    "Without storage (V = 0) the balances are regularized where |m_flow| is below this value"
+    "Flow per pump below which the balances are regularized (V = 0)"
     annotation (Dialog(tab="Advanced"));
   parameter SI.Power W_small(min=0)=1e-6*W_nominal
-    "With use_powerCharacteristic = true, eta is reported as 0 where |W| is at most this value"
+    "eta is reported as 0 where |W| is at most this value"
     annotation (Dialog(tab="Advanced"));
   SI.Power W_lost=nParallel*dm_reg*(medium.h - h_up)
-    "Power (shaft and heat port) not given to the flowing fluid where the balances are regularized (V = 0); 0 with V > 0";
+    "Power not given to the flowing fluid near zero flow (V = 0)";
   // In forward flow the fluid leaves at port_b's pressure, so the volume flow and the head use the
   // density there, as in Modelica.Fluid.Machines (which also keeps it in reverse flow). The pump's own
   // state is at port_a's pressure with exposeState_a, and from a saturated inlet its density there
   // is a two-phase mixture's.
   SI.Density d_b=if exposeState_b then medium.d else Medium.density(Medium.setState_phX(port_b.p,
-    medium.h, medium.X)) "Density at port_b's pressure and the pump's specific enthalpy";
+    medium.h, medium.X)) "Density at the port_b pressure and the pump's enthalpy";
   SI.VolumeFlowRate V_flow(start=V_flow_start) = m_flow/d_b
-    "Volume flow rate";
+    "Volume flow rate of one pump";
   replaceable model FlowChar =
       TRANSFORM.Fluid.ClosureRelations.PumpCharacteristics.Models.Head.PerformanceCurve
     constrainedby TRANSFORM.Fluid.ClosureRelations.PumpCharacteristics.Models.Head.PartialFlowChar
@@ -94,10 +94,10 @@ partial model PartialPump "Base model for centrifugal pumps"
     final impellerScaling=impellerScaling,
     final diameter_nominal=diameter_nominal,
     final head_nominal=head_nominal,
-    final checkValve=checkValve)
+    final checkValve=checkValve) "Head characteristic"
     annotation (Placement(transformation(extent={{-96,84},{-84,96}})));
   parameter Boolean use_powerCharacteristic=false
-    "=true then use power characteristic else efficiency" annotation (Evaluate=
+    "= true to use PowerChar, false to use EfficiencyChar" annotation (Evaluate=
         true, Dialog(group=
           "Characteristics: Based on single pump nominal conditions"));
   replaceable model PowerChar =
@@ -119,7 +119,7 @@ partial model PartialPump "Base model for centrifugal pumps"
     final diameter_nominal=diameter_nominal,
     final W_nominal=W_nominal,
     final d_nominal=d_nominal,
-    final m_flow=m_flow)
+    final m_flow=m_flow) "Power characteristic"
     annotation (Placement(transformation(extent={{-56,84},{-44,96}})));
   replaceable model EfficiencyChar =
       TRANSFORM.Fluid.ClosureRelations.PumpCharacteristics.Models.Efficiency.Constant
@@ -137,7 +137,7 @@ partial model PartialPump "Base model for centrifugal pumps"
     final diameter=diameter,
     final N_nominal=N_nominal,
     final impellerScaling=impellerScaling,
-    final diameter_nominal=diameter_nominal)
+    final diameter_nominal=diameter_nominal) "Efficiency characteristic"
     annotation (Placement(transformation(extent={{-76,84},{-64,96}})));
   // Nominal conditions: Single pump basis
   parameter NonSI.AngularVelocity_rpm N_nominal=1500 "Pump speed"
@@ -158,22 +158,22 @@ partial model PartialPump "Base model for centrifugal pumps"
       h_start,
       X_start) "Density"
     annotation (Dialog(group="Nominal Conditions: Single pump basis"));
-  final parameter SI.VolumeFlowRate V_flow_nominal=m_flow_nominal/d_nominal;
-  final parameter SI.Power W_nominal=dp_nominal*V_flow_nominal;
-  final parameter SI.Height head_nominal=dp_nominal/(d_nominal*Modelica.Constants.g_n);
-  parameter Boolean use_HeatPort = false "=true to toggle heat port" annotation(Dialog(tab="Advanced"),Evaluate=true);
-  parameter Boolean use_TraceMassPort = false "=true to toggle trace mass port" annotation(Dialog(tab="Advanced"),Evaluate=true);
+  final parameter SI.VolumeFlowRate V_flow_nominal=m_flow_nominal/d_nominal "Nominal volume flow rate";
+  final parameter SI.Power W_nominal=dp_nominal*V_flow_nominal "Nominal hydraulic power";
+  final parameter SI.Height head_nominal=dp_nominal/(d_nominal*Modelica.Constants.g_n) "Nominal head";
+  parameter Boolean use_HeatPort = false "= true to add a heat port (heatPort)" annotation(Dialog(tab="Advanced"),Evaluate=true);
+  parameter Boolean use_TraceMassPort = false "= true to add a trace-substance port (traceMassPort)" annotation(Dialog(tab="Advanced"),Evaluate=true);
   parameter SI.MolarMass MMs[Medium.nC]=fill(1, Medium.nC)
     "Trace substances molar mass"
     annotation (Dialog(group="Closure Models", enable=use_TraceMassPort));
   HeatAndMassTransfer.Interfaces.HeatPort_State heatPort(T=medium.T, Q_flow=
-        Q_flow_internal)                                                                      if use_HeatPort
+        Q_flow_internal)                                                                      if use_HeatPort "Heat into the fluid in the pump"
     annotation (Placement(transformation(extent={{-10,-70},{10,-50}}),
         iconTransformation(extent={{-10,-70},{10,-50}})));
   HeatAndMassTransfer.Interfaces.MolePort_State traceMassPort(
     nC=Medium.nC,
     C=C .* medium.d ./ MMs,
-    n_flow=mC_flow_internal ./ MMs)                                                                                            if use_TraceMassPort
+    n_flow=mC_flow_internal ./ MMs)                                                                                            if use_TraceMassPort "Trace substances into the fluid in the pump"
     annotation (Placement(transformation(extent={{30,-50},{50,-30}}),
         iconTransformation(extent={{30,-50},{50,-30}})));
 protected
@@ -281,13 +281,15 @@ equation
           fillColor={255,255,255},
           fillPattern=FillPattern.Solid,
           visible=exposeState_b)}),   Documentation(info="<html>
-<p>Base class of <code>Pump</code> and <code>Pump_wShaft</code>: a centrifugal pump, or a group of <code>nParallel</code> identical pumps, holding one fluid state. Its head follows <code>FlowChar</code>, and its efficiency <code>EfficiencyChar</code> or, with <code>use_powerCharacteristic = true</code>, its power <code>PowerChar</code>. Each characteristic describes one pump at <code>N_nominal</code> and <code>diameter_nominal</code>, and is scaled to other speeds and impeller diameters by the affinity laws.</p>
+<p>Base of <code>Pump</code> and <code>Pump_wShaft</code>: a centrifugal pump that holds one fluid state. Each characteristic describes one pump at <code>N_nominal</code> and <code>diameter_nominal</code>, and is scaled to other speeds and impeller diameters by the affinity laws.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li><code>impellerScaling = Similar</code> is a geometrically similar pump (flow ~ D<sup>3</sup>, head ~ D<sup>2</sup>, power ~ D<sup>5</sup>); <code>Trimmed</code> is the same pump with its impeller cut down (flow ~ D, head ~ D<sup>2</sup>, power ~ D<sup>3</sup>, same efficiency). The trimming law is an approximation for small cuts; a manufacturer's curve for the trimmed diameter is more accurate.</li>
+<li>Without a volume (<code>V = 0</code>) the outlet temperature is not physical below <code>m_flow_small</code>, where <code>W_lost</code> shows the power the flow does not carry. Set <code>V</code> to the pump's fluid volume when the flow can stop or reverse and that matters.</li>
+</ul>
 <h4>Use</h4>
 <ul>
-<li><code>W</code> is the power of one pump; the fluid takes <code>W_total = nParallel*W</code>.</li>
-<li>A <code>diameter</code> other than <code>diameter_nominal</code> follows <code>impellerScaling</code>: with <code>Similar</code> (default) it is a geometrically similar pump, flow ~ D<sup>3</sup>, head ~ D<sup>2</sup>, power ~ D<sup>5</sup>; with <code>Trimmed</code> it is the same pump with its impeller cut down, flow ~ D, head ~ D<sup>2</sup>, power ~ D<sup>3</sup> and the same efficiency. The trimming law is an approximation for small cuts; where the manufacturer gives a curve for the trimmed diameter, that curve is more accurate.</li>
-<li>The default <code>PowerChar</code> draws 0 W. With <code>use_powerCharacteristic = true</code>, give it the pump's power; <code>eta</code> is reported as 0 where <code>|W|</code> is at most <code>W_small</code> (by default 1e-6 of <code>W_nominal</code>).</li>
-<li>By default (<code>V = 0</code>) the pump holds no fluid. Below <code>m_flow_small</code> (by default 1 % of <code>m_flow_nominal</code>) its energy, composition and trace-substance balances are then regularized, so that zero flow does not stop a simulation; the outlet temperature there, and the properties the pump computes from it, are not physical, and <code>W_lost</code> reports the power (shaft and heat port) not given to the flowing fluid. With <code>m_flow_small = 0</code> nothing is regularized and the pump cannot pass exactly zero flow without <code>V &gt; 0</code>. Set <code>V</code> to the pump's fluid volume when the flow can stop or reverse and that energy matters; the fluid then takes all the shaft power and <code>W_lost</code> is 0.</li>
+<li>With <code>use_powerCharacteristic = true</code>, choose a <code>PowerChar</code> too: the default draws no power.</li>
 </ul>
 <h4>References</h4>
 <p>Adapted from <code>Modelica.Fluid.Machines.BaseClasses.PartialPump</code> in the Modelica Standard Library.</p>

@@ -1,6 +1,6 @@
 within TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.HomologousSets;
 model Radial
-  "Radial pump, converted from NondimensionalCurves.Radial"
+  "Radial | Ns = 35 SI, 1800 US units | Wylie and Streeter"
   extends PartialHomoSet(
   table_BAN=[ 0.000000,  0.4500;
                0.071521,  0.4885;

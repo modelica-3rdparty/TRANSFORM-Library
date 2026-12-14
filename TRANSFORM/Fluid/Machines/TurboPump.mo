@@ -1,40 +1,40 @@
 within TRANSFORM.Fluid.Machines;
-model TurboPump
+model TurboPump "Shaft-driven four-quadrant pump model with Suter curves"
 
   extends BaseClasses.PartialTurboPump;
-  SI.Angle theta;
-  SItf.NonDim v(start=V_flow_start/V_flow_nominal);
-  SItf.NonDim alpha;
-  SItf.NonDim h;
-  SItf.NonDim beta;
-  SItf.NonDim alpha2v2;
-  SItf.NonDim gamma;
-  SI.Angle a_tan;
-  final parameter SI.Torque tau_nominal = Modelica.Constants.g_n*d_nominal*head_nominal*V_flow_nominal/(eta_nominal*omega_nominal) "Rated or design torque";
-  parameter SI.Efficiency eta_nominal = 0.8 "Rated or design efficiency";
+  SI.Angle theta "Suter angle, pi + atan2(v, alpha)";
+  SItf.NonDim v(start=V_flow_start/V_flow_nominal) "Relative flow V_flow_a/V_flow_nominal";
+  SItf.NonDim alpha "Relative speed omega/omega_nominal";
+  SItf.NonDim h "Relative head head/head_nominal";
+  SItf.NonDim beta "Relative torque tau/tau_nominal";
+  SItf.NonDim alpha2v2 "Sum of squares alpha^2 + v^2";
+  SItf.NonDim gamma "Density ratio d_a/d_nominal";
+  SI.Angle a_tan "Angle atan2(v, alpha)";
+  final parameter SI.Torque tau_nominal = Modelica.Constants.g_n*d_nominal*head_nominal*V_flow_nominal/(eta_nominal*omega_nominal) "Rated shaft torque";
+  parameter SI.Efficiency eta_nominal = 0.8 "Rated efficiency";
   SI.Efficiency eta_actual
-    "Efficiency V_flow_a*dp/(tau*omega), an output only; 0 at zero shaft power";
+    "Efficiency from pressure rise and shaft power, 0 at zero power";
   SI.Efficiency eta_curve
-    "Efficiency from the curves, an output only; 0 at zero shaft power";
-  Integer region;
+    "Efficiency from the curves, 0 at zero shaft power";
+  Integer region "Octant of the operating point";
 
   Modelica.Blocks.Tables.CombiTable1Dv h_table(
     table=nonDimCurve.table_h,
     smoothness=Modelica.Blocks.Types.Smoothness.MonotoneContinuousDerivative1,
-    extrapolation=Modelica.Blocks.Types.Extrapolation.Periodic)
+    extrapolation=Modelica.Blocks.Types.Extrapolation.Periodic) "Head table over theta"
     annotation (Placement(transformation(extent={{-10,-10},{10,10}})));
 
   Modelica.Blocks.Tables.CombiTable1Dv beta_table(
     table=nonDimCurve.table_beta,
     smoothness=Modelica.Blocks.Types.Smoothness.ContinuousDerivative,
-    extrapolation=Modelica.Blocks.Types.Extrapolation.Periodic)
+    extrapolation=Modelica.Blocks.Types.Extrapolation.Periodic) "Torque table over theta"
     annotation (Placement(transformation(extent={{-10,-40},{10,-20}})));
 
   replaceable model NonDimCurve =
       TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.NondimensionalCurves.Radial           constrainedby
     TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.NondimensionalCurves.PartialNonDimCurve                                                                                                        annotation(choicesAllMatching=true);
 
-    NonDimCurve nonDimCurve;
+    NonDimCurve nonDimCurve "Four-quadrant set in the Suter form";
 
 protected
   Modelica.Blocks.Sources.RealExpression theta_tables(y=theta)
@@ -75,9 +75,14 @@ region = integer(a_tan*4/Modelica.Constants.pi)+1;
     annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>The characteristic curves assume nearly incompressible flow through the pump: the pressure rise and the torque scale with the density at port_a (the inlet in forward flow). A large pressure ratio needs a compressor model.</p>
-<p>By default (<code>V = 0</code>) the pump holds no fluid. Below <code>m_flow_small</code> (by default 1 % of <code>m_flow_nominal</code>) its enthalpy rise is then regularized, so that zero flow or zero speed does not stop a simulation; the outlet temperature there is not physical, and <code>W_lost</code> reports the shaft power not given to the fluid. With <code>m_flow_small = 0</code>, or without <code>m_flow_nominal</code>, nothing is regularized and the pump cannot pass exactly zero flow without <code>V &gt; 0</code>. Set <code>V</code> to the pump's fluid volume when the flow can stop or reverse and that energy matters; the fluid then takes all the shaft power and <code>W_lost</code> is 0.</p>
-<p>The efficiencies are outputs: <code>eta_is</code> is reported as 0 where |<code>dh</code>| &le; <code>dh_small</code>, and <code>eta_actual</code> and <code>eta_curve</code> as 0 at zero shaft power, so a locked rotor (zero speed) with flow through it runs.</p>
-<p>Optional ports, all off by default: a heat port (<code>use_HeatPort</code>), a trace-substance port (<code>use_TraceMassPort</code>) and extra fluid ports at the fluid held in the pump (<code>use_FluidPorts</code>, which needs <code>V &gt; 0</code>). Without a volume the heat and trace substances go into the fluid leaving and are regularized below <code>m_flow_small</code>; <code>Q_lost</code> and <code>mC_lost</code> report what the flow does not carry. They are described in <code>BaseClasses.PartialPump_Simple</code>.</p>
+<p>A shaft-driven pump whose head and torque come from a published four-quadrant set in the Suter form: one table each over a single angle (<code>NonDimCurve</code>). <code>TurboPump_homologouscurves</code> takes the same data as homologous curves. The nominal values, the volume and the behavior at zero flow are described in <code>BaseClasses.PartialPump_Simple</code>.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>The flow is nearly incompressible: the pressure rise and the torque scale with the density at <code>port_a</code>. A gas at a large pressure ratio needs a compressor model.</li>
+</ul>
+<h4>Use</h4>
+<ul>
+<li>Choose the set whose specific speed is nearest to the pump's.</li>
+</ul>
 </html>"));
 end TurboPump;

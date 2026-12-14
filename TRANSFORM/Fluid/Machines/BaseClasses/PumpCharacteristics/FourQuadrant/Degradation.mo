@@ -1,6 +1,6 @@
 within TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.FourQuadrant;
 package Degradation
-  "Slot of Pump_FourQuadrant for head and torque degradation (cavitation, two-phase inlet)"
+  "Head and torque degradation models for Pump_FourQuadrant"
   extends Modelica.Icons.Package;
 
   partial model PartialSlot

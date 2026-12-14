@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Machines.BaseClasses.WetSteamEfficiency;
-model eta_Constant "Constant efficiency"
+model eta_Constant "Constant | eta_nominal at any quality"
   extends TRANSFORM.Fluid.Machines.BaseClasses.WetSteamEfficiency.Partial_eta;
 equation
   eta = eta_nominal;

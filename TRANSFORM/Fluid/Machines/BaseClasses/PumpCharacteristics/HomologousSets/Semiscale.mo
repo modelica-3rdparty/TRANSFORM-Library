@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.HomologousSets;
-model Semiscale "Semiscale pump"
+model Semiscale "Semiscale | RELAP4 manual"
   //https://www.osti.gov/servlets/purl/7349779 Fig 27 pg 197
   //DOI: 10.2172/7349779
   extends PartialHomoSet(

@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.ClosureRelations.PumpCharacteristics.Models.Efficiency.Examples;
-model Constant_Test
+model Constant_Test "Constant efficiency over flow, speed and diameter"
   import TRANSFORM;
   extends Icons.Example;
 import         Modelica.Units.NonSI;

@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.Power.Examples;
-model Constant_Test
+model Constant_Test "Constant power over flow, speed and diameter"
   import TRANSFORM;
   extends Icons.Example;
 

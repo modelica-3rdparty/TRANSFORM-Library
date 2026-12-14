@@ -1,12 +1,12 @@
 within TRANSFORM.Fluid.ClosureRelations.PumpCharacteristics.Models.Efficiency;
 model QuadraticCurve
-  "Quadratic efficiency characteristic curve, held at its end values outside the data"
+  "Quadratic | Three points | End values held outside the data"
   extends TRANSFORM.Fluid.ClosureRelations.PumpCharacteristics.Models.Efficiency.PartialEfficiencyChar;
   parameter SI.VolumeFlowRate[3] V_flow_curve = {0,V_flow_nominal,1.5*V_flow_nominal}
       "Volume flow rate for three operating points (single pump)";
   parameter Real[3] eta_curve(each unit="1") = {0.0,1.0,0.5} "Efficiency at the three flow points V_flow_curve";
   parameter Boolean useSpeedScaling=false
-    "= true: read the curve at the flow scaled to N_nominal (affinity law) and keep eta between 0 and 1"
+    "= true to scale the flow to N_nominal and keep eta in 0 to 1"
     annotation (Evaluate=true);
 equation
     //eta = homotopy(affinityLaw*TRANSFORM.Math.QuadraticCurve(V_flow, V_flow_curve, eta_curve),

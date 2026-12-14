@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.Efficiency.Examples;
-model QuadraticCurve_Test
+model QuadraticCurve_Test "Quadratic efficiency curve over flow, speed and diameter"
   import TRANSFORM;
   extends Icons.Example;
 

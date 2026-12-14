@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.NondimensionalCurves;
-model Axial "Axial | Ns=261 (SI) from Fig 7-2 in Wylie 1993 and Fig. 6-2 in Wylie and Streeter, Fluid Transients, 1978"
+model Axial "Axial | Ns = 261 SI, 13500 US units | Wylie and Streeter"
   extends PartialNonDimCurve(table_h=[0.00000000,-2.230; 0.071399833,-2.000;
         0.142799666,-1.662; 0.214199499,-1.314; 0.285599332,-1.089; 0.356999165,
         -0.914; 0.428398998,-0.760; 0.499798831,-0.601; 0.571198664,-0.440;
@@ -56,8 +56,9 @@ model Axial "Axial | Ns=261 (SI) from Fig 7-2 in Wylie 1993 and Fig. 6-2 in Wyli
     Icon(coordinateSystem(preserveAspectRatio=false)),
     Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Source: </p>
-<p>1. Wylie et al, Fluid transients in systems, 1993.</p>
-<p>2. Wylie and Streeter, Fluid Transients, 1978.</p>
+<p>Set of a pump of specific speed 261 in rpm, m<sup>3</sup>/s and m, or 13500 in rpm, US gpm and ft [Wylie1993, Fig. 7-2; Wylie1978, Fig. 6-2].</p>
+<h4>References</h4>
+<p>[Wylie1993] Wylie, E. B. and Streeter, V. L. <i>Fluid Transients in Systems</i>. Prentice Hall, 1993.</p>
+<p>[Wylie1978] Wylie, E. B. and Streeter, V. L. <i>Fluid Transients</i>. 1978.</p>
 </html>"));
 end Axial;

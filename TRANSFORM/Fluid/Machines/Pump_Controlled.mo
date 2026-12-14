@@ -1,8 +1,8 @@
 within TRANSFORM.Fluid.Machines;
-model Pump_Controlled
+model Pump_Controlled "Centrifugal pump model with a set point"
   extends BaseClasses.PartialPump_nom;
 
-  parameter String controlType="RPM" annotation (Dialog(group="Inputs Control Setting"),
+  parameter String controlType="RPM" "Quantity held at its set point" annotation (Dialog(group="Inputs Control Setting"),
       choices(
       choice="RPM",
       choice="m_flow",
@@ -10,24 +10,24 @@ model Pump_Controlled
       choice="pressure_b",
       choice="dp"));
 
-  parameter Boolean use_port=false "=true to toggle port for control signal"
+  parameter Boolean use_port=false "= true to take the set point from inputSignal, false from an input"
     annotation (Dialog(group="Inputs Control Setting"));
-  parameter Real k_inputSignal=1.0 "Input signal scaler (k*inputSignal)"
+  parameter Real k_inputSignal=1.0 "Factor on inputSignal"
     annotation (Dialog(group="Inputs Control Setting", enable=use_port));
   input Modelica.Units.NonSI.AngularVelocity_rpm N_input=N_nominal
-    "Set rotational speed" annotation (Dialog(group="Inputs Control Setting",
+    "Speed set point" annotation (Dialog(group="Inputs Control Setting",
         enable=if controlType == "RPM" and use_port == false then true else false));
   input SI.MassFlowRate m_flow_input=m_flow_nominal
-    "Set per pump mass flow rate" annotation (Dialog(group="Inputs Control Setting",
+    "Mass flow rate set point of one pump" annotation (Dialog(group="Inputs Control Setting",
         enable=if controlType == "m_flow" and use_port == false then true else false));
   input SI.Pressure p_input=if controlType == "pressure_a" then p_a_start else p_b_start
-    "Set pressure at port_a (pressure_a) or port_b (pressure_b)" annotation (Dialog(group="Inputs Control Setting",
+    "Pressure set point at port_a (pressure_a) or port_b (pressure_b)" annotation (Dialog(group="Inputs Control Setting",
         enable=(controlType == "pressure_a" or controlType == "pressure_b") and use_port == false));
-  input SI.PressureDifference dp_input=dp_nominal "Set pressure rise"
+  input SI.PressureDifference dp_input=dp_nominal "Pressure rise set point"
     annotation (Dialog(group="Inputs Control Setting", enable=if controlType == "dp"
            and use_port == false then true else false));
 
-  Modelica.Blocks.Interfaces.RealInput inputSignal if use_port annotation (
+  Modelica.Blocks.Interfaces.RealInput inputSignal if use_port "Set point by controlType [rpm, kg/s per pump, or Pa]" annotation (
       Placement(transformation(
         extent={{-20,-20},{20,20}},
         rotation=-90,
@@ -74,12 +74,11 @@ equation
     Icon(coordinateSystem(preserveAspectRatio=false)),
     Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>A <code>diameter</code> other than <code>diameter_nominal</code> follows <code>impellerScaling</code>: with <code>Similar</code> (default) it is a geometrically similar pump, flow ~ D<sup>3</sup>, head ~ D<sup>2</sup>, power ~ D<sup>5</sup>; with <code>Trimmed</code> it is the same pump with its impeller cut down, flow ~ D, head ~ D<sup>2</sup>, power ~ D<sup>3</sup> and the same efficiency. The trimming law is an approximation for small cuts; where the manufacturer gives a curve for the trimmed diameter, that curve is more accurate.</p>
-<p>By default (<code>V = 0</code>) the pump holds no fluid. With an efficiency characteristic the enthalpy rise follows from the efficiency; it stays finite only where that efficiency is above 0, and the quadratic efficiency curves give 0 at zero flow by default. With <code>use_powerCharacteristic = true</code> it is regularized below <code>m_flow_small</code> (by default 1 % of <code>m_flow_nominal</code>), so that zero flow or zero speed does not stop a simulation; the outlet temperature there is not physical, and <code>W_lost</code> reports the power not given to the fluid; with <code>m_flow_small = 0</code>, or without <code>m_flow_nominal</code>, nothing is regularized and the pump cannot pass exactly zero flow without <code>V &gt; 0</code>. Set <code>V</code> to the pump's fluid volume when the flow can stop or reverse and that energy matters; the fluid then takes all the power and <code>W_lost</code> is 0.</p>
-<p>With <code>use_powerCharacteristic = true</code> the efficiency <code>eta_is</code> is an output; it is reported as 0 where |<code>dh</code>| &le; <code>dh_small</code>.</p>
-<p>Optional ports, all off by default: a heat port (<code>use_HeatPort</code>), a trace-substance port (<code>use_TraceMassPort</code>) and extra fluid ports at the fluid held in the pump (<code>use_FluidPorts</code>, which needs <code>V &gt; 0</code>). Without a volume the heat and trace substances go into the fluid leaving and are regularized below <code>m_flow_small</code>; <code>Q_lost</code> and <code>mC_lost</code> report what the flow does not carry. They are described in <code>BaseClasses.PartialPump_Simple</code>.</p>
-<p>Quasidimensionless group (corrected, referred, or non-dimensional) definitions are summarised in Chart 4.2 of Source 1. Additional resource for corrected or referred speed: https://en.wikipedia.org/wiki/Corrected_speed.</p>
-<p><br>Sources</p>
-<p>1. P. P. WALSH and P. FLETCHER, <i>Gas Turbine Performance</i>, 2. ed., [repr.], Blackwell Science, Oxford (2004). </p>
+<p>A centrifugal pump, or a group of <code>nParallel</code> identical pumps, run by one set point chosen with <code>controlType</code>: speed, mass flow rate, pressure at either port, or pressure rise. <code>Pump_Mechanical</code> is the same pump driven by a shaft. The nominal values, the volume and the behavior at zero flow are described in <code>BaseClasses.PartialPump_Simple</code>.</p>
+<h4>Use</h4>
+<ul>
+<li>Each characteristic describes one pump at <code>N_nominal</code> and <code>diameter_nominal</code>; the affinity laws scale it to other speeds and impeller diameters (the two choices of <code>impellerScaling</code> are described in <code>BaseClasses.PartialPump</code>).</li>
+<li>With <code>use_powerCharacteristic = true</code>, choose a <code>PowerChar</code> too: the default draws no power.</li>
+</ul>
 </html>"));
 end Pump_Controlled;

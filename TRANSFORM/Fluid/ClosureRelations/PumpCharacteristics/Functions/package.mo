@@ -1,4 +1,4 @@
 within TRANSFORM.Fluid.ClosureRelations.PumpCharacteristics;
-package Functions
+package Functions "Pump characteristic functions"
   extends TRANSFORM.Icons.FunctionPackage;
 end Functions;

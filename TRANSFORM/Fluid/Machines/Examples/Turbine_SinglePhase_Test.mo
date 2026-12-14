@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Machines.Examples;
-model Turbine_SinglePhase_Test
+model Turbine_SinglePhase_Test "Hydrogen turbine with a set flow rate and shaft speed"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
   package Medium = Modelica.Media.IdealGases.SingleGases.H2 "Working fluid";

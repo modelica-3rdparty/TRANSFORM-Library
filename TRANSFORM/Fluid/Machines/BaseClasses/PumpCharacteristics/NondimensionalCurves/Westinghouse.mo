@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.NondimensionalCurves;
-model Westinghouse "Westinghouse pump converted from TRACE manuals"
+model Westinghouse "Westinghouse | TRACE manual"
   //https://www.nrc.gov/docs/ML0717/ML071720510.pdf pg 149-150 figures 2-65 and 2-67
   extends PartialNonDimCurve(table_h=[0.000000,-0.1600; 0.099669,-0.1188;
   0.197396,-0.0577; 0.273009, 0.0000; 0.380506, 0.0776; 0.540420, 0.2279;
@@ -25,5 +25,10 @@ model Westinghouse "Westinghouse pump converted from TRACE manuals"
   4.514993,-0.6058; 4.612720,-0.7525; 4.712389,-0.8700; 5.497787, 0.0000;
   6.283185,-1.0000]);
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Head and torque of the Westinghouse pump in the TRACE manual [NRC2007, Figs. 2-65 and 2-67].</p>
+<h4>References</h4>
+<p>[NRC2007] U.S. Nuclear Regulatory Commission. <i>TRACE V5.0 User's Manual, Volume 2: Modeling Guidelines</i>. ML071720510, 2007. https://www.nrc.gov/docs/ML0717/ML071720510.pdf</p>
+</html>"));
 end Westinghouse;

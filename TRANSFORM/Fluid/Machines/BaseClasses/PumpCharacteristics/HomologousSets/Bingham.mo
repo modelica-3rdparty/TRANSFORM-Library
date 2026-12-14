@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.HomologousSets;
-model Bingham "Bingham pump extracted from TRACE manuals"
+model Bingham "Bingham | TRACE manual"
   //https://www.nrc.gov/docs/ML0717/ML071720510.pdf pg 148-149 figures 2-61 and 2-63
   extends PartialHomoSet(
   table_BAN=[ 0.00, 0.80; 0.23, 0.80; 0.35, 0.87; 0.50, 0.93; 0.60, 0.95; 0.80, 0.96; 1.00, 1.00],

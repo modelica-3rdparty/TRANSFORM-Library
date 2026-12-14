@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.NondimensionalCurves;
-model Radial "Radial | Ns=35 (SI) from Fig 7-2 in Wylie 1993 and Fig. 6-2 in Wylie and Streeter, Fluid Transients, 1978"
+model Radial "Radial | Ns = 35 SI, 1800 US units | Wylie and Streeter"
   extends PartialNonDimCurve(table_h=[0.00000000,0.634; 0.071399833,0.643; 0.142799666,
         0.646; 0.214199499,0.640; 0.285599332,0.629; 0.356999165,0.613; 0.428398998,
         0.595; 0.499798831,0.575; 0.571198664,0.552; 0.642598497,0.533; 0.713998330,
@@ -50,8 +50,9 @@ model Radial "Radial | Ns=35 (SI) from Fig 7-2 in Wylie 1993 and Fig. 6-2 in Wyl
     Icon(coordinateSystem(preserveAspectRatio=false)),
     Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Source: </p>
-<p>1. Wylie et al, Fluid transients in systems, 1993.</p>
-<p>2. Wylie and Streeter, Fluid Transients, 1978.</p>
+<p>Set of a pump of specific speed 35 in rpm, m<sup>3</sup>/s and m, or 1800 in rpm, US gpm and ft [Wylie1993, Fig. 7-2; Wylie1978, Fig. 6-2].</p>
+<h4>References</h4>
+<p>[Wylie1993] Wylie, E. B. and Streeter, V. L. <i>Fluid Transients in Systems</i>. Prentice Hall, 1993.</p>
+<p>[Wylie1978] Wylie, E. B. and Streeter, V. L. <i>Fluid Transients</i>. 1978.</p>
 </html>"));
 end Radial;

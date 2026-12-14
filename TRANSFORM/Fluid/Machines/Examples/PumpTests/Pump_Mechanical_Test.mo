@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Machines.Examples.PumpTests;
-model Pump_Mechanical_Test
+model Pump_Mechanical_Test "Pump on a shaft of constant speed against a rising outlet pressure"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
   TRANSFORM.Fluid.BoundaryConditions.Boundary_ph Source(

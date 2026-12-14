@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Machines;
-model Turbine_SinglePhase_Mechanical
+model Turbine_SinglePhase_Mechanical "Single-phase turbine model with a flow characteristic"
   extends TRANSFORM.Fluid.Machines.BaseClasses.PartialTurbine(final eta_is=1.0,
       eta_mech=1.0);
 extends TRANSFORM.Icons.UnderConstruction;

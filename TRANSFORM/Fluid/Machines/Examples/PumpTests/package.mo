@@ -1,3 +1,3 @@
 within TRANSFORM.Fluid.Machines.Examples;
-package PumpTests
+package PumpTests "Examples of pumps"
 end PumpTests;

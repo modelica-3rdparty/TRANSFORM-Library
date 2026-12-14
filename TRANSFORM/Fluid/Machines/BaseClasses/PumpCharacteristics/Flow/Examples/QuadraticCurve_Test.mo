@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.Flow.Examples;
-model QuadraticCurve_Test
+model QuadraticCurve_Test "Spline flow curve over pressure rise, speed and diameter"
   import TRANSFORM;
   extends Icons.Example;
 

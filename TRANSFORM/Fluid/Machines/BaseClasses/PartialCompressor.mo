@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Machines.BaseClasses;
-partial model PartialCompressor
+partial model PartialCompressor "Base model for compressors"
   Interfaces.FluidPort_State port_a(
     redeclare package Medium = Medium,
     m_flow(min=if allowFlowReversal then -Modelica.Constants.inf else 0),
@@ -12,10 +12,10 @@ partial model PartialCompressor
     p(start=p_b_start)) "High pressure port (outlet)" annotation (Placement(
         transformation(extent={{80,40},{120,80}}, rotation=0),
         iconTransformation(extent={{90,50},{110,70}})));
-  Modelica.Mechanics.Rotational.Interfaces.Flange_b shaft_a annotation (
+  Modelica.Mechanics.Rotational.Interfaces.Flange_b shaft_a "Shaft at the port_a end" annotation (
       Placement(transformation(extent={{-110,-10},{-90,10}}, rotation=0),
         iconTransformation(extent={{-110,-10},{-90,10}})));
-  Modelica.Mechanics.Rotational.Interfaces.Flange_b shaft_b annotation (
+  Modelica.Mechanics.Rotational.Interfaces.Flange_b shaft_b "Shaft at the port_b end" annotation (
       Placement(transformation(extent={{90,-10},{110,10}}, rotation=0),
         iconTransformation(extent={{90,-10},{110,10}})));
 
@@ -26,7 +26,7 @@ partial model PartialCompressor
     "Pressure at port a" annotation (Dialog(tab="Initialization", group="Start Value: Absolute Pressure"));
   parameter Medium.AbsolutePressure p_b_start=p_a_start "Pressure at port b"
     annotation (Dialog(tab="Initialization", group="Start Value: Absolute Pressure"));
-  parameter Boolean use_T_start=true "Use T_start if true, otherwise h_start"
+  parameter Boolean use_T_start=true "= true to start from T_a_start, false from h_a_start"
     annotation (Evaluate=true, Dialog(tab="Initialization", group="Start Value: Temperature"));
   parameter Medium.Temperature T_a_start=Medium.T_default
     "Temperature at port a" annotation (Dialog(
@@ -76,9 +76,9 @@ partial model PartialCompressor
     annotation (Dialog(group="Inputs"));
   SI.Efficiency eta_is "Isentropic or aerodynamic efficiency";
 
-  Medium.ThermodynamicState state_a;
+  Medium.ThermodynamicState state_a "Inlet state";
   //   Medium.ThermodynamicState state_b;
-  Real p_ratio "port_b.p/port_a.p pressure ratio";
+  Real p_ratio "Outlet to inlet pressure ratio";
   SI.Angle phi(start=0) "Shaft rotation angle";
   SI.Torque tau "Net torque acting on the compressor";
   SI.AngularVelocity omega "Shaft angular velocity";
@@ -178,9 +178,7 @@ equation
           textString="%name",
           visible=DynamicSelect(true, showName))}),
     Documentation(info="<html>
-<p>This base model contains the basic interface, parameters and definitions for compressor models. It lacks the actual performance characteristics, i.e. two more equations to determine the flow rate and the efficiency.</p>
-<p>The fluid leaves at <code>port_b</code> with <code>h_out = h_in + dh</code>, where <code>dh = (h_is - h_in)/eta_is</code>: <code>eta_is</code> is the isentropic efficiency, the isentropic enthalpy rise over the actual one, and <code>h_is</code> is the isentropic enthalpy at the outlet pressure (<code>Medium.isentropicEnthalpy</code>). In compression <code>dh</code> and the shaft power <code>Q_mech</code> are positive.</p>
-<p>This model does not include any shaft inertia by itself; if that is needed, connect a <code>Modelica.Mechanics.Rotational.Inertia</code> model to one of the shaft connectors.</p>
+<p>Base of compressors for any medium; <code>eta_is</code> is the isentropic enthalpy rise over the actual one. An extending model adds two equations, for the mass flow rate and for <code>eta_is</code>. There is no shaft inertia; if needed, connect a <code>Modelica.Mechanics.Rotational.Components.Inertia</code> to the shaft.</p>
 </html>", revisions="<html>
 <ul>
 <li><i>20 Apr 2005</i>

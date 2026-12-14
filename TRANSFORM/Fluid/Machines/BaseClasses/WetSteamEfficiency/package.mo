@@ -1,3 +1,3 @@
 within TRANSFORM.Fluid.Machines.BaseClasses;
-package WetSteamEfficiency
+package WetSteamEfficiency "Isentropic efficiency models for steam turbines"
 end WetSteamEfficiency;

@@ -1,9 +1,9 @@
 within TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.Efficiency;
 model QuadraticCurve_table
-  "Quadratic efficiency characteristic curve, held at its end values outside the data"
+  "Quadratic | Points in one table | End values held outside the data"
   extends PartialEfficiencyChar;
 
-  parameter Real table[3,2] = [0,0.0; V_flow_nominal,1.0;1.5*V_flow_nominal,0.5] "Nominal curve. column 1 = volume flow rate, column 2 = efficiency";
+  parameter Real table[3,2] = [0,0.0; V_flow_nominal,1.0;1.5*V_flow_nominal,0.5] "Volume flow rate [m3/s] in column 1, efficiency in column 2";
 
   final parameter SI.VolumeFlowRate[3] V_flow_curve=table[:,1]
     "Volume flow rate for three operating points (single pump)";
@@ -21,8 +21,6 @@ equation
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Efficiency from the quadratic through the three points of <code>table</code> (volume flow rate,
-efficiency), read at the flow scaled by the affinity laws and kept between 0 and 1; outside the flows
-of <code>table</code> it holds the value at the nearest end.</p>
+<p>The curve of <code>QuadraticCurve</code>, with the points in one table.</p>
 </html>"));
 end QuadraticCurve_table;

@@ -1,27 +1,27 @@
 within TRANSFORM.Fluid.Machines;
-model Pump "Centrifugal pump with ideally controlled speed"
+model Pump "Centrifugal pump model with a set point and a pressure state"
   extends TRANSFORM.Fluid.Machines.BaseClasses.PartialPump;
-  parameter String controlType="RPM" annotation (Dialog(group="Inputs Control Setting"), choices(
+  parameter String controlType="RPM" "Quantity held at its set point" annotation (Dialog(group="Inputs Control Setting"), choices(
       choice="RPM",
       choice="m_flow",
       choice="pressure",
       choice="dp"));
-  parameter Boolean use_port=false "=true to toggle port for control signal"
+  parameter Boolean use_port=false "= true to take the set point from inputSignal, false from an input"
     annotation (Dialog(group="Inputs Control Setting"));
-  parameter Real k_inputSignal=1.0 "Input signal scaler (k*inputSignal)"
+  parameter Real k_inputSignal=1.0 "Factor on inputSignal"
     annotation (Dialog(group="Inputs Control Setting", enable=use_port));
   input Modelica.Units.NonSI.AngularVelocity_rpm N_input=N_nominal
-    "Set rotational speed" annotation (Dialog(group="Inputs Control Setting",
+    "Speed set point" annotation (Dialog(group="Inputs Control Setting",
         enable=if controlType == "RPM" and use_port == false then true
            else false));
-  input SI.MassFlowRate m_flow_input=m_flow_nominal "Set per pump mass flow rate" annotation (Dialog(group="Inputs Control Setting",
+  input SI.MassFlowRate m_flow_input=m_flow_nominal "Mass flow rate set point of one pump" annotation (Dialog(group="Inputs Control Setting",
         enable=if controlType == "m_flow" and use_port == false then true else false));
   input SI.Pressure p_input=if exposeState_b then p_b_start else p_a_start
-    "Set pressure at the port whose state the pump exposes" annotation (Dialog(group="Inputs Control Setting",
+    "Pressure set point at the port whose state the pump exposes" annotation (Dialog(group="Inputs Control Setting",
         enable=if controlType == "pressure" and use_port == false then true else false));
-  input SI.PressureDifference dp_input=dp_nominal "Set pressure rise" annotation (Dialog(group="Inputs Control Setting",
+  input SI.PressureDifference dp_input=dp_nominal "Pressure rise set point" annotation (Dialog(group="Inputs Control Setting",
         enable=if controlType == "dp" and use_port == false then true else false));
-  Modelica.Blocks.Interfaces.RealInput inputSignal  if use_port annotation (Placement(transformation(
+  Modelica.Blocks.Interfaces.RealInput inputSignal  if use_port "Set point by controlType [rpm, kg/s per pump, or Pa]" annotation (Placement(transformation(
         extent={{-20,-20},{20,20}},
         rotation=-90,
         origin={0,80}), iconTransformation(
@@ -71,11 +71,10 @@ equation
     end if;
   end if;
   annotation (defaultComponentName="pump", Documentation(info="<html>
-<p>A centrifugal pump, or a group of <code>nParallel</code> identical pumps, run by one set point chosen with <code>controlType</code>: speed, mass flow rate, pressure or pressure rise. Its characteristics and power are those of <code>BaseClasses.PartialPump</code>; <code>Pump_wShaft</code> is the same pump driven by a mechanical shaft.</p>
+<p>A centrifugal pump, or a group of <code>nParallel</code> identical pumps, run by one set point chosen with <code>controlType</code>: speed, mass flow rate, pressure or pressure rise. Its characteristics, volume and behavior at zero flow are described in <code>BaseClasses.PartialPump</code>; <code>Pump_wShaft</code> is the same pump driven by a mechanical shaft.</p>
 <h4>Use</h4>
 <ul>
-<li><code>controlType = \"pressure\"</code> sets the pressure at the port whose state the pump exposes: the outlet with <code>exposeState_b = true</code>, the inlet with the default <code>exposeState_a = true</code>.</li>
-<li>Without a volume (<code>V = 0</code>, the default) the pump passes zero flow, with its balances regularized below <code>m_flow_small</code>. Give it a volume <code>V &gt; 0</code> when the flow can stop or reverse and the energy there matters (see <code>BaseClasses.PartialPump</code>).</li>
+<li><code>controlType = \"pressure\"</code> sets the pressure at the port whose state the pump exposes: the outlet with <code>exposeState_b = true</code>, the inlet with <code>exposeState_a = true</code>.</li>
 </ul>
 </html>"), Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},
             {100,100}})));

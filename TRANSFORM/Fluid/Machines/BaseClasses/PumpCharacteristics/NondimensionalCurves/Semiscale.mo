@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.NondimensionalCurves;
-model Semiscale "Semiscale pump converted"
+model Semiscale "Semiscale | RELAP4 manual"
   //https://www.osti.gov/servlets/purl/7349779 Fig 27 pg 197
   extends PartialNonDimCurve(table_h=[0.000000, 0.9750; 0.463648, 1.0800;
   0.785398, 0.9750; 1.030377, 0.7537; 1.190290, 0.6897; 1.373401, 0.6971;
@@ -26,5 +26,10 @@ model Semiscale "Semiscale pump converted"
   5.902679,-0.7931; 6.085790,-0.7404; 6.283185,-0.6300],
   tCCF = 0.87);
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Head of the Semiscale MOD-1 pump [ANC1976, Fig. 27].</p>
+<h4>References</h4>
+<p>[ANC1976] Aerojet Nuclear Company. <i>RELAP4/MOD5: A Computer Program for Transient Thermal-Hydraulic Analysis of Nuclear Reactors and Related Systems. User's Manual, Volume I</i>. ANCR-NUREG-1335, 1976. doi:10.2172/7349779</p>
+</html>"));
 end Semiscale;

@@ -78,16 +78,16 @@ partial model PartialDistributedVolume
         Cs_start) "Trace substance mass-specific value";
   // Mass Balance
   SI.MassFlowRate mbs[nV]
-    "Net mass flow rate into each volume";
+    "Net mass flow rate into each volume, with internal sources";
   // Energy Balance
   SI.HeatFlowRate Ubs[nV]
-    "Net energy flow rate into each volume";
+    "Net energy flow rate into each volume, with internal sources";
   // Species Balance
   SI.MassFlowRate mXibs[nV,Medium.nXi]
-    "Net species mass flow rate into each volume";
+    "Net species mass flow rate into each volume, with internal sources";
   // Trace Balance
   SItf.ExtraPropertyFlowRate mCbs[nV,Medium.nC]
-    "Net trace substance flow rate into each volume";
+    "Net trace substance flow rate into each volume, with internal sources";
 protected
   parameter Boolean initialize_p=not Medium.singleState
     "= true to set up initial equations for pressure";

@@ -57,7 +57,7 @@ model TransportDelayPipe "Pipe model with plug flow transport delay"
   SItf.NonDim fRe2 "Friction factor*Re^2";
   //SI.Time time_a;
   //SI.Time time_b;
-  SI.Time tau=length/max(1e-3, v) "Transit time at the present velocity";
+  SI.Time tau=length/max(1e-3, v) "Transit time for flow from port_a to port_b";
 protected
   final parameter SI.ReynoldsNumber Re_center=0.5*(Re_lam + Re_turb)
     "Re smoothing transition center";

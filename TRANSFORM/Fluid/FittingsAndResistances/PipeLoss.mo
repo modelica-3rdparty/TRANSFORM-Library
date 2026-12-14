@@ -44,7 +44,7 @@ model PipeLoss "Pipe pressure loss model without a fluid volume"
   Real fRe2 "Friction factor*Re^2";
   SI.PressureDifference dp_K "Minor pressure loss";
   SI.PressureDifference dp_f "Friction pressure loss";
-  SI.PressureDifference dp_g "Gravity pressure change";
+  SI.PressureDifference dp_g "Pressure change from the density difference of the ports";
   SI.Density db=Medium.density(state_b) "Density at port_b";
   SI.Density da=Medium.density(state_a) "Density at port_a";
 equation

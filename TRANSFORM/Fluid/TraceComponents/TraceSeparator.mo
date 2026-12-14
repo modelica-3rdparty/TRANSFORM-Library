@@ -23,7 +23,7 @@ model TraceSeparator "Separator model that moves trace substances to a carrier f
     annotation (Placement(transformation(extent={{90,-70},{110,-50}}),
         iconTransformation(extent={{90,-70},{110,-50}})));
   Interfaces.FluidPort_Flow port_sepFluid(redeclare package Medium = Medium,
-      m_flow(max=0)) "Outlet of fluid removed with the substances"
+      m_flow(max=0)) "Outlet of the fluid given by m_flow_sepFluid"
     annotation (Placement(transformation(extent={{90,-10},{110,10}}),
         iconTransformation(extent={{90,-10},{110,10}})));
   parameter Integer iSep[:]={2,3}

@@ -18,9 +18,9 @@ model ValveCompressible2
   Medium.AbsolutePressure p "Inlet pressure";
   Real gamma_a "Specific heat ratio at port a";
   Real gamma_b "Specific heat ratio at port b";
-  Real x_a "Critical pressure drop ratio from gamma_a";
-  Real x_b "Critical pressure drop ratio from gamma_b";
-  Real xChoice "Critical pressure drop ratio at the inlet";
+  Real x_a "Critical pressure ratio from gamma_a";
+  Real x_b "Critical pressure ratio from gamma_b";
+  Real xChoice "Not used; critical pressure ratio at the inlet";
   constant SI.ReynoldsNumber Re_turbulent = 4000
     "cf. straight pipe for fully open valve -- dp_turbulent increases for closing valve";
   parameter Boolean use_Re = false

@@ -2,7 +2,7 @@ within TRANSFORM.Fluid.FittingsAndResistances.BaseClasses;
 partial model PartialResistance "Base class for flow resistances with the fluid state at port_a"
   extends PartialResistanceInterface;
 
-  Medium.ThermodynamicState state "State of the fluid arriving at port_a, also at reversed flow";
+  Medium.ThermodynamicState state "Fluid state used for the properties";
   SI.PressureDifference dp "Pressure drop, port_a.p - port_b.p";
   SI.MassFlowRate m_flow "Mass flow rate from port_a to port_b";
 

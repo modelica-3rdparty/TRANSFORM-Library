@@ -210,7 +210,7 @@ equation
 <li><code>Av</code>: metric coefficient, as an area in m<sup>2</sup></li>
 <li><code>Kv</code>: metric coefficient in m<sup>3</sup>/h</li>
 <li><code>Cv</code>: US coefficient in USG/min</li>
-<li><code>OpPoint</code>: calculated from the operating point <code>dp_nominal</code>, <code>m_flow_nominal</code>, <code>rho_nominal</code> and <code>opening_nominal</code>; set <code>rho_nominal</code> to the density at the inlet of the valve there, because it does not follow the other values</li>
+<li><code>OpPoint</code>: calculated from the operating point <code>dp_nominal</code>, <code>m_flow_nominal</code>, <code>rho_nominal</code> and <code>opening_nominal</code>, and <code>p_nominal</code> in the compressible valves; set <code>rho_nominal</code> to the density at the inlet of the valve there, because it does not follow the other values</li>
 </ul>
 <p>With <code>Av</code>, <code>Kv</code> or <code>Cv</code>, <code>dp_nominal</code> and <code>m_flow_nominal</code> only set start values and the width of the smoothing around zero flow. The flow curve is smoothed below <code>dp_small</code>; increase it if a valve with a very low pressure drop causes numerical problems. The <a href=\"modelica://Modelica.Fluid.UsersGuide.ComponentDefinition.ValveCharacteristics\">User's Guide</a> of Modelica.Fluid explains <code>Kv</code> and <code>Cv</code> in detail.</p>
 <h4>Use</h4>

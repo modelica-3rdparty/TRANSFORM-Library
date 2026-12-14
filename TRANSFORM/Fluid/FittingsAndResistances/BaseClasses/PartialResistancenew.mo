@@ -26,7 +26,7 @@ partial model PartialResistancenew "Base class for flow resistances with the ups
     "Turbulent transition Reynolds number" annotation (Dialog(tab="Advanced"));
   Medium.ThermodynamicState state_a "State of the fluid arriving at port_a";
   Medium.ThermodynamicState state_b "State of the fluid arriving at port_b";
-  Medium.ThermodynamicState state "State at the port with the higher pressure";
+  Medium.ThermodynamicState state "Fluid state used for the properties";
   SI.PressureDifference dp "Pressure drop, port_a.p - port_b.p";
   SI.MassFlowRate m_flow(start=m_flow_start) "Mass flow rate from port_a to port_b";
 protected

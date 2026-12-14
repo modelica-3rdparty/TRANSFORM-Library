@@ -23,12 +23,12 @@ extends TRANSFORM.Icons.UnderConstruction;
   input SI.Energy Qs_decay[Medium.nC]=fill(0, Medium.nC)
     "Energy released per decay" annotation (Dialog(group="Inputs"));
   parameter Boolean use_tau=true
-    "= true to size the bed by tau_res, false by mAdsorber";
+    "= true to set mAdsorber from tau_res; the decay always uses tau_res";
   parameter Integer iC=1
     "Index of the trace substance that tau_res refers to"
     annotation (Dialog(enable=use_tau));
   input SI.Time tau_res=from_hr(1)
-    "Residence time of trace substance iC in the bed"
+    "Residence time of the trace substances in the bed, for their decay"
     annotation (Dialog(group="Inputs", enable=use_tau));
   input SI.Mass mAdsorber=V_flow*tau_res/K[iC] "Total mass of adsorber"
     annotation (Dialog(group="Inputs", enable=not use_tau));

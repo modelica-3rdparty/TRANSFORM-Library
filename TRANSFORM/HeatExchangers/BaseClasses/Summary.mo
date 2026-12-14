@@ -1,5 +1,5 @@
 within TRANSFORM.HeatExchangers.BaseClasses;
-record Summary
+record Summary "Summary of the thermal resistances"
   extends Icons.Record;
   SI.ThermalResistance R_shell "Thermal resistance between shell and wall" annotation (Dialog(group="Inputs"));
   SI.ThermalResistance R_tubeWall "Thermal resistance through the wall" annotation (Dialog(group="Inputs"));

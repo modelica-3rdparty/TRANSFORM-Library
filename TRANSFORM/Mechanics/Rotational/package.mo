@@ -1,3 +1,3 @@
 within TRANSFORM.Mechanics;
-package Rotational
+package Rotational "Rotational components"
 end Rotational;

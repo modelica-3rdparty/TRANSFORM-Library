@@ -1,14 +1,14 @@
 within TRANSFORM.Fluid.Sensors;
 model TraceSubstancesTwoPort_multi
-  "Ideal two port sensor for trace substance"
-  parameter Integer iDisplay = 1 "Index of trace substance to display (for GUI only)";
+  "Ideal two port sensor for all trace substances"
+  parameter Integer iDisplay = 1 "Index of the trace substance shown on the icon";
   extends BaseClasses.PartialTwoPortSensor;
   extends BaseClasses.PartialMultiSensor_1values(final var=if Medium.nC < 1 then 0 else C[iDisplay],
       redeclare replaceable function iconUnit =
         SItf.Conversions.Functions.PrefixMultipliers.to_none
       constrainedby SItf.Conversions.Functions.PrefixMultipliers.BaseClasses.to);
   Modelica.Blocks.Interfaces.RealOutput[Medium.nC] C
-    "Trace substance of the passing fluid"
+    "Trace substances of the passing fluid"
     annotation (Placement(transformation(
         origin={0,110},
         extent={{10,-10},{-10,10}},
@@ -37,9 +37,6 @@ equation
         Line(points={{-100,0},{-50,0}}, color={0,128,255}),
         Line(points={{50,0},{100,0}}, color={0,128,255})}),
     Documentation(info="<html>
-<p>
-This component monitors the fluid flowing from port_a to port_b.
-The sensor is ideal, i.e., it does not influence the fluid.
-</p>
+<p>All trace substances in the fluid that passes, in the order of <code>Medium.extraPropertiesNames</code>. The amount is per mass of fluid, not per volume. It is a two port sensor; <a href=\"modelica://TRANSFORM.Fluid.Sensors\">Sensors</a> compares the kinds.</p>
 </html>"));
 end TraceSubstancesTwoPort_multi;

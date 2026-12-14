@@ -1,9 +1,9 @@
 within TRANSFORM.HeatExchangers.ClosureRelations.Models.EffectivenessNTU_Relations;
-partial model PartialMethod
+partial model PartialMethod "Base model of the relations with one formula for C_r > 0"
   extends PartialEffectivenessNTU;
-  SItf.NonDim method "Method for C_r > 0";
+  SItf.NonDim method "Effectiveness or NTU from the formula for C_r > 0";
   parameter Boolean epsilonMethod=true
-    "=true to use formulation of epsilon=f(NTU) else NTU=f(epsilon)"
+    "= true to use the formula epsilon = f(NTU), false NTU = f(epsilon)"
     annotation (Dialog(tab="Advanced"));
 equation
   if epsilonMethod then

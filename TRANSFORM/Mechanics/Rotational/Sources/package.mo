@@ -1,3 +1,3 @@
 within TRANSFORM.Mechanics.Rotational;
-package Sources
+package Sources "Sources of rotation"
 end Sources;

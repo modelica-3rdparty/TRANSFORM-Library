@@ -22,8 +22,6 @@ equation
           textString="p"),
         Line(points={{0,-26},{0,-100}}, color={0,127,255})}),
                              Documentation(info="<html>
-<p>
-The sensor is ideal, i.e., it does not influence the fluid.
-</p>
+<p>Absolute pressure at a connection. It is a one port sensor; <a href=\"modelica://TRANSFORM.Fluid.Sensors\">Sensors</a> compares the kinds.</p>
 </html>"));
 end Pressure;

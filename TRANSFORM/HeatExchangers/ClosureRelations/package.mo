@@ -1,4 +1,4 @@
 within TRANSFORM.HeatExchangers;
-package ClosureRelations
+package ClosureRelations "Heat exchanger closure relations"
     extends Icons.VariantsPackage;
 end ClosureRelations;

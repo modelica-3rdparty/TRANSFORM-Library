@@ -1,17 +1,17 @@
 within TRANSFORM.HeatExchangers.Utilities.Functions;
 function UA
-  "Calculation of overall heat transfer conductance, coefficient and total resistance with any combination of parallel or series thermal resistance sections"
+  "Overall conductance of thermal resistances in series and parallel"
   extends Modelica.Icons.Function;
-  input Integer n "Total number of sections of thermal resistances";
-  input Boolean[n] isSeries "Define each individual section as series or parallel resistances";
-  input SI.ThermalResistance[n,:] R "Thermal resistances (e.g., t/(kA). Each row is a section.";
+  input Integer n "# of sections";
+  input Boolean[n] isSeries "= true for each section in series, false in parallel";
+  input SI.ThermalResistance[n,:] R "Thermal resistances, one row per section";
   output SI.ThermalConductance UA "Overall heat transfer conductance";
-  output SI.ThermalResistance R_total "Total thermal resistances";
+  output SI.ThermalResistance R_total "Total thermal resistance";
 protected
   Integer[:] Rsize = size(R);
-  Integer nRow = Rsize[1] "Total number of sections of thermal resistances";
-  Integer nColumn = Rsize[2] "Number of thermal resistances in each section";
-  SI.ThermalResistance[n] Rsums "Appropriate summation of each section";
+  Integer nRow = Rsize[1] "# of sections";
+  Integer nColumn = Rsize[2] "# of resistances per section";
+  SI.ThermalResistance[n] Rsums "Resistance of each section";
   SI.ThermalResistance modR "Modified R to account for zeros in parallel resistances";
 algorithm
   R_total :=0;
@@ -35,14 +35,9 @@ algorithm
   R_total :=sum(Rsums);
   UA :=1/R_total;
   annotation (Documentation(info="<html>
-<p>The Peclet numver is defined to be the ratio of the rate of&nbsp;advection&nbsp;of a physical quantity by the flow to the rate of&nbsp;diffusion&nbsp;of the same quantity driven by an appropriate gradient.</p>
-<p> In the context of species or&nbsp;mass transfer, the P&eacute;clet number is the product of the&nbsp;Reynolds number&nbsp;and the&nbsp;Schmidt number. </p>
+<p>Overall conductance of a chain of sections, each a set of thermal resistances in series or in parallel. The sections themselves are in series.</p>
 <ul>
-<li>Pe = Re*Sc</li>
-</ul>
-<p>In the context of the&nbsp;thermal fluids, the thermal Peclet number is equivalent to the product of the&nbsp;Reynolds number&nbsp;and the&nbsp;Prandtl number.</p>
-<ul>
-<li>Pe = Re*Pr</li>
+<li>Give one row of <code>R</code> per section and fill shorter rows with zeros. In a parallel section a zero is skipped, so it stands for no path, not for a path without resistance.</li>
 </ul>
 </html>"));
 end UA;

@@ -1,10 +1,10 @@
 within TRANSFORM.HeatExchangers;
-model UAdT_lm
+model UAdT_lm "Log mean temperature difference model without fluid ports"
   parameter String calcType = "U" "Variable to be calculated" annotation(choices(choice="U",choice="surfaceArea"));
-  parameter Boolean counterCurrent = true "Specify if HX is counter (true) or parallel (false) current";
+  parameter Boolean counterCurrent = true "= true for counter flow, false for parallel flow";
   input SI.Temperature Ts_h[2] "Hot side temperature {inlet, outlet}" annotation(Dialog(group="Inputs"));
   input SI.Temperature Ts_c[2] "Cold side temperature {inlet, outlet}" annotation(Dialog(group="Inputs"));
-  input SI.HeatFlowRate Q_flow "Heat transfer rate (e.g., m__flow*cp*dT)" annotation(Dialog(group="Inputs"));
+  input SI.HeatFlowRate Q_flow "Heat flow rate, with either sign" annotation(Dialog(group="Inputs"));
   input SI.CoefficientOfHeatTransfer U_input = 0 "Overall heat transfer coefficient" annotation(Dialog(group="Inputs",enable=calcType=="surfaceArea"));
   input SI.Area surfaceArea_input = 0 "Reference heat transfer surface area" annotation(Dialog(group="Inputs",enable=calcType=="U"));
   SI.TemperatureDifference dT_lm "Log-mean temperature difference";
@@ -43,5 +43,8 @@ equation
           extent={{-40,10},{40,-10}},
           textColor={0,0,0},
           textString="UA*dT_lm")}),                              Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Log mean calculation from four given temperatures and a given heat flow, without fluid ports: it gives the overall coefficient of a known area, or the area for a known coefficient. The temperatures and the heat flow are not checked against each other. For an exchanger in a fluid loop, use <a href=\"modelica://TRANSFORM.HeatExchangers.LMTD_HX_A\">LMTD_HX_A</a> or <a href=\"modelica://TRANSFORM.HeatExchangers.LMTD_HX_UA\">LMTD_HX_UA</a>; for cross flow or several shells, <a href=\"modelica://TRANSFORM.HeatExchangers.Sizing.Sizing_EffectivenessNTU\">Sizing_EffectivenessNTU</a>.</p>
+</html>"));
 end UAdT_lm;

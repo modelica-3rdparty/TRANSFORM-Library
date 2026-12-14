@@ -1,25 +1,25 @@
 within TRANSFORM.HeatExchangers;
 model GenericDistributed_HX_Rwall
-  "A (i.e., no inlet/outlet plenum considerations, etc.) generic heat exchanger with discritized fluid and wall volumes where concurrent/counter flow is specified mass flow direction."
+  "Discretized heat exchanger model with the wall as a thermal resistance"
   import TRANSFORM.Math.linspace_1D;
   import TRANSFORM.Math.fillArray_1D;
   import TRANSFORM.Math.linspaceRepeat_1D;
   import TRANSFORM.Fluid.Types.LumpedLocation;
   import Modelica.Fluid.Types.Dynamics;
-  outer TRANSFORM.Fluid.SystemTF systemTF;
+  outer TRANSFORM.Fluid.SystemTF systemTF "System properties";
   TRANSFORM.Fluid.Interfaces.FluidPort_Flow port_a_tube(redeclare package Medium =
-               Medium_tube) annotation (Placement(transformation(extent={{-110,-10},
+               Medium_tube) "Tube side port a (design inlet)" annotation (Placement(transformation(extent={{-110,-10},
             {-90,10}}), iconTransformation(extent={{-110,-10},{-90,10}})));
   TRANSFORM.Fluid.Interfaces.FluidPort_Flow port_b_tube(redeclare package Medium =
-               Medium_tube) annotation (Placement(transformation(extent={{90,-10},
+               Medium_tube) "Tube side port b (design outlet)" annotation (Placement(transformation(extent={{90,-10},
             {110,10}}), iconTransformation(extent={{90,-10},{110,10}})));
   TRANSFORM.Fluid.Interfaces.FluidPort_Flow port_a_shell(redeclare package Medium =
-               Medium_shell) annotation (Placement(transformation(extent={{90,36},
+               Medium_shell) "Shell side port a (design inlet)" annotation (Placement(transformation(extent={{90,36},
             {110,56}}), iconTransformation(extent={{90,36},{110,56}})));
   TRANSFORM.Fluid.Interfaces.FluidPort_Flow port_b_shell(redeclare package Medium =
-               Medium_shell) annotation (Placement(transformation(extent={{-110,
+               Medium_shell) "Shell side port b (design outlet)" annotation (Placement(transformation(extent={{-110,
             36},{-90,56}}), iconTransformation(extent={{-110,36},{-90,56}})));
-  parameter Real nParallel=1 "# of identical parallel HXs";
+  parameter Real nParallel=1 "# of identical parallel heat exchangers";
   replaceable model Geometry =
       TRANSFORM.Fluid.ClosureRelations.Geometry.Models.DistributedVolume_1D.HeatExchanger.StraightPipeHX
     constrainedby TRANSFORM.Fluid.ClosureRelations.Geometry.Models.DistributedVolume_1D.HeatExchanger.GenericHX
@@ -36,7 +36,7 @@ model GenericDistributed_HX_Rwall
                                               "Tube wall material" annotation (
       choicesAllMatching=true);
   parameter Boolean counterCurrent=true
-    "Swap shell side temperature and flux vector order";
+    "= true for counter flow, false for parallel flow, both from a to b";
   replaceable model FlowModel_shell =
       TRANSFORM.Fluid.ClosureRelations.PressureLoss.Models.DistributedPipe_1D.SinglePhase_Developed_2Region_NumStable
     constrainedby TRANSFORM.Fluid.ClosureRelations.PressureLoss.Models.DistributedPipe_1D.PartialDistributedStaggeredFlow
@@ -135,15 +135,15 @@ model GenericDistributed_HX_Rwall
       linspaceRepeat_1D(
       C_a_start_shell,
       C_b_start_shell,
-      geometry.nV) "Mass-Specific value" annotation (Dialog(
+      geometry.nV) "Mass-specific value" annotation (Dialog(
       tab="Shell Initialization",
       group="Start Value: Trace Substances",
       enable=Medium_shell.nC > 0));
   parameter SItf.ExtraProperty C_a_start_shell[Medium_shell.nC]=fill(0,
-      Medium_shell.nC) "Mass-Specific value at port a" annotation (Dialog(tab="Shell Initialization",
+      Medium_shell.nC) "Mass-specific value at port a" annotation (Dialog(tab="Shell Initialization",
         group="Start Value: Trace Substances"));
   parameter SItf.ExtraProperty C_b_start_shell[Medium_shell.nC]=C_a_start_shell
-    "Mass-Specific value at port b" annotation (Dialog(tab="Shell Initialization",
+    "Mass-specific value at port b" annotation (Dialog(tab="Shell Initialization",
         group="Start Value: Trace Substances"));
   parameter SI.MassFlowRate[geometry.nV + 1] m_flows_start_shell=linspace(
       m_flow_a_start_shell,
@@ -229,15 +229,15 @@ model GenericDistributed_HX_Rwall
       linspaceRepeat_1D(
       C_a_start_tube,
       C_b_start_tube,
-      geometry.nV) "Mass-Specific value" annotation (Dialog(
+      geometry.nV) "Mass-specific value" annotation (Dialog(
       tab="Tube Initialization",
       group="Start Value: Trace Substances",
       enable=Medium_tube.nC > 0));
   parameter SItf.ExtraProperty C_a_start_tube[Medium_tube.nC]=fill(0, Medium_tube.nC)
-    "Mass-Specific value at port a" annotation (Dialog(tab="Tube Initialization",
+    "Mass-specific value at port a" annotation (Dialog(tab="Tube Initialization",
         group="Start Value: Trace Substances"));
   parameter SItf.ExtraProperty C_b_start_tube[Medium_tube.nC]=C_a_start_tube
-    "Mass-Specific value at port b" annotation (Dialog(tab="Tube Initialization",
+    "Mass-specific value at port b" annotation (Dialog(tab="Tube Initialization",
         group="Start Value: Trace Substances"));
   parameter SI.MassFlowRate[geometry.nV + 1] m_flows_start_tube=linspace(
       m_flow_a_start_tube,
@@ -287,13 +287,13 @@ model GenericDistributed_HX_Rwall
     "= true to allow flow reversal, false restricts to design direction (port_a -> port_b)"
     annotation (Dialog(tab="Advanced", group="Shell Side"));
   parameter Boolean exposeState_a_shell=true
-    "=true, p is calculated at port_a else m_flow"
+    "= true to define p at port_a, false to define m_flow"
     annotation (Dialog(tab="Advanced", group="Shell Side"));
   parameter Boolean exposeState_b_shell=false
-    "=true, p is calculated at port_b else m_flow"
+    "= true to define p at port_b, false to define m_flow"
     annotation (Dialog(tab="Advanced", group="Shell Side"));
   parameter Boolean useLumpedPressure_shell=false
-    "=true to lump pressure states together"
+    "= true to lump pressure states together"
     annotation (Dialog(tab="Advanced", group="Shell Side"), Evaluate=true);
   parameter LumpedLocation lumpPressureAt_shell=LumpedLocation.port_a
     "Location of pressure for flow calculations" annotation (Dialog(
@@ -301,19 +301,19 @@ model GenericDistributed_HX_Rwall
       group="Shell Side",
       enable=if useLumpedPressure_shell and not exposeState_a_shell and not exposeState_b_shell then true else false), Evaluate=true);
   parameter Boolean useInnerPortProperties_shell=false
-    "=true to take port properties for flow models from internal control volumes"
+    "= true to take port properties for flow models from the volumes"
     annotation (Dialog(tab="Advanced", group="Shell Side"), Evaluate=true);
   parameter Boolean allowFlowReversal_tube=true
     "= true to allow flow reversal, false restricts to design direction (port_a -> port_b)"
     annotation (Dialog(tab="Advanced", group="Tube Side"));
   parameter Boolean exposeState_a_tube=true
-    "=true, p is calculated at port_a else m_flow"
+    "= true to define p at port_a, false to define m_flow"
     annotation (Dialog(tab="Advanced", group="Tube Side"));
   parameter Boolean exposeState_b_tube=false
-    "=true, p is calculated at port_b else m_flow"
+    "= true to define p at port_b, false to define m_flow"
     annotation (Dialog(tab="Advanced", group="Tube Side"));
   parameter Boolean useLumpedPressure_tube=false
-    "=true to lump pressure states together"
+    "= true to lump pressure states together"
     annotation (Dialog(tab="Advanced", group="Tube Side"), Evaluate=true);
   parameter LumpedLocation lumpPressureAt_tube=LumpedLocation.port_a
     "Location of pressure for flow calculations" annotation (Dialog(
@@ -321,13 +321,13 @@ model GenericDistributed_HX_Rwall
       group="Tube Side",
       enable=if useLumpedPressure_tube and exposeState_a_tube and not exposeState_b_tube then true else false), Evaluate=true);
   parameter Boolean useInnerPortProperties_tube=false
-    "=true to take port properties for flow models from internal control volumes"
+    "= true to take port properties for flow models from the volumes"
     annotation (Dialog(tab="Advanced", group="Tube Side"), Evaluate=true);
   parameter Boolean adiabaticDims[2]={false,false}
-    "=true, toggle off conduction heat transfer in dimension {1,2}"
+    "= true to turn off wall conduction in direction {radial, axial}"
     annotation (Dialog(tab="Advanced", group="Tube Wall"));
   TRANSFORM.HeatAndMassTransfer.BoundaryConditions.Heat.CounterFlow counterFlow(
-      counterCurrent=counterCurrent, n=geometry.nV) annotation (Placement(
+      counterCurrent=counterCurrent, n=geometry.nV) "Pairs the wall with the shell volumes in reverse or the same order" annotation (Placement(
         transformation(
         extent={{-10,-10},{10,10}},
         rotation=90,
@@ -382,7 +382,7 @@ model GenericDistributed_HX_Rwall
         nSurfaces=geometry.nSurfaces_shell,
         angles=geometry.angles_shell),
     redeclare model InternalHeatGen = InternalHeatGen_shell,
-    redeclare model InternalTraceGen = InternalTraceGen_shell)
+    redeclare model InternalTraceGen = InternalTraceGen_shell) "Shell side fluid"
                                        annotation (Placement(transformation(
         extent={{-10,-10},{10,10}},
         rotation=180,
@@ -437,13 +437,13 @@ model GenericDistributed_HX_Rwall
         nSurfaces=geometry.nSurfaces_tube,
         angles=geometry.angles_tube),
     redeclare model InternalTraceGen = InternalTraceGen_tube,
-    redeclare model InternalHeatGen = InternalHeatGen_tube)
+    redeclare model InternalHeatGen = InternalHeatGen_tube) "Tube side fluid"
                                       annotation (Placement(transformation(
         extent={{-10,-10},{10,10}},
         rotation=0,
         origin={0,-80})));
   HeatAndMassTransfer.Resistances.Heat.Specified_Resistance tubeWall[geometry.nV](R_val=
-        R_tubeWall)
+        R_tubeWall) "Tube wall"
                    annotation (Placement(transformation(
         extent={{-10,10},{10,-10}},
         rotation=90,
@@ -458,16 +458,16 @@ model GenericDistributed_HX_Rwall
     R_tubeWall=sum(R_tubeWall)/geometry.nV) "Convenience quantities for analysis and visualization"
     annotation (Placement(transformation(extent={{80,-100},{100,-80}})));
   replaceable model InternalTraceGen_tube =
-      Fluid.ClosureRelations.InternalTraceGeneration.Models.DistributedVolume_Trace_1D.GenericTraceGeneration
+      Fluid.ClosureRelations.InternalTraceGeneration.Models.DistributedVolume_Trace_1D.GenericTraceGeneration "Tube side internal trace substance generation"
     annotation (Dialog(group="Trace Mass Transfer"),choicesAllMatching=true);
   replaceable model InternalTraceGen_shell =
-      Fluid.ClosureRelations.InternalTraceGeneration.Models.DistributedVolume_Trace_1D.GenericTraceGeneration
+      Fluid.ClosureRelations.InternalTraceGeneration.Models.DistributedVolume_Trace_1D.GenericTraceGeneration "Shell side internal trace substance generation"
     annotation (Dialog(group="Trace Mass Transfer"),choicesAllMatching=true);
   replaceable model InternalHeatGen_tube =
-      Fluid.ClosureRelations.InternalVolumeHeatGeneration.Models.DistributedVolume_1D.GenericHeatGeneration
+      Fluid.ClosureRelations.InternalVolumeHeatGeneration.Models.DistributedVolume_1D.GenericHeatGeneration "Tube side internal heat generation"
       annotation (Dialog(group="Heat Transfer"),choicesAllMatching=true);
   replaceable model InternalHeatGen_shell =
-      Fluid.ClosureRelations.InternalVolumeHeatGeneration.Models.DistributedVolume_1D.GenericHeatGeneration
+      Fluid.ClosureRelations.InternalVolumeHeatGeneration.Models.DistributedVolume_1D.GenericHeatGeneration "Shell side internal heat generation"
       annotation (Dialog(group="Heat Transfer"),choicesAllMatching=true);
   parameter Boolean showName=true "= true to show the component name on the icon" annotation (Dialog(tab="Visualization"));
   extends TRANSFORM.Utilities.Visualizers.IconColorMap(showColors=systemTF.showColors, val_min=systemTF.val_min,val_max=systemTF.val_max, val=shell.summary.T_effective);
@@ -476,27 +476,27 @@ model GenericDistributed_HX_Rwall
     "Color of the tube side, computed as dynColor";
 
   HeatAndMassTransfer.BoundaryConditions.Heat.ParallelFlow nFlow_tubeTowall[
-    geometry.nV](each nParallel=tube.nParallel)
+    geometry.nV](each nParallel=tube.nParallel) "From the heat flow of all tubes to that of one tube"
                                            annotation (Placement(transformation(
         extent={{-10,-10},{10,10}},
         rotation=90,
         origin={0,-56})));
   HeatAndMassTransfer.BoundaryConditions.Heat.ParallelFlow nFlow_wallToshell[
-    geometry.nV](each nParallel=tube.nParallel)
+    geometry.nV](each nParallel=tube.nParallel) "From the heat flow of one tube to that of all tubes"
                                            annotation (Placement(transformation(
         extent={{10,-10},{-10,10}},
         rotation=90,
         origin={0,-4})));
   SI.ThermalConductivity lambdas_tubeWall[geometry.nV] = {if counterCurrent then Material_tubeWall.thermalConductivity_T(0.5*(tube.mediums[i].T + tube.mediums[geometry.nV-i+1].T)) else Material_tubeWall.thermalConductivity_T(0.5*(tube.mediums[i].T + tube.mediums[geometry.nV-i+1].T)) for i in 1:geometry.nV} "Average thermal conductivity per wall node";
-  input SI.ThermalResistance R_tubeWall[geometry.nV]={log(geometry.dimensions_tube_outer[i]/geometry.dimensions_tube[i])/(2*Modelica.Constants.pi*geometry.dlengths_tube[i]*lambdas_tubeWall[i]) for i in 1:geometry.nV} "Thermal resistance of wall" annotation(Dialog(group="Inputs"));
+  input SI.ThermalResistance R_tubeWall[geometry.nV]={log(geometry.dimensions_tube_outer[i]/geometry.dimensions_tube[i])/(2*Modelica.Constants.pi*geometry.dlengths_tube[i]*lambdas_tubeWall[i]) for i in 1:geometry.nV} "Wall resistance of one tube in each volume" annotation(Dialog(group="Inputs"));
   HeatAndMassTransfer.Interfaces.HeatPort_Flow heatPorts_addShell[geometry.nV,
     geometry.nSurfaces_shell - 1] if geometry.nSurfaces_shell > 1
-    "Additional heat transfer (e.g., external-to-shell)." annotation (Placement(
+    "Heat ports of the further shell side surfaces, e.g. the shell wall" annotation (Placement(
         transformation(extent={{-10,70},{10,90}}), iconTransformation(extent={{
             -10,62},{10,82}})));
   HeatAndMassTransfer.Interfaces.HeatPort_Flow heatPorts_addTube[geometry.nV,
     geometry.nSurfaces_tube - 1] if geometry.nSurfaces_tube > 1
-    "Additional heat transfer (e.g., internal-to-tube)." annotation (Placement(
+    "Heat ports of the further tube side surfaces" annotation (Placement(
         transformation(extent={{-10,-110},{10,-90}}), iconTransformation(extent
           ={{-10,-10},{10,10}})));
 equation
@@ -680,8 +680,10 @@ equation
           textString="%name",
           visible=DynamicSelect(true,showName))}),
     Documentation(info="<html>
-<p>A generic heat exchanger for any relatively simple general purpose heat transfer process.</p>
-<p><br>- Currently the nodes on the shell and tube side must be equal. The lengths do not however there are no geometry checks to ensure reasonable user input.</p>
-<p>- The wall is currently fixed as a 2D cylinder but may be generalized in the future to allow user to select wall geometry. The 2D cyclinder though does not require the tubes/shell to be cylinders but will potentially impact the results depending on what thermal resistance dominates.</p>
+<p>A <a href=\"modelica://TRANSFORM.HeatExchangers.GenericDistributed_HX\">GenericDistributed_HX</a> whose tube wall is only a thermal resistance: the wall stores no heat and conducts none along the tubes, so the outlet temperatures follow a change faster than in the real exchanger. The notes there on the flow arrangement, <code>nParallel</code> and the shell wall hold here too.</p>
+<h4>Use</h4>
+<ul>
+<li>For fouling or a wall of several layers, set <code>R_tubeWall</code>. It is the resistance of one tube in each volume, not that of all tubes.</li>
+</ul>
 </html>"));
 end GenericDistributed_HX_Rwall;

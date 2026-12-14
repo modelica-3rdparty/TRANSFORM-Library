@@ -5,7 +5,7 @@ model MassFractions "Ideal one port mass fraction sensor"
       redeclare replaceable function iconUnit =
         SItf.Conversions.Functions.PrefixMultipliers.to_none
       constrainedby SItf.Conversions.Functions.PrefixMultipliers.BaseClasses.to);
-  parameter String substanceName = "water" "Name of mass fraction";
+  parameter String substanceName = "water" "Name of the substance, as in Medium.substanceNames";
   Modelica.Blocks.Interfaces.RealOutput Xi "Mass fraction in port medium"
     annotation (Placement(transformation(extent={{100,-10},{120,10}}),
         iconTransformation(extent={{50,-10},{70,10}})));
@@ -36,10 +36,7 @@ annotation (defaultComponentName="massFraction",
           textString="Xi"),
         Line(points={{0,-26},{0,-100}}, color={0,127,255})}),
   Documentation(info="<html>
-<p>
-This component monitors the mass fraction contained in the fluid passing its port.
-The sensor is ideal, i.e., it does not influence the fluid.
-</p>
+<p>Mass fraction of one substance in the fluid that arrives at a connection. <code>substanceName</code> must be one of the <code>Medium.nXi</code> independent mass fractions. In a medium where the fractions are reduced by one, the last substance is the rest to one and cannot be chosen. It is a one port sensor; <a href=\"modelica://TRANSFORM.Fluid.Sensors\">Sensors</a> compares the kinds.</p>
 </html>", revisions="<html>
 <ul>
 <li>2011-12-14: Stefan Wischhusen: Initial Release.</li>

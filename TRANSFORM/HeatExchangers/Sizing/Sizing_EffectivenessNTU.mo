@@ -1,10 +1,10 @@
 within TRANSFORM.HeatExchangers.Sizing;
-model Sizing_EffectivenessNTU
+model Sizing_EffectivenessNTU "Effectiveness-NTU sizing model without fluid ports"
   replaceable record CalcType =
       TRANSFORM.HeatExchangers.Sizing.Records.EffectivenessNTU_CalcType.Option1
     constrainedby TRANSFORM.HeatExchangers.Sizing.Records.EffectivenessNTU_CalcType.PartialCalcType
     "Select variables to be calculated" annotation (choicesAllMatching=true);
-  CalcType calcType
+  CalcType calcType "Given and calculated quantities"
     annotation (Placement(transformation(extent={{84,84},{96,96}})));
   replaceable model EffectivenessNTU =
       TRANSFORM.HeatExchangers.ClosureRelations.Models.EffectivenessNTU_Relations.ConcentricTube
@@ -17,9 +17,9 @@ model Sizing_EffectivenessNTU
     C_max=C_max,
     C_r=C_min/C_max,
     inputNTU=inputNTU,
-    u=if inputNTU then calcType.NTU else calcType.epsilon)
+    u=if inputNTU then calcType.NTU else calcType.epsilon) "Effectiveness-NTU relation"
     annotation (Placement(transformation(extent={{-96,84},{-84,96}})));
-  parameter Boolean inputNTU=true "=true for u=NTU else u=epsilon"
+  parameter Boolean inputNTU=true "= true if NTU is given (u = NTU), false if the effectiveness is"
     annotation (Dialog(tab="Advanced"));
   SI.ThermalConductance C_1 "Stream 1 heat capacity rate";
   SI.ThermalConductance C_2 "Stream 2 heat capacity rate";
@@ -48,9 +48,14 @@ equation
     Icon(coordinateSystem(preserveAspectRatio=false)),
     Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Implemtation of a the effectiveness-NTU method for sizing single phase heat exchangers.</p>
-<p><br>Source:</p>
-<p>Incropera, Frank P., David P. DeWitt, Theodore L. Bergman, and Adrienne S. Lavine, eds. Fundamentals of Heat and Mass Transfer. 6. ed. Hoboken, NJ: Wiley, 2007. </p>
-<p>Chapter 11</p>
+<p>Effectiveness-NTU calculation of a heat exchanger [Incropera2007, Chapter 11], without fluid ports: it rates an exchanger of known area or finds the area for a known duty. Each fluid has one specific heat, so it fits single phase fluids.</p>
+<h4>Use</h4>
+<ul>
+<li>Stream 1 is the hot one.</li>
+<li><code>CalcType</code> decides which quantities are given. For another combination, copy <code>Option1</code> or <code>Option2</code> and make each given quantity a parameter.</li>
+<li><code>EffectivenessNTU</code> sets the flow arrangement.</li>
+</ul>
+<h4>References</h4>
+<p>[Incropera2007] Incropera, F. P. and DeWitt, D. P. <i>Fundamentals of Heat and Mass Transfer</i>, 6th edition, 2007.</p>
 </html>"));
 end Sizing_EffectivenessNTU;

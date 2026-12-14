@@ -14,7 +14,7 @@ model RelativeTemperature "Ideal relative temperature sensor"
         extent={{-10,-10},{10,10}},
         rotation=90,
         origin={0,36})));
-  parameter Boolean refPort_a = true "=true for T_rel = port_a.T - port_b.T else T_rel = port_b.T - port_a.T";
+  parameter Boolean refPort_a = true "= true for T_rel = port_a.T - port_b.T, false for port_b.T - port_a.T";
 equation
   // Relative temperature
   if refPort_a then
@@ -33,11 +33,6 @@ equation
         Line(points={{-100,0},{-50,0}}, color={0,128,255}),
         Line(points={{50,0},{100,0}}, color={0,128,255})}),
     Documentation(info="<html>
-<p>
-The relative temperature \"T(port_a) - T(port_b)\" is determined between
-the two ports of this component and is provided as output signal. The
-sensor should be connected in parallel with other equipment, no flow
-through the sensor is allowed.
-</p>
+<p>Difference between the temperatures of the fluids that arrive at two connections. <code>refPort_a</code> sets its sign. It is a relative sensor; <a href=\"modelica://TRANSFORM.Fluid.Sensors\">Sensors</a> compares the kinds.</p>
 </html>"));
 end RelativeTemperature;

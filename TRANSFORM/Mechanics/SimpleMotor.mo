@@ -1,36 +1,36 @@
 within TRANSFORM.Mechanics;
 model SimpleMotor
-  "A simple model of an electrical dc motor (based on DriveLib model)."
-  parameter Modelica.Units.SI.Resistance Rm=10 "Motor Resistance";
-  parameter Modelica.Units.SI.Inductance Lm=1 "Motor Inductance";
-  parameter Real kT=1 "Torque Constant";
-  parameter Modelica.Units.SI.Inertia Jm=10 "Motor Inertia";
+  "DC motor model (based on DriveLib model)"
+  parameter Modelica.Units.SI.Resistance Rm=10 "Armature resistance";
+  parameter Modelica.Units.SI.Inductance Lm=1 "Armature inductance";
+  parameter Real kT=1 "Torque constant [N.m/A]";
+  parameter Modelica.Units.SI.Inertia Jm=10 "Rotor inertia";
   parameter Real dm(
     final unit="N.m.s/rad",
     final min=0) = 0 "Damping constant";
-  Modelica.Units.NonSI.AngularVelocity_rpm n;
-  Modelica.Electrical.Analog.Sources.SignalVoltage Vs annotation (Placement(
+  Modelica.Units.NonSI.AngularVelocity_rpm n "Rotor speed";
+  Modelica.Electrical.Analog.Sources.SignalVoltage Vs "Armature voltage source" annotation (Placement(
         transformation(
         origin={-70,0},
         extent={{10,-10},{-10,10}},
         rotation=90)));
-  Modelica.Electrical.Analog.Basic.Ground G annotation (Placement(
+  Modelica.Electrical.Analog.Basic.Ground G "Electrical ground" annotation (Placement(
         transformation(extent={{-80,-60},{-60,-40}}, rotation=0)));
-  Modelica.Electrical.Analog.Basic.Resistor R(R=Rm) annotation (Placement(
+  Modelica.Electrical.Analog.Basic.Resistor R(R=Rm) "Armature resistance" annotation (Placement(
         transformation(extent={{-60,30},{-40,50}}, rotation=0)));
-  Modelica.Electrical.Analog.Basic.Inductor L(L=Lm) annotation (Placement(
+  Modelica.Electrical.Analog.Basic.Inductor L(L=Lm) "Armature inductance" annotation (Placement(
         transformation(extent={{-20,30},{0,50}}, rotation=0)));
-  Modelica.Electrical.Analog.Basic.RotationalEMF emf(k=kT) annotation (
+  Modelica.Electrical.Analog.Basic.RotationalEMF emf(k=kT) "Conversion of current to torque" annotation (
       Placement(transformation(extent={{0,-10},{20,10}}, rotation=0)));
-  Modelica.Blocks.Interfaces.RealInput inPort annotation (Placement(
+  Modelica.Blocks.Interfaces.RealInput inPort "Armature voltage [V]" annotation (Placement(
         transformation(extent={{-108,-10},{-90,10}}, rotation=0)));
-  Modelica.Mechanics.Rotational.Components.Inertia J(J=Jm) annotation (
+  Modelica.Mechanics.Rotational.Components.Inertia J(J=Jm) "Rotor inertia" annotation (
       Placement(transformation(extent={{48,-10},{68,10}}, rotation=0)));
-  Modelica.Mechanics.Rotational.Interfaces.Flange_b flange_b annotation (
+  Modelica.Mechanics.Rotational.Interfaces.Flange_b flange_b "Shaft to the load" annotation (
       Placement(transformation(extent={{88,-12},{112,12}}, rotation=0)));
-  Modelica.Mechanics.Rotational.Components.Fixed Fixed annotation (
+  Modelica.Mechanics.Rotational.Components.Fixed Fixed "Motor housing" annotation (
       Placement(transformation(extent={{26,-52},{46,-32}}, rotation=0)));
-  Modelica.Mechanics.Rotational.Components.Damper Damper(d=dm) annotation (
+  Modelica.Mechanics.Rotational.Components.Damper Damper(d=dm) "Viscous damping of the rotor" annotation (
       Placement(transformation(
         origin={36,-22},
         extent={{-10,-10},{10,10}},
@@ -71,9 +71,9 @@ equation
               pattern=LinePattern.None,
               fillPattern=FillPattern.VerticalCylinder,
               fillColor={0,0,0})}),
-    Documentation(info="<HTML>
-<p>This is a basic model of an electrical DC motor used to drive a pump.
-</HTML>"),
+    Documentation(info="<html>
+<p>DC motor with the resistance and inductance of its armature, the inertia of its rotor and viscous damping. <code>inPort</code> is the armature voltage, not a speed: the speed settles where the torque of the motor and the load balance. For a shaft at a set speed, use <a href=\"modelica://TRANSFORM.Mechanics.Rotational.Sources.VariableSpeed\">VariableSpeed</a>.</p>
+</html>"),
     Diagram(coordinateSystem(
         preserveAspectRatio=false,
         extent={{-100,-100},{100,100}},

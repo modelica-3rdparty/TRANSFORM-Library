@@ -1,5 +1,5 @@
 within TRANSFORM.HeatExchangers.ClosureRelations.Models.EffectivenessNTU_Relations;
-model ShellAndTube "Shell-and-tube"
+model ShellAndTube "Shell and tube | n shell passes"
   extends PartialMethod;
   parameter Real n=1 "# of shell passes";
 protected
@@ -27,8 +27,8 @@ equation
     Icon(coordinateSystem(preserveAspectRatio=false)),
     Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Source:</p>
-<p>Incropera, Frank P., David P. DeWitt, Theodore L. Bergman, and Adrienne S. Lavine, eds. <i>Fundamentals of Heat and Mass Transfer</i>. 6. ed. Hoboken, NJ: Wiley, 2007. </p>
-<p>Table 11.3 and 11.4 (pg. 689-690)</p>
+<p>Effectiveness-NTU relations of a shell and tube exchanger [Incropera2007, Tables 11.3 and 11.4, pp. 689-690] with <code>n</code> equal shell passes in series. <code>NTU</code> is that of all shell passes together.</p>
+<h4>References</h4>
+<p>[Incropera2007] Incropera, F. P. and DeWitt, D. P. <i>Fundamentals of Heat and Mass Transfer</i>, 6th edition, 2007.</p>
 </html>"));
 end ShellAndTube;

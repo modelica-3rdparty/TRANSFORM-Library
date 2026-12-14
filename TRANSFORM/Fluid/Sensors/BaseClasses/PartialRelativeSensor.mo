@@ -1,6 +1,6 @@
 within TRANSFORM.Fluid.Sensors.BaseClasses;
 model PartialRelativeSensor
-  "Partial component to model a sensor that measures the difference between two potential variables"
+  "Base model of a sensor for the difference between two ports"
   extends TRANSFORM.Fluid.Interfaces.Records.Medium_fluid;
   parameter Boolean allowFlowReversal=true
     "= true to allow flow reversal, false restricts to design direction (port_a -> port_b)"
@@ -39,11 +39,6 @@ equation
           textString="%name",
           visible=DynamicSelect(true, showName))}),
     Documentation(info="<html>
-<p>
-The relative pressure \"port_a.p - port_b.p\" is determined between
-the two ports of this component and is provided as output signal. The
-sensor should be connected in parallel with other equipment, no flow
-through the sensor is allowed.
-</p>
+<p>Base of the sensors for the difference between two connections: neither port takes any flow. Read what arrives at each port through <code>inStream</code>.</p>
 </html>"));
 end PartialRelativeSensor;

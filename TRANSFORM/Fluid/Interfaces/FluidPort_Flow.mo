@@ -20,5 +20,8 @@ connector FluidPort_Flow
           extent={{-100,100},{100,-100}},
           lineColor={0,127,255},
           fillColor={0,127,255},
-          fillPattern=FillPattern.Solid)}));
+          fillPattern=FillPattern.Solid)}),
+    Documentation(info="<html>
+<p>Fluid connector of a component that determines the mass flow at the port. Its variables and their signs are explained on <a href=\"modelica://TRANSFORM.Fluid.Interfaces.FluidPort_State\">FluidPort_State</a>.</p>
+</html>"));
 end FluidPort_Flow;

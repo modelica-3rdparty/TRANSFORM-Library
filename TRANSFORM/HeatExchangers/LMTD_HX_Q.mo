@@ -1,9 +1,9 @@
 within TRANSFORM.HeatExchangers;
 model LMTD_HX_Q
-  "Calculate Q using LMTD method"
+  "Steady log mean heat exchanger model that calculates the heat flow"
   extends TRANSFORM.HeatExchangers.BaseClasses.Partial_LMTD_HX(Q_flow(start=1e6));
 
-  input SI.ThermalConductance UA0 annotation(Dialog(group="Inputs"));
+  input SI.ThermalConductance UA0 "Overall heat transfer conductance" annotation(Dialog(group="Inputs"));
 
 equation
   UA = UA0;
@@ -25,7 +25,6 @@ equation
           visible=DynamicSelect(true,showName))}),               Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Assumption:</p>
-<p>Side 1 is the hot side: Q_flow &gt; 0 is heat going from side 1 to side 2.</p>
+<p>Steady log mean heat exchanger that calculates the heat flow from a given <code>UA</code>. Which side is the hot one and where the log mean fails is on <a href=\"modelica://TRANSFORM.HeatExchangers.BaseClasses.Partial_LMTD_HX\">Partial_LMTD_HX</a>.</p>
 </html>"));
 end LMTD_HX_Q;

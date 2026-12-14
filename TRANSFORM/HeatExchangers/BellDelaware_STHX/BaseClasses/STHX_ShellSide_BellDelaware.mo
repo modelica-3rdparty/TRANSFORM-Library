@@ -174,7 +174,7 @@ annotation(Dialog(tab="Shell Side Part 2",group="Entry/Exit Region Parameters"))
     "Number of discrete flow volumes in entryPipe_a"
     annotation(Dialog(tab="Advanced"));
   parameter Integer nNodes_entryPipe_b(min=1)=1
-    "Number of discrete flow volumes in entryPipe_a"
+    "Number of discrete flow volumes in entryPipe_b"
     annotation(Dialog(tab="Advanced"));
   parameter Integer nNodes_nozzle(min=1)=1
     "Number of discrete flow volumes in each nozzle"

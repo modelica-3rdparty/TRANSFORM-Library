@@ -1,16 +1,16 @@
 within TRANSFORM.HeatExchangers.Utilities.Functions;
-function logMean_der
+function logMean_der "Derivative of logMean"
 //   For small differences a numerically safe approximation is used.
   input Real dTx "Temperature difference 1";
   input Real dTy "Temperature difference 2";
-  input Real small_dT =  1.0 "small x or y";
-  input Real tol=0.05 "small difference x-y";
-  input Real dx "derivatives of Temperature difference 1";
-  input Real dy "derivatives of Temperature difference 2";
-  output Real dlmTd "derivative of logarithmic mean";
+  input Real small_dT =  1.0 "Difference below which the log mean is blended";
+  input Real tol=0.05 "Relative difference of x and y below which a series is used";
+  input Real dx "Derivative of temperature difference 1";
+  input Real dy "Derivative of temperature difference 2";
+  output Real dlmTd "Derivative of the logarithmic mean";
 protected
-  Real x "absolute value of dTx";
-  Real y "absolute value of dTy";
+  Real x "Absolute value of dTx";
+  Real y "Absolute value of dTy";
   Real xmy2;
   Real lxy;
   Real lxy2;

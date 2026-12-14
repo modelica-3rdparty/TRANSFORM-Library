@@ -19,8 +19,6 @@ equation
           extent={{-30,14},{-110,-16}},
           textColor={0,0,0},
           textString="s")}), Documentation(info="<html>
-<p>
-The sensor is ideal, i.e., it does not influence the fluid.
-</p>
+<p>Specific entropy of the fluid that arrives at a connection. It is a one port sensor; <a href=\"modelica://TRANSFORM.Fluid.Sensors\">Sensors</a> compares the kinds.</p>
 </html>"));
 end SpecificEntropy;

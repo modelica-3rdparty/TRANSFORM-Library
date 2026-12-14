@@ -40,9 +40,6 @@ equation
           extent={{-30,40},{-110,10}},
           textColor={0,0,0},
           textString="p")}), Documentation(info="<html>
-<p>
-This component monitors the absolute pressure at its fluid port. The sensor is
-ideal, i.e., it does not influence the fluid.
-</p>
+<p>Absolute pressure at a connection and temperature of the fluid that arrives there. It is a one port sensor; <a href=\"modelica://TRANSFORM.Fluid.Sensors\">Sensors</a> compares the kinds.</p>
 </html>"));
 end PressureTemperature;

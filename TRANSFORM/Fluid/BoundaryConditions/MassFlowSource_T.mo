@@ -1,19 +1,19 @@
 within TRANSFORM.Fluid.BoundaryConditions;
 model MassFlowSource_T
-  "Ideal flow source that produces a prescribed mass flow with prescribed temperature, mass fraction and trace substances"
+  "Mass flow source model with prescribed temperature"
   import Modelica.Media.Interfaces.Choices.IndependentVariables;
   extends BaseClasses.PartialFlowSource;
   parameter Boolean use_m_flow_in = false
-    "Get the mass flow rate from the input connector"
+    "= true to take the mass flow rate from m_flow_in, false from m_flow"
     annotation(Evaluate=true, HideResult=true, choices(checkBox=true));
   parameter Boolean use_T_in= false
-    "Get the temperature from the input connector"
+    "= true to take the temperature from T_in, false from T"
     annotation(Evaluate=true, HideResult=true, choices(checkBox=true));
   parameter Boolean use_X_in = false
-    "Get the composition from the input connector"
+    "= true to take the composition from X_in, false from X"
     annotation(Evaluate=true, HideResult=true, choices(checkBox=true));
   parameter Boolean use_C_in = false
-    "Get the trace substances from the input connector"
+    "= true to take the trace substances from C_in, false from C"
     annotation(Evaluate=true, HideResult=true, choices(checkBox=true));
   parameter Medium.MassFlowRate m_flow = 0
     "Fixed mass flow rate going out of the fluid port"
@@ -33,7 +33,7 @@ model MassFlowSource_T
     annotation (Evaluate=true,
                 Dialog(enable = (not use_C_in) and Medium.nC > 0));
   Modelica.Blocks.Interfaces.RealInput m_flow_in     if use_m_flow_in
-    "Prescribed mass flow rate"
+    "Prescribed mass flow rate going out of the fluid port"
     annotation (Placement(transformation(extent={{-120,60},{-80,100}}), iconTransformation(extent={{-120,60},{-80,100}})));
   Modelica.Blocks.Interfaces.RealInput T_in         if use_T_in
     "Prescribed fluid temperature"
@@ -137,23 +137,6 @@ equation
           textColor={0,0,0},
           textString="C")}),
     Documentation(info="<html>
-<p>
-Models an ideal flow source, with prescribed values of flow rate, temperature, composition and trace substances:
-</p>
-<ul>
-<li> Prescribed mass flow rate.</li>
-<li> Prescribed temperature.</li>
-<li> Boundary composition (only for multi-substance or trace-substance flow).</li>
-</ul>
-<p>If <code>use_m_flow_in</code> is false (default option), the <code>m_flow</code> parameter
-is used as boundary pressure, and the <code>m_flow_in</code> input connector is disabled; if <code>use_m_flow_in</code> is true, then the <code>m_flow</code> parameter is ignored, and the value provided by the input connector is used instead.</p>
-<p>The same thing goes for the temperature and composition</p>
-<p>
-Note, that boundary temperature,
-mass fractions and trace substances have only an effect if the mass flow
-is from the boundary into the port. If mass is flowing from
-the port into the boundary, the boundary definitions,
-with exception of boundary flow rate, do not have an effect.
-</p>
+<p>Supplies a set mass flow at a set temperature, whatever the pressure at the port, for single phase fluid. When the temperature, the composition and the trace substances have an effect, and what to connect, is on the page of <a href=\"modelica://TRANSFORM.Fluid.BoundaryConditions\">BoundaryConditions</a>.</p>
 </html>"));
 end MassFlowSource_T;

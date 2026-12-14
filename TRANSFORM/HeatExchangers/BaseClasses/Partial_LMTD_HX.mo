@@ -1,12 +1,12 @@
 within TRANSFORM.HeatExchangers.BaseClasses;
-partial model Partial_LMTD_HX
-  replaceable package Medium_1 = Modelica.Media.Interfaces.PartialMedium
+partial model Partial_LMTD_HX "Base model of the log mean heat exchangers"
+  replaceable package Medium_1 = Modelica.Media.Interfaces.PartialMedium "Side 1 medium (hot side)"
     annotation (choicesAllMatching=true);
-  replaceable package Medium_2 = Modelica.Media.Interfaces.PartialMedium
+  replaceable package Medium_2 = Modelica.Media.Interfaces.PartialMedium "Side 2 medium (cold side)"
     annotation (choicesAllMatching=true);
 
   parameter Boolean counterCurrent=true
-    "=true for counter-current flow, =false for parallel (co-current) flow; both streams enter at port a"
+    "= true for counter flow, false for parallel flow; inlets at port a"
     annotation (Evaluate=true);
 
   parameter Modelica.Fluid.Types.Dynamics energyDynamics=Modelica.Fluid.Types.Dynamics.SteadyState
@@ -25,28 +25,28 @@ partial model Partial_LMTD_HX
   parameter SI.MassFlowRate m_flow_start_2=0 "Mass flow rate"
     annotation (Dialog(tab="Initialization"));
 
-  SI.Power Q_flow;
-  SI.ThermalConductance UA;
-  SI.TemperatureDifference dT_LM;
+  SI.Power Q_flow "Heat flow rate from side 1 to side 2";
+  SI.ThermalConductance UA "Overall heat transfer conductance";
+  SI.TemperatureDifference dT_LM "Log mean temperature difference";
 
   TRANSFORM.Fluid.Interfaces.FluidPort_State port_a1(
     redeclare package Medium = Medium_1,
     m_flow(start=m_flow_start_1),
     p(start=volume_1.p_start),
-    h_outflow(start=volume_1.h_start)) annotation (Placement(transformation(
+    h_outflow(start=volume_1.h_start)) "Side 1 port a (inlet)" annotation (Placement(transformation(
           extent={{-110,30},{-90,50}}), iconTransformation(extent={{-110,30},{-90,
             50}})));
   TRANSFORM.Fluid.Interfaces.FluidPort_Flow port_b1(redeclare package Medium =
-        Medium_1, m_flow(start=-m_flow_start_1)) annotation (Placement(
+        Medium_1, m_flow(start=-m_flow_start_1)) "Side 1 port b (outlet)" annotation (Placement(
         transformation(extent={{90,30},{110,50}}), iconTransformation(extent={{90,
             30},{110,50}})));
   TRANSFORM.Fluid.Interfaces.FluidPort_State port_a2(
     redeclare package Medium = Medium_2,
     m_flow(start=m_flow_start_2),
-    p(start=volume_2.p_start)) annotation (Placement(transformation(extent={{90,
+    p(start=volume_2.p_start)) "Side 2 port a (inlet)" annotation (Placement(transformation(extent={{90,
             -50},{110,-30}}), iconTransformation(extent={{90,-50},{110,-30}})));
   TRANSFORM.Fluid.Interfaces.FluidPort_Flow port_b2(redeclare package Medium =
-        Medium_2, m_flow(start=-m_flow_start_2)) annotation (Placement(
+        Medium_2, m_flow(start=-m_flow_start_2)) "Side 2 port b (outlet)" annotation (Placement(
         transformation(extent={{-110,-50},{-90,-30}}), iconTransformation(
           extent={{-110,-50},{-90,-30}})));
   TRANSFORM.Fluid.Volumes.SimpleVolume volume_1(
@@ -56,13 +56,13 @@ partial model Partial_LMTD_HX
     T_start=T_start_1,
     redeclare model Geometry =
         Fluid.ClosureRelations.Geometry.Models.LumpedVolume.GenericVolume,
-    use_HeatPort=true)
+    use_HeatPort=true) "Side 1 fluid"
     annotation (Placement(transformation(extent={{-40,50},{-20,30}})));
   Fluid.FittingsAndResistances.SpecifiedResistance resistance_1(redeclare package Medium =
-                       Medium_1, R=R_1)
+                       Medium_1, R=R_1) "Side 1 flow resistance"
     annotation (Placement(transformation(extent={{20,30},{40,50}})));
   TRANSFORM.HeatAndMassTransfer.BoundaryConditions.Heat.HeatFlow boundary_1(use_port=
-        true) annotation (Placement(transformation(
+        true) "Heat flow into the side 1 fluid" annotation (Placement(transformation(
         extent={{10,-10},{-10,10}},
         rotation=90,
         origin={-30,70})));
@@ -73,36 +73,36 @@ partial model Partial_LMTD_HX
     T_start=T_start_2,
     redeclare model Geometry =
         Fluid.ClosureRelations.Geometry.Models.LumpedVolume.GenericVolume,
-    use_HeatPort=true)
+    use_HeatPort=true) "Side 2 fluid"
     annotation (Placement(transformation(extent={{40,-30},{20,-50}})));
   TRANSFORM.HeatAndMassTransfer.BoundaryConditions.Heat.HeatFlow boundary_2(use_port=
-        true) annotation (Placement(transformation(
+        true) "Heat flow into the side 2 fluid" annotation (Placement(transformation(
         extent={{10,-10},{-10,10}},
         rotation=90,
         origin={30,-10})));
   TRANSFORM.Fluid.FittingsAndResistances.SpecifiedResistance resistance_2(
-      redeclare package Medium = Medium_2, R=R_2)
+      redeclare package Medium = Medium_2, R=R_2) "Side 2 flow resistance"
     annotation (Placement(transformation(extent={{-20,-50},{-40,-30}})));
   TRANSFORM.Fluid.Sensors.TemperatureTwoPort sensor_T_a1(redeclare package Medium =
-               Medium_1)
+               Medium_1) "Side 1 temperature at port_a1"
     annotation (Placement(transformation(extent={{-80,30},{-60,50}})));
   TRANSFORM.Fluid.Sensors.TemperatureTwoPort sensor_T_b1(redeclare package Medium =
-               Medium_1)
+               Medium_1) "Side 1 temperature at port_b1"
     annotation (Placement(transformation(extent={{60,30},{80,50}})));
   TRANSFORM.Fluid.Sensors.TemperatureTwoPort sensor_T_a2(redeclare package Medium =
-               Medium_2)
+               Medium_2) "Side 2 temperature at port_a2"
     annotation (Placement(transformation(extent={{80,-50},{60,-30}})));
   TRANSFORM.Fluid.Sensors.TemperatureTwoPort sensor_T_b2(redeclare package Medium =
-               Medium_2)
+               Medium_2) "Side 2 temperature at port_b2"
     annotation (Placement(transformation(extent={{-60,-50},{-80,-30}})));
-  Modelica.Blocks.Sources.RealExpression boundary_2_input(y=Q_flow)
+  Modelica.Blocks.Sources.RealExpression boundary_2_input(y=Q_flow) "Heat flow rate into side 2"
     annotation (Placement(transformation(extent={{-10,-10},{10,10}})));
-  Modelica.Blocks.Sources.RealExpression boundary_1_input(y=-Q_flow)
+  Modelica.Blocks.Sources.RealExpression boundary_1_input(y=-Q_flow) "Heat flow rate into side 1"
     annotation (Placement(transformation(extent={{10,70},{-10,90}})));
 
-  input SItf.HydraulicResistance R_1=1 "Hydraulic resistance"
+  input SItf.HydraulicResistance R_1=1 "Side 1 hydraulic resistance"
     annotation (Dialog(group="Inputs"));
-  input SItf.HydraulicResistance R_2=1 "Hydraulic resistance"
+  input SItf.HydraulicResistance R_2=1 "Side 2 hydraulic resistance"
     annotation (Dialog(group="Inputs"));
 
 equation
@@ -162,7 +162,11 @@ equation
           visible=DynamicSelect(true, showName))}),
     Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Assumption:</p>
-<p>Side 1 is the hot side: Q_flow &gt; 0 is heat going from side 1 to side 2.</p>
+<p>Base of the log mean heat exchangers: <code>Q_flow = UA*dT_LM</code>, with the log mean of the temperature differences at the two ends. Side 1 is the hot side: <code>Q_flow</code> &gt; 0 is heat going from side 1 to side 2.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li><code>UA</code> and the specific heat of each fluid are constant along the exchanger. If a fluid starts to boil or condense inside it, the four end temperatures no longer give the right heat flow; use <a href=\"modelica://TRANSFORM.HeatExchangers.GenericDistributed_HX\">GenericDistributed_HX</a> instead.</li>
+<li>Where a temperature difference at an end falls below 1 K, <code>dT_LM</code> can exceed the true log mean; where the fluids cross, it goes to zero. See <a href=\"modelica://TRANSFORM.HeatExchangers.Utilities.Functions.logMean\">logMean</a>.</li>
+</ul>
 </html>"));
 end Partial_LMTD_HX;

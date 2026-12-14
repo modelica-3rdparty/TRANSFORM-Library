@@ -1,7 +1,7 @@
 within TRANSFORM.HeatExchangers.ClosureRelations.Models.EffectivenessNTU_Relations;
-model ConcentricTube "Concentric tube"
+model ConcentricTube "Concentric tube | Counter or parallel flow"
   extends PartialMethod;
-  parameter Boolean counterflow=false "=true for parallel flow";
+  parameter Boolean counterflow=false "= true for counter flow, false for parallel flow";
 equation
   if epsilonMethod then
     if not counterflow then
@@ -22,8 +22,8 @@ equation
     Icon(coordinateSystem(preserveAspectRatio=false)),
     Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Source:</p>
-<p>Incropera, Frank P., David P. DeWitt, Theodore L. Bergman, and Adrienne S. Lavine, eds. Fundamentals of Heat and Mass Transfer. 6. ed. Hoboken, NJ: Wiley, 2007. </p>
-<p>Table 11.3 and 11.4 (pg. 689-690)</p>
+<p>Effectiveness-NTU relations of a concentric tube exchanger [Incropera2007, Tables 11.3 and 11.4, pp. 689-690].</p>
+<h4>References</h4>
+<p>[Incropera2007] Incropera, F. P. and DeWitt, D. P. <i>Fundamentals of Heat and Mass Transfer</i>, 6th edition, 2007.</p>
 </html>"));
 end ConcentricTube;

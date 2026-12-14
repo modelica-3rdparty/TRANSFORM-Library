@@ -1,4 +1,4 @@
 within TRANSFORM.Fluid.Interfaces;
-package Records
+package Records "Records that fluid components extend"
   extends TRANSFORM.Icons.RecordPackage;
 end Records;

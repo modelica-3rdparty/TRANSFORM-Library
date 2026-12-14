@@ -1,16 +1,16 @@
 within TRANSFORM.Fluid.Pipes;
-model TransportDelayPipe
+model TransportDelayPipe "Pipe model with plug flow transport delay"
   import TRANSFORM;
   extends TRANSFORM.Fluid.Pipes.BaseClasses.PartialTwoPortPipe(
     final allowFlowReversal=true,
     final exposeState_a=false,
     final exposeState_b=false);
-  parameter SI.Area crossArea;
-  parameter SI.Length length;
+  parameter SI.Area crossArea "Cross-sectional flow area";
+  parameter SI.Length length "Pipe length";
   //parameter SI.Density d;
-  parameter SI.Acceleration g_n=Modelica.Constants.g_n;
-  parameter SI.Height dheight=0;
-  parameter SI.Height roughness=2.5e-5;
+  parameter SI.Acceleration g_n=Modelica.Constants.g_n "Gravitational acceleration";
+  parameter SI.Height dheight=0 "Height(port_b) - Height(port_a)";
+  parameter SI.Height roughness=2.5e-5 "Average height of surface asperities";
   parameter SI.MassFlowRate m_flow_smooth=0.001
     "Smoothing tolerance around zero flow rate"
     annotation (Dialog(tab="Advanced"));
@@ -20,13 +20,13 @@ model TransportDelayPipe
     "Turbulent transition Reynolds number" annotation (Dialog(tab="Advanced"));
   input SI.NusseltNumber fRe2_lam=
       TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.TubesAndConduits.SinglePhase.fRe2_Laminar_Local_Developed_Circular(
-       Re) "Laminar Friction factor"
+       Re) "Laminar friction factor*Re^2"
     annotation (Dialog(group="Inputs"));
   input SI.NusseltNumber fRe2_turb=
       TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.TubesAndConduits.SinglePhase.fRe2_Turbulent_Local_Developed_SwameeJain(
       Re,
       dimension,
-      roughness) "Turbulent Friction factor"
+      roughness) "Turbulent friction factor*Re^2"
     annotation (Dialog(group="Inputs"));
   input SItf.NonDim K_ab=0
     "Minor loss coefficients. Flow in direction a -> b"
@@ -40,24 +40,24 @@ model TransportDelayPipe
   input SI.PressureDifference dp_add_ba=0
     "Additional pressure losses. Flow in direction b -> a"
     annotation (Dialog(group="Inputs"));
-  SI.Volume V=crossArea*length;
-  Real u(unit="1/s");
-  Real x;
-  SI.PressureDifference dp;
-  SI.Velocity v(start=0);
-  SI.MassFlowRate m_flow;
-  Medium.ThermodynamicState state_a;
-  Medium.ThermodynamicState state_b;
-  Medium.ThermodynamicState state;
-  SI.Length dimension=2*(crossArea/Modelica.Constants.pi)^0.5;
+  SI.Volume V=crossArea*length "Pipe volume";
+  Real u(unit="1/s") "Pipe volumes passed per time";
+  Real x "Pipe volumes passed since the start";
+  SI.PressureDifference dp "Pressure drop, port_a.p - port_b.p";
+  SI.Velocity v(start=0) "Fluid velocity";
+  SI.MassFlowRate m_flow "Mass flow rate from port_a to port_b";
+  Medium.ThermodynamicState state_a "State of the fluid arriving at port_a";
+  Medium.ThermodynamicState state_b "State of the fluid arriving at port_b";
+  Medium.ThermodynamicState state "Upstream state, blended around zero flow";
+  SI.Length dimension=2*(crossArea/Modelica.Constants.pi)^0.5 "Pipe diameter, from crossArea";
   SI.PressureDifference dp_fg "Pressure drop between states";
   SI.PressureDifference dp_f "Frictional pressure drop";
   SI.PressureDifference dp_g "Gravitational pressure drop";
-  SI.ReynoldsNumber Re;
-  SItf.NonDim fRe2;
+  SI.ReynoldsNumber Re "Reynolds number";
+  SItf.NonDim fRe2 "Friction factor*Re^2";
   //SI.Time time_a;
   //SI.Time time_b;
-  SI.Time tau=length/max(1e-3, v);
+  SI.Time tau=length/max(1e-3, v) "Transit time at the present velocity";
 protected
   final parameter SI.ReynoldsNumber Re_center=0.5*(Re_lam + Re_turb)
     "Re smoothing transition center";
@@ -160,7 +160,12 @@ equation
                                    Diagram(coordinateSystem(preserveAspectRatio=
            false)),
     Documentation(info="<html>
-<p>Transport delay of enthalpy, species, and trace substances using the spatialDistriubtion() function which supports flow reversal. This is an ideal transport with no diffusion (i.e., step change in the input will see a step change in the outlet once the wave has propagated through the pipe).</p>
-<p>Currently the initialization is set by the inStream() properties of the connected port. Future edits may change this to allow more user control.</p>
+<p>Transport delay of enthalpy, species and trace substances along a pipe, in both flow directions. It is an ideal transport without diffusion: a step at the inlet is a step at the outlet once the wave has passed through the pipe.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>The mass in the pipe is constant: the two ports have the same mass flow rate at any time, also while the density changes.</li>
+<li>The fluid exchanges no heat with a wall, and friction and gravity use the state of the inflowing fluid for the whole pipe.</li>
+<li>The pipe has no start values of its own: at the start its contents change linearly between what arrives at the two ports.</li>
+</ul>
 </html>"));
 end TransportDelayPipe;

@@ -27,7 +27,7 @@ model ValveVaporizing
   //SI.Diameter diameter = Utilities.regRoot(4/pi*valveCharacteristic(opening_actual)*Av, 0.04/pi*valveCharacteristic(opening_nominal)*Av);
   SI.AbsolutePressure dp_turbulent = if not use_Re then dp_small else
     max(dp_small, (Medium.dynamicViscosity(state_a) + Medium.dynamicViscosity(state_b))^2*pi/8*Re_turbulent^2
-                  /(valveCharacteristic(opening_actual)*Av*(Medium.density(state_a) + Medium.density(state_b))));
+                  /(valveCharacteristic(opening_actual)*Av*(Medium.density(state_a) + Medium.density(state_b)))) "Pressure drop below which the flow curve is regularized";
 initial equation
   assert(not CvData == CvTypes.OpPoint, "OpPoint option not supported for vaporizing valve");
 equation
@@ -75,25 +75,13 @@ equation
   end if;
   annotation (
     Documentation(info="<html>
-<p>Valve model according to the IEC 534/ISA S.75 standards for valve sizing, incompressible fluid at the inlet, and possibly two-phase fluid at the outlet, including choked flow conditions.</p>
-
-<p>
-The parameters of this model are explained in detail in
-<a href=\"modelica://Modelica.Fluid.Valves.BaseClasses.PartialValve\">PartialValve</a>
-(the base model for valves).
-</p>
-
-<p>The model operating range includes choked flow operation, which takes place for low outlet pressures due to flashing in the vena contracta; otherwise, non-choking conditions are assumed.
-<p>This model requires a two-phase medium model, to describe the liquid and (possible) two-phase conditions.
-<p>The default liquid pressure recovery coefficient <code>Fl</code> is constant and given by the parameter <code>Fl_nominal</code>. The relative change (per unit) of the recovery coefficient can be specified as a given function of the valve opening by replacing the <code>FlCharacteristic</code> function.
-<p>If <code>checkValve</code> is false, the valve supports reverse flow, with a symmetric flow characteristic curve. Otherwise, reverse flow is stopped (check valve behaviour).</p>
-
-<p>
-The treatment of parameters <b>Kv</b> and <b>Cv</b> is
-explained in detail in the
-<a href=\"modelica://Modelica.Fluid.UsersGuide.ComponentDefinition.ValveCharacteristics\">User's Guide</a>.
-</p>
-
+<p>Valve model according to the IEC 534/ISA S.75 standards for valve sizing, incompressible fluid at the inlet, and possibly two-phase fluid at the outlet, including choked flow conditions. The flow is choked at low outlet pressure, when the liquid flashes at the narrowest point of the jet. <a href=\"modelica://TRANSFORM.Fluid.Valves.BaseClasses.PartialValve\">BaseClasses.PartialValve</a> explains the flow coefficients, the opening and the check valve option.</p>
+<h4>Equations</h4>
+<p>The liquid pressure recovery coefficient is <code>Fl_nominal</code>; <code>FlCharacteristic</code> makes it depend on the opening.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>Choking is calculated for flow from <code>port_a</code> to <code>port_b</code> only.</li>
+</ul>
 </html>",
       revisions="<html>
 <ul>

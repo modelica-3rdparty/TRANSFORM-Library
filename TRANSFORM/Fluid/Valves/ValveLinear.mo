@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Valves;
-model ValveLinear "Valve for water/steam flows with linear pressure drop"
+model ValveLinear "Valve with linear pressure drop"
   extends TRANSFORM.Fluid.Valves.BaseClasses.PartialTwoPortTransport;
   parameter SI.AbsolutePressure dp_nominal
     "Nominal pressure drop at full opening"
@@ -46,10 +46,7 @@ annotation (
         Polygon(points={{-100,50},{100,-50},{100,50},{0,0},{-100,-50},{-100,
               50}}, lineColor={0,0,0})}),
   Documentation(info="<html>
-<p>This very simple model provides a pressure drop which is proportional to the flowrate and to the <code>opening</code> input, without computing any fluid property. It can be used for testing purposes, when
-a simple model of a variable pressure loss is needed.</p>
-<p>A medium model must be nevertheless be specified, so that the fluid ports can be connected to other components using the same medium model.</p>
-<p>The model is adiabatic (no heat losses to the ambient) and neglects changes in kinetic energy from the inlet to the outlet.</p>
+<p>This very simple model has a mass flow rate in proportion to the pressure drop and to the <code>opening</code> input, without computing any fluid property. It can be used for testing, or where a simple variable resistance is enough. The medium does not affect the pressure drop, but it must match that of the connected components.</p>
 </html>",
     revisions="<html>
 <ul>

@@ -1,9 +1,9 @@
 within TRANSFORM.Fluid.Pipes;
-model GenericPipe_wWall_wTraceMass
+model GenericPipe_wWall_wTraceMass "Pipe model with a wall for heat and trace substances"
   import Modelica.Fluid.Types.Dynamics;
   import TRANSFORM.Math.linspace_2Dedge;
   import TRANSFORM.Math.linspaceRepeat_2Dedge;
-  outer TRANSFORM.Fluid.SystemTF systemTF;
+  outer TRANSFORM.Fluid.SystemTF systemTF "System properties";
   //extends TRANSFORM.Fluid.Pipes.ClosureModels.Geometry.PipeWithWallIcons;
   // Geometry Model
   replaceable model Geometry =
@@ -21,13 +21,13 @@ model GenericPipe_wWall_wTraceMass
   replaceable package Material = TRANSFORM.Media.Solids.SS316 constrainedby TRANSFORM.Media.Interfaces.Solids.PartialAlloy
                                             "Wall material properties"
     annotation (choicesAllMatching=true);
-  parameter Boolean counterCurrent=false "Swap wall vector order";
+  parameter Boolean counterCurrent=false "= true to reverse the order of heatPorts and massPorts";
   parameter Boolean use_HeatTransferOuter=false
-    "= true to use outer wall heat port" annotation (Dialog(group="Heat Transfer"));
+    "= true to add heat ports at the outer wall, false adiabatic" annotation (Dialog(group="Heat Transfer"));
   parameter Boolean use_TraceMassTransferOuter=false
-    "= true to use outer wall mass port" annotation (Dialog(group="Trace Mass Transfer"));
+    "= true to add mass ports at the outer wall, false sealed" annotation (Dialog(group="Trace Mass Transfer"));
   final parameter Integer nVs[2](each min=1) = {geometry.nR,geometry.nZ}
-    "Number of discrete volumes";
+    "# of wall volumes {radial, axial}";
   // Initialization: Wall
   parameter Dynamics energyDynamics_wall=Dynamics.DynamicFreeInitial
     "Formulation of energy balances"
@@ -41,25 +41,25 @@ model GenericPipe_wWall_wTraceMass
       nVs[2]) "Temperature"
     annotation (Dialog(tab="Initialization: Wall", group="Start Value: Temperature"));
   parameter SI.Temperature T_a1_start=Material.T_reference
-    "Temperature at port a1" annotation (Dialog(tab="Initialization: Wall",
+    "Temperature at the inner face of the wall" annotation (Dialog(tab="Initialization: Wall",
         group="Start Value: Temperature"));
-  parameter SI.Temperature T_b1_start=T_a1_start "Temperature at port b1"
+  parameter SI.Temperature T_b1_start=T_a1_start "Temperature at the outer face of the wall"
     annotation (Dialog(tab="Initialization: Wall", group="Start Value: Temperature"));
   parameter SI.Temperature T_a2_start=Material.T_reference
-    "Temperature at port a2" annotation (Dialog(tab="Initialization: Wall",
+    "Temperature at the port_a end of the wall" annotation (Dialog(tab="Initialization: Wall",
         group="Start Value: Temperature"));
-  parameter SI.Temperature T_b2_start=T_a2_start "Temperature at port b2"
+  parameter SI.Temperature T_b2_start=T_a2_start "Temperature at the port_b end of the wall"
     annotation (Dialog(tab="Initialization: Wall", group="Start Value: Temperature"));
   // Advanced
   parameter Boolean exposeState_outerWall=false
-    "=true, T is calculated at outer wall else Q_flow" annotation (Dialog(group=
+    "= true to define T at the outer wall, false to define Q_flow" annotation (Dialog(group=
          "Model Structure", tab="Advanced"));
   replaceable model InternalHeatModel_wall =
       TRANSFORM.HeatAndMassTransfer.DiscritizedModels.BaseClasses.Dimensions_2.GenericHeatGeneration
     constrainedby TRANSFORM.HeatAndMassTransfer.DiscritizedModels.BaseClasses.Dimensions_2.PartialInternalHeatGeneration
     "Internal heat generation" annotation (Dialog(group="Heat Transfer"),
       choicesAllMatching=true);
-  final parameter Integer nC=Medium.nC "Number of trace substances";
+  final parameter Integer nC=Medium.nC "# of trace substances";
   // Initialization: Wall
   parameter Dynamics traceDynamics_wall=energyDynamics_wall
     "Formulation of trace substance balances"
@@ -75,16 +75,16 @@ model GenericPipe_wWall_wTraceMass
     "Trace substance concentration" annotation (Dialog(tab="Initialization: Wall",
         group="Start Value: Concentration"));
   parameter SI.Concentration C_a1_start_wall[nC]=fill(0, nC)
-    "Concentration at portM_a1" annotation (Dialog(tab="Initialization: Wall",
+    "Concentration at the inner face of the wall" annotation (Dialog(tab="Initialization: Wall",
         group="Start Value: Concentration"));
   parameter SI.Concentration C_b1_start_wall[nC]=C_a1_start_wall
-    "Concentration at portM_b1" annotation (Dialog(tab="Initialization: Wall",
+    "Concentration at the outer face of the wall" annotation (Dialog(tab="Initialization: Wall",
         group="Start Value: Concentration"));
   parameter SI.Concentration C_a2_start_wall[nC]=fill(0, nC)
-    "Concentration at portM_a2" annotation (Dialog(tab="Initialization: Wall",
+    "Concentration at the port_a end of the wall" annotation (Dialog(tab="Initialization: Wall",
         group="Start Value: Concentration"));
   parameter SI.Concentration C_b2_start_wall[nC]=C_a2_start_wall
-    "Concentration at portM_b2" annotation (Dialog(tab="Initialization: Wall",
+    "Concentration at the port_b end of the wall" annotation (Dialog(tab="Initialization: Wall",
         group="Start Value: Concentration"));
   replaceable model InternalMassModel_wall =
       TRANSFORM.HeatAndMassTransfer.DiscritizedModels.BaseClasses.Dimensions_2.GenericMassGeneration
@@ -94,7 +94,7 @@ model GenericPipe_wWall_wTraceMass
   replaceable model DiffusionCoeff_wall =
       TRANSFORM.Media.ClosureModels.MassDiffusionCoefficient.Models.GenericCoefficient    constrainedby
     TRANSFORM.Media.ClosureModels.MassDiffusionCoefficient.Models.PartialMassDiffusionCoefficient
-    "Diffusion Coefficient" annotation (Dialog(group="Trace Mass Transfer"),
+    "Diffusion coefficient in the wall" annotation (Dialog(group="Trace Mass Transfer"),
       choicesAllMatching=true);
   parameter Real nb[nV,nC]=fill(
       1,
@@ -152,7 +152,7 @@ model GenericPipe_wWall_wTraceMass
     useLumpedPressure=useLumpedPressure,
     lumpPressureAt=lumpPressureAt,
     redeclare model Geometry = Geometry,
-    calc_Wb=calc_Wb)
+    calc_Wb=calc_Wb) "Fluid in the pipe"
     annotation (Placement(transformation(extent={{-10,-90},{10,-70}})));
   HeatAndMassTransfer.DiscritizedModels.HMTransfer_2D wall(
     nC=nC,
@@ -185,15 +185,15 @@ model GenericPipe_wWall_wTraceMass
         drs=geometry.drs,
         dzs=geometry.dzs,
         r_inner=geometry.r_inner),
-    exposeState_a1=false)                                        annotation (
+    exposeState_a1=false) "Pipe wall"                                        annotation (
       Placement(transformation(
         extent={{-10,10},{10,-10}},
         rotation=90,
         origin={0,-20})));
-  Interfaces.FluidPort_Flow port_a(redeclare package Medium = Medium)
+  Interfaces.FluidPort_Flow port_a(redeclare package Medium = Medium) "Fluid port a (design inlet)"
     annotation (Placement(transformation(extent={{-110,-10},{-90,10}}),
         iconTransformation(extent={{-110,-10},{-90,10}})));
-  Interfaces.FluidPort_Flow port_b(redeclare package Medium = Medium)
+  Interfaces.FluidPort_Flow port_b(redeclare package Medium = Medium) "Fluid port b (design outlet)"
     annotation (Placement(transformation(extent={{90,-10},{110,10}}),
         iconTransformation(extent={{90,-10},{110,10}})));
   HeatAndMassTransfer.BoundaryConditions.Heat.Adiabatic adiabatic_a[geometry.nR]
@@ -228,11 +228,11 @@ model GenericPipe_wWall_wTraceMass
         extent={{-10,-10},{10,10}},
         rotation=90,
         origin={-20,18})));
-  HeatAndMassTransfer.Interfaces.HeatPort_Flow heatPorts[geometry.nZ] if use_HeatTransferOuter
+  HeatAndMassTransfer.Interfaces.HeatPort_Flow heatPorts[geometry.nZ] if use_HeatTransferOuter "Heat ports at the outer face of the wall"
     annotation (Placement(transformation(extent={{-10,34},{10,54}}),
         iconTransformation(extent={{-10,40},{10,60}})));
   HeatAndMassTransfer.Interfaces.MolePort_Flow massPorts[geometry.nZ](each nC=
-        nC) if use_TraceMassTransferOuter annotation (Placement(transformation(
+        nC) if use_TraceMassTransferOuter "Trace substance ports at the outer face of the wall" annotation (Placement(transformation(
           extent={{-50,34},{-30,54}}), iconTransformation(extent={{-50,40},{-30,
             60}})));
   HeatAndMassTransfer.BoundaryConditions.Heat.Adiabatic adiabatic_inner[
@@ -246,20 +246,20 @@ model GenericPipe_wWall_wTraceMass
     each nC=nC,
     nb=nb,
     Ka=Ka,
-    Kb=Kb) if use_TraceMassTransfer annotation (Placement(transformation(
+    Kb=Kb) if use_TraceMassTransfer "Equilibrium between fluid and wall" annotation (Placement(transformation(
         extent={{-10,-10},{10,10}},
         rotation=90,
         origin={-4,-62})));
   // Visualization
   parameter Boolean showName = true "= true to show the component name on the icon" annotation(Dialog(tab="Visualization"));
-  parameter Boolean showDesignFlowDirection = true annotation(Dialog(tab="Visualization"));
+  parameter Boolean showDesignFlowDirection = true "= false to hide the flow direction arrow" annotation(Dialog(tab="Visualization"));
   extends TRANSFORM.Utilities.Visualizers.IconColorMap(showColors=systemTF.showColors, val_min=systemTF.val_min,val_max=systemTF.val_max, val=pipe.summary.T_effective);
   HeatAndMassTransfer.Interfaces.HeatPort_Flow heatPorts_add[geometry.nZ,
-    geometry.nSurfaces - 1] if geometry.nSurfaces > 1
+    geometry.nSurfaces - 1] if geometry.nSurfaces > 1 "Heat ports of the fluid's further surfaces"
     annotation (Placement(transformation(extent={{20,-80},{40,-60}}),
         iconTransformation(extent={{20,-10},{40,10}})));
   HeatAndMassTransfer.Interfaces.MolePort_Flow massPorts_add[geometry.nZ,
-    geometry.nSurfaces - 1](each nC=nC)  if geometry.nSurfaces > 1 annotation (Placement(transformation(
+    geometry.nSurfaces - 1](each nC=nC)  if geometry.nSurfaces > 1 "Trace substance ports of the fluid's further surfaces" annotation (Placement(transformation(
           extent={{-40,-80},{-20,-60}}), iconTransformation(extent={{-40,-10},{
             -20,10}})));
 equation
@@ -403,5 +403,13 @@ Icon(coordinateSystem(preserveAspectRatio=false), graphics={
           color={0,128,255},
           smooth=Smooth.None,
           visible=DynamicSelect(true,showDesignFlowDirection))}),
-                                 Diagram(coordinateSystem(preserveAspectRatio=false)));
+                                 Diagram(coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>A <a href=\"modelica://TRANSFORM.Fluid.Pipes.GenericPipe_MultiTransferSurface\">GenericPipe_MultiTransferSurface</a> inside a cylindrical wall that conducts heat and into which trace substances diffuse, such as tritium into a metal. The notes on <a href=\"modelica://TRANSFORM.Fluid.Pipes.GenericPipe_withWall\">GenericPipe_withWall</a> on the outer ports, the start temperatures and the ends hold here too, also for <code>massPorts</code> and the start concentrations.</p>
+<h4>Use</h4>
+<ul>
+<li>The concentration jumps between the fluid and the wall, as <code>Ka</code>, <code>Kb</code> and <code>nb</code> describe; <a href=\"modelica://TRANSFORM.HeatAndMassTransfer.Resistances.Mass.SolubilityInterface\">SolubilityInterface</a> has the equation.</li>
+<li>The wall counts the substances in moles per volume, the fluid per mass of fluid. Set <code>MMs</code> in <code>TraceMassTransfer</code> to convert between the two.</li>
+</ul>
+</html>"));
 end GenericPipe_wWall_wTraceMass;

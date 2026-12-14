@@ -44,28 +44,11 @@ equation
           fillPattern=FillPattern.Solid)}),
     Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Minor-loss resistance for a <b>smooth circular pipe bend (elbow)</b>. The pressure loss is computed as</p>
-<blockquote><code>dp = K*m_flow^2/(2*rho*A^2)</code></blockquote>
-<p>where <code>A</code> is the pipe cross-sectional area and the resistance coefficient <code>K</code> is given by the
-Rennels &amp; Hudson (2012) smooth-bend correlation
-(<a href=\"modelica://TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.Bends.K_smoothBend\">K_smoothBend</a>),
-combining an arc-friction term, the primary turning loss, and a secondary-flow (Dean-vortex) term. The Darcy
-friction factor used in the friction terms is evaluated from the existing single-phase 2-region correlation, so wall
-<code>roughness</code> and the laminar/turbulent transition (<code>Re_lam</code>, <code>Re_turb</code>) are honoured.</p>
-<h4>Geometry</h4>
-<ul>
-<li><code>dimension</code> &ndash; pipe inner diameter <code>D</code>.</li>
-<li><code>radius</code> &ndash; bend radius of curvature <code>rc</code> measured to the pipe centerline; the relative
-bend radius is <code>rc/D</code>.</li>
-<li><code>angle</code> &ndash; deflection (turning) angle; defaults to 90&deg;.</li>
-</ul>
-<h4>Notes / range of validity</h4>
-<p>The correlation is referenced to the (constant) pipe velocity head and applies to circular cross-sections. It is a
-turbulent-flow minor-loss correlation; at very low Reynolds number the friction contribution dominates and the model
-remains well-behaved (the friction factor uses an internal Reynolds-number floor). Flow reversal is supported: the
-loss always opposes the flow direction.</p>
+<p>Loss of a smooth round pipe bend. <code>K</code> includes the wall friction along the bend, so leave the bend out of the length of the neighboring pipes.</p>
+<h4>Equations</h4>
+<p><code>dp = K*m_flow^2/(2*rho*A^2)</code>, with the flow area <code>A</code> of the pipe. <a href=\"modelica://TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.Bends.K_smoothBend\">K_smoothBend</a> is the correlation of [Rennels2012] for wall friction, turning and secondary flow.</p>
 <h4>References</h4>
-<p>Rennels, D. C. &amp; Hudson, H. M. <i>Pipe Flow: A Practical and Comprehensive Guide</i>. John Wiley &amp; Sons (2012).</p>
-<p>Cross-check implementation: Bell, C. <i>fluids</i> (open-source), <code>fluids.fittings.bend_rounded(method=\"Rennels\")</code>.</p>
+<p>[Rennels2012] Rennels, D. C. and Hudson, H. M. <i>Pipe Flow: A Practical and Comprehensive Guide</i>. Wiley, 2012.</p>
+<p>Cross-checked against: Bell, C. <i>fluids</i>, <code>fluids.fittings.bend_rounded</code> (method \"Rennels\").</p>
 </html>"));
 end Elbow;

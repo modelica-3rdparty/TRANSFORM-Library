@@ -1,11 +1,11 @@
 within TRANSFORM.Fluid.FittingsAndResistances;
 model TeeJunctionVolume_withResistances
-  "Splitting/joining component with static balances for a dynamic control volume"
+  "Tee junction model with a mixing volume and a resistance per leg"
   import Modelica.Fluid.Types.Dynamics;
   replaceable package Medium = Modelica.Media.Interfaces.PartialMedium
     "Medium properties" annotation (choicesAllMatching=true);
   // Inputs provided to the volume model
-  input SI.Volume V(min=0) "Volume" annotation (Dialog(group="Inputs"));
+  input SI.Volume V(min=0) "Size of the mixing volume" annotation (Dialog(group="Inputs"));
   // Initialization
   parameter Dynamics energyDynamics=Dynamics.DynamicFreeInitial
     "Formulation of energy balances"
@@ -20,7 +20,7 @@ model TeeJunctionVolume_withResistances
     annotation (Evaluate=true, Dialog(tab="Advanced", group="Dynamics"));
   parameter SI.AbsolutePressure p_start=Medium.p_default "Pressure" annotation
     (Dialog(tab="Initialization", group="Start Value: Absolute Pressure"));
-  parameter Boolean use_T_start=true "Use T_start if true, otherwise h_start"
+  parameter Boolean use_T_start=true "= true to start from T_start, false from h_start"
     annotation (Evaluate=true, Dialog(tab="Initialization", group="Start Value: Temperature"));
   parameter SI.Temperature T_start=Medium.T_default "Temperature" annotation (
       Evaluate=true, Dialog(
@@ -38,29 +38,29 @@ model TeeJunctionVolume_withResistances
       group="Start Value: Species Mass Fraction",
       enable=Medium.nXi > 0));
   parameter SItf.ExtraProperty C_start[Medium.nC]=fill(0, Medium.nC)
-    "Mass-Specific value" annotation (Dialog(
+    "Mass-specific value" annotation (Dialog(
       tab="Initialization",
       group="Start Value: Trace Substances",
       enable=Medium.nC > 0));
 
-  Interfaces.FluidPort_Flow port_1(redeclare package Medium = Medium)
+  Interfaces.FluidPort_Flow port_1(redeclare package Medium = Medium) "Fluid port of leg 1"
     annotation (Placement(transformation(extent={{-110,-10},{-90,10}})));
-  Interfaces.FluidPort_Flow port_2(redeclare package Medium = Medium)
+  Interfaces.FluidPort_Flow port_2(redeclare package Medium = Medium) "Fluid port of leg 2"
     annotation (Placement(transformation(extent={{90,-10},{110,10}})));
-  Interfaces.FluidPort_Flow port_3(redeclare package Medium = Medium)
+  Interfaces.FluidPort_Flow port_3(redeclare package Medium = Medium) "Fluid port of leg 3"
     annotation (Placement(transformation(extent={{-10,90},{10,110}})));
 
   replaceable PressureLoss resistance_1(dp0(displayUnit="Pa") = 0.01)
     constrainedby BaseClasses.PartialResistanceInterface(redeclare package
-        Medium = Medium) annotation (Placement(transformation(extent={{-80,-10},{-60,10}})),
+        Medium = Medium) "Resistance of leg 1, port_b at the volume" annotation (Placement(transformation(extent={{-80,-10},{-60,10}})),
       choicesAllMatching=true);
   replaceable PressureLoss resistance_2(dp0(displayUnit="Pa") = 0.01)
     constrainedby BaseClasses.PartialResistanceInterface(redeclare package
-        Medium = Medium) annotation (Placement(transformation(extent={{60,-10},{80,10}})),
+        Medium = Medium) "Resistance of leg 2, port_a at the volume" annotation (Placement(transformation(extent={{60,-10},{80,10}})),
       choicesAllMatching=true);
   replaceable PressureLoss resistance_3(dp0(displayUnit="Pa") = 0.01)
     constrainedby BaseClasses.PartialResistanceInterface(redeclare package
-        Medium = Medium) annotation (Placement(transformation(
+        Medium = Medium) "Resistance of leg 3, port_a at the volume" annotation (Placement(transformation(
         extent={{-10,-10},{10,10}},
         rotation=90,
         origin={0,70})), choicesAllMatching=true);
@@ -75,7 +75,7 @@ model TeeJunctionVolume_withResistances
     T_start=T_start,
     h_start=h_start,
     X_start=X_start,
-    C_start=C_start)
+    C_start=C_start) "Mixing volume"
     annotation (Placement(transformation(extent={{-10,-10},{10,10}})));
 equation
 
@@ -94,22 +94,12 @@ equation
   annotation (
     defaultComponentName="tee",
     Documentation(info="<html>
-<p>This model introduces a mixing volume into a junction. This might be useful to examine the non-ideal mixing taking
-place in a real junction.</p>
-<p>Each leg carries a <b>replaceable</b> resistance (<code>resistance_1</code>, <code>resistance_2</code>,
-<code>resistance_3</code>) between the outer port and the central mixing volume. The slots are constrained by the
-minimal <a href=\"modelica://TRANSFORM.Fluid.FittingsAndResistances.BaseClasses.PartialResistanceInterface\">PartialResistanceInterface</a>
-(<code>Medium</code> + two ports), so they accept a resistance built on <i>either</i> base class:</p>
+<p>A <a href=\"modelica://TRANSFORM.Fluid.FittingsAndResistances.TeeJunctionVolume\">TeeJunctionVolume</a> with a replaceable resistance between its well-mixed volume and each port. Choose the resistances: the ones preset are practically without loss.</p>
+<h4>Use</h4>
 <ul>
-<li>old-style <a href=\"modelica://TRANSFORM.Fluid.FittingsAndResistances.BaseClasses.PartialResistance\">PartialResistance</a>
-components (the default <code>PressureLoss</code>, <code>SpecifiedResistance</code>, &hellip;), and</li>
-<li>new-style <a href=\"modelica://TRANSFORM.Fluid.FittingsAndResistances.BaseClasses.PartialResistancenew\">PartialResistancenew</a>
-components (<code>SharpEdgedAdaptor</code>, <code>SmoothAdaptor</code>, <code>Elbow</code>, &hellip;).</li>
+<li>Any resistance of this package can be chosen, for example a <a href=\"modelica://TRANSFORM.Fluid.FittingsAndResistances.SmoothAdaptor\">SmoothAdaptor</a> for a leg with a smaller pipe.</li>
+<li>The volume is at <code>port_b</code> of <code>resistance_1</code>, but at <code>port_a</code> of <code>resistance_2</code> and <code>resistance_3</code>. Give values such as <code>dimensions_ab</code> in that order.</li>
 </ul>
-<p>This makes it straightforward to build a tee whose three ends are <b>different sizes</b> &ndash; e.g. redeclare a leg
-to a <code>SmoothAdaptor</code>/<code>SharpEdgedAdaptor</code> to transition the junction down to a smaller branch pipe.
-See the example
-<a href=\"modelica://TRANSFORM.Fluid.FittingsAndResistances.Examples.TeeJunctionVolume_withResistances\">Examples.TeeJunctionVolume_withResistances</a>.</p>
 </html>"),
     Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}),
         graphics={

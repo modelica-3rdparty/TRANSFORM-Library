@@ -1,8 +1,8 @@
 within TRANSFORM.Fluid.FittingsAndResistances;
-model MassTranportCoefficient
+model MassTranportCoefficient "Flow model driven by the temperature difference of the ports"
   extends BaseClasses.PartialResistance;
   input Real alphaM0(unit="kg/(s.m2.K)")=0
-    "Coefficient of mass transfer" annotation (Dialog(group="Inputs"));
+    "Mass flow rate per area and temperature difference" annotation (Dialog(group="Inputs"));
   input SI.Area surfaceArea "Mass transfer surface area"  annotation(Dialog(group="Inputs"));
   Medium.ThermodynamicState state_a=
       Medium.setState_phX(port_a.p,

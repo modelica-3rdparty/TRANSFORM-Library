@@ -7,9 +7,9 @@ partial model PartialDistributedVolume
   replaceable package Medium = Modelica.Media.Water.StandardWater
     constrainedby Modelica.Media.Interfaces.PartialMedium "Medium properties"
     annotation (choicesAllMatching=true);
-  parameter Integer nV(min=1) = 1 "Number of discrete volumes";
+  parameter Integer nV(min=1) = 1 "# of discrete volumes";
   // Inputs provided to the volume model
-  input SI.Volume Vs[nV](each min=0) "Discretized volumes"
+  input SI.Volume Vs[nV](each min=0) "Size of each volume"
     annotation (Dialog(group="Inputs"));
   // Initialization
   parameter Dynamics energyDynamics=Dynamics.DynamicFreeInitial
@@ -26,7 +26,7 @@ partial model PartialDistributedVolume
   parameter SI.AbsolutePressure[nV] ps_start=fill(Medium.p_default, nV)
     "Pressure" annotation (Dialog(tab="Initialization", group=
           "Start Value: Absolute Pressure"));
-  parameter Boolean use_Ts_start=true "Use T_start if true, otherwise h_start"
+  parameter Boolean use_Ts_start=true "= true to start from Ts_start, false from hs_start"
     annotation (Evaluate=true, Dialog(tab="Initialization", group=
           "Start Value: Temperature"));
   parameter SI.Temperature Ts_start[nV]=fill(Medium.T_default, nV)
@@ -49,7 +49,7 @@ partial model PartialDistributedVolume
   parameter SItf.ExtraProperty Cs_start[nV,Medium.nC]=fill(
       0,
       nV,
-      Medium.nC) "Mass-Specific value" annotation (Dialog(
+      Medium.nC) "Mass-specific value" annotation (Dialog(
       tab="Initialization",
       group="Start Value: Trace Substances",
       enable=Medium.nC > 0));
@@ -64,7 +64,7 @@ partial model PartialDistributedVolume
           ps_start[i],
           hs_start[i],
           Xs_start[i, 1:Medium.nXi]) for i in 1:nV}),
-    Xi(start=Xs_start[:, 1:Medium.nXi]));
+    Xi(start=Xs_start[:, 1:Medium.nXi])) "Fluid properties in each volume";
   // Total quantities
   SI.Mass ms[nV] "Mass";
   SI.Energy Us[nV] "Internal energy";
@@ -78,16 +78,16 @@ partial model PartialDistributedVolume
         Cs_start) "Trace substance mass-specific value";
   // Mass Balance
   SI.MassFlowRate mbs[nV]
-    "Mass flow rate balances across volume interfaces (e.g., enthalpy flow, diffusion) and source/sinks within volumes";
+    "Net mass flow rate into each volume";
   // Energy Balance
   SI.HeatFlowRate Ubs[nV]
-    "Energy sources across volume interfaces (e.g., thermal diffusion) and source/sinks within volumes";
+    "Net energy flow rate into each volume";
   // Species Balance
   SI.MassFlowRate mXibs[nV,Medium.nXi]
-    "Species mass flow rates across volume interfaces and source/sinks within volumes";
+    "Net species mass flow rate into each volume";
   // Trace Balance
   SItf.ExtraPropertyFlowRate mCbs[nV,Medium.nC]
-    "Trace flow rate across volume interfaces (e.g., diffusion) and source/sinks within volumes (e.g., chemical reactions, external convection)";
+    "Net trace substance flow rate into each volume";
 protected
   parameter Boolean initialize_p=not Medium.singleState
     "= true to set up initial equations for pressure";

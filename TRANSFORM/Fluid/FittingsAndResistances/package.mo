@@ -1,4 +1,4 @@
 within TRANSFORM.Fluid;
-package FittingsAndResistances
+package FittingsAndResistances "Fittings, junctions and flow resistances"
   extends TRANSFORM.Icons.VariantsPackage;
 end FittingsAndResistances;

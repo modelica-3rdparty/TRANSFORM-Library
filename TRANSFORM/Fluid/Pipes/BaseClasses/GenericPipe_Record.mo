@@ -1,15 +1,15 @@
 within TRANSFORM.Fluid.Pipes.BaseClasses;
-record GenericPipe_Record
+record GenericPipe_Record "GenericPipe_Record_multiSurface for one heat transfer surface"
   import TRANSFORM;
   import Modelica.Fluid.Types.Dynamics;
   import TRANSFORM.Math.linspace_1D;
   import TRANSFORM.Math.linspaceRepeat_1D;
   import TRANSFORM.Fluid.Types.LumpedLocation;
-  parameter Real nParallel=1 "Number of parallel components";
+  parameter Real nParallel=1 "# of parallel components";
   replaceable package Medium = Modelica.Media.Water.StandardWater
     constrainedby Modelica.Media.Interfaces.PartialMedium "Medium properties"
     annotation (choicesAllMatching=true);
-  parameter Integer nV(min=1) = 1 "Number of discrete volumes";
+  parameter Integer nV(min=1) = 1 "# of discrete volumes";
   // Advanced
   parameter Dynamics energyDynamics=Dynamics.DynamicFreeInitial
     "Formulation of energy balances"
@@ -27,7 +27,7 @@ record GenericPipe_Record
         p_a_start,
         p_b_start,nV) "Pressure"
     annotation (Dialog(tab="Initialization", group="Start Value: Absolute Pressure"));
-  parameter Boolean use_Ts_start=true "Use T_start if true, otherwise h_start"
+  parameter Boolean use_Ts_start=true "= true to start from Ts_start, false from hs_start"
     annotation (Evaluate=true, Dialog(tab="Initialization", group="Start Value: Temperature"));
   parameter SI.Temperature Ts_start[nV]=linspace_1D(
         T_a_start,
@@ -55,7 +55,7 @@ record GenericPipe_Record
       enable=Medium.nXi > 0));
   parameter SItf.ExtraProperty Cs_start[nV,Medium.nC]=linspaceRepeat_1D(
         C_a_start,
-        C_b_start,nV) "Mass-Specific value" annotation (Dialog(
+        C_b_start,nV) "Mass-specific value" annotation (Dialog(
       tab="Initialization",
       group="Start Value: Trace Substances",
       enable=Medium.nC > 0));
@@ -93,10 +93,10 @@ record GenericPipe_Record
     "Mass fraction at port b"
     annotation (Dialog(tab="Initialization", group="Start Value: Species Mass Fraction"));
   parameter SItf.ExtraProperty C_a_start[Medium.nC]=fill(0, Medium.nC)
-    "Mass-Specific value at port a"
+    "Mass-specific value at port a"
     annotation (Dialog(tab="Initialization", group="Start Value: Trace Substances"));
   parameter SItf.ExtraProperty C_b_start[Medium.nC]=C_a_start
-    "Mass-Specific value at port b"
+    "Mass-specific value at port b"
     annotation (Dialog(tab="Initialization", group="Start Value: Trace Substances"));
   parameter SI.MassFlowRate m_flow_a_start=0 "Mass flow rate at port_a"
     annotation (Dialog(tab="Initialization", group="Start Value: Mass Flow Rate"));
@@ -120,7 +120,7 @@ record GenericPipe_Record
   replaceable model HeatTransfer =
       TRANSFORM.Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D.Ideal
     constrainedby TRANSFORM.Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D.PartialHeatTransfer_setT
-    "Coefficient of heat transfer" annotation (Dialog(group="Heat Transfer", enable=
+    "Heat transfer between fluid and wall" annotation (Dialog(group="Heat Transfer", enable=
           use_HeatTransfer), choicesAllMatching=true);
   // Internal Heat Generation Model
   replaceable model InternalHeatGen =
@@ -130,9 +130,9 @@ record GenericPipe_Record
                                                 "Internal heat generation" annotation (Dialog(
         group="Heat Transfer"), choicesAllMatching=true);
   // Assumptions
-  parameter Boolean exposeState_a=true "=true, p is calculated at port_a else m_flow"
+  parameter Boolean exposeState_a=true "= true to define p at port_a, false to define m_flow"
     annotation (Dialog(group="Model Structure", tab="Advanced"));
-  parameter Boolean exposeState_b=false "=true, p is calculated at port_b else m_flow"
+  parameter Boolean exposeState_b=false "= true to define p at port_b, false to define m_flow"
     annotation (Dialog(group="Model Structure", tab="Advanced"));
   // Initialization
   parameter Modelica.Fluid.Types.Dynamics momentumDynamics=Dynamics.SteadyState
@@ -140,9 +140,9 @@ record GenericPipe_Record
     annotation (Evaluate=true, Dialog(tab="Advanced", group="Dynamics"));
   // Advanced
   parameter Boolean useInnerPortProperties=false
-    "=true to take port properties for flow models from internal control volumes"
+    "= true to take port properties for flow models from the volumes"
     annotation (Dialog(tab="Advanced",group="Parameters"), Evaluate=true);
-  parameter Boolean useLumpedPressure=false "=true to lump pressure states together"
+  parameter Boolean useLumpedPressure=false "= true to lump pressure states together"
     annotation (Dialog(tab="Advanced",group="Parameters"), Evaluate=true);
   parameter LumpedLocation lumpPressureAt=LumpedLocation.port_a
     "Location of pressure for flow calculations"

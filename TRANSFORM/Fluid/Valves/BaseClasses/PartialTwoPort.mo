@@ -12,12 +12,12 @@ partial model PartialTwoPort "Partial component with two ports"
   TRANSFORM.Fluid.Interfaces.FluidPort_Flow port_a(
                                 redeclare package Medium = Medium,
                      m_flow(min=if allowFlowReversal then -Modelica.Constants.inf else 0))
-    "Fluid connector a (positive design flow direction is from port_a to port_b)"
+    "Fluid port a (design inlet)"
     annotation (Placement(transformation(extent={{-110,-10},{-90,10}})));
   TRANSFORM.Fluid.Interfaces.FluidPort_Flow port_b(
                                 redeclare package Medium = Medium,
                      m_flow(max=if allowFlowReversal then +Modelica.Constants.inf else 0))
-    "Fluid connector b (positive design flow direction is from port_a to port_b)"
+    "Fluid port b (design outlet)"
     annotation (Placement(transformation(extent={{110,-10},{90,10}}), iconTransformation(extent={{110,-10},{90,10}})));
   annotation (Icon(graphics={
         Polygon(

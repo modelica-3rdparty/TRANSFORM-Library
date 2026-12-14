@@ -37,16 +37,11 @@ equation
         Line(points={{0,40},{0,-40}}, color={255,255,255})}),
     Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Pressure loss of a <b>rod-bundle spacer grid</b> using the Rehme (1973) modified drag-coefficient method
-(<a href=\"modelica://TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.SpacerGrids.K_spacerGrid_Rehme\">K_spacerGrid_Rehme</a>):</p>
-<blockquote><code>dp = K*m_flow^2/(2*rho*A_bundle^2)</code>, &nbsp; <code>K = C_v(Re)&middot;&epsilon;&sup2;</code></blockquote>
-<p>referenced to the undisturbed bundle velocity head, where <code>epsilon</code> is the blockage ratio (spacer projected
-frontal area / bundle flow area, typically 0.15&ndash;0.5), <code>crossArea</code> is the bundle free-flow area and
-<code>dimension</code> is the bundle hydraulic diameter (used for the Reynolds number). The modified drag coefficient
-<code>C_v(Re)</code> uses the Cigarini/Schikorr semi-empirical fit of Rehme's chart. A common dominant contributor to
-core/fuel-assembly axial pressure drop; stack several in series along a bundle. Flow reversal supported.</p>
+<p>Loss of one spacer grid in a rod bundle. Use one component for each grid along the bundle. The friction along the rods is not included.</p>
+<h4>Equations</h4>
+<p><code>dp = K*m_flow^2/(2*rho*A^2)</code>, with the flow area <code>A</code> of the bundle between the grids, and <code>K = Cv(Re)*epsilon^2</code>. The drag coefficient <code>Cv</code> is the fit of [Schikorr2010] to the chart of [Rehme1973], limited to <code>2/epsilon</code>. The blockage ratio <code>epsilon</code> is typically 0.15 to 0.5.</p>
 <h4>References</h4>
-<p>Rehme, K. <i>Pressure Drop Correlations for Fuel Element Spacers</i>, Nuclear Technology <b>17</b> (1973) 15&ndash;23;
-Schikorr et&nbsp;al., Nucl. Eng. Des. <b>240</b> (2010) 1830&ndash;1842.</p>
+<p>[Rehme1973] Rehme, K. Pressure Drop Correlations for Fuel Element Spacers. <i>Nuclear Technology</i> 17, 1973, 15-23.</p>
+<p>[Schikorr2010] Schikorr, M., Bubelis, E., Mansani, L. and Litfin, K. Proposal for pressure drop prediction for a fuel bundle with grid spacers using Rehme pressure drop correlations. <i>Nuclear Engineering and Design</i> 240, 2010, 1830-1842.</p>
 </html>"));
 end SpacerGrid;

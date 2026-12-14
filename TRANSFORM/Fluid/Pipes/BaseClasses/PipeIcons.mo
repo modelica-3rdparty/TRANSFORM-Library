@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Pipes.BaseClasses;
-partial model PipeIcons
+partial model PipeIcons "Icons of the pipes"
   parameter Integer figure=1 "Index for Icon figure" annotation (choices(
       choice=1 "Pipe",
       choice=2 "Annulus",

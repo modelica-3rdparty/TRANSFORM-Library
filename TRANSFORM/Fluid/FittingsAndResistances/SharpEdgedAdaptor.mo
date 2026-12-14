@@ -1,8 +1,8 @@
 within TRANSFORM.Fluid.FittingsAndResistances;
-model SharpEdgedAdaptor
+model SharpEdgedAdaptor "Sudden change between two flow areas (minor loss)"
   extends TRANSFORM.Fluid.FittingsAndResistances.BaseClasses.PartialResistancenew;
   parameter Boolean use_Dimension=true
-    "=true to specify characteristic dimension else cross-sectional area and wetted perimeter"
+    "= true to use dimensions_ab, false crossAreas_ab and perimeters_ab"
     annotation (Evaluate=true);
   input SI.Length dimensions_ab[2]={0.01,0.02}
     "Characteristic dimension (e.g., hydraulic diameter) at {port_a,port_b}"
@@ -21,7 +21,7 @@ model SharpEdgedAdaptor
   SItf.NonDim K_ba "Minor loss coefficient if flow b->a";
   SItf.NonDim K "Minor loss coefficient";
   SI.Velocity v_a "Velocity at port_a";
-  SI.Velocity v_b "Velocity at port_a";
+  SI.Velocity v_b "Velocity at port_b";
   SI.Length dimensions[2]=if use_Dimension then dimensions_ab else 4*
       crossAreas_ab ./ perimeters_ab
     "Characteristic dimension (e.g., hydraulic diameter)";
@@ -74,5 +74,8 @@ equation
             lineColor={0,0,0},
             fillPattern=FillPattern.HorizontalCylinder,
             fillColor={0,127,255})}),                            Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Loss at a sudden change between two flow areas: an expansion for flow toward the larger one, a contraction for flow toward the smaller one, in either direction. <code>K</code> refers to the velocity in the smaller area. What <code>dp</code> leaves out at a change of area is on <a href=\"modelica://TRANSFORM.Fluid.FittingsAndResistances.BaseClasses.PartialResistancenew\">BaseClasses.PartialResistancenew</a>.</p>
+</html>"));
 end SharpEdgedAdaptor;

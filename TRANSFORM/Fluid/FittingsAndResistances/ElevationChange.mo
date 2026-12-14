@@ -13,5 +13,8 @@ equation
           extent={{-30,-50},{30,-70}},
           textColor={0,0,0},
           textString="dheight")}),                               Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Static pressure change between two heights, for a connection without a pipe. It has no resistance, so another component must determine the flow. Which density is used at reversed flow is on <a href=\"modelica://TRANSFORM.Fluid.FittingsAndResistances.BaseClasses.PartialResistance\">BaseClasses.PartialResistance</a>.</p>
+</html>"));
 end ElevationChange;

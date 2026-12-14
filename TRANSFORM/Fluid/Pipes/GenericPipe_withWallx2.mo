@@ -1,9 +1,9 @@
 within TRANSFORM.Fluid.Pipes;
-model GenericPipe_withWallx2
+model GenericPipe_withWallx2 "Pipe model with two concentric walls, 2-D conduction"
   import Modelica.Fluid.Types.Dynamics;
   import TRANSFORM.Math.linspace_2Dedge;
   import TRANSFORM.Math.linspaceRepeat_2Dedge;
-  outer TRANSFORM.Fluid.SystemTF systemTF;
+  outer TRANSFORM.Fluid.SystemTF systemTF "System properties";
   //extends TRANSFORM.Fluid.Pipes.ClosureModels.Geometry.PipeWithWallIcons;
   // Geometry Model
   replaceable model Geometry =
@@ -29,17 +29,17 @@ model GenericPipe_withWallx2
     annotation (Dialog(tab="Advanced", group="Inputs"));
   replaceable package Material =
       TRANSFORM.Media.Solids.SS316                     constrainedby TRANSFORM.Media.Interfaces.Solids.PartialAlloy
-    "Wall material properties" annotation (choicesAllMatching=true);
+    "Inner wall material properties" annotation (choicesAllMatching=true);
   replaceable package Material_2 =
       Material                     constrainedby TRANSFORM.Media.Interfaces.Solids.PartialAlloy
-    "Wall material properties" annotation (choicesAllMatching=true);
-  parameter Boolean counterCurrent=false "Swap wall vector order";
-  parameter Boolean use_HeatTransferOuter=false "= true to use outer wall heat port" annotation (Dialog(group="Heat Transfer"));
+    "Second wall material properties" annotation (choicesAllMatching=true);
+  parameter Boolean counterCurrent=false "= true to reverse the order of heatPorts along the pipe";
+  parameter Boolean use_HeatTransferOuter=false "= true to add heat ports at the outer wall, false adiabatic" annotation (Dialog(group="Heat Transfer"));
   final parameter Integer nVs[3](each min=1) = {geometry.nR,geometry.nZ,geometry.nR_2}
-    "Number of discrete volumes";
+    "# of wall volumes {radial, axial, radial of second wall}";
   // Initialization: Wall
   parameter Dynamics energyDynamics_wall=Dynamics.DynamicFreeInitial
-    "Formulation of energy balances"
+    "Formulation of inner wall energy balances"
     annotation (Dialog(tab="Initialization: Wall", group="Dynamics"));
   parameter SI.Temperature Ts_start_wall[nVs[1],nVs[2]]=linspace_2Dedge(
       T_a1_start,
@@ -47,21 +47,21 @@ model GenericPipe_withWallx2
       T_a2_start,
       T_b2_start,
       nVs[1],
-      nVs[2]) "Temperature" annotation (Dialog(
+      nVs[2]) "Temperature of the inner wall" annotation (Dialog(
         tab="Initialization: Wall", group="Start Value: Temperature"));
   parameter SI.Temperature T_a1_start=Material.T_reference
-    "Temperature at port a1" annotation (Dialog(tab="Initialization: Wall",
+    "Temperature at the inner face of the wall" annotation (Dialog(tab="Initialization: Wall",
         group="Start Value: Temperature"));
-  parameter SI.Temperature T_b1_start=T_a1_start "Temperature at port b1"
+  parameter SI.Temperature T_b1_start=T_a1_start "Temperature at the outer face of the wall"
     annotation (Dialog(tab="Initialization: Wall", group="Start Value: Temperature"));
   parameter SI.Temperature T_a2_start=Material.T_reference
-    "Temperature at port a2" annotation (Dialog(tab="Initialization: Wall",
+    "Temperature at the port_a end of the wall" annotation (Dialog(tab="Initialization: Wall",
         group="Start Value: Temperature"));
-  parameter SI.Temperature T_b2_start=T_a2_start "Temperature at port b2"
+  parameter SI.Temperature T_b2_start=T_a2_start "Temperature at the port_b end of the wall"
     annotation (Dialog(tab="Initialization: Wall", group="Start Value: Temperature"));
   // Initialization: Wall_2
   parameter Dynamics energyDynamics_wall_2=energyDynamics_wall
-    "Formulation of energy balances"
+    "Formulation of second wall energy balances"
     annotation (Dialog(tab="Initialization: Wall", group="Dynamics"));
   parameter SI.Temperature Ts_start_wall_2[nVs[3],nVs[2]]=linspace_2Dedge(
       T_a1_start_2,
@@ -69,31 +69,31 @@ model GenericPipe_withWallx2
       T_a2_start_2,
       T_b2_start_2,
       nVs[3],
-      nVs[2]) "Temperature" annotation (Dialog(
+      nVs[2]) "Temperature of the second wall" annotation (Dialog(
         tab="Initialization: Wall", group="Start Value: Temperature"));
   parameter SI.Temperature T_a1_start_2=T_a1_start
-    "Temperature at port a1" annotation (Dialog(tab="Initialization: Wall",
+    "Temperature at the inner face of the second wall" annotation (Dialog(tab="Initialization: Wall",
         group="Start Value: Temperature"));
-  parameter SI.Temperature T_b1_start_2=T_a1_start_2 "Temperature at port b1"
+  parameter SI.Temperature T_b1_start_2=T_a1_start_2 "Temperature at the outer face of the second wall"
     annotation (Dialog(tab="Initialization: Wall", group="Start Value: Temperature"));
   parameter SI.Temperature T_a2_start_2=T_a2_start
-    "Temperature at port a2" annotation (Dialog(tab="Initialization: Wall",
+    "Temperature at the port_a end of the second wall" annotation (Dialog(tab="Initialization: Wall",
         group="Start Value: Temperature"));
-  parameter SI.Temperature T_b2_start_2=T_a2_start_2 "Temperature at port b2"
+  parameter SI.Temperature T_b2_start_2=T_a2_start_2 "Temperature at the port_b end of the second wall"
     annotation (Dialog(tab="Initialization: Wall", group="Start Value: Temperature"));
   // Advanced
   parameter Boolean exposeState_outerWall=false
-    "=true, T is calculated at outer wall else Q_flow" annotation (Dialog(group=
+    "= true to define T at the outer wall, false to define Q_flow" annotation (Dialog(group=
          "Model Structure", tab="Advanced"));
   replaceable model InternalHeatModel_wall =
       TRANSFORM.HeatAndMassTransfer.DiscritizedModels.BaseClasses.Dimensions_2.GenericHeatGeneration
     constrainedby TRANSFORM.HeatAndMassTransfer.DiscritizedModels.BaseClasses.Dimensions_2.PartialInternalHeatGeneration
-    "Internal heat generation" annotation (Dialog(group="Heat Transfer"),
+    "Internal heat generation in the inner wall" annotation (Dialog(group="Heat Transfer"),
       choicesAllMatching=true);
   replaceable model InternalHeatModel_wall_2 =
       TRANSFORM.HeatAndMassTransfer.DiscritizedModels.BaseClasses.Dimensions_2.GenericHeatGeneration
     constrainedby TRANSFORM.HeatAndMassTransfer.DiscritizedModels.BaseClasses.Dimensions_2.PartialInternalHeatGeneration
-    "Internal heat generation" annotation (Dialog(group="Heat Transfer"),
+    "Internal heat generation in the second wall" annotation (Dialog(group="Heat Transfer"),
       choicesAllMatching=true);
   GenericPipe_MultiTransferSurface
               pipe(
@@ -135,7 +135,7 @@ model GenericPipe_withWallx2
     useLumpedPressure=useLumpedPressure,
     lumpPressureAt=lumpPressureAt,
     redeclare model Geometry = Geometry,
-    calc_Wb=calc_Wb)
+    calc_Wb=calc_Wb) "Fluid in the pipe"
     annotation (Placement(transformation(extent={{-10,-90},{10,-70}})));
   HeatAndMassTransfer.DiscritizedModels.Conduction_2D wall(
     redeclare package Material = Material,
@@ -159,15 +159,15 @@ model GenericPipe_withWallx2
     exposeState_a2=exposeState_a,
     exposeState_b2=exposeState_b,
     exposeState_a1=if pipe.heatTransfer.flagIdeal == 1 then false else true,
-    exposeState_b1=not idealContact)                       annotation (
+    exposeState_b1=not idealContact) "Inner wall"                       annotation (
       Placement(transformation(
         extent={{-10,10},{10,-10}},
         rotation=90,
         origin={0,-34})));
-  Interfaces.FluidPort_Flow port_a(redeclare package Medium = Medium)
+  Interfaces.FluidPort_Flow port_a(redeclare package Medium = Medium) "Fluid port a (design inlet)"
     annotation (Placement(transformation(extent={{-110,-10},{-90,10}}),
         iconTransformation(extent={{-110,-10},{-90,10}})));
-  Interfaces.FluidPort_Flow port_b(redeclare package Medium = Medium)
+  Interfaces.FluidPort_Flow port_b(redeclare package Medium = Medium) "Fluid port b (design outlet)"
     annotation (Placement(transformation(extent={{90,-10},{110,10}}),
         iconTransformation(extent={{90,-10},{110,10}})));
   HeatAndMassTransfer.BoundaryConditions.Heat.Adiabatic adiabatic_a[geometry.nR]
@@ -184,7 +184,7 @@ model GenericPipe_withWallx2
         extent={{-10,-10},{10,10}},
         rotation=90,
         origin={0,40})));
-  HeatAndMassTransfer.Interfaces.HeatPort_Flow heatPorts[geometry.nZ] if use_HeatTransferOuter
+  HeatAndMassTransfer.Interfaces.HeatPort_Flow heatPorts[geometry.nZ] if use_HeatTransferOuter "Heat ports at the outer face of the second wall"
     annotation (Placement(transformation(extent={{-10,54},{10,74}}),
         iconTransformation(extent={{-10,40},{10,60}})));
   HeatAndMassTransfer.BoundaryConditions.Heat.Adiabatic adiabatic_inner[
@@ -192,10 +192,10 @@ model GenericPipe_withWallx2
     annotation (Placement(transformation(extent={{60,-62},{40,-42}})));
   // Visualization
   parameter Boolean showName = true "= true to show the component name on the icon" annotation(Dialog(tab="Visualization"));
-  parameter Boolean showDesignFlowDirection = true annotation(Dialog(tab="Visualization"));
+  parameter Boolean showDesignFlowDirection = true "= false to hide the flow direction arrow" annotation(Dialog(tab="Visualization"));
   extends TRANSFORM.Utilities.Visualizers.IconColorMap(showColors=systemTF.showColors, val_min=systemTF.val_min,val_max=systemTF.val_max, val=pipe.summary.T_effective);
   HeatAndMassTransfer.Interfaces.HeatPort_Flow heatPorts_add[geometry.nZ,
-    geometry.nSurfaces - 1] if geometry.nSurfaces > 1
+    geometry.nSurfaces - 1] if geometry.nSurfaces > 1 "Heat ports of the fluid's further surfaces"
     annotation (Placement(transformation(extent={{20,-80},{40,-60}}),
         iconTransformation(extent={{20,-10},{40,10}})));
   HeatAndMassTransfer.DiscritizedModels.Conduction_2D wall_2(
@@ -220,7 +220,7 @@ model GenericPipe_withWallx2
         r_inner=wall.geometry.r_outer),
     redeclare model InternalHeatModel = InternalHeatModel_wall_2,
     redeclare package Material = Material_2,
-    exposeState_a1=true)
+    exposeState_a1=true) "Second (outer) wall"
     annotation (Placement(transformation(
         extent={{-10,10},{10,-10}},
         rotation=90,
@@ -229,22 +229,22 @@ model GenericPipe_withWallx2
     annotation (Placement(transformation(extent={{-60,-10},{-40,10}})));
   HeatAndMassTransfer.BoundaryConditions.Heat.Adiabatic adiabatic_b1[geometry.nR_2]
     annotation (Placement(transformation(extent={{60,-10},{40,10}})));
-  HeatAndMassTransfer.Interfaces.HeatPort_Flow heatPorts_addWall[geometry.nV] if use_heatPort_addWall "Additional heat source/sink between wall and insulation" annotation (Placement(
+  HeatAndMassTransfer.Interfaces.HeatPort_Flow heatPorts_addWall[geometry.nV] if use_heatPort_addWall "Heat ports at the outer face of the inner wall" annotation (Placement(
         transformation(extent={{20,-26},{40,-6}}),  iconTransformation(extent={{
             20,22},{40,42}})));
-  parameter Boolean use_heatPort_addWall = false "=true for additional source/sink for heat between wall and insulation" annotation(Dialog(group="Heat Transfer"));
+  parameter Boolean use_heatPort_addWall = false "= true to add heat ports between the two walls" annotation(Dialog(group="Heat Transfer"));
   HeatAndMassTransfer.Resistances.Heat.Contact contact[geometry.nZ](surfaceArea=
        wall.geometry.crossAreas_1[end, :], Rc_pp=Rc_pps + dRc_pps)
-                                                         if not idealContact
+                                                         if not idealContact "Contact resistance between the two walls"
                                                         annotation (Placement(
         transformation(
         extent={{-10,-10},{10,10}},
         rotation=90,
         origin={0,-12})));
   parameter SI.ThermalInsulance Rc_pps[geometry.nZ]=zeros(geometry.nZ)
-    "Area specific contact resistance" annotation(Dialog(tab="Advanced"));
-  input SI.ThermalInsulance dRc_pps[geometry.nZ]=zeros(geometry.nZ) "change in Rc_pps" annotation(Dialog(group="Inputs",tab="Advanced"));
-  final parameter Boolean idealContact = if sum(Rc_pps) < Modelica.Constants.eps then true else false;
+    "Contact resistance between the walls, per area" annotation(Dialog(tab="Advanced"));
+  input SI.ThermalInsulance dRc_pps[geometry.nZ]=zeros(geometry.nZ) "Change in Rc_pps" annotation(Dialog(group="Inputs",tab="Advanced"));
+  final parameter Boolean idealContact = if sum(Rc_pps) < Modelica.Constants.eps then true else false "= true if the walls touch without contact resistance";
   Interfaces.FluidPort_State fluidPorts[size(iVs, 1)](redeclare each package Medium = Medium)
     "Side fluid ports at the volume states"
     annotation (Placement(visible=size(iVs, 1) > 0, transformation(extent={{-6,-110},{14,-90}}),
@@ -399,5 +399,13 @@ another port on that volume.
           lineColor={0,0,0},
           fillColor={255,255,170},
           fillPattern=FillPattern.Backward)}),                   Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>A <a href=\"modelica://TRANSFORM.Fluid.Pipes.GenericPipe_MultiTransferSurface\">GenericPipe_MultiTransferSurface</a> inside two cylindrical walls, one around the other, such as a pipe with cladding or insulation. Both walls conduct heat radially and axially. The notes on <a href=\"modelica://TRANSFORM.Fluid.Pipes.GenericPipe_withWall\">GenericPipe_withWall</a> on the outer heat ports, the start temperatures and the ends hold here too; <code>heatPorts</code> are on the outer face of the second wall.</p>
+<h4>Use</h4>
+<ul>
+<li>The walls touch without resistance unless <code>Rc_pps</code> is above zero. Its change during a run, <code>dRc_pps</code>, has an effect only then, so give <code>Rc_pps</code> a small value for a gap that opens later.</li>
+<li><code>heatPorts_addWall</code> are on the outer face of the inner wall, inside the contact resistance.</li>
+</ul>
+</html>"));
 end GenericPipe_withWallx2;

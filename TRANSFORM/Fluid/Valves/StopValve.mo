@@ -1,7 +1,7 @@
 within TRANSFORM.Fluid.Valves;
-model StopValve
+model StopValve "Open or closed flow path, fixed for the whole run"
   extends TRANSFORM.Fluid.Valves.BaseClasses.PartialTwoPort(final allowFlowReversal=stopValve);
-  parameter Boolean stopValve=true "Flow stopped";
+  parameter Boolean stopValve=true "= true to stop the flow, false no resistance";
 equation
   if stopValve then
     port_a.m_flow = 0;
@@ -34,5 +34,8 @@ equation
           fillColor={0,0,0},
           fillPattern=FillPattern.Solid),
         Line(points={{0,50},{0,0}})}),                           Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Opens or closes a flow path for the whole run, for example to switch between configurations of one model. Open, it has no resistance. To open or close during a run, use <a href=\"modelica://TRANSFORM.Fluid.Valves.ValveDiscrete\">ValveDiscrete</a>.</p>
+</html>"));
 end StopValve;

@@ -1,6 +1,6 @@
 within TRANSFORM.Fluid.Valves;
 model ValveCompressible2
-  "Valve for compressible fluids, accounts for choked flow conditions"
+  "Valve for compressible fluids, choked flow from the fluid's cp/cv"
   extends BaseClasses.PartialValve;
   import TRANSFORM.Fluid.Types.CvTypes;
   import Modelica.Constants.pi;
@@ -11,16 +11,16 @@ model ValveCompressible2
       TRANSFORM.Fluid.Valves.BaseClasses.ValveCharacteristics.one
     constrainedby TRANSFORM.Fluid.Valves.BaseClasses.ValveCharacteristics.baseFun
     "Critical ratio characteristic";
-  Real Fxt;
+  Real Fxt "Critical pressure drop ratio at the actual opening";
   Real x "Pressure drop ratio";
   Real xs "Saturated pressure drop ratio";
   Real Y "Compressibility factor";
   Medium.AbsolutePressure p "Inlet pressure";
   Real gamma_a "Specific heat ratio at port a";
   Real gamma_b "Specific heat ratio at port b";
-  Real x_a;
-  Real x_b;
-  Real xChoice;
+  Real x_a "Critical pressure drop ratio from gamma_a";
+  Real x_b "Critical pressure drop ratio from gamma_b";
+  Real xChoice "Critical pressure drop ratio at the inlet";
   constant SI.ReynoldsNumber Re_turbulent = 4000
     "cf. straight pipe for fully open valve -- dp_turbulent increases for closing valve";
   parameter Boolean use_Re = false
@@ -28,7 +28,7 @@ model ValveCompressible2
     annotation(Dialog(tab="Advanced"), Evaluate=true);
   SI.AbsolutePressure dp_turbulent = if not use_Re then dp_small else
     max(dp_small, (Medium.dynamicViscosity(state_a) + Medium.dynamicViscosity(state_b))^2*pi/8*Re_turbulent^2
-                  /(max(valveCharacteristic(opening_actual),0.001)*Av*Y*(Medium.density(state_a) + Medium.density(state_b))));
+                  /(max(valveCharacteristic(opening_actual),0.001)*Av*Y*(Medium.density(state_a) + Medium.density(state_b)))) "Pressure drop below which the flow curve is regularized";
 protected
   parameter Real Fxt_nominal(fixed=false) "Nominal Fxt";
   parameter Real x_nominal(fixed=false) "Nominal pressure drop ratio";
@@ -101,25 +101,7 @@ equation
   end if;
   annotation (
   Documentation(info="<html>
-<p>Valve model according to the IEC 534/ISA S.75 standards for valve sizing, compressible fluid, no phase change, also covering choked-flow conditions.</p>
-
-<p>
-The parameters of this model are explained in detail in
-<a href=\"modelica://Modelica.Fluid.Valves.BaseClasses.PartialValve\">PartialValve</a>
-(the base model for valves).
-</p>
-
-<p>This model can be used with gases and vapours, with arbitrary pressure ratio between inlet and outlet.</p>
-
-<p>The product Fk*xt is given by the parameter <code>Fxt_full</code>, and is assumed constant by default. The relative change (per unit) of the xt coefficient with the valve opening can be specified by replacing the <code>xtCharacteristic</code> function.
-<p>If <code>checkValve</code> is false, the valve supports reverse flow, with a symmetric flow characteristic curve. Otherwise, reverse flow is stopped (check valve behaviour).</p>
-
-<p>
-The treatment of parameters <b>Kv</b> and <b>Cv</b> is
-explained in detail in the
-<a href=\"modelica://Modelica.Fluid.UsersGuide.ComponentDefinition.ValveCharacteristics\">User's Guide</a>.
-</p>
-
+<p><a href=\"modelica://TRANSFORM.Fluid.Valves.ValveCompressible\">ValveCompressible</a> with the critical pressure drop ratio calculated from the fluid's ratio of specific heats, instead of given for the valve. <code>xtCharacteristic</code> makes it depend on the opening. Use it when no critical ratio is known for the valve.</p>
 </html>",
     revisions="<html>
 <ul>

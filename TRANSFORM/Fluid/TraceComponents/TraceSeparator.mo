@@ -1,49 +1,49 @@
 within TRANSFORM.Fluid.TraceComponents;
-model TraceSeparator
+model TraceSeparator "Separator model that moves trace substances to a carrier fluid"
   replaceable package Medium =
-    Modelica.Media.Interfaces.PartialMedium "Medium properties" annotation (
+    Modelica.Media.Interfaces.PartialMedium "Medium the substances are removed from" annotation (
       choicesAllMatching=true);
   replaceable package Medium_carrier =
-    Modelica.Media.Interfaces.PartialMedium "Medium properties" annotation (
+    Modelica.Media.Interfaces.PartialMedium "Medium of the carrier fluid" annotation (
       choicesAllMatching=true);
   Interfaces.FluidPort_Flow port_a(redeclare package Medium = Medium, m_flow(
-        min=0))
+        min=0)) "Fluid port a (design inlet)"
     annotation (Placement(transformation(extent={{-110,50},{-90,70}}),
         iconTransformation(extent={{-110,50},{-90,70}})));
   Interfaces.FluidPort_Flow port_b(redeclare package Medium = Medium, m_flow(
-        max=0))
+        max=0)) "Fluid port b (design outlet)"
     annotation (Placement(transformation(extent={{90,50},{110,70}}),
         iconTransformation(extent={{90,50},{110,70}})));
   Interfaces.FluidPort_Flow port_a_carrier(redeclare package Medium =
-        Medium_carrier, m_flow(min=0))
+        Medium_carrier, m_flow(min=0)) "Carrier fluid inlet"
     annotation (Placement(transformation(extent={{-110,-70},{-90,-50}}),
         iconTransformation(extent={{-110,-70},{-90,-50}})));
   Interfaces.FluidPort_Flow port_b_carrier(redeclare package Medium =
-        Medium_carrier, m_flow(max=0))
+        Medium_carrier, m_flow(max=0)) "Carrier fluid outlet, with the separated substances"
     annotation (Placement(transformation(extent={{90,-70},{110,-50}}),
         iconTransformation(extent={{90,-70},{110,-50}})));
   Interfaces.FluidPort_Flow port_sepFluid(redeclare package Medium = Medium,
-      m_flow(max=0))
+      m_flow(max=0)) "Outlet of fluid removed with the substances"
     annotation (Placement(transformation(extent={{90,-10},{110,10}}),
         iconTransformation(extent={{90,-10},{110,10}})));
   parameter Integer iSep[:]={2,3}
-    "Index array of substances from Medium separated by Medium_carrier";
+    "Indices of the separated substances in Medium";
   final parameter Integer nSep=size(iSep, 1) "# of substances separated";
   parameter Integer iCar[nSep]={i for i in 1:nSep}
-    "Index in carrier of separated substances";
-  input SItf.NonDim[nSep] eta=fill(1, nSep) "Separation efficiency"
+    "Indices of the separated substances in Medium_carrier";
+  input SItf.NonDim[nSep] eta=fill(1, nSep) "Fraction of each separated substance removed"
     annotation (Dialog(group="Inputs"));
   input SI.MassFlowRate m_flow_sepFluid=0
-    "Mass flow rate of fluid removed with carrier fluid"
+    "Mass flow rate of fluid leaving at port_sepFluid"
     annotation (Dialog(group="Inputs"));
   SItf.NonDim[Medium.nC] eta_sep=TRANSFORM.Math.replaceArrayValues(
       zeros(Medium.nC),
       iSep,
-      eta);
+      eta) "Fraction removed of every trace substance in Medium";
   SItf.NonDim[Medium.nC] eta_notSep=TRANSFORM.Math.replaceArrayValues(
       fill(1, Medium.nC),
       iSep,
-      fill(1, nSep) - eta);
+      fill(1, nSep) - eta) "Fraction kept of every trace substance in Medium";
   SItf.ExtraPropertyFlowRate[Medium.nC] mC_flows
     "Flow rate of substances before separation";
   SItf.ExtraPropertyFlowRate[Medium.nC] mC_flows_sep "Flow rate of substances separated";
@@ -136,5 +136,13 @@ equation
           pattern=LinePattern.None,
           fillColor={0,202,0},
           fillPattern=FillPattern.Solid)}),                      Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Moves trace substances from one fluid to a carrier fluid, such as a gas that strips them. The fraction <code>eta</code> of each substance listed in <code>iSep</code> goes over and arrives as the substance of <code>Medium_carrier</code> at the same position in <code>iCar</code>. The two fluids exchange no heat.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li><code>m_flow_sepFluid</code> is fluid that leaves through <code>port_sepFluid</code>, not into the carrier, with the composition of the fluid after the separation.</li>
+<li>Both fluids must flow in the design direction, and neither flow may reach zero.</li>
+</ul>
+</html>"));
 end TraceSeparator;

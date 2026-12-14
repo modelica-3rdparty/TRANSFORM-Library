@@ -106,25 +106,16 @@ equation
           textString="%name",
           visible=showName)}),
     Documentation(info="<html>
-<p>A tee/wye junction with a central ideal-mixing volume (like
-<a href=\"modelica://TRANSFORM.Fluid.FittingsAndResistances.TeeJunctionVolume\">TeeJunctionVolume</a>) <b>plus</b>
-angle-dependent junction losses on the run and branch legs, using the Crane TP-410 correlations. This captures the loss
-of a pipe taking off the run at an angle (e.g. a 90&deg; branch) including its dependence on take-off angle, area ratio
-and flow split &ndash; which a simple area-change resistance on the leg cannot.</p>
-<h4>Ports &amp; convention</h4>
+<p>A well-mixed volume that joins three pipes, as <a href=\"modelica://TRANSFORM.Fluid.FittingsAndResistances.TeeJunctionVolume\">TeeJunctionVolume</a>, with the losses of a tee or wye on the straight and on the branch leg. The coefficients depend on the branch angle, the diameters and the flow split.</p>
+<h4>Equations</h4>
+<p>The run and the branch loss are <code>K*rho*w^2/2</code>, where <code>w</code> is the velocity in the combined leg <code>port_1</code>. <code>K</code> is that of [Crane2009] for dividing flow while <code>port_1.m_flow</code> is positive, and for combining flow while it is negative. A loss can be slightly negative: the leg then gains pressure.</p>
+<h4>Assumptions and limits</h4>
 <ul>
-<li><code>port_1</code> &ndash; combined leg (run inlet for dividing flow / run outlet for combining flow), diameter <code>d_run</code>;</li>
-<li><code>port_2</code> &ndash; run / straight-through leg, diameter <code>d_run</code>;</li>
-<li><code>port_3</code> &ndash; branch leg at <code>angle</code> to the run, diameter <code>d_branch</code>.</li>
+<li><code>port_1</code> must carry the sum of the other two flows in every operating condition. If the combined flow moves to another leg, the coefficients are wrong.</li>
+<li>The combined and the straight leg have the same diameter; only the branch may differ.</li>
+<li>The coefficients for combining flow are tabulated for branch angles of 30&deg; to 90&deg;.</li>
 </ul>
-<p>The branch and run loss coefficients are referenced to the <b>combined</b>-leg velocity head
-<code>&frac12;&rho;w_c&sup2;</code> (with <code>w_c</code> the velocity in <code>port_1</code>). Both the dividing
-(<code>port_1.m_flow &gt; 0</code>) and combining (<code>port_1.m_flow &lt; 0</code>) correlation sets are evaluated and
-blended smoothly about zero combined flow with <code>spliceTanh</code>, so flow reversal is supported. Note that the run
-and combined diameters are assumed equal (Crane model); the branch may be a different size. Loss coefficients can be
-slightly negative (pressure recovery), consistent with the correlations.</p>
 <h4>References</h4>
-<p>Crane Co. <i>Flow of Fluids Through Valves, Fittings, and Pipe</i> (Technical Paper No. 410), 2009. Closures:
-<a href=\"modelica://TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.Tees\">ClosureRelations...Functions.Tees</a>.</p>
+<p>[Crane2009] Crane Co. <i>Flow of Fluids Through Valves, Fittings, and Pipe</i>. Technical Paper No. 410, 2009.</p>
 </html>"));
 end TeeJunctionVolumeLoss;

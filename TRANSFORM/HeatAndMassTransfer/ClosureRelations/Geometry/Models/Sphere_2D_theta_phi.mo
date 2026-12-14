@@ -1,13 +1,13 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.Geometry.Models;
-model Sphere_2D_theta_phi
+model Sphere_2D_theta_phi "Sphere | 2D | Divided in theta and phi"
   extends TRANSFORM.HeatAndMassTransfer.ClosureRelations.Geometry.Models.PartialGeometry_2D(
       final ns={nTheta,nPhi}, final figure=3);
   parameter Integer nTheta(min=1) = 1 "# of nodes in theta-direction";
   parameter Integer nPhi(min=1) = 1 "# of nodes in phi-direction";
   input SI.Length r_inner=0
-    "Specify inner radius and dthetas in r-dimension or r_outer"
+    "Inner radius"
     annotation (Dialog(group="Inputs"));
-  input SI.Length r_outer=1 "Specify outer radius or dthetas in r-dimension"
+  input SI.Length r_outer=1 "Specify outer radius or drs in r-dimension"
     annotation (Dialog(group="Inputs"));
   input SI.Angle angle_theta(
     min=0,
@@ -27,12 +27,12 @@ model Sphere_2D_theta_phi
   input SI.Angle dthetas[nTheta,nPhi](each min=0) = fill(
     angle_theta/nTheta,
     nTheta,
-    nPhi) "Unit volume lengths of theta-dimension"
+    nPhi) "Unit volume angles of theta-dimension"
     annotation (Dialog(group="Inputs"));
   input SI.Angle dphis[nTheta,nPhi](each min=0) = fill(
     angle_phi/nPhi,
     nTheta,
-    nPhi) "Unit volume lengths of phi-dimension"
+    nPhi) "Unit volume angles of phi-dimension"
     annotation (Dialog(group="Inputs"));
   SI.Length rs[nTheta,nPhi] "Position in r-dimension";
   SI.Angle thetas[nTheta,nPhi] "Position in theta-dimension";

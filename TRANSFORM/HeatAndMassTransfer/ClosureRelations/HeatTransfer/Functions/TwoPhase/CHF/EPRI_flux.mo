@@ -1,14 +1,14 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.TwoPhase.CHF;
-function EPRI_flux
+function EPRI_flux "EPRI | Critical heat flux | Rod bundles"
   input SI.HeatFlux q_flux "Local heat flux";
   input SI.HeatFlux q_avg "Average heat flux";
   input Real x_th "Local thermodynamic quality";
   input SItf.MassFlux G "Mass flux";
   input Real x_th_in "Thermodynamic quality at inlet";
   input SI.Pressure P_red "Reduced pressure (i.e., P/P_crit)";
-  input SItf.NonDim K_g=1.0 "Grid spacer pressure loss coefficient";
-  input Boolean cwall=false "=true to use cold wall correction factor";
-  input Boolean nu=false "=true to use nonuniform heat flux correction factor";
+  input SItf.NonDim K_g=1.0 "Grid spacer pressure loss coefficient, 1 for no correction";
+  input Boolean cwall=false "= true to use the cold wall correction factor";
+  input Boolean nu=false "= true to use the nonuniform heat flux correction factor";
   output SI.HeatFlux CHF "Critical heat flux prediction";
 protected
   Real P[8]={0.5328,0.1212,1.6151,1.4066,-0.3040,0.4843,-0.3285,-2.0749} "EPRI Regressed Constants";
@@ -34,23 +34,20 @@ algorithm
 
 
   annotation (Documentation(info="<html>
-<p>Prediction of the critical heat flux using the EPRI correlation as presented in 1982 EPRI Parametric Study of CHF Data Vol. 1-3</p>
-<p><br>      &quot;Outputs&quot;</p>
-<p>CHF_EPRI =&gt; Critical heat flux predicted by EPRI              [kW/m^2]</p>
-<p>CHF_EPRI_Avg =&gt; Average heat flux based on total heater power [kW/m^2]</p>
-<p>L_EPRI =&gt; Location of CHF event                               [m]</p>
-<p>x_EPRI_local =&gt; quality at location of predicted CHF          [-]</p>
-<p>      &quot;Inputs&quot;</p>
-<p>G =&gt; mass flux per subchannel                     [kg/m^2s]</p>
-<p>A_heated =&gt; total heated area per heater element  [m^2]</p>
-<p>A_test =&gt; flow area per subchannel                [m^2]</p>
-<p>L_heated =&gt; heated length per heater element      [m]</p>
-<p>x_in =&gt; inlet quality                             [-]</p>
-<p>h_fg =&gt; latent heat of vaporization               [J/kg]</p>
-<p>Pr =&gt; reduced pressure                            [-]</p>
-<p>K_g =&gt; grid spacer pressure loss coefficient [-]. Set default K_g = 1.</p>
-<p>cwall toggels cold wall effect correction factor -&gt; 1/0 = on/off</p>
-<p>nu toggels nonuniform heat flux effect correction factor -&gt; 1/0 = on/off</p>
-<p>toggle_vis =&gt; toggle visibility of the convergence plot. &apos;on&apos;/&apos;off&apos;</p>
+<p>Critical heat flux of water in square rod bundles of pressurized and boiling water reactors, from the EPRI correlation [Reddy1983].</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>Flow and quality are those of one subchannel of the bundle. The correlation was made for these ranges [Cheng2003, p. 26-27]:</li>
+</ul>
+<table border=\"1\" cellspacing=\"0\" cellpadding=\"2\">
+<tr><th>Quantity</th><th>Range</th></tr>
+<tr><td>Hydraulic diameter</td><td>8.9 to 14 mm</td></tr>
+<tr><td>Pressure</td><td>0.4 to 17 MPa</td></tr>
+<tr><td>Mass flux</td><td>300 to 5500 kg/(m2.s)</td></tr>
+<tr><td>Thermodynamic quality</td><td>-0.25 to 0.75</td></tr>
+</table>
+<h4>References</h4>
+<p>[Reddy1983] Reddy, D. G. and Fighetti, C. F. <i>Parametric Study of CHF Data, Volume 2: A Generalized Subchannel CHF Correlation for PWR and BWR Fuel Assemblies</i>. EPRI NP-2609, 1983.</p>
+<p>[Cheng2003] Cheng, X. and M&uuml;ller, U. <i>Review on Critical Heat Flux in Water Cooled Reactors</i>. Forschungszentrum Karlsruhe, FZKA 6825, 2003.</p>
 </html>"));
 end EPRI_flux;

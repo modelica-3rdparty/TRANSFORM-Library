@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Models.Utilities.Internal.GroeneveldCorrectionFactors;
-function K_5 "Axial Flux Distribution Factor"
+function K_5 "Axial flux distribution factor"
   input SI.HeatFlux q_BLA "Boiling length average heat flux";
   input SI.HeatFlux q_local "Local heat flux";
   input SItf.NonDim x_abs "Absolute quality";

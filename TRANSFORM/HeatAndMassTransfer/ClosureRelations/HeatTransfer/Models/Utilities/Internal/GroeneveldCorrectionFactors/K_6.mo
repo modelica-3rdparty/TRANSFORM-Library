@@ -1,6 +1,6 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Models.Utilities.Internal.GroeneveldCorrectionFactors;
 function K_6
-  "Radial/Circumferential (R/C) Flux Distribution Factor"
+  "Radial/circumferential (R/C) flux distribution factor"
   input SI.HeatFlux q_rc_avg "Average R/C flux at a height z";
   input SI.HeatFlux q_rc_max "Maximum R/C flux at a height z";
   input SItf.NonDim x_abs "Absolute quality";

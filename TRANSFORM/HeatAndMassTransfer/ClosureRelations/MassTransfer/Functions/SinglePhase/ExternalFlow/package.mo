@@ -1,3 +1,3 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.MassTransfer.Functions.SinglePhase;
-package ExternalFlow
+package ExternalFlow "Flow around bodies"
 end ExternalFlow;

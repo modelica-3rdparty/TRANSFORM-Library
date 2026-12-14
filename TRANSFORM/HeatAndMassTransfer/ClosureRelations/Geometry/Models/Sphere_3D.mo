@@ -1,17 +1,17 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.Geometry.Models;
-model Sphere_3D
+model Sphere_3D "Sphere | 3D | Divided in r, theta and phi"
   extends TRANSFORM.HeatAndMassTransfer.ClosureRelations.Geometry.Models.PartialGeometry_3D(
       final ns={nR,nTheta,nPhi}, final figure=3);
   parameter Integer nR(min=1) = 1 "# of nodes in r-direction";
   parameter Integer nTheta(min=1) = 1 "# of nodes in theta-direction";
   parameter Integer nPhi(min=1) = 1 "# of nodes in phi-direction";
-  input SI.Length r_inner = 0 "Specify inner radius or dthetas in r-dimension and r_outer" annotation(Dialog(group="Inputs"));
-  input SI.Length r_outer = 1 "Specify outer radius or dthetas in r-dimension" annotation(Dialog(group="Inputs"));
+  input SI.Length r_inner = 0 "Inner radius" annotation(Dialog(group="Inputs"));
+  input SI.Length r_outer = 1 "Specify outer radius or drs in r-dimension" annotation(Dialog(group="Inputs"));
   input SI.Angle angle_theta(min=0,max=2*Modelica.Constants.pi) = 2*Modelica.Constants.pi "Specify overall angle or dthetas in theta-dimension" annotation(Dialog(group="Inputs"));
   input SI.Angle angle_phi(min=0,max=Modelica.Constants.pi) = Modelica.Constants.pi "Specify overall angle or dphis in phi-dimension" annotation(Dialog(group="Inputs"));
   input SI.Length drs[nR,nTheta,nPhi](each min=0) = fill((r_outer-r_inner)/nR,nR,nTheta,nPhi) "Unit volume lengths of r-dimension" annotation(Dialog(group="Inputs"));
-  input SI.Angle dthetas[nR,nTheta,nPhi](each min=0) = fill(angle_theta/nTheta,nR,nTheta,nPhi)  "Unit volume lengths of theta-dimension" annotation(Dialog(group="Inputs"));
-  input SI.Angle dphis[nR,nTheta,nPhi](each min=0) = fill(angle_phi/nPhi,nR,nTheta,nPhi) "Unit volume lengths of phi-dimension" annotation(Dialog(group="Inputs"));
+  input SI.Angle dthetas[nR,nTheta,nPhi](each min=0) = fill(angle_theta/nTheta,nR,nTheta,nPhi)  "Unit volume angles of theta-dimension" annotation(Dialog(group="Inputs"));
+  input SI.Angle dphis[nR,nTheta,nPhi](each min=0) = fill(angle_phi/nPhi,nR,nTheta,nPhi) "Unit volume angles of phi-dimension" annotation(Dialog(group="Inputs"));
   SI.Length rs[nR,nTheta,nPhi] "Position in r-dimension";
   SI.Angle thetas[nR,nTheta,nPhi] "Position in theta-dimension";
   SI.Angle phis[nR,nTheta,nPhi] "Position in phi-dimension";

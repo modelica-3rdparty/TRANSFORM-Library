@@ -1,8 +1,8 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Models.Utilities;
-model Groeneveld2006LUT
+model Groeneveld2006LUT "Critical heat flux model from the 2006 look-up table"
   extends Modelica.Blocks.Interfaces.SO;
   parameter Boolean[8] use_Ks=fill(false, 8)
-    "=true to turn on correction factor. See info tab for details"
+    "= true to apply the correction factor, one element for each of K1 to K8"
     annotation (Evaluate=true);
   input SI.Length D_hyd=1.0
     "Hydraulic diameter of subchannel. Used in K = 1,3,4,7" annotation (Dialog(
@@ -57,7 +57,7 @@ model Groeneveld2006LUT
     annotation (Placement(transformation(extent={{-140,-20},{-100,20}}),
         iconTransformation(extent={{-140,-20},{-100,20}})));
   Modelica.Blocks.Interfaces.RealInput G(unit="kg/(m2.s)")
-    "Mass flux. Used in table interpolation and K = 3,7,8" annotation (
+    "Mass flux, negative for downward flow. Used in table interpolation and K = 3,7,8" annotation (
       Placement(transformation(extent={{-140,-60},{-100,-20}}),
         iconTransformation(extent={{-140,-60},{-100,-20}})));
   SItf.NonDim x_abs=noEvent(max(0.0, min(1.0, x_th)))
@@ -71,7 +71,7 @@ model Groeneveld2006LUT
     extrapMethod=SDF.Types.ExtrapolationMethod.Linear,
     dataset="/q",
     filename=Modelica.Utilities.Files.loadResource("modelica://TRANSFORM/Resources/data/chf/2006LUT.sdf"))
-    "Outputs predicted CHF heat flux [W/m2]"
+    "Critical heat flux of the table"
     annotation (Placement(transformation(extent={{-10,-10},{10,10}})));
   Real[8] Ks "Correction factors";
   Modelica.Blocks.Math.Abs absG
@@ -151,16 +151,26 @@ equation
           textString="G")}),
     Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Prediction of the critical heat flux using the 2006 Groeneveld Look-Up Table as presented in 2006 CHF Look-Up Table, Nuclear Engineering and Design 237, pp. 190-1922.</p>
-<p><u>Correction Factor Definitions</u></p>
-<p><code>K1 &quot;Diameter Effect Factor&quot;</code></p>
-<p><code>K2 &quot;Bundle Geometry Factor&quot;</code></p>
-<p><code>K3 &quot;Mid-Plane Spacer Factor&quot;</code></p>
-<p><code>K4 &quot;Heated Length Factor&quot;</code></p>
-<p><code>K5 &quot;Axial Flux Distribution Factor&quot;</code></p>
-<p><code>K6 &quot;Radial/Circumferential (R/C) Flux Distribution Factor&quot;</code></p>
-<p><code>K7&nbsp;&quot;Flow-Orientation&nbsp;Factor&quot;</code></p>
-<p><code>K8 &quot;Vertical Low-Flow Factor - A minus sign refers to downward flow&quot;</code></p>
-<p><br>Note: If K(3) is used then K(4) = 1. This is because K(3) already includes the heated length effect. This condition is handled in the code.</p>
+<p>Critical heat flux of water from the 2006 look-up table [Groeneveld2007], times the correction factors turned on in <code>use_Ks</code>:</p>
+<table border=\"1\" cellspacing=\"0\" cellpadding=\"2\">
+<tr><th>Element</th><th>Corrects for</th></tr>
+<tr><td>1</td><td>Diameter</td></tr>
+<tr><td>2</td><td>Bundle geometry</td></tr>
+<tr><td>3</td><td>Spacers</td></tr>
+<tr><td>4</td><td>Heated length</td></tr>
+<tr><td>5</td><td>Axial heat flux distribution</td></tr>
+<tr><td>6</td><td>Radial and circumferential heat flux distribution</td></tr>
+<tr><td>7</td><td>Flow orientation</td></tr>
+<tr><td>8</td><td>Low flow downward</td></tr>
+</table>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>Without correction factors the value is for a vertical tube of 8 mm diameter: all factors are off by default.</li>
+<li>Element 4 has no effect when element 3 is on, because the spacer factor includes the effect of the heated length.</li>
+<li>Element 8 acts only on downward flow of less than 400 kg/(m2.s), which needs a negative <code>G</code>.</li>
+<li>The table covers 0.1 to 21 MPa, 0 to 8000 kg/(m2.s) and thermodynamic qualities of -0.5 to 1. Outside, it is extrapolated linearly.</li>
+</ul>
+<h4>References</h4>
+<p>[Groeneveld2007] Groeneveld, D. C. et al. <i>The 2006 CHF look-up table</i>. Nuclear Engineering and Design 237, 1909-1922, 2007. https://doi.org/10.1016/j.nucengdes.2007.02.014</p>
 </html>"));
 end Groeneveld2006LUT;

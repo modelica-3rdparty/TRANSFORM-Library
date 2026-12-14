@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Models;
-partial model PartialTwoPhase
+partial model PartialTwoPhase "Base heat transfer model for two phase flow"
   extends TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Models.PartialHeatTransfer(
       final flagIdeal=0, redeclare replaceable package Medium =
         Modelica.Media.Water.StandardWater constrainedby Modelica.Media.Interfaces.PartialTwoPhaseMedium);

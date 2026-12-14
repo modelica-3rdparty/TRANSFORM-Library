@@ -1,16 +1,16 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.Geometry.Models;
-model Cylinder_3D
+model Cylinder_3D "Cylinder | 3D | Divided in r, theta and z"
   extends TRANSFORM.HeatAndMassTransfer.ClosureRelations.Geometry.Models.PartialGeometry_3D(
       final ns={nR,nTheta,nZ}, final figure=2);
   parameter Integer nR(min=1) = 1 "# of nodes in r-direction";
   parameter Integer nTheta(min=1) = 1 "# of nodes in theta-direction";
   parameter Integer nZ(min=1) = 1 "# of nodes in z-direction";
-  input SI.Length r_inner = 0 "Specify inner radius or dthetas in r-dimension and r_outer" annotation(Dialog(group="Inputs"));
-  input SI.Length r_outer = 1 "Specify outer radius or dthetas in r-dimension" annotation(Dialog(group="Inputs"));
+  input SI.Length r_inner = 0 "Inner radius" annotation(Dialog(group="Inputs"));
+  input SI.Length r_outer = 1 "Specify outer radius or drs in r-dimension" annotation(Dialog(group="Inputs"));
   input SI.Angle angle_theta(min=0,max=2*Modelica.Constants.pi) = 2*Modelica.Constants.pi "Specify overall angle or dthetas in theta-dimension" annotation(Dialog(group="Inputs"));
   input SI.Length length_z = 1 "Specify overall length or dzs in z-dimension" annotation(Dialog(group="Inputs"));
   input SI.Length drs[nR,nTheta,nZ](each min=0) = fill((r_outer-r_inner)/nR,nR,nTheta,nZ) "Unit volume lengths of r-dimension" annotation(Dialog(group="Inputs"));
-  input SI.Angle dthetas[nR,nTheta,nZ](each min=0) = fill(angle_theta/nTheta,nR,nTheta,nZ)  "Unit volume lengths of theta-dimension" annotation(Dialog(group="Inputs"));
+  input SI.Angle dthetas[nR,nTheta,nZ](each min=0) = fill(angle_theta/nTheta,nR,nTheta,nZ)  "Unit volume angles of theta-dimension" annotation(Dialog(group="Inputs"));
   input SI.Length dzs[nR,nTheta,nZ](each min=0) = fill((length_z)/nZ,nR,nTheta,nZ) "Unit volume lengths of z-dimension" annotation(Dialog(group="Inputs"));
   SI.Length rs[nR,nTheta,nZ] "Position in r-dimension";
   SI.Angle thetas[nR,nTheta,nZ] "Position in theta-dimension";

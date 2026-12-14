@@ -1,19 +1,19 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Models;
 partial model PartialHeatTransfer
-  "Base model"
+  "Base heat transfer model"
   replaceable package Medium = Modelica.Media.Air.MoistAir constrainedby Modelica.Media.Interfaces.PartialMedium
                                             "Medium in the component"
     annotation (choicesAllMatching=true, Dialog(tab="Internal Interface"));
   parameter Integer nHT=1 "# of heat transfer segments"
     annotation (Dialog(tab="Internal Interface"));
-  parameter Integer flagIdeal = 0 "Flag for models to handle ideal heat transfer" annotation (Dialog(tab="Internal Interface"));
+  parameter Integer flagIdeal = 0 "= 1 if the wall is at the fluid state, else 0" annotation (Dialog(tab="Internal Interface"));
   input Medium.ThermodynamicState states[nHT] "Thermodynamic state of fluid"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
   input SI.Temperature Ts_wall[nHT] "Wall temperature"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
   input SI.Temperature Ts_fluid[nHT] "Fluid temperature"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
-  input SI.Velocity vs[nHT] "Fluid Velocity"
+  input SI.Velocity vs[nHT] "Fluid velocity"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
   input SI.Diameter dimensions[nHT]
     "Characteristic dimension (e.g. hydraulic diameter)"
@@ -21,7 +21,7 @@ partial model PartialHeatTransfer
   input SI.Area crossAreas[nHT] "Cross sectional flow area"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
   input SI.Length dlengths[nHT]
-    "Characteristic length of heat transfer segment"
+    "Flow length of each segment"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
   input SI.Height roughnesses[nHT] "Average height of surface asperities"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
@@ -43,7 +43,7 @@ partial model PartialHeatTransfer
   SI.PrandtlNumber Prs[nHT] "Prandtl number";
   SI.PrandtlNumber Prs_film[nHT]
     "Prandtl number with properties evaluated at film temperature";
-  SI.Length xs[nHT] "Position of local heat transfer calculation";
+  SI.Length xs[nHT] "Distance of each segment center from the flow inlet";
   SI.CoefficientOfHeatTransfer alphas[nHT] "Coefficient of heat transfer";
   SI.NusseltNumber Nus[nHT] "Nusselt number";
 protected
@@ -62,5 +62,12 @@ equation
     Icon(coordinateSystem(preserveAspectRatio=false), graphics={Bitmap(extent={{
               -124,-100},{124,100}}, fileName=
               "modelica://TRANSFORM/Resources/Images/Icons/HeatTransfer_alphas.jpg")}),
-    Diagram(coordinateSystem(preserveAspectRatio=false)));
+    Diagram(coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Base of the heat transfer models that a convection resistance such as <code>ConvectionMedia</code> selects.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>The single phase correlations of this package use properties at the film temperature, the mean of wall and fluid temperature: <code>Res_film</code>, <code>Prs_film</code> and <code>mediums_film</code>. For a correlation made for properties of the bulk fluid, pass <code>Res</code>, <code>Prs</code> and <code>mediums</code> instead.</li>
+</ul>
+</html>"));
 end PartialHeatTransfer;

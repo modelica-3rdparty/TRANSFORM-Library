@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.MassTransfer.Models;
-partial model PartialMassTransfer "Base model"
+partial model PartialMassTransfer "Base mass transfer model"
   replaceable package Medium = Modelica.Media.Air.MoistAir constrainedby Modelica.Media.Interfaces.PartialMedium
                                             "Medium in the component"
     annotation (choicesAllMatching=true, Dialog(tab="Internal Interface"));
@@ -7,7 +7,7 @@ partial model PartialMassTransfer "Base model"
     annotation (Dialog(tab="Internal Interface"));
   parameter Integer nC = 1 "# of substances"
     annotation (Dialog(tab="Internal Interface"));
-  parameter Integer flagIdeal = 0 "Flag for models to handle ideal mass transfer" annotation (Dialog(tab="Internal Interface"));
+  parameter Integer flagIdeal = 0 "= 1 if the wall is at the fluid state, else 0" annotation (Dialog(tab="Internal Interface"));
   input Medium.ThermodynamicState states[nMT] "Thermodynamic state of fluid"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
   input SI.Temperature Ts_wall[nMT] "Wall temperature"
@@ -16,7 +16,7 @@ partial model PartialMassTransfer "Base model"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
   input SI.Concentration Cs_fluid[nMT,nC] "Fluid concentration"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
-  input SI.Velocity vs[nMT] "Fluid Velocity"
+  input SI.Velocity vs[nMT] "Fluid velocity"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
   input SI.Diameter dimensions[nMT]
     "Characteristic dimension (e.g. hydraulic diameter)"
@@ -24,7 +24,7 @@ partial model PartialMassTransfer "Base model"
   input SI.Area crossAreas[nMT] "Cross sectional flow area"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
   input SI.Length dlengths[nMT]
-    "Characteristic length of heat transfer segment"
+    "Flow length of each segment"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
   input SI.Height roughnesses[nMT] "Average height of surface asperities"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
@@ -38,7 +38,7 @@ partial model PartialMassTransfer "Base model"
   SI.MassFlowRate m_flows[nMT] "Fluid mass flow rate";
   SI.ReynoldsNumber Res[nMT] "Reynolds number";
   SI.SchmidtNumber Scs[nMT,nC] "Schmidt number";
-  SI.Length xs[nMT] "Position of local mass transfer calculation";
+  SI.Length xs[nMT] "Distance of each segment center from the flow inlet";
   SItf.CoefficientOfMassTransfer alphasM[nMT,nC]
     "Coefficient of mass transfer";
   SItf.SherwoodNumber Shs[nMT,nC] "Sherwood number";

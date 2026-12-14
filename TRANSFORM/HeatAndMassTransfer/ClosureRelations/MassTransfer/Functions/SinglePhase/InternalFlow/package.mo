@@ -1,3 +1,3 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.MassTransfer.Functions.SinglePhase;
-package InternalFlow
+package InternalFlow "Flow in tubes"
 end InternalFlow;

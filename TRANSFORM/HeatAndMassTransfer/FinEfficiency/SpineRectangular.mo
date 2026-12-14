@@ -1,18 +1,21 @@
 within TRANSFORM.HeatAndMassTransfer.FinEfficiency;
-model SpineRectangular
+model SpineRectangular "Round pin fin efficiency model"
   extends TRANSFORM.HeatAndMassTransfer.FinEfficiency.BaseClasses.PartialFinEfficiency;
-  parameter Boolean use_NonDimensional = false;
+  parameter Boolean use_NonDimensional = false "= true to set mL, false to compute it from the inputs";
   input SI.CoefficientOfHeatTransfer alpha "Average heat transfer coefficient" annotation(Dialog(group="Inputs",enable=not use_NonDimensional));
   input SI.ThermalConductivity lambda "Thermal conductivity" annotation(Dialog(group="Inputs",enable=not use_NonDimensional));
   input SI.Length D "Fin diameter" annotation(Dialog(group="Inputs",enable=not use_NonDimensional));
   input SI.Length L "Fin length" annotation(Dialog(group="Inputs",enable=not use_NonDimensional));
   input SItf.NonDim mL = sqrt(4*alpha/(lambda*D))*L "Non-dimensional fin parameter" annotation(Dialog(group="Inputs",enable=use_NonDimensional));
-  SI.Area surfaceArea= Modelica.Constants.pi*D*L;
+  SI.Area surfaceArea= Modelica.Constants.pi*D*L "Fin surface area that eta refers to";
 equation
   eta = Modelica.Math.tanh(mL)/mL;
   annotation (defaultComponentName="finEfficiency",Icon(coordinateSystem(preserveAspectRatio=false), graphics={
           Bitmap(extent={{-100,-100},{100,100}}, fileName=
               "modelica://TRANSFORM/Resources/Images/Icons/SpineRectangular.jpg")}),
                                                                  Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Efficiency of a round pin of constant diameter: <code>Rectangular</code> is the shape of its lengthwise section. No heat leaves at the tip, and <code>surfaceArea</code> leaves it out. To include the tip, add a quarter of the diameter to <code>L</code>.</p>
+</html>"));
 end SpineRectangular;

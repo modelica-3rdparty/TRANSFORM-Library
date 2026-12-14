@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.MassTransfer.Functions.SinglePhase.ExternalFlow;
-function Sh_Overall_Local_Developed_Sphere_Stempien
+function Sh_Overall_Local_Developed_Sphere_Stempien "Stempien | Flow over spheres | (0.5*Re^0.5 + 0.2*Re^(2/3))*Sc^(1/3)"
   // 22 < Re < 8000. Stempien thesis pg 149-150
   input SI.ReynoldsNumber Re "Reynolds number";
   input SI.SchmidtNumber Sc "Schmidt number";

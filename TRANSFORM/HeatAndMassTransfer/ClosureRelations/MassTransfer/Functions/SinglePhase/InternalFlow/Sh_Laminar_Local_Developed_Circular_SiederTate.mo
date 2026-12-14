@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.MassTransfer.Functions.SinglePhase.InternalFlow;
-function Sh_Laminar_Local_Developed_Circular_SiederTate
+function Sh_Laminar_Local_Developed_Circular_SiederTate "Sieder-Tate | Laminar | 1.86*(Re*Sc*dimension/length)^(1/3)"
   // 13 < Re < 2030. Stempien thesis pg 155-157
   input SI.ReynoldsNumber Re "Reynolds number";
   input SI.SchmidtNumber Sc "Schmidt number";

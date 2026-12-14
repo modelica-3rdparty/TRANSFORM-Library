@@ -1,10 +1,10 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.SinglePhase.InternalFlow;
 function Nu_LiquidMetal_Developed_Circular
-  "Liquid metal | Circular | Fully Developed"
+  "Liquid metal | Turbulent, fully developed | Circular tube"
   input SI.ReynoldsNumber Re "Reynolds number";
   input SI.PrandtlNumber Pr "Prandtl number";
   input Boolean constantTwall=true
-    "= true for constant wall temperature correlation else constant heat flux";
+    "= true for constant wall temperature, false constant heat flux";
   output SI.NusseltNumber Nu "Nusselt number";
 protected
   SI.PecletNumber Pe=TRANSFORM.Utilities.CharacteristicNumbers.PecletNumber(Re,
@@ -22,16 +22,8 @@ algorithm
     Nu := Nu_H;
   end if;
   annotation (Documentation(info="<html>
-<p>The Lyon-Martinelli heat transfer correlation is for flow of liquid metal in circular tubes with contant heat flux along the tube wall.</p>
-<p>Range of validity:</p>
-<ul>
-<li>liquid metal coolant</li>
-<li>flow in circular tubes</li>
-<li>constant heat flux along tube wall (Lyon-Martinelli) or constant wall temperature (Seban-Shimazaki)</li>
-</ul>
+<p>Nusselt number of liquid metal in fully developed turbulent flow in a round tube [ElWakil1993], for constant heat flux (Lyon-Martinelli) or constant wall temperature (Seban-Shimazaki). For liquid metal along rod bundles, use the functions in <code>ExternalFlow.LiquidMetal</code>.</p>
 <h4>References</h4>
-<ol>
-<li>M. M. Wakil, Nuclear Heat Transport 1993</li>
-</ol>
+<p>[ElWakil1993] El-Wakil, M. M. <i>Nuclear Heat Transport</i>. 1993.</p>
 </html>"));
 end Nu_LiquidMetal_Developed_Circular;

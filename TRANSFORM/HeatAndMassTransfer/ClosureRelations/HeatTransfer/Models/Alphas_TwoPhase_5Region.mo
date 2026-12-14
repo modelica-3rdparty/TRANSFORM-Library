@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Models;
-model Alphas_TwoPhase_5Region "Specify alphas | Two Phase | 5 Regions"
+model Alphas_TwoPhase_5Region "User specified alpha | Two phase | 5 regions: laminar and turbulent liquid, boiling, laminar and turbulent vapor"
   extends TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Models.PartialTwoPhase;
   input SI.CoefficientOfHeatTransfer[nHT] alpha_SinglePhaseLiquid_lam=
       mediums_film.lambda ./ dimensions .*
@@ -8,7 +8,7 @@ model Alphas_TwoPhase_5Region "Specify alphas | Two Phase | 5 Regions"
       Prs_film,
       xs,
       dimensions,
-      true) "Laminar coefficient of heat transfer - Liquid Phase"
+      true) "Laminar coefficient of heat transfer in the liquid region"
     annotation (Dialog(group="Inputs"));
   input SI.CoefficientOfHeatTransfer[nHT] alpha_SinglePhaseLiquid_turb=
       mediums_film.lambda ./ dimensions .*
@@ -17,7 +17,7 @@ model Alphas_TwoPhase_5Region "Specify alphas | Two Phase | 5 Regions"
       Prs_film,
       xs,
       dimensions,
-      roughnesses) "Turbulent coefficient of heat transfer - Liquid Phase"
+      roughnesses) "Turbulent coefficient of heat transfer in the liquid region"
     annotation (Dialog(group="Inputs"));
   input SI.CoefficientOfHeatTransfer[nHT] alpha_TwoPhaseSaturated={mediums_film[
       i].lambda/dimensions[i]*
@@ -35,7 +35,7 @@ model Alphas_TwoPhase_5Region "Specify alphas | Two Phase | 5 Regions"
       h_fg=mediums[i].h_lv,
       Delta_Tsat=Ts_wall[i] - mediums[i].sat.Tsat,
       Delta_psat=Medium.saturationPressure(Ts_wall[i]) - mediums[i].p) for i in
-          1:nHT} "Coefficient of heat transfer - Saturated Two Phase"
+          1:nHT} "Coefficient of heat transfer in the boiling region"
     annotation (Dialog(group="Inputs"));
   input SI.CoefficientOfHeatTransfer[nHT] alpha_SinglePhaseVapor_lam=
       mediums_film.lambda ./ dimensions .*
@@ -44,7 +44,7 @@ model Alphas_TwoPhase_5Region "Specify alphas | Two Phase | 5 Regions"
       Prs_film,
       xs,
       dimensions,
-      true) "Laminar coefficient of heat transfer - Vapor Phase"
+      true) "Laminar coefficient of heat transfer in the vapor region"
     annotation (Dialog(group="Inputs"));
   input SI.CoefficientOfHeatTransfer[nHT] alpha_SinglePhaseVapor_turb=
       mediums_film.lambda ./ dimensions .*
@@ -53,7 +53,7 @@ model Alphas_TwoPhase_5Region "Specify alphas | Two Phase | 5 Regions"
       Prs_film,
       xs,
       dimensions,
-      roughnesses) "Turbulent coefficient of heat transfer - Vapor Phase"
+      roughnesses) "Turbulent coefficient of heat transfer in the vapor region"
     annotation (Dialog(group="Inputs"));
   input SI.Length[nHT] L_char=dimensions
     "Characteristic dimension for calculation of Nu"
@@ -62,7 +62,7 @@ model Alphas_TwoPhase_5Region "Specify alphas | Two Phase | 5 Regions"
     "Thermal conductivity for calculation of Nu"
     annotation (Dialog(group="Inputs"));
   parameter SItf.NonDim x_CHF=0.9
-    "Steam quality corresponding to Critical Heat Flux"
+    "Thermodynamic quality at the change from boiling to vapor"
     annotation (Dialog(group="Heat Transfer Model:"));
 protected
   SI.CoefficientOfHeatTransfer[nHT] alpha_SinglePhase_Liquid;

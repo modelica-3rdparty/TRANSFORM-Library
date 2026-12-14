@@ -1,4 +1,4 @@
 within TRANSFORM.HeatAndMassTransfer;
-package FinEfficiency "Solutions for fin effeciency for extended surfaces"
+package FinEfficiency "Efficiencies and surface areas of fins"
     extends Modelica.Icons.VariantsPackage;
 end FinEfficiency;

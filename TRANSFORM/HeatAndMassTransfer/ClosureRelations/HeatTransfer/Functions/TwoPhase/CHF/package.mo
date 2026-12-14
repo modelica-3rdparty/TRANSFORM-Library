@@ -1,3 +1,3 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.TwoPhase;
-package CHF
+package CHF "Critical heat flux"
 end CHF;

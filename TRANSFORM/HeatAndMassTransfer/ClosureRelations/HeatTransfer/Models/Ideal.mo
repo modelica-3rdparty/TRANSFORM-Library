@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Models;
-model Ideal
+model Ideal "Ideal | Wall at the fluid temperature"
   extends TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Models.PartialIdeal;
 equation
   alphas =Modelica.Constants.inf*ones(nHT);

@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.MassTransfer.Models;
-model Ideal
+model Ideal "Ideal | Wall at the fluid concentration"
   extends PartialIdeal(Ds_ab =     fill(1,nMT, nC));
 equation
   alphasM =Modelica.Constants.inf*ones(nMT, nC);

@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.Geometry.Models;
-model Cylinder_2D_r_z
+model Cylinder_2D_r_z "Cylinder | 2D | Divided in r and z"
   extends TRANSFORM.HeatAndMassTransfer.ClosureRelations.Geometry.Models.PartialGeometry_2D(
       final ns={nR,nZ}, final figure=2);
   parameter Integer nR(min=1) = 1 "# of nodes in r-direction";
@@ -7,9 +7,9 @@ model Cylinder_2D_r_z
 
   //todo: make r_inner rs_inner? allow cylinder of different geoemtry on inner surface. Already permitted on outer surface... Do for all cylinder and sphere geometries.. 1D and 3D as well?
   input SI.Length r_inner=0
-    "Specify inner radius or dthetas in r-dimension and r_outer"
+    "Inner radius"
     annotation (Dialog(group="Inputs"));
-  input SI.Length r_outer=1 "Specify outer radius or dthetas in r-dimension"
+  input SI.Length r_outer=1 "Specify outer radius or drs in r-dimension"
     annotation (Dialog(group="Inputs"));
   input SI.Angle angle_theta(
     min=0,
@@ -26,7 +26,7 @@ model Cylinder_2D_r_z
   input SI.Angle dthetas[nR,nZ](each min=0) = fill(
     angle_theta,
     nR,
-    nZ) "Unit volume lengths of theta-dimension"
+    nZ) "Unit volume angles of theta-dimension"
     annotation (Dialog(group="Inputs"));
   input SI.Length dzs[nR,nZ](each min=0) = fill(
     (length_z)/nZ,

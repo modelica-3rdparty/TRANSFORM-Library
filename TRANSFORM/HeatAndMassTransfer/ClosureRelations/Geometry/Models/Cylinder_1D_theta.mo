@@ -1,12 +1,12 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.Geometry.Models;
-model Cylinder_1D_theta
+model Cylinder_1D_theta "Cylinder | 1D | Divided in theta"
   extends TRANSFORM.HeatAndMassTransfer.ClosureRelations.Geometry.Models.PartialGeometry_1D(
       final ns={nTheta}, final figure=2);
   parameter Integer nTheta(min=1) = 1 "# of nodes in theta-direction";
   input SI.Length r_inner=0
-    "Specify inner radius or dthetas in r-dimension and r_outer"
+    "Inner radius"
     annotation (Dialog(group="Inputs"));
-  input SI.Length r_outer=1 "Specify outer radius or dthetas in r-dimension"
+  input SI.Length r_outer=1 "Specify outer radius or drs in r-dimension"
     annotation (Dialog(group="Inputs"));
   input SI.Angle angle_theta(
     min=0,
@@ -19,7 +19,7 @@ model Cylinder_1D_theta
     "Unit volume lengths of r-dimension"
     annotation (Dialog(group="Inputs"));
   input SI.Angle dthetas[nTheta](each min=0) = fill(angle_theta/nTheta, nTheta)
-    "Unit volume lengths of theta-dimension"
+    "Unit volume angles of theta-dimension"
     annotation (Dialog(group="Inputs"));
   input SI.Length dzs[nTheta](each min=0) = fill(length_z, nTheta)
     "Unit volume lengths of z-dimension"
@@ -73,5 +73,12 @@ equation
   annotation (
     defaultComponentName="geometry",
     Icon(coordinateSystem(preserveAspectRatio=false)),
-    Diagram(coordinateSystem(preserveAspectRatio=false)));
+    Diagram(coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Wall of a cylinder divided around its axis, as a full ring or an arc.</p>
+<h4>Use</h4>
+<ul>
+<li>In a full ring, connect <code>port_a1</code> and <code>port_b1</code> of the conduction model to each other. With both ports open, no heat flows between the last node and the first.</li>
+</ul>
+</html>"));
 end Cylinder_1D_theta;

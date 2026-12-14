@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Models.Utilities.Internal.GroeneveldCorrectionFactors;
-function K_3 "Mid-Plane Spacer Factor"
+function K_3 "Mid-plane spacer factor"
   input SI.Length D_hyd "Hydraulic diameter of subchannel";
   input SItf.MassFlux G "Mass flux";
   input SItf.NonDim K_g "Pressure loss coefficient of spacer";

@@ -1,3 +1,3 @@
 within TRANSFORM.Electrical;
-package PowerConverters
+package PowerConverters "Generators"
 end PowerConverters;

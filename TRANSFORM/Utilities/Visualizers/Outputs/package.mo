@@ -1,3 +1,3 @@
 within TRANSFORM.Utilities.Visualizers;
-package Outputs
+package Outputs "Bars and curves that show current values"
 end Outputs;

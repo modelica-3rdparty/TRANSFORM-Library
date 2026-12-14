@@ -1,16 +1,16 @@
 within TRANSFORM.Controls.FeedForward;
 model getOpening_ValveIncompressible
-  "Reverse calculate the valve input (opening) required to reach a certain mass flow rate"
+  "Valve opening for a wanted mass flow rate"
  extends Modelica.Blocks.Interfaces.SO;
  extends TRANSFORM.Fluid.Valves.BaseClasses.PartialValveBase;
-  input Modelica.Units.SI.Pressure dp "Pressure drop"
+  input Modelica.Units.SI.Pressure dp "Pressure drop over the valve"
     annotation (Dialog(group="Inputs"));
-  input Modelica.Units.SI.MassFlowRate m_flow_ref "Reference mass flow"
+  input Modelica.Units.SI.MassFlowRate m_flow_ref "Wanted mass flow rate"
     annotation (Dialog(group="Inputs"));
-  input Modelica.Units.SI.Density d=d_nom "Density"
+  input Modelica.Units.SI.Density d=d_nom "Density at the valve inlet"
     annotation (Dialog(group="Inputs"));
-  Real z "Normalized pressure drop";
-  Real sqrtz "Root of normalized pressure drop";
+  Real z "Pressure drop as a fraction of dp_nom";
+  Real sqrtz "Square root of z, smooth through zero";
 equation
   z = dp/dp_nom;
   sqrtz = noEvent(z/sqrt(abs(z) + b));
@@ -24,5 +24,8 @@ equation
           textString="output
 =
 f(inputs)")}),
-Diagram(coordinateSystem(preserveAspectRatio=false)));
+Diagram(coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Opening at which a <a href=\"modelica://TRANSFORM.Fluid.Valves.ValveIncompressible\">ValveIncompressible</a> passes the flow <code>m_flow_ref</code> at the pressure drop <code>dp</code>, for use as a feed forward signal. Give it the flow coefficient and the characteristic of that valve. The output is not limited to 0 ... 1.</p>
+</html>"));
 end getOpening_ValveIncompressible;

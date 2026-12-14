@@ -1,12 +1,12 @@
 within TRANSFORM.Electrical.Sensors;
-model PowerSensor "Measures power flow through the component (port_a to port_b is default direction)"
+model PowerSensor "Sensor for the power from port_a to port_b"
   extends BaseClasses.PartialRotationIcon_withValueIndicator(final var=W,
       redeclare replaceable function iconUnit =
         SItf.Conversions.Functions.Power_W.to_W
       constrainedby SItf.Conversions.Functions.Power_W.BaseClasses.to);
-  TRANSFORM.Electrical.Interfaces.ElectricalPowerPort_Flow port_a annotation (
+  TRANSFORM.Electrical.Interfaces.ElectricalPowerPort_Flow port_a "Port where positive power enters" annotation (
       Placement(transformation(extent={{-110,-10},{-90,10}}, rotation=0)));
-  TRANSFORM.Electrical.Interfaces.ElectricalPowerPort_Flow port_b annotation (
+  TRANSFORM.Electrical.Interfaces.ElectricalPowerPort_Flow port_b "Port where positive power leaves" annotation (
       Placement(transformation(extent={{90,-10},{110,10}},rotation=0),
         iconTransformation(extent={{90,-10},{110,10}})));
   Modelica.Blocks.Interfaces.RealOutput W

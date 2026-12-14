@@ -1,27 +1,27 @@
 within TRANSFORM.Controls;
-block PI_Control "Proportional-Integral controller: y = yb + Kc*e + Kc/Ti*integral(e)"
+block PI_Control "PI controller: y = yb + Kc*e + Kc/Ti*integral(e)"
   import Modelica.Blocks.Types.Init;
   extends Modelica.Blocks.Interfaces.SVcontrol;
-  parameter Real k(unit="1") = 1 "Error Gain";
+  parameter Real k(unit="1") = 1 "Controller gain";
   parameter SI.Time Ti(
     start=1,
-    min=Modelica.Constants.small) = 1 "Time Constant (Ti>0 required)";
+    min=Modelica.Constants.small) = 1 "Integral time, above 0";
   parameter Modelica.Blocks.Types.Init initType=Modelica.Blocks.Types.Init.NoInit
     "Type of initialization (1: no init, 2: steady state, 3: initial state, 4: initial output)"
     annotation (Evaluate=true, Dialog(group="Initialization"));
   parameter Real yb=0 "Output bias";
-  parameter Real k_s=1 "Scaling factor for setpoint: k_s*u_s";
-  parameter Real k_m=1 "Scaling factor for measurement: k_m*u_m";
-  parameter Boolean directActing=true "=false reverse acting"
+  parameter Real k_s=1 "Factor on the set point u_s, for example 1/nominal value";
+  parameter Real k_m=1 "Factor on the measurement u_m, for example 1/nominal value";
+  parameter Boolean directActing=true "= true for y to rise with u_s - u_m, false for y to fall"
     annotation (Evaluate=true);
-  parameter Real x_start=0 "Initial or guess value of error integral (state)"
+  parameter Real x_start=0 "Start or guess value of the integral of e"
     annotation (Dialog(group="Initialization"));
-  parameter Real y_start=0 "Initial value of output" annotation (Dialog(enable=
+  parameter Real y_start=0 "Start value of the output with initType = InitialOutput" annotation (Dialog(enable=
           initType == Init.SteadyState or initType == Init.InitialOutput, group=
          "Initialization"));
-  Real x(start=x_start) "Error integral (state)";
-  Real Kc=k*(if directActing then +1 else -1);
-  Real e=k_s*u_s - k_m*u_m;
+  Real x(start=x_start) "Integral of the control error";
+  Real Kc=k*(if directActing then +1 else -1) "Controller gain with its sign";
+  Real e=k_s*u_s - k_m*u_m "Control error with k_s and k_m";
 initial equation
   if initType == Init.SteadyState then
     der(x) = 0;
@@ -36,43 +36,11 @@ equation
   annotation (
     defaultComponentName="PI",
     Documentation(info="<html>
-<p>
-This blocks defines the transfer function between the input u and
-the output y (element-wise) as <i>PI</i> system:
-</p>
-<pre>
-                 1
-   y = k * (1 + ---) * u
-                T*s
-           T*s + 1
-     = k * ------- * u
-             T*s
-</pre>
-<p>
-If you would like to be able to change easily between different
-transfer functions (FirstOrder, SecondOrder, ... ) by changing
-parameters, use the general model class <b>TransferFunction</b>
-instead and model a PI SISO system with parameters<br>
-b = {k*T, k}, a = {T, 0}.
-</p>
-<pre>
-Example:
-
-   parameter: k = 0.3,  T = 0.4
-
-   results in:
-               0.4 s + 1
-      y = 0.3 ----------- * u
-                 0.4 s
-</pre>
-
-<p>
-It might be difficult to initialize the PI component in steady state
-due to the integrator part.
-This is discussed in the description of package
-<a href=\"modelica://Modelica.Blocks.Continuous#info\">Continuous</a>.
-</p>
-
+<p>PI controller without limits on the output and without anti-windup compensation; <a href=\"modelica://TRANSFORM.Controls.LimPID\">LimPID</a> has both. <a href=\"modelica://TRANSFORM.Controls.PI_Control2\">PI_Control2</a> is the same controller built from blocks.</p>
+<ul>
+<li>The state <code>x</code> is the plain time integral of the control error, while that of <code>PI_Control2</code> is already divided by <code>Ti</code>: <code>xi_start</code> there corresponds to <code>x_start/Ti</code> here.</li>
+<li>A steady state start needs a control error of zero at the start, which other start values can contradict; see <a href=\"modelica://Modelica.Blocks.Continuous\">Modelica.Blocks.Continuous</a>.</li>
+</ul>
 </html>"),
     Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,
             100}}), graphics={

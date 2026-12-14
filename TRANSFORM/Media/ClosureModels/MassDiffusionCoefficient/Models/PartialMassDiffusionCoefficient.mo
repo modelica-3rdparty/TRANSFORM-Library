@@ -1,8 +1,8 @@
 within TRANSFORM.Media.ClosureModels.MassDiffusionCoefficient.Models;
-partial model PartialMassDiffusionCoefficient
-  parameter Integer nC = 1 "Number of substances" annotation(Dialog(tab="Internal Interface"));
+partial model PartialMassDiffusionCoefficient "Base model of a mass diffusion coefficient"
+  parameter Integer nC = 1 "# of substances" annotation(Dialog(tab="Internal Interface"));
   input SI.Temperature T "Temperature" annotation(Dialog(tab="Internal Interface",group="Inputs"));
-  output SI.DiffusionCoefficient D_abs[nC] "Diffusion Coefficient" annotation(Dialog(tab="Internal Interface",group="Outputs",enable=false));
+  output SI.DiffusionCoefficient D_abs[nC] "Diffusion coefficient of each substance" annotation(Dialog(tab="Internal Interface",group="Outputs",enable=false));
   annotation (defaultComponentName="massDiffusionCoeff",
   Icon(coordinateSystem(preserveAspectRatio=false), graphics={Bitmap(extent={{
               -102,-100},{102,100}}, fileName=

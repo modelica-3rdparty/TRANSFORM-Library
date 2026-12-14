@@ -1,20 +1,20 @@
 within TRANSFORM.Blocks;
 model OffTimer_DerivativeInformed
-  "Records the time since the input changed to false considering the slope of the signal"
+  "Time since the input became false with a given slope of s"
   extends Modelica.Blocks.Icons.PartialBooleanBlock;
 
   parameter Boolean positiveDerivative(fixed=true) = true
-    "Specify direction upon when trigger is reset";
+    "= true to reset while s rises, false while s falls";
 
   Modelica.Blocks.Interfaces.BooleanInput u "Connector of Boolean input signal"
     annotation (Placement(transformation(extent={{-140,-20},{-100,20}})));
-  Modelica.Blocks.Interfaces.RealOutput y "Connector of Real output signal"
+  Modelica.Blocks.Interfaces.RealOutput y "Time since the last reset"
     annotation (Placement(transformation(extent={{100,-10},{120,10}})));
-  Modelica.Blocks.Interfaces.RealInput s
+  Modelica.Blocks.Interfaces.RealInput s "Signal whose slope is checked"
     annotation (Placement(transformation(extent={{-140,-60},{-100,-20}})));
 protected
   discrete Modelica.Units.SI.Time entryTime
-    "Time instant when u became true";
+    "Time instant of the last reset";
 initial equation
   pre(entryTime) = time;
 equation
@@ -51,16 +51,7 @@ equation
               {40,-78},{68,-78}}, color={255,0,255})}),
     defaultComponentName="offTim",
     Documentation(info="<html>
-<p>
-Timer that starts at the initial time with a value of <i>0</i>,
-and gets reset each time the input signal switches to <code>false</code>.
-</p>
-<p>
-For example, if the simulation starts at <i>t = 10</i> and at <i>t=11</i>,
-the input becomes <code>false</code>, then the timer outputs
-<i>y=t-10</i> for <i>t &lt; 11</i>, and <i>y=t-11</i> afterwards, unless
-the input becomes false again.
-</p>
+<p>Like <a href=\"modelica://TRANSFORM.Blocks.OffTimer\">OffTimer</a>, but the time is set back to zero only while the signal <code>s</code> rises, or with <code>positiveDerivative = false</code> only while it falls. The reset comes when both conditions become true together, so a change in the slope of <code>s</code> while the input is false sets the time back again. <code>s</code> must be a signal that can be differentiated.</p>
 </html>", revisions="<html>
 <p>Modified from IBPSA Library</p>
 </html>"));

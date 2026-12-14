@@ -1,10 +1,10 @@
 within TRANSFORM.Utilities.Visualizers.Inputs;
-model NumericInputIO
-  parameter String label="";
-  parameter Integer precision=3;
-  parameter Real max=0;
-  parameter Real min=0;
-  Modelica.Blocks.Interfaces.RealOutput Value
+model NumericInputIO "Number field in the diagram that can be changed during a run"
+  parameter String label="" "Text above the field";
+  parameter Integer precision=3 "# of decimals displayed";
+  parameter Real max=0 "Largest value that can be entered";
+  parameter Real min=0 "Smallest value that can be entered";
+  Modelica.Blocks.Interfaces.RealOutput Value "Value entered"
     annotation (__Dymola_DDE, Placement(transformation(extent={{90,-10},{110,10}},
             rotation=0)));
   annotation (Icon(

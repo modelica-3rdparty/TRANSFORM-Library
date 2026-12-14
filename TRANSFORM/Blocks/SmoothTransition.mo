@@ -1,8 +1,8 @@
 within TRANSFORM.Blocks;
-model SmoothTransition
+model SmoothTransition "Smooth transition between two signals"
   extends Modelica.Blocks.Interfaces.SI2SO;
-  parameter Real deltax=1 "Region around x with spline interpolation";
-  Modelica.Blocks.Interfaces.RealInput x annotation (Placement(transformation(
+  parameter Real deltax=1 "Half width of the transition around x = 0";
+  Modelica.Blocks.Interfaces.RealInput x "Signal that sets the transition, centered on 0" annotation (Placement(transformation(
         extent={{-20,-20},{20,20}},
         rotation=90,
         origin={0,-120}), iconTransformation(extent={{-20,-20},{20,20}},
@@ -50,8 +50,6 @@ equation
           textString="x")}),                                     Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Provides a smooth transition between u1 and u2 using spliceTanh function.</p>
-<p><span style=\"font-family: Courier New;\">  u1 &quot;Returned value for x-deltax &gt;= 0&quot;;</span></p>
-<p><span style=\"font-family: Courier New;\">  u2 &quot;Returned value for x+deltax &lt;= 0&quot;;</span></p>
+<p>Passes smoothly from <code>u2</code> to <code>u1</code> as <code>x</code> rises: the output is <code>u2</code> for <code>x &lt;= -deltax</code> and <code>u1</code> for <code>x &gt;= deltax</code>. The transition is centered on <code>x = 0</code>; subtract the switching point from the signal before it is connected to <code>x</code>.</p>
 </html>"));
 end SmoothTransition;

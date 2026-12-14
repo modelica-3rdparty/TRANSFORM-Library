@@ -1,16 +1,16 @@
 within TRANSFORM.Blocks.Noise;
-model MFBS
-  parameter Real amplitude=1 "Amplitude of signal";
-  parameter SI.Time period "Period for repeating sequence";
-  parameter Real offset=0 "Offset of output signal";
+model MFBS "Multi-frequency binary sequence"
+  parameter Real amplitude=1 "Difference between the two levels";
+  parameter SI.Time period "Time after which the sequence repeats";
+  parameter Real offset=0 "Output before startTime, base of the signal after it";
   parameter SI.Time startTime=0 "Output = offset for time < startTime";
   extends Modelica.Blocks.Interfaces.SO;
-  parameter Real bias = 0 "Bias from nominal middle value of signal" annotation (Dialog(group="Sequence"));
+  parameter Real bias = 0 "Added to the levels of the sequence before amplitude" annotation (Dialog(group="Sequence"));
   parameter Integer use_SetWeight = 1 "Select predefined weight or set weights manually" annotation (Dialog(group="Sequence"),choices(choice=1 "x_a: for low frequency systems", choice=2 "x_b: most efficient/uniform amplitudes",choice=3 "x_c: for high frequency systems"));
-  parameter Real weights[:]=if use_SetWeight == 1 then {1,1,1,1,1,1,1} elseif use_SetWeight == 2 then {1,-1,1,-1,1,-1,1} elseif use_SetWeight == 3 then {0.5,1,1,1.2,1.8,1.8,2} else fill(0,1) "Sequence weighting" annotation (Dialog(group="Sequence"));
-  parameter Integer harmonics[size(weights, 1)]={1,2,4,8,16,32,64} "Sequence harmonics. size(harmonics) = size(weights)" annotation (Dialog(group="Sequence"));
-  final parameter SI.Time mls_t[:]= TRANSFORM.Math.max_len_seq__sine_time(weights, harmonics, bias);
-  final parameter Real mls0 = mls_t[end];
+  parameter Real weights[:]=if use_SetWeight == 1 then {1,1,1,1,1,1,1} elseif use_SetWeight == 2 then {1,-1,1,-1,1,-1,1} elseif use_SetWeight == 3 then {0.5,1,1,1.2,1.8,1.8,2} else fill(0,1) "Amplitude of the cosine at each harmonic" annotation (Dialog(group="Sequence"));
+  parameter Integer harmonics[size(weights, 1)]={1,2,4,8,16,32,64} "Frequencies as multiples of 1/period, one for each weight" annotation (Dialog(group="Sequence"));
+  final parameter SI.Time mls_t[:]= TRANSFORM.Math.max_len_seq__sine_time(weights, harmonics, bias) "Switching times as fractions of period, then first level";
+  final parameter Real mls0 = mls_t[end] "First level with bias";
 protected
   Real dy;
   Integer i(start=0);
@@ -53,5 +53,8 @@ equation
         Line(points={{-80,-40},{-70,-40},{-70,40},{-56,40},{-56,-40},{-38,-40},{
               -38,40},{-32,40},{-32,-40},{18,-40},{18,40},{46,40},{46,-40},{66,-40}},
             color={0,0,0})}),
-    Diagram(coordinateSystem(preserveAspectRatio=false)));
+    Diagram(coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Multi-frequency binary sequence: a signal with two levels that switches where a sum of cosines changes its sign. The cosines have the frequencies <code>harmonics/period</code> and the amplitudes <code>weights</code>. The levels follow from <code>offset</code>, <code>amplitude</code> and <code>bias</code> as in <a href=\"modelica://TRANSFORM.Blocks.Noise.PRBS\">PRBS</a>.</p>
+</html>"));
 end MFBS;

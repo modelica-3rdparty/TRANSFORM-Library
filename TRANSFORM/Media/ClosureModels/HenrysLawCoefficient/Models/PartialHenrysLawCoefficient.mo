@@ -1,9 +1,9 @@
 within TRANSFORM.Media.ClosureModels.HenrysLawCoefficient.Models;
-partial model PartialHenrysLawCoefficient
-  parameter Integer nC = 1 "Number of substances";
+partial model PartialHenrysLawCoefficient "Base model of a Henry's law coefficient"
+  parameter Integer nC = 1 "# of substances";
   input SI.Temperature T "Temperature"
     annotation (Dialog(group="Inputs"));
-  output SItf.HenrysLawCoefficient kHs[nC] "Henry's Law Coefficient"
+  output SItf.HenrysLawCoefficient kHs[nC] "Henry's law coefficient of each substance"
     annotation (Dialog(
       tab="Internal Interface",
       group="Outputs",

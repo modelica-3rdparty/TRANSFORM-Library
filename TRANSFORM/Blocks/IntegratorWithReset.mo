@@ -1,5 +1,5 @@
 within TRANSFORM.Blocks;
-block IntegratorWithReset "Output the integral of the input signal"
+block IntegratorWithReset "Integrator whose output can be reset"
   extends Modelica.Blocks.Interfaces.SISO(y(start=y_start));
   parameter Real k(unit="1")=1 "Integrator gain";
   /* InitialState is the default, because it was the default in Modelica 2.2
@@ -9,23 +9,23 @@ block IntegratorWithReset "Output the integral of the input signal"
     "Type of initialization (1: no init, 2: steady state, 3,4: initial output)"
     annotation(Evaluate=true,
       Dialog(group="Initialization"));
-  parameter Real y_start=0 "Initial or guess value of output (= state)"
+  parameter Real y_start=0 "Start or guess value of the output (= state)"
     annotation (Dialog(group="Initialization"));
   parameter TRANSFORM.Types.Reset reset = TRANSFORM.Types.Reset.Disabled
-    "Type of integrator reset";
+    "Choice of the value after a reset, or no reset";
   parameter Real y_reset = 0
-    "Value to which integrator is reset, used if reset = TRANSFORM.Types.Reset.Parameter"
+    "Output after a reset with reset = Parameter"
     annotation(Evaluate=true,
                Dialog(
                  enable=reset == TRANSFORM.Types.Reset.Parameter,
                  group="Integrator reset"));
   Modelica.Blocks.Interfaces.RealInput y_reset_in
     if reset == TRANSFORM.Types.Reset.Input
-    "Input signal for state to which integrator is reset, enabled if reset = TRANSFORM.Types.Reset.Input"
+    "Output after a reset with reset = Input"
     annotation (Placement(transformation(extent={{-140,-100},{-100,-60}})));
   Modelica.Blocks.Interfaces.BooleanInput trigger
     if reset <> TRANSFORM.Types.Reset.Disabled
-    "Resets the integrator output when trigger becomes true"
+    "Resets the output when it becomes true"
     annotation (Placement(transformation(extent={{-20,-20},{20,20}}, rotation=90,
         origin={0,-120}), iconTransformation(
         extent={{-20,-20},{20,20}},
@@ -62,47 +62,7 @@ equation
   annotation (
 defaultComponentName="intWitRes",
     Documentation(info="<html>
-<p>
-This model is similar to
-<a href=\"modelica://Modelica.Blocks.Continuous.Integrator\">
-Modelica.Blocks.Continuous.Integrator</a>
-except that it optionally allows to reset the output <code>y</code>
-of the integrator.
-</p>
-<p>
-The output of the integrator can be reset as follows:
-</p>
-<ul>
-<li>
-If <code>reset = TRANSFORM.Types.Reset.Disabled</code>, which is the default,
-then the integrator is never reset.
-</li>
-<li>
-If <code>reset = TRANSFORM.Types.Reset.Parameter</code>, then a boolean
-input signal <code>trigger</code> is enabled. Whenever the value of
-this input changes from <code>false</code> to <code>true</code>,
-the integrator is reset by setting <code>y</code>
-to the value of the parameter <code>y_reset</code>.
-</li>
-<li>
-If <code>reset = TRANSFORM.Types.Reset.Input</code>, then a boolean
-input signal <code>trigger</code> is enabled. Whenever the value of
-this input changes from <code>false</code> to <code>true</code>,
-the integrator is reset by setting <code>y</code>
-to the value of the input signal <code>y_reset_in</code>.
-</li>
-</ul>
-<p>
-See <a href=\"modelica://TRANSFORM.Blocks.Examples.IntegratorWithReset\">
-TRANSFORM.Blocks.Examples.IntegratorWithReset</a> for an example.
-</p>
-<h4>Implementation</h4>
-<p>
-To adjust the icon layer, the code of
-<a href=\"modelica://Modelica.Blocks.Continuous.Integrator\">
-Modelica.Blocks.Continuous.Integrator</a>
-has been copied into this model rather than extended.
-</p>
+<p>Integral of <code>k*u</code>, as in <a href=\"modelica://Modelica.Blocks.Continuous.Integrator\">Modelica.Blocks.Continuous.Integrator</a>, with a reset of the output to a parameter or to an input signal. The reset acts at the instant <code>trigger</code> becomes true; while <code>trigger</code> stays true the integration goes on.</p>
 </html>", revisions="<html>
 <p>Modified from IBPSA Library</p>
 </html>"),

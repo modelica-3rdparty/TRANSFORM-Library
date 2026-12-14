@@ -1,10 +1,10 @@
 within TRANSFORM.Electrical.Sensors;
-model FrequencySensor "Measures the frequency at the connector"
+model FrequencySensor "Frequency sensor"
   extends BaseClasses.PartialRotationIcon_withValueIndicator(final var=f,
       redeclare replaceable function iconUnit =
         SItf.Conversions.Functions.Frequency_Hz.to_Hz
       constrainedby SItf.Conversions.Functions.Frequency_Hz.BaseClasses.to);
-  TRANSFORM.Electrical.Interfaces.ElectricalPowerPort_Flow port annotation (
+  TRANSFORM.Electrical.Interfaces.ElectricalPowerPort_Flow port "Connection whose frequency is measured" annotation (
       Placement(transformation(extent={{-10,-110},{10,-90}}, rotation=0),
         iconTransformation(extent={{-10,-110},{10,-90}})));
   Modelica.Blocks.Interfaces.RealOutput f(
@@ -12,7 +12,7 @@ model FrequencySensor "Measures the frequency at the connector"
     final quantity="Frequency",
     final unit="1/s",
     displayUnit="1/s")
-           "Pressure at port"
+           "Frequency at port"
     annotation (Placement(transformation(extent={{100,-10},{120,10}})));
 equation
   port.W = 0;

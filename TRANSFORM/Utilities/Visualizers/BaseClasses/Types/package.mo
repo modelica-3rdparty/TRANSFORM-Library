@@ -1,5 +1,5 @@
 within TRANSFORM.Utilities.Visualizers.BaseClasses;
-package Types
+package Types "Types of the visualizers"
   extends TRANSFORM.Icons.TypesPackage;
 
 end Types;

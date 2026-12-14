@@ -1,13 +1,13 @@
 within TRANSFORM.Utilities.CharacteristicNumbers.Models;
-model BiotNumber_general
-  parameter Boolean use_R_cond_int = false "= true to specify internal conduction resistance resistance";
-  input SI.ThermalResistance R_conv "External convective heat transfer resistance" annotation(Dialog(group="Inputs"));
-  input SI.Length L "Characteristic length" annotation(Dialog(group="Inputs",enable = not use_R_cond_int));
-  input SI.ThermalConductivity lambda "Thermal conductivity (e.g., of the solid)" annotation(Dialog(group="Inputs",enable = not use_R_cond_int));
+model BiotNumber_general "Biot number model with thermal resistances as inputs"
+  parameter Boolean use_R_cond_int = false "= true to set R_cond_int, false to set L, lambda and area";
+  input SI.ThermalResistance R_conv "Convective resistance at the surface" annotation(Dialog(group="Inputs"));
+  input SI.Length L "Length of the conduction path" annotation(Dialog(group="Inputs",enable = not use_R_cond_int));
+  input SI.ThermalConductivity lambda "Thermal conductivity of the solid" annotation(Dialog(group="Inputs",enable = not use_R_cond_int));
   input SI.Area surfaceArea "Heat transfer surface area" annotation(Dialog(group="Inputs",enable = not use_R_cond_int));
-  input SI.ThermalResistance R_cond_int = L/(lambda*surfaceArea) "Internal conduction resistance" annotation(Dialog(group="Inputs",enable = use_R_cond_int));
+  input SI.ThermalResistance R_cond_int = L/(lambda*surfaceArea) "Conduction resistance inside the solid" annotation(Dialog(group="Inputs",enable = use_R_cond_int));
   SItf.NonDim Bi "Biot number";
-  Modelica.Blocks.Interfaces.RealOutput y "Connector of Real output signal" annotation (Placement(
+  Modelica.Blocks.Interfaces.RealOutput y "Biot number as an output signal" annotation (Placement(
         transformation(extent={{100,-10},{120,10}})));
 algorithm
   Bi :=R_cond_int/R_conv;

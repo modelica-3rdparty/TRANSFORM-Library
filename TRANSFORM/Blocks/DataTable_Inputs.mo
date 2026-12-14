@@ -1,11 +1,11 @@
 within TRANSFORM.Blocks;
 block DataTable_Inputs
-  "Generate a Real table of potentially time dependent values"
+  "Table of real values that may change during a run"
   extends Modelica.Blocks.Icons.Block;
   input Real table[:, :]=fill(
         0,
         0,
-        2) "Table matrix for Real parameters" annotation(Dialog(group="Inputs"));
+        2) "Table values" annotation(Dialog(group="Inputs"));
   annotation (
     Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,
             100}}), graphics={               Text(
@@ -35,13 +35,6 @@ block DataTable_Inputs
     Diagram(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{
             100,100}})),
     Documentation(info="<html>
-<p>This block generates a graphical interface for the generation of a parameter table data that can then be referenced by component parameters or Inputs.</p>
-<p>The number of tables and rows are specified by clicking on the edit icon next to the variable table.</p>
-<p>Example: </p>
-<p>Rows = 4 and Columns = 2</p>
-<pre>   table = [  0, 1;
-              1, 4;
-            1.5, 5;
-              2, 6];</pre>
+<p>The same as <a href=\"modelica://TRANSFORM.Blocks.DataTable\">DataTable</a>, but the values may change during a run.</p>
 </html>"));
 end DataTable_Inputs;

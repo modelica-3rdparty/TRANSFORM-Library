@@ -7,7 +7,7 @@ type LinePattern = enumeration(
     Dot,
     None,
     Solid)
-  "Enumeration to define definition of balance equations"
+  "Choice of the line pattern of a curve"
 annotation (Documentation(info="<html>
 <p>
 Enumeration to define the formulation of balance equations

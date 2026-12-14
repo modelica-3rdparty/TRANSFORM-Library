@@ -1,14 +1,14 @@
 within TRANSFORM.Blocks;
-model OffTimer "Records the time since the input changed to false"
+model OffTimer "Time since the input last became false"
   extends Modelica.Blocks.Icons.PartialBooleanBlock;
   Modelica.Blocks.Interfaces.BooleanInput u "Connector of Boolean input signal"
     annotation (Placement(transformation(
           extent={{-140,-20},{-100,20}})));
-  Modelica.Blocks.Interfaces.RealOutput y "Connector of Real output signal"
+  Modelica.Blocks.Interfaces.RealOutput y "Time since u last became false"
     annotation (Placement(transformation(extent={{100,-10},{120,10}})));
 protected
   discrete Modelica.Units.SI.Time entryTime
-    "Time instant when u became true";
+    "Time instant when u became false";
 initial equation
   pre(entryTime) = time;
 equation
@@ -36,16 +36,7 @@ equation
               {40,-78},{68,-78}}, color={255,0,255})}),
 defaultComponentName="offTim",
     Documentation(info="<html>
-<p>
-Timer that starts at the initial time with a value of <i>0</i>,
-and gets reset each time the input signal switches to <code>false</code>.
-</p>
-<p>
-For example, if the simulation starts at <i>t = 10</i> and at <i>t=11</i>,
-the input becomes <code>false</code>, then the timer outputs
-<i>y=t-10</i> for <i>t &lt; 11</i>, and <i>y=t-11</i> afterwards, unless
-the input becomes false again.
-</p>
+<p>Time since the input last changed to false. Until the first such change it is the time since the start of the simulation, whether the input is true or false.</p>
 </html>", revisions="<html>
 <p>Modified from IBPSA Library</p>
 </html>"));

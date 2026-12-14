@@ -1,15 +1,15 @@
 within TRANSFORM.Utilities.Visualizers;
-model displayReal "Real number display"
-  parameter Boolean use_port=false "=true then use input port"
+model displayReal "Shows a number in the diagram"
+  parameter Boolean use_port=false "= true to show u, false to show val"
     annotation (choices(checkBox=true), Evaluate=true);
-  input Real val=0.0 "Input variable" annotation (Dialog(enable=not use_port));
-  parameter Integer precision(min=0) = 0 "Number of decimals displayed";
-  parameter String unitLabel="";
+  input Real val=0.0 "Value shown with use_port = false" annotation (Dialog(enable=not use_port));
+  parameter Integer precision(min=0) = 0 "# of decimals displayed";
+  parameter String unitLabel="" "Text behind the number, such as the unit";
 
   Modelica.Blocks.Interfaces.RealInput u if use_port
-    "Input displayed in diagram layer if use_port = true" annotation (
+    "Value shown with use_port = true" annotation (
       HideResult=true, Placement(transformation(extent={{-130,-15},{-100,15}})));
-  Modelica.Blocks.Interfaces.RealOutput y "Result";
+  Modelica.Blocks.Interfaces.RealOutput y "Value shown";
 equation
   if use_port then
     connect(u, y);

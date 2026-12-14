@@ -1,59 +1,59 @@
 within TRANSFORM.Controls;
-model PID_Control2 "Proportional controller: y = yb + Kc*e"
+model PID_Control2 "PID controller from blocks, without output limits"
   import Modelica.Blocks.Types.Init;
   extends Modelica.Blocks.Interfaces.SVcontrol;
-  parameter Boolean directActing = true "=false reverse acting" annotation(Evaluate=true);
-  parameter Real k(unit="1")=1 "Error gain";
+  parameter Boolean directActing = true "= true for y to rise with u_s - u_m, false for y to fall" annotation(Evaluate=true);
+  parameter Real k(unit="1")=1 "Controller gain";
   parameter Real yb = 0 "Output bias";
-  parameter Real k_s= 1 "Scaling factor for setpoint: set = k_s*u_s";
-  parameter Real k_m= 1 "Scaling factor for measurment: meas = k_m*u_m";
+  parameter Real k_s= 1 "Factor on the set point u_s, for example 1/nominal value";
+  parameter Real k_m= 1 "Factor on the measurement u_m, for example 1/nominal value";
   parameter SI.Time Ti(
     start=1,
-    min=Modelica.Constants.small) = 1 "Time Constant (Ti>0 required)";
+    min=Modelica.Constants.small) = 1 "Integral time, above 0";
   parameter SI.Time Td(min=0, start=0.1) = 0.1
-    "Time Constant of Derivative block";
+    "Derivative time";
   parameter Modelica.Blocks.Types.Init initType=Modelica.Blocks.Types.Init.NoInit
     "Type of initialization (1: no init, 2: steady state, 3: initial state, 4: initial output)"
     annotation (Evaluate=true, Dialog(group="Initialization"));
-  parameter Real xi_start=0 "Initial or guess value of integral state"
+  parameter Real xi_start=0 "Start or guess value of integral(e)/Ti"
     annotation (Dialog(group="Initialization"));
-  parameter Real xd_start=0 "Initial or guess value of derivative state"
+  parameter Real xd_start=0 "Start or guess value of the state of the derivative part"
     annotation (Dialog(group="Initialization"));
-  parameter Real y_start=0 "Initial value of output" annotation (Dialog(enable=
+  parameter Real y_start=0 "Start value of the output with initType = InitialOutput" annotation (Dialog(enable=
           initType == Init.SteadyState or initType == Init.InitialOutput, group=
          "Initialization"));
-  parameter Boolean derMeas = true "=true for derivative on measured value to avoid kick else error" annotation(Evaluate=true);
+  parameter Boolean derMeas = true "= true for the derivative of the measurement, false of the error" annotation(Evaluate=true);
   parameter Real Nd(min=Modelica.Constants.small) = 10
-    "The higher Nd, the more ideal the derivative block";
-  constant SI.Time unitTime=1  annotation(HideResult=true);
-  final parameter Real Kc = k*(if directActing then +1 else -1);
-  Modelica.Blocks.Math.Gain P(k=Kc) "Proportional part of PID controller"
+    "Td per filter time constant, larger is closer to ideal";
+  constant SI.Time unitTime=1 "Unit of time that keeps the gains without a unit"  annotation(HideResult=true);
+  final parameter Real Kc = k*(if directActing then +1 else -1) "Controller gain with its sign";
+  Modelica.Blocks.Math.Gain P(k=Kc) "Proportional part"
     annotation (Placement(transformation(extent={{0,20},{20,40}})));
-  Modelica.Blocks.Math.Gain gain_u_s(k=k_s)
+  Modelica.Blocks.Math.Gain gain_u_s(k=k_s) "Scales the set point"
     annotation (Placement(transformation(extent={{-90,-10},{-70,10}})));
-  Modelica.Blocks.Math.Gain gain_u_m(k=k_m) annotation (Placement(
+  Modelica.Blocks.Math.Gain gain_u_m(k=k_m) "Scales the measurement" annotation (Placement(
         transformation(
         extent={{-10,-10},{10,10}},
         rotation=90,
         origin={0,-78})));
-  Modelica.Blocks.Math.Sum  add(nin=4, k={1,1,Kc,Kc})
+  Modelica.Blocks.Math.Sum  add(nin=4, k={1,1,Kc,Kc}) "Adds the parts and the bias"
     annotation (Placement(transformation(extent={{60,-10},{80,10}})));
-  Modelica.Blocks.Sources.Constant null_bias(k=yb)
+  Modelica.Blocks.Sources.Constant null_bias(k=yb) "Output bias"
     annotation (Placement(transformation(extent={{20,70},{40,90}})));
-  Modelica.Blocks.Math.Add error(k2=-1)
+  Modelica.Blocks.Math.Add error(k2=-1) "Control error"
     annotation (Placement(transformation(extent={{-40,-10},{-20,10}})));
   Modelica.Blocks.Continuous.Integrator I(
     k=unitTime/Ti,
     y_start=xi_start,
     initType=initType)
-    "Integral part of PID controller"
+    "Integral part before the gain"
     annotation (Placement(transformation(extent={{0,-10},{20,10}})));
   Modelica.Blocks.Continuous.Derivative D(
     T=max([Td/Nd,100*Modelica.Constants.eps]),
     x_start=xd_start,
     initType=initType,
     k=if derMeas then -Td/unitTime else Td/unitTime)
-                                            "Derivative part of PID controller"
+                                            "Derivative part before the gain"
     annotation (Placement(transformation(extent={{0,-40},{20,-20}})));
 initial equation
   if initType==Init.InitialOutput then
@@ -92,5 +92,8 @@ equation
           extent={{-20,-28},{-10,-32}},
           textColor={0,0,0},
           textString="Connection based
-on user selection")}));
+on user selection")}),
+    Documentation(info="<html>
+<p>PID controller built from blocks, without limits on the output and without anti-windup compensation; <a href=\"modelica://TRANSFORM.Controls.LimPID\">LimPID</a> has both.</p>
+</html>"));
 end PID_Control2;

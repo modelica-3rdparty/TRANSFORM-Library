@@ -1,11 +1,11 @@
 within TRANSFORM.Utilities.Visualizers.PlotMap;
-model PlotMap_2D_withTrace
+model PlotMap_2D_withTrace "Dot with its trace on an image of a diagram"
 
   import TRANSFORM.Utilities.Visualizers.BaseClasses.Types.LinePattern;
 
   extends TRANSFORM.Utilities.Visualizers.PlotMap.PlotMap_2D;
 
-  parameter Integer[3] lineColor=dotColor "Trace color" annotation (Dialog(tab="Tracing",
+  parameter Integer[3] lineColor=dotColor "Color of the trace" annotation (Dialog(tab="Tracing",
         group="Effects"), choices(
       choice={0,0,0} "Black",
       choice={255,0,0} "Red",
@@ -13,24 +13,24 @@ model PlotMap_2D_withTrace
       choice={0,0,255} "Blue",
       choice={50,205,50} "Green",
       choice={255,255,255} "White"));
-  parameter LinePattern pattern=LinePattern.DashDot "Line type" annotation (
+  parameter LinePattern pattern=LinePattern.DashDot "Line pattern of the trace" annotation (
       choicesAllMatching=true, Dialog(tab="Tracing", group="Effects"));
 
-  parameter Modelica.Units.SI.Time t_start=0 "Start time of display"
+  parameter Modelica.Units.SI.Time t_start=0 "Start time of the trace"
     annotation (Dialog(tab="Tracing"));
-  parameter Modelica.Units.SI.Time t_end=1 "End time of display"
+  parameter Modelica.Units.SI.Time t_end=1 "End time of the trace"
     annotation (Dialog(tab="Tracing"));
 
-  parameter String plotControl="Frequency" annotation (choices(choice="Frequency",
+  parameter String plotControl="Frequency" "Choice between f and dt for the points of the trace" annotation (choices(choice="Frequency",
         choice="Time interval"), Dialog(tab="Tracing"));
-  parameter SI.Frequency f=1 "Plot frequency"
+  parameter SI.Frequency f=1 "# of trace points per time"
     annotation (Dialog(tab="Tracing", enable=plotControl == "Frequency"));
   parameter SI.Time dt(min=Modelica.Constants.eps) = (t_end - t_start)/100
-    "Time interval for plot"
+    "Time between two trace points"
     annotation (Dialog(tab="Tracing", enable=plotControl == "Time interval"));
 
-  Real x_trace[nPoints] "x-positions of line points";
-  Real y_trace[nPoints] "y-positions of line points";
+  Real x_trace[nPoints] "Horizontal positions of the trace in the image";
+  Real y_trace[nPoints] "Vertical positions of the trace in the image";
 
 protected
   final parameter Integer nPoints=if plotControl == "Frequency" then integer((

@@ -1,13 +1,13 @@
 within TRANSFORM.Utilities.CharacteristicNumbers.Models;
-model DiffusiveHeatTimeConstant
-  parameter Boolean use_alpha_d = false "= true, to specify thermal diffusivity";
-  input SI.Length L "Characteristic length" annotation(Dialog(group="Inputs"));
+model DiffusiveHeatTimeConstant "Time constant of heat conduction over a distance, as a model"
+  parameter Boolean use_alpha_d = false "= true to set alpha_d, false to set d, cp and lambda";
+  input SI.Length L "Distance to penetrate" annotation(Dialog(group="Inputs"));
   input SI.Density d "Density" annotation(Dialog(group="Inputs",enable = not use_alpha_d));
   input SI.SpecificHeatCapacity cp "Specific heat capacity" annotation(Dialog(group="Inputs",enable = not use_alpha_d));
   input SI.ThermalConductivity lambda "Thermal conductivity" annotation(Dialog(group="Inputs",enable = not use_alpha_d));
   input SI.ThermalDiffusivity alpha_d = lambda/(d*cp) "Thermal diffusivity" annotation(Dialog(group="Inputs",enable = use_alpha_d));
   SI.Time tau "Diffusive heat transfer time constant";
-  Modelica.Blocks.Interfaces.RealOutput y "Connector of Real output signal" annotation (Placement(
+  Modelica.Blocks.Interfaces.RealOutput y "Time constant as an output signal" annotation (Placement(
         transformation(extent={{100,-10},{120,10}})));
 algorithm
   tau := 0.25*L^2/alpha_d;

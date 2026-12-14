@@ -1,29 +1,29 @@
 within TRANSFORM.Electrical.PowerConverters;
-model Generator "Generates power from shaft to electrical power connector"
-  parameter SI.Efficiency eta=1.0 "Mechanical to electric power conversion efficiency";
-  parameter SI.MomentOfInertia J=0 "Moment of inertia";
-  parameter Integer nPoles=2 "Number of electrical poles";
-  parameter SI.Frequency f_start=60 "Start value of the electrical frequency"
+model Generator "Synchronous generator driven by a shaft"
+  parameter SI.Efficiency eta=1.0 "Electrical power per mechanical power";
+  parameter SI.MomentOfInertia J=0 "Moment of inertia, 0 to neglect it";
+  parameter Integer nPoles=2 "# of electrical poles";
+  parameter SI.Frequency f_start=60 "Start frequency, which gives the start speed of the shaft"
     annotation (Dialog(tab="Initialization"));
   /* Assumptions */
   parameter Modelica.Fluid.Types.Dynamics momentumDynamics=
     Modelica.Fluid.Types.Dynamics.DynamicFreeInitial
-    "Default formulation of momentum balances"
+    "Formulation of the momentum balance of the shaft"
     annotation(Evaluate=true, Dialog(tab = "Assumptions", group="Dynamics"));
-  SI.Power Q_mech "Mechanical power";
-  SI.Power Q_elec "Electrical Power";
-  SI.Power Q_loss "Inertial power Loss";
-  SI.Torque tau "Torque at shaft";
+  SI.Power Q_mech "Power from the shaft";
+  SI.Power Q_elec "Electrical power delivered at the port";
+  SI.Power Q_loss "Power that speeds up the inertia J";
+  SI.Torque tau "Torque at the shaft";
   SI.AngularVelocity omega_m(start=2*Modelica.Constants.pi*
         f_start/nPoles) "Angular velocity of the shaft";
-  SI.AngularVelocity omega_e "Angular velocity of the e.m.f. rotating frame";
+  SI.AngularVelocity omega_e "Angular frequency of the electrical side";
   Modelica.Units.NonSI.AngularVelocity_rpm shaft_rpm=
       Modelica.Units.Conversions.to_rpm(omega_m) "Shaft rotational speed";
   SI.Frequency f "Electrical frequency";
-  Interfaces.ElectricalPowerPort_Flow port annotation (Placement(transformation(
+  Interfaces.ElectricalPowerPort_Flow port "Electrical port" annotation (Placement(transformation(
           extent={{90,-10},{110,10}}, rotation=0), iconTransformation(extent={{90,-10},
             {110,10}})));
-  Modelica.Mechanics.Rotational.Interfaces.Flange_a shaft(phi(start=0)) annotation (Placement(
+  Modelica.Mechanics.Rotational.Interfaces.Flange_a shaft(phi(start=0)) "Shaft that drives the generator" annotation (Placement(
         transformation(extent={{-110,-10},{-90,10}}, rotation=0),
         iconTransformation(extent={{-110,-10},{-90,10}})));
 initial equation
@@ -68,8 +68,6 @@ equation
           textColor={238,46,47},
           textString="%name")}),
     Documentation(info="<html>
-<p>This model describes the conversion between mechanical power and electrical power in an ideal synchronous generator. 
-The frequency in the electrical connector is the e.m.f. of generator.
-<p>It is possible to consider the generator inertia in the model, by setting the parameter <tt>J > 0</tt>. 
+<p>Synchronous generator between a shaft and an electrical port, whose frequency is proportional to the shaft speed. Connected to a component that sets the frequency, such as <a href=\"modelica://TRANSFORM.Electrical.Grid\">Grid</a>, it holds the shaft at the matching speed. <a href=\"modelica://TRANSFORM.Electrical.PowerConverters.Generator_Basic\">Generator_Basic</a> holds a fixed speed and has no electrical port.</p>
 </html>"));
 end Generator;

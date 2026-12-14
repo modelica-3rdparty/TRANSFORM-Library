@@ -1,11 +1,11 @@
 within TRANSFORM.Blocks;
 block DataTable
-  "Generate a Real table"
+  "Table of real parameters for use by other components"
   extends Modelica.Blocks.Icons.Block;
   parameter Real table[:, :]=fill(
         0,
         0,
-        2) "Table matrix for Real parameters";
+        2) "Table values";
   annotation (
     Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,
             100}}), graphics={               Text(
@@ -35,13 +35,6 @@ block DataTable
     Diagram(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{
             100,100}})),
     Documentation(info="<html>
-<p>This block generates a graphical interface for the generation of a parameter table data that can then be referenced by component parameters or Inputs.</p>
-<p>The number of tables and rows are specified by clicking on the edit icon next to the variable table.</p>
-<p>Example: </p>
-<p>Rows = 4 and Columns = 2</p>
-<pre>   table = [  0, 1;
-              1, 4;
-            1.5, 5;
-              2, 6];</pre>
+<p>Table of numbers entered in the parameter window, for other components to read as <code>data.table</code> when the block is named <code>data</code>. It does not interpolate. <a href=\"modelica://TRANSFORM.Blocks.DataTable_Inputs\">DataTable_Inputs</a> takes values that change during a run, <a href=\"modelica://TRANSFORM.Blocks.IntegerTable\">IntegerTable</a> and <a href=\"modelica://TRANSFORM.Blocks.StringTable\">StringTable</a> hold other types.</p>
 </html>"));
 end DataTable;

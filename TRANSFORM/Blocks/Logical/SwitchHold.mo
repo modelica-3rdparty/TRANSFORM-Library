@@ -1,16 +1,16 @@
 within TRANSFORM.Blocks.Logical;
-block SwitchHold "Switch between two Real signals"
+block SwitchHold "Takes u1 or u3 when u2 changes and holds the value"
   extends Modelica.Blocks.Icons.PartialBooleanBlock;
   Modelica.Blocks.Interfaces.RealInput u1
-    "Connector of first Real input signal"
+    "Value taken when u2 becomes true"
     annotation (Placement(transformation(extent={{-140,60},{-100,100}})));
   Modelica.Blocks.Interfaces.BooleanInput u2
-    "Connector of Boolean input signal"
+    "Signal whose change updates the output"
     annotation (Placement(transformation(extent={{-140,-20},{-100,20}})));
   Modelica.Blocks.Interfaces.RealInput u3
-    "Connector of second Real input signal"
+    "Value taken when u2 becomes false"
     annotation (Placement(transformation(extent={{-140,-100},{-100,-60}})));
-  Modelica.Blocks.Interfaces.RealOutput y "Connector of Real output signal"
+  Modelica.Blocks.Interfaces.RealOutput y "Value taken at the last change of u2"
     annotation (Placement(transformation(extent={{100,-10},{120,10}})));
 
 initial equation
@@ -27,12 +27,7 @@ equation
   annotation (
     defaultComponentName="switch",
     Documentation(info="<html>
-<p>The Logical.Switch switches, depending on the
-logical connector u2 (the middle connector)
-between the two possible input signals
-u1 (upper connector) and u3 (lower connector).</p>
-<p>If u2 is <strong>true</strong>, the output signal y is set equal to
-u1, else it is set equal to u3.</p>
+<p>At each change of <code>u2</code> the output takes the value that <code>u1</code> (<code>u2</code> becomes true) or <code>u3</code> (<code>u2</code> becomes false) has at that instant, and holds it until the next change. For an output that follows the selected input, use <a href=\"modelica://Modelica.Blocks.Logical.Switch\">Modelica.Blocks.Logical.Switch</a>.</p>
 </html>"),
     Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}),
         graphics={

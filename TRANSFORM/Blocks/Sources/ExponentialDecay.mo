@@ -1,9 +1,9 @@
 within TRANSFORM.Blocks.Sources;
-model ExponentialDecay "Generate a exponential decay signal"
+model ExponentialDecay "Exponential decay from a start value"
   parameter SI.DecayConstant lambda=1 "Decay constant";
-  parameter Real offset=0 "Offset of output signal";
-  parameter Real frac = 0 "Fraction of offset for y(inf)";
-  parameter SI.Time startTime=0 "Output = offset for time < startTime";
+  parameter Real offset=0 "Output up to startTime";
+  parameter Real frac = 0 "Output after infinite time as a fraction of offset";
+  parameter SI.Time startTime=0 "Time at which the decay begins";
   extends Modelica.Blocks.Interfaces.SO;
 equation
   //y = offset*(if time < startTime then 1 else Modelica.Math.exp(-lambda*(time-startTime)));
@@ -42,6 +42,6 @@ equation
         preserveAspectRatio=true,
         extent={{-100,-100},{100,100}})),
     Documentation(info="<html>
-<p>The Real output y is an exponetial decay signal</p>
+<p>Exponential decay from <code>offset</code> to <code>frac*offset</code> that begins at <code>startTime</code>.</p>
 </html>"));
 end ExponentialDecay;

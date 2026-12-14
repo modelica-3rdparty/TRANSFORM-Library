@@ -1,5 +1,5 @@
 within TRANSFORM.Utilities.Visualizers.PlotMap;
-model PlotMap_2D_Example
+model PlotMap_2D_Example "PlotMap_2D with an image of the library"
   extends TRANSFORM.Utilities.Visualizers.PlotMap.PlotMap_2D(
     imageName="modelica://TRANSFORM/Resources/Images/Icons/Conduction_xy.jpg",
     x_scale={0,1500},

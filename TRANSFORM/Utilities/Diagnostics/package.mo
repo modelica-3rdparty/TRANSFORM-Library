@@ -1,7 +1,6 @@
 within TRANSFORM.Utilities;
-package Diagnostics "Models to diagnose model errors"
+package Diagnostics "Checks of signals during a run"
 annotation (preferredView="info", Documentation(info="<html>
-<p>This package contains component models for run-time diagnostics.</p>
-<p>The models in this package can be used to stop a simulation if a test is violated. </p>
+<p><code>AssertEquality</code> and <code>AssertInequality</code> stop the simulation when a condition on two signals is violated. <code>CheckEquality</code> lets it run and gives the difference as a signal.</p>
 </html>"));
 end Diagnostics;

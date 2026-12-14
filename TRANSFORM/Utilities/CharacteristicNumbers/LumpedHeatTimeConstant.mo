@@ -1,16 +1,13 @@
 within TRANSFORM.Utilities.CharacteristicNumbers;
 function LumpedHeatTimeConstant
-  "Returns time constant for lumped heat volume"
+  "Time constant of a body with one temperature"
   extends Modelica.Icons.Function;
-  input SI.ThermalResistance R "Total thermal resistance";
-  input SI.HeatCapacity C "Thermal capacitance";
-  output SI.Time tau "Diffusive heat transfer time constant";
+  input SI.ThermalResistance R "Thermal resistance between the body and its surroundings";
+  input SI.HeatCapacity C "Heat capacity of the body";
+  output SI.Time tau "Time constant";
 algorithm
   tau := R*C;
   annotation (Documentation(info="<html>
-<p>Defined to be the approximate time for a thermal wave to penetrate distant L.</p>
-<ul>
-<li>tau = L^2/(4*alpha_d)</li>
-</ul>
+<p>Time constant of a body with one temperature and the thermal capacitance <code>C</code> that exchanges heat through the resistance <code>R</code>: <code>tau = R*C</code></p>
 </html>"));
 end LumpedHeatTimeConstant;

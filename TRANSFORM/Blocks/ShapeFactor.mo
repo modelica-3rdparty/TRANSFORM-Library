@@ -1,12 +1,12 @@
 within TRANSFORM.Blocks;
-model ShapeFactor "Return output array by shaping a scaler input"
-  parameter Integer n=1 "Output array size";
+model ShapeFactor "Splits a scalar signal over an array with a shape function"
+  parameter Integer n=1 "Size of the output array";
   parameter Real SF_start[n] = fill(1/n,n) "Initial shape function, sum(SF) = 1";
-  input Real dSF[n] = fill(0,n) "Change in shape function" annotation(Dialog(group="Inputs"));
-  Real SF[n] = SF_start + dSF "Shape function";
+  input Real dSF[n] = fill(0,n) "Change of the shape function, sum(dSF) = 0" annotation(Dialog(group="Inputs"));
+  Real SF[n] = SF_start + dSF "Shape function, sum(SF) = 1";
   Modelica.Blocks.Interfaces.RealInput u "Scalar input"
     annotation (Placement(transformation(extent={{-140,-20},{-100,20}})));
-  Modelica.Blocks.Interfaces.RealOutput y[n] "Shaped array output"
+  Modelica.Blocks.Interfaces.RealOutput y[n] "Part of u in each element"
     annotation (Placement(transformation(extent={{100,-10},{120,10}})));
 equation
   assert(abs(1-sum(SF)) < Modelica.Constants.eps, "sum(SF) is not equal to 1");

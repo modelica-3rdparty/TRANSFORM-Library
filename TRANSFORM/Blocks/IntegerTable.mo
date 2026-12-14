@@ -1,10 +1,10 @@
 within TRANSFORM.Blocks;
-block IntegerTable "Generate an Integer table"
+block IntegerTable "Table of integer parameters for use by other components"
   extends Modelica.Blocks.Icons.IntegerBlock;
   parameter Integer table[:, :]=fill(
         0,
         0,
-        2) "Table matrix for Integer parameters";
+        2) "Table values";
   annotation (
     Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,
             100}}), graphics={               Text(
@@ -34,13 +34,6 @@ block IntegerTable "Generate an Integer table"
     Diagram(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{
             100,100}})),
     Documentation(info="<html>
-    <p>This block generates a graphical interface for the generation of an integer table data that can then be referenced.</p>
-<p>The number of tables and rows are specified by clicking on the edit icon next to the variable table.</p>
-<p>Example: </p>
-<p>Rows = 4 and Columns = 2</p>
-<pre>   table = [  0, 1;
-              1, 4;
-              1, 5;
-              2, 6];</pre>
+<p>The same as <a href=\"modelica://TRANSFORM.Blocks.DataTable\">DataTable</a>, for integers.</p>
 </html>"));
 end IntegerTable;

@@ -1,3 +1,3 @@
 within TRANSFORM.Utilities.CharacteristicNumbers;
-package Models
+package Models "Dimensionless numbers and time constants as models"
 end Models;

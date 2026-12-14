@@ -1,4 +1,4 @@
 within TRANSFORM.Electrical;
-package Interfaces
+package Interfaces "Connectors for electrical power"
   extends Modelica.Icons.InterfacesPackage;
 end Interfaces;

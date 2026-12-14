@@ -1,6 +1,6 @@
 within TRANSFORM.Controls;
 model LimPID_HysteresisTimer
-  "PID controller with anti-windup, hysteresis and timer to prevent short cycling"
+  "LimPID with hysteresis and a minimum time off"
   import InitPID =
          Modelica.Blocks.Types.Init;
   import Modelica.Blocks.Types.Init;
@@ -8,32 +8,32 @@ model LimPID_HysteresisTimer
   extends Modelica.Blocks.Interfaces.SVcontrol;
   parameter SimpleController controllerType=
          SimpleController.PID "Type of controller";
-  parameter Boolean derMeas = true "=true avoid derivative kick" annotation(Evaluate=true,Dialog(enable=controllerType==SimpleController.PD or
+  parameter Boolean derMeas = true "= true for the derivative of u_m only, false with wd*u_s" annotation(Evaluate=true,Dialog(enable=controllerType==SimpleController.PD or
                                 controllerType==SimpleController.PID));
-  parameter Real k = 1 "Controller gain: +/- for direct/reverse acting" annotation(Dialog(group="Parameters: Tuning Controls"));
+  parameter Real k = 1 "Gain, negative if a larger y lowers the measurement" annotation(Dialog(group="Parameters: Tuning Controls"));
   parameter SI.Time Ti(min=Modelica.Constants.small)=0.5
-    "Time constant of Integrator block" annotation (Dialog(group="Parameters: Tuning Controls",enable=
+    "Integral time" annotation (Dialog(group="Parameters: Tuning Controls",enable=
           controllerType == SimpleController.PI or
           controllerType == SimpleController.PID));
-  parameter SI.Time Td(min=0)=0.1 "Time constant of Derivative block"
+  parameter SI.Time Td(min=0)=0.1 "Derivative time"
     annotation (Dialog(group="Parameters: Tuning Controls",enable=controllerType == SimpleController.PD
            or controllerType == SimpleController.PID));
-  parameter Real yb = 0 "Output bias. May improve simulation";
-  parameter Real k_s= 1 "Setpoint input scaling: k_s*u_s. May improve simulation";
-  parameter Real k_m= 1 "Measurement input scaling: k_m*u_m. May improve simulation";
+  parameter Real yb = 0 "Output bias, added to the controller output";
+  parameter Real k_s= 1 "Factor on the set point u_s, for example 1/nominal value";
+  parameter Real k_m= 1 "Factor on the measurement u_m, for example 1/nominal value";
   parameter Real yMax(start=1)=Modelica.Constants.inf "Upper limit of output";
-  parameter Real yMin=-yMax "Lower limit of output";
+  parameter Real yMin=-yMax "Lower limit of output while on";
   parameter Real wp(min=0) = 1
-    "Set-point weight for Proportional block (0..1)" annotation(Dialog(group="Parameters: Tuning Controls"));
-  parameter Real wd(min=0) = 0 "Set-point weight for Derivative block (0..1)"
+    "Set point weight in the proportional part (0..1)" annotation(Dialog(group="Parameters: Tuning Controls"));
+  parameter Real wd(min=0) = 0 "Set point weight in the derivative part (0..1)"
        annotation(Dialog(group="Parameters: Tuning Controls",enable=controllerType==SimpleController.PD or
                                 controllerType==SimpleController.PID));
   parameter Real Ni(min=100*Modelica.Constants.eps) = 0.9
-    "Ni*Ti is time constant of anti-windup compensation"
+    "Anti-windup time constant as a fraction of Ti"
      annotation(Dialog(group="Parameters: Tuning Controls",enable=controllerType==SimpleController.PI or
                               controllerType==SimpleController.PID));
   parameter Real Nd(min=100*Modelica.Constants.eps) = 10
-    "The higher Nd, the more ideal the derivative block"
+    "Td per filter time constant, larger is closer to ideal"
        annotation(Dialog(group="Parameters: Tuning Controls",enable=controllerType==SimpleController.PD or
                                 controllerType==SimpleController.PID));
   // Initialization
@@ -41,34 +41,34 @@ model LimPID_HysteresisTimer
     "Type of initialization (1: no init, 2: steady state, 3: initial state, 4: initial output)"
     annotation (Evaluate=true, Dialog(tab="Initialization"));
   parameter Real xi_start=0
-    "Initial or guess value value for integrator output (= integrator state)"
+    "Start or guess value of the integrator output (= state)"
     annotation (Dialog(tab="Initialization",
                 enable=controllerType==SimpleController.PI or
                        controllerType==SimpleController.PID));
   parameter Real xd_start=0
-    "Initial or guess value for state of derivative block"
+    "Start or guess value of the state of the derivative part"
     annotation (Dialog(tab="Initialization",
                          enable=controllerType==SimpleController.PD or
                                 controllerType==SimpleController.PID));
-  parameter Real y_start=0 "Initial value of output"
+  parameter Real y_start=0 "Start value of the output with initType = InitialOutput"
     annotation(Dialog(enable=initType == .Modelica.Blocks.Types.Init.InitialOutput,    tab=
           "Initialization"));
   parameter Boolean strict=false "= true, if strict limits with noEvent(..)"
     annotation (Evaluate=true, choices(checkBox=true), Dialog(tab="Advanced"));
   parameter Real minOffTime=600
-    "Minimum time that devices needs to be off before it can run again"
+    "Minimum time off before the controller can turn on"
       annotation (Dialog(group="Hysteresis"));
   parameter Real eOn = 1
-    "if off and control error > eOn, switch to set point tracking"
+    "Control error u_s - u_m above which the controller turns on"
     annotation (Dialog(group="Hysteresis"));
-  parameter Real eOff = -eOn "if on and control error < eOff, set y=0"
+  parameter Real eOff = -eOn "Control error u_s - u_m below which the controller turns off"
     annotation (Dialog(group="Hysteresis"));
   parameter Boolean pre_y_start=false
-    "Value of hysteresis output at initial time"
+    "Start value of the hysteresis, true for on"
     annotation (Dialog(group="Hysteresis"));
-  Modelica.Blocks.Interfaces.RealOutput tOn "Time since boiler switched on"
+  Modelica.Blocks.Interfaces.RealOutput tOn "Time since the controller turned on, 0 while off"
     annotation (Placement(transformation(extent={{100,70},{120,90}})));
-  Modelica.Blocks.Interfaces.RealOutput tOff "Time since boiler switched off"
+  Modelica.Blocks.Interfaces.RealOutput tOff "Time since the controller turned off, 0 while on"
     annotation (Placement(transformation(extent={{100,30},{120,50}})));
   LimPID PID(
     final controllerType=controllerType,
@@ -89,23 +89,23 @@ model LimPID_HysteresisTimer
     derMeas=derMeas,
     yb=yb,
     k_s=k_s,
-    k_m=k_m)             "Controller to track setpoint"
+    k_m=k_m)             "Controller used while on"
     annotation (Placement(transformation(extent={{-10,-60},{10,-40}})));
-  TRANSFORM.Blocks.OffTimer offHys
+  TRANSFORM.Blocks.OffTimer offHys "Time since the control error fell below eOff"
     annotation (Placement(transformation(extent={{-20,0},{0,20}})));
-  Modelica.Blocks.Logical.Timer onTimer
+  Modelica.Blocks.Logical.Timer onTimer "Time on"
     annotation (Placement(transformation(extent={{-20,70},{0,90}})));
-  Modelica.Blocks.Logical.Timer offTimer
+  Modelica.Blocks.Logical.Timer offTimer "Time off"
     annotation (Placement(transformation(extent={{20,30},{40,50}})));
          Modelica.Blocks.Interfaces.BooleanOutput on
-    "Outputs true if boiler is on"        annotation (Placement(
+    "= true while the controller is on"        annotation (Placement(
         transformation(extent={{100,-90},{120,-70}})));
-  Modelica.Blocks.Math.Feedback feeBac
+  Modelica.Blocks.Math.Feedback feeBac "Control error u_s - u_m"
     annotation (Placement(transformation(extent={{-90,-10},{-70,10}})));
   Modelica.Blocks.Logical.Hysteresis hys(
     final pre_y_start=pre_y_start,
     final uLow=eOff,
-    final uHigh=eOn) "Hysteresis element to switch controller on and off"
+    final uHigh=eOn) "Switches the controller on and off"
     annotation (Placement(transformation(extent={{-60,-10},{-40,10}})));
 protected
   Modelica.Blocks.Sources.Constant zer(final k=0) "Zero signal"
@@ -214,18 +214,10 @@ equation
    defaultComponentName="PID",
 Documentation(
 info="<html>
-<p>
-Block of a controller for set point tracking with a hysteresis element that switches the controller on and off, and a timer that prevents the
-controller to short cycle.
-</p>
-<p>
-The controller is similar to
-<a href=\"modelica://TRANSFORM.Controls.LimPID_Hysteresis\">
-TRANSFORM.Controls.LimPID_Hysteresis</a> but in addition,
-it has a timer that prevents the controller from switching to on
-too fast. When the controller switches off, the timer starts and
-avoids the controller from switching on until <code>minOffTime</code> seconds elapsed.
-</p>
+<p><a href=\"modelica://TRANSFORM.Controls.LimPID_Hysteresis\">LimPID_Hysteresis</a> that also stays off for at least <code>minOffTime</code> after the control error fell below <code>eOff</code>, so that it cannot switch on and off in quick succession.</p>
+<ul>
+<li>The time also counts from the start of the simulation: the controller cannot switch on during the first <code>minOffTime</code> of a run, also with <code>pre_y_start = true</code>.</li>
+</ul>
 </html>", revisions="<html>
 <p>Modified from IBPSA Library</p>
 </html>"));

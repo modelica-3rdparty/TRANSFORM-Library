@@ -1,10 +1,10 @@
 within TRANSFORM.Blocks;
-block StringTable "Generate a String table"
+block StringTable "Table of string parameters for use by other components"
   extends Modelica.Blocks.Icons.Block;
   parameter String table[:, :]=fill(
         "",
         0,
-        2) "Table matrix for String parameters";
+        2) "Table values";
   annotation (
     Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,
             100}}), graphics={               Text(
@@ -34,13 +34,6 @@ block StringTable "Generate a String table"
     Diagram(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{
             100,100}})),
     Documentation(info="<html>
-<p>This block generates a graphical interface for the generation of a string table data that can then be referenced by components.</p>
-<p>The number of tables and rows are specified by clicking on the edit icon next to the variable table.</p>
-<p>Example: </p>
-<p>Rows = 4 and Columns = 2</p>
-<p><span style=\"font-family: Courier New;\">   table = [&quot;a&quot;, &quot;apple&quot;;</span></p>
-<p><span style=\"font-family: Courier New;\">            &quot;b&quot;, &quot;boy&quot;;</span></p>
-<p><span style=\"font-family: Courier New;\">            &quot;c&quot;, &quot;cat&quot;;</span></p>
-<p><span style=\"font-family: Courier New;\">            &quot;d&quot;, &quot;dog&quot;];</span></p>
+<p>The same as <a href=\"modelica://TRANSFORM.Blocks.DataTable\">DataTable</a>, for strings.</p>
 </html>"));
 end StringTable;

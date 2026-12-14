@@ -1,5 +1,5 @@
 within TRANSFORM.Utilities.CharacteristicNumbers;
-function CoefficientOfFriction "Returns Coefficient of Friction"
+function CoefficientOfFriction "Coefficient of friction, dimensionless shear stress"
   extends Modelica.Icons.Function;
   input SI.ShearStress tau_s "Shear stress";
   input SI.Density rho "Density";

@@ -1,15 +1,15 @@
 within TRANSFORM.Blocks.Sources;
-model Easing
+model Easing "Smooth step with a choice of shapes"
 
   replaceable function Easing = TRANSFORM.Math.Easing.Sine.easeInOut
-    constrainedby TRANSFORM.Math.Easing.PartialEasing         "Transition function" annotation (
+    constrainedby TRANSFORM.Math.Easing.PartialEasing         "Shape of the transition" annotation (
       choicesAllMatching=true, Documentation(info="<html>
 </html>"));
 
-  parameter Real pos "Returned value after transition";
-  parameter Real neg "Returned value before transition";
+  parameter Real pos "Value after the transition, before offset is added";
+  parameter Real neg "Value before the transition, before offset is added";
   parameter SI.Time dt=1
-    "Region around transition time (+/-dt) with spline interpolationt";
+    "Half of the duration of the transition";
 
   extends Modelica.Blocks.Interfaces.SignalSource;
 
@@ -44,6 +44,7 @@ equation
           smooth=Smooth.Bezier)}),                               Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p><img src=\"modelica://TRANSFORM/Resources/Images/Information/easing.jpg\"/></p>
+<p>Smooth step from <code>offset + neg</code> to <code>offset + pos</code>. It begins at <code>startTime</code> and takes <code>2*dt</code>; its shape is chosen with <code>Easing</code>.</p>
+<p><img src=\"modelica://TRANSFORM/Resources/Images/Information/easing.jpg\" alt=\"Shapes of the easing functions\"/></p>
 </html>"));
 end Easing;

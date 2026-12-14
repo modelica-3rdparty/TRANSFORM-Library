@@ -1,29 +1,29 @@
 within TRANSFORM.Media.ClosureModels.MassDiffusionCoefficient.Models;
-model ArrheniusEquation "Arrhenius equation y = u*A*exp(-(Ea/RT)^b)"
+model ArrheniusEquation "Mass diffusion | Arrhenius | D_ab0*exp(-(Ea/(R*T))^beta)"
   extends PartialMassDiffusionCoefficient;
-  parameter Boolean use_RecordData=true "=true then use predefined data";
+  parameter Boolean use_RecordData=true "= true to use rows of data, false to enter coefficients";
   parameter Integer iTable[nC]=fill(1, nC)
-    "Index of pre-defined values in data table: See Info page."
+    "Row of data for each substance, listed on the info page"
     annotation (Dialog(enable=use_RecordData));
   parameter SI.DiffusionCoefficient D_ab0=0 "Pre-exponential factor"
     annotation (Dialog(enable=not use_RecordData));
   parameter SI.DiffusionCoefficient D_abs0[nC]=fill(D_ab0, nC)
-    "if non-uniform then set" annotation (Dialog(enable=not use_RecordData));
+    "Pre-exponential factor of each substance" annotation (Dialog(enable=not use_RecordData));
   parameter SI.MolarEnergy Ea=0 "Activation energy"
     annotation (Dialog(enable=not use_RecordData));
-  parameter SI.MolarEnergy Eas[nC]=fill(Ea, nC) "if non-uniform then set"
+  parameter SI.MolarEnergy Eas[nC]=fill(Ea, nC) "Activation energy of each substance"
     annotation (Dialog(enable=not use_RecordData));
   parameter SI.MolarHeatCapacity R=Modelica.Constants.R
     "Universal gas constant";
-  parameter Real beta=1.0 "Correction factor";
-  parameter Real betas[nC]=fill(beta, nC) "if non-uniform then set";
+  parameter Real beta=1.0 "Exponent of Ea/(R*T)";
+  parameter Real betas[nC]=fill(beta, nC) "Exponent of Ea/(R*T) for each substance";
   TRANSFORM.Blocks.DataTable data(table=[9.3e-07,42000; 8.25e-07,49700;
         6.32e-07,47800; 1.7e-07,37600; 1.36e-07,37700; 4.62e-08,36800; 1.11e-07,
         37200; 1.43e-07,34400; 2.26e-07,29300; 7.43e-07,44100; 6.63e-07,44900;
         9e-05,270000; 2e-08,16000; 3e-08,4300; 1e-07,13200; 2e-07,49300; 7e-07,
         39500; 1e-06,38500; 8e-07,45300; 4e-08,22300; 9e-07,30100; 0.0006,
         103000; 6e-07,24700; 5.6e-08,23600; 3e-11,18300; 1e-15,0; 1e15,0])
-                      "Col 1 = D_ab0; Col 2 = Ea"
+                      "Coefficients, column 1 = D_ab0, column 2 = Ea [J/mol]"
     annotation (Placement(transformation(extent={{-10,-10},{10,10}})));
 equation
   if use_RecordData then
@@ -41,210 +41,40 @@ equation
     Icon(coordinateSystem(preserveAspectRatio=false)),
     Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>This model returns the coefficient D_abs using the equation:</p>
-<p>D_abs = D_ab0*exp(-Ea/(R*T)^b)</p>
-<p>If pre-defined data parameters are to be used then specify the row number of the desired substance(s).</p>
-<p>Below is the definition associated with each entry of the dataTable:</p>
-<table cellspacing=\"2\" cellpadding=\"0\" border=\"1\"><tr>
-<td style=\"background-color: #11d200\"><p align=\"center\"><b><span style=\"font-family: Arial,Helvetica,sans-serif; color: #ffffff; background-color: #11d200;\">Index</span></b></p></td>
-<td style=\"background-color: #11d200\"><p align=\"center\"><b><span style=\"font-family: Arial,Helvetica,sans-serif; color: #ffffff; background-color: #11d200;\">Description</span></b></p></td>
-<td style=\"background-color: #11d200\"><p align=\"center\"><b><span style=\"font-family: Arial,Helvetica,sans-serif; color: #ffffff; background-color: #11d200;\">D_ab0 [m2/s]</span></b></p></td>
-<td style=\"background-color: #11d200\"><p align=\"center\"><b><span style=\"font-family: Arial,Helvetica,sans-serif; color: #ffffff; background-color: #11d200;\">Ea [J/mol]</span></b></p></td>
-<td style=\"background-color: #11d200\"><p align=\"center\"><b><span style=\"font-family: Arial,Helvetica,sans-serif; color: #ffffff; background-color: #11d200;\">Source</span></b></p></td>
-</tr>
-<tr>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">1</span></p></td>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">T2_LiFBeF2</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">9.30E-07</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">4.20E+04</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">1. Eq. 2.15, pg. 74</span></p></td>
-</tr>
-<tr>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">2</span></p></td>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">H2_304SS</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">8.25E-07</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">4.97E+04</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">2</span></p></td>
-</tr>
-<tr>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">3</span></p></td>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">H2_316SS</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">6.32E-07</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">4.78E+04</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">2</span></p></td>
-</tr>
-<tr>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">4</span></p></td>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">H2_YUS170</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">1.70E-07</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">3.76E+04</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">2</span></p></td>
-</tr>
-<tr>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">5</span></p></td>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">H2_Inconel600</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">1.36E-07</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">3.77E+04</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">2</span></p></td>
-</tr>
-<tr>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">6</span></p></td>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">H2_InconelX</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">4.62E-08</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">3.68E+04</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">2</span></p></td>
-</tr>
-<tr>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">7</span></p></td>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">H2_Nichrom</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">1.11E-07</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">3.72E+04</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">2</span></p></td>
-</tr>
-<tr>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">8</span></p></td>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">H2_Monel</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">1.43E-07</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">3.44E+04</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">2</span></p></td>
-</tr>
-<tr>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">9</span></p></td>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">H2_Cu</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">2.26E-07</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">2.93E+04</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">2</span></p></td>
-</tr>
-<tr>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">10</span></p></td>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">H2_Ni</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">7.43E-07</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">4.41E+04</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">2</span></p></td>
-</tr>
-<tr>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">11</span></p></td>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">H2_gammaFe</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">6.63E-07</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">4.49E+04</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">2</span></p></td>
-</tr>
-<tr>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">12</span></p></td>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">H2_Graphite</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">9.00E-05</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">2.70E+05</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">3</span></p></td>
-</tr>
-<tr>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">13</span></p></td>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">H2_Aluminum</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">2.00E-08</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">1.60E+04</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">3</span></p></td>
-</tr>
-<tr>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">14</span></p></td>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">H2_Vanadium</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">3.00E-08</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">4.30E+03</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">3</span></p></td>
-</tr>
-<tr>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">15</span></p></td>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">H2_RAFM_Steels</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">1.00E-07</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">1.32E+04</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">3</span></p></td>
-</tr>
-<tr>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">16</span></p></td>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">H2_Austenitic_StainlessSteel</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">2.00E-07</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">4.93E+04</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">3</span></p></td>
-</tr>
-<tr>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">17</span></p></td>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">H2_Nickel</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">7.00E-07</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">3.95E+04</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">3</span></p></td>
-</tr>
-<tr>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">18</span></p></td>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">H2_Copper</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">1.00E-06</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">3.85E+04</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">3</span></p></td>
-</tr>
-<tr>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">19</span></p></td>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">H2_Zirconium</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">8.00E-07</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">4.53E+04</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">3</span></p></td>
-</tr>
-<tr>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">20</span></p></td>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">H2_Molybdenum</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">4.00E-08</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">2.23E+04</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">3</span></p></td>
-</tr>
-<tr>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">21</span></p></td>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">H2_Silver</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">9.00E-07</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">3.01E+04</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">3</span></p></td>
-</tr>
-<tr>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">22</span></p></td>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">H2_Tungsten</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">6.00E-04</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">1.03E+05</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">3</span></p></td>
-</tr>
-<tr>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">23</span></p></td>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">H2_Platinum</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">6.00E-07</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">2.47E+04</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">3</span></p></td>
-</tr>
-<tr>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">24</span></p></td>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">H2_Gold</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">5.60E-08</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">2.36E+04</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">3</span></p></td>
-</tr>
-<tr>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">25</span></p></td>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">H2_Beryllium</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">3.00E-11</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">1.83E+04</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">3</span></p></td>
-</tr>
-<tr>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">26</span></p></td>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">Very Slow</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">1e-15</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">0</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">-</span></p></td>
-</tr>
-<tr>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">27</span></p></td>
-<td><p><span style=\"font-family: Arial,Helvetica,sans-serif;\">Very Fast</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">1e15</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">0</span></p></td>
-<td><p align=\"center\"><span style=\"font-family: Arial,Helvetica,sans-serif;\">-</span></p></td>
-</tr>
+<p>Diffusion coefficient that depends on temperature by <code>D_abs = D_ab0*exp(-(Ea/(R*T))^beta)</code>. The exponent <code>beta</code> acts on the whole ratio <code>Ea/(R*T)</code>. With <code>use_RecordData = true</code>, <code>iTable</code> picks a row of this table for each substance: The temperature range of the data is not checked.</p>
+<table border=\"1\" cellspacing=\"0\" cellpadding=\"2\">
+<tr><th>Index</th><th>Substance and material</th><th>D_ab0 [m2/s]</th><th>Ea [J/mol]</th><th>Source</th></tr>
+<tr><td>1</td><td>T2_LiFBeF2</td><td>9.3e-07</td><td>42000</td><td>[Stempien2015, Eq. 2.15, p. 74]</td></tr>
+<tr><td>2</td><td>H2_304SS</td><td>8.25e-07</td><td>49700</td><td>[Tanabe1984]</td></tr>
+<tr><td>3</td><td>H2_316SS</td><td>6.32e-07</td><td>47800</td><td>[Tanabe1984]</td></tr>
+<tr><td>4</td><td>H2_YUS170</td><td>1.7e-07</td><td>37600</td><td>[Tanabe1984]</td></tr>
+<tr><td>5</td><td>H2_Inconel600</td><td>1.36e-07</td><td>37700</td><td>[Tanabe1984]</td></tr>
+<tr><td>6</td><td>H2_InconelX</td><td>4.62e-08</td><td>36800</td><td>[Tanabe1984]</td></tr>
+<tr><td>7</td><td>H2_Nichrom</td><td>1.11e-07</td><td>37200</td><td>[Tanabe1984]</td></tr>
+<tr><td>8</td><td>H2_Monel</td><td>1.43e-07</td><td>34400</td><td>[Tanabe1984]</td></tr>
+<tr><td>9</td><td>H2_Cu</td><td>2.26e-07</td><td>29300</td><td>[Tanabe1984]</td></tr>
+<tr><td>10</td><td>H2_Ni</td><td>7.43e-07</td><td>44100</td><td>[Tanabe1984]</td></tr>
+<tr><td>11</td><td>H2_gammaFe</td><td>6.63e-07</td><td>44900</td><td>[Tanabe1984]</td></tr>
+<tr><td>12</td><td>H2_Graphite</td><td>9e-05</td><td>270000</td><td>[Causey2012]</td></tr>
+<tr><td>13</td><td>H2_Aluminum</td><td>2e-08</td><td>16000</td><td>[Causey2012]</td></tr>
+<tr><td>14</td><td>H2_Vanadium</td><td>3e-08</td><td>4300</td><td>[Causey2012]</td></tr>
+<tr><td>15</td><td>H2_RAFM_Steels</td><td>1e-07</td><td>13200</td><td>[Causey2012]</td></tr>
+<tr><td>16</td><td>H2_Austenitic_StainlessSteel</td><td>2e-07</td><td>49300</td><td>[Causey2012]</td></tr>
+<tr><td>17</td><td>H2_Nickel</td><td>7e-07</td><td>39500</td><td>[Causey2012]</td></tr>
+<tr><td>18</td><td>H2_Copper</td><td>1e-06</td><td>38500</td><td>[Causey2012]</td></tr>
+<tr><td>19</td><td>H2_Zirconium</td><td>8e-07</td><td>45300</td><td>[Causey2012]</td></tr>
+<tr><td>20</td><td>H2_Molybdenum</td><td>4e-08</td><td>22300</td><td>[Causey2012]</td></tr>
+<tr><td>21</td><td>H2_Silver</td><td>9e-07</td><td>30100</td><td>[Causey2012]</td></tr>
+<tr><td>22</td><td>H2_Tungsten</td><td>0.0006</td><td>103000</td><td>[Causey2012]</td></tr>
+<tr><td>23</td><td>H2_Platinum</td><td>6e-07</td><td>24700</td><td>[Causey2012]</td></tr>
+<tr><td>24</td><td>H2_Gold</td><td>5.6e-08</td><td>23600</td><td>[Causey2012]</td></tr>
+<tr><td>25</td><td>H2_Beryllium</td><td>3e-11</td><td>18300</td><td>[Causey2012]</td></tr>
+<tr><td>26</td><td>Very Slow</td><td>1e-15</td><td>0</td><td>-</td></tr>
+<tr><td>27</td><td>Very Fast</td><td>1e15</td><td>0</td><td>-</td></tr>
 </table>
-<p><br><br><br><br><br><br><br><br>Source:</p>
-<p><br>1. Stempien thesis</p>
-<p>2. TANABE, T., YAMANISHI, Y., SAWADA, K., IMOTO, S., &ldquo;Hydrogen Transport in Stainless Steels,&rdquo; Journal of Nuclear Materials. 122 &AMP; 123, 1568&ndash;1572 (1984).</p>
-<p>3. CAUSEY, R.A., KARNESKY, R.A., SAN MARCHI, C., 4.16 - Tritium Barriers and Tritium Diffusion in Fusion Reactors, in: Konings, R.J.M. (Ed.), &ldquo;Comprehensive Nuclear Materials,&rdquo; Elsevier, Oxford, 2012: pp. 511&ndash;549.</p>
+<h4>References</h4>
+<p>[Stempien2015] Stempien, J. D. <i>Tritium Transport, Corrosion, and Fuel Performance Modeling in the Fluoride Salt-Cooled High-Temperature Reactor (FHR)</i>. PhD thesis, Massachusetts Institute of Technology, 2015. http://hdl.handle.net/1721.1/103727.</p>
+<p>[Tanabe1984] Tanabe, T., Yamanishi, Y., Sawada, K. and Imoto, S. <i>Hydrogen Transport in Stainless Steels</i>. Journal of Nuclear Materials 122 &amp; 123, 1568-1572, 1984.</p>
+<p>[Causey2012] Causey, R. A., Karnesky, R. A. and San Marchi, C. <i>Tritium Barriers and Tritium Diffusion in Fusion Reactors</i>. In: Konings, R. J. M. (Ed.), Comprehensive Nuclear Materials, chapter 4.16, 511-549. Elsevier, 2012.</p>
 </html>"));
 end ArrheniusEquation;

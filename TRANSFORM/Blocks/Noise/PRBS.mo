@@ -1,12 +1,12 @@
 within TRANSFORM.Blocks.Noise;
-model PRBS
-  parameter Real amplitude=1 "Amplitude of signal";
-  parameter SI.Frequency freqHz(start=1) "Frequency of signal";
-  parameter Real offset=0 "Offset of output signal";
+model PRBS "Pseudo random binary sequence"
+  parameter Real amplitude=1 "Difference between the two levels";
+  parameter SI.Frequency freqHz(start=1) "# of steps of the sequence per time";
+  parameter Real offset=0 "Output before startTime, base of the signal after it";
   parameter SI.Time startTime=0 "Output = offset for time < startTime";
   extends Modelica.Blocks.Interfaces.SO;
-  parameter Real bias = 0 "Bias from nominal middle value of signal" annotation (Dialog(group="Sequence"));
-  parameter Integer nBits = 3 "Sequence bit length"
+  parameter Real bias = 0 "Added to the levels of the sequence before amplitude" annotation (Dialog(group="Sequence"));
+  parameter Integer nBits = 3 "Length of the shift register, sets the sequence length"
     annotation(Dialog(group="Sequence"),
       choices(
         choice=2,
@@ -24,7 +24,7 @@ model PRBS
         choice=14,
         choice=15));
   parameter Integer seed[nBits]=cat(1,{1},fill(0,nBits-2),{1})
-    "Seed sequence array of 1 and 0, size(seed) = nBits"
+    "Start values of the shift register (0, 1), size(seed) = nBits"
     annotation (Dialog(group="Sequence"));
   parameter Integer generator[nBits+1]=
     if nBits == 2 then {1,1,1}
@@ -41,9 +41,9 @@ model PRBS
     elseif nBits == 13 then {1,1,1,0,0,1,0,0,0,0,0,0,0,1}
     elseif nBits == 14 then {1,1,1,0,0,0,0,0,0,0,0,0,1,0,1}
     elseif nBits == 15 then {1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1}
-    else fill(0,nBits+1) "Generator for sequence. size(generator) = nBits+1" annotation (Dialog(group="Sequence"));
+    else fill(0,nBits+1) "Generator of the sequence, size(generator) = nBits+1" annotation (Dialog(group="Sequence"));
   final parameter Real mls[integer(2^nBits - 1)]=
-      TRANSFORM.Math.max_len_seq(seed,generator, bias);
+      TRANSFORM.Math.max_len_seq(seed,generator, bias) "Levels of one sequence with bias";
 protected
   Real dy;
   Real i(start=1);
@@ -74,6 +74,13 @@ equation
               40},{46,40},{46,-40},{66,-40}}, color={0,0,0})}),
     Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Predefined generator values that give the max length sequence are taken from: https://en.wikipedia.org/wiki/Linear-feedback_shift_register#Some_polynomials_for_maximal_LFSRs</p>
+<p>Pseudo random binary sequence: a signal that jumps between two levels in an order that looks random but is the same in every run, for exciting a system in an identification test. <a href=\"modelica://TRANSFORM.Blocks.Noise.PRTS\">PRTS</a> has three levels, and <a href=\"modelica://TRANSFORM.Blocks.Noise.MFBS\">MFBS</a> is built from chosen harmonics.</p>
+<ul>
+<li>Each level lasts <code>1/freqHz</code> or a multiple of it, and the sequence repeats after <code>(2^nBits - 1)/freqHz</code>.</li>
+<li>The levels are <code>offset + amplitude*bias</code> and <code>offset + amplitude*(1 + bias)</code>: with the default bias the signal lies on one side of <code>offset</code>, with <code>bias = -0.5</code> it is centered on it.</li>
+<li>The default generators give the longest sequence for each <code>nBits</code> [WikipediaLFSR]. Another generator can repeat sooner.</li>
+</ul>
+<h4>References</h4>
+<p>[WikipediaLFSR] Wikipedia, <i>Linear-feedback shift register</i>, section \"Some polynomials for maximal LFSRs\", https://en.wikipedia.org/wiki/Linear-feedback_shift_register.</p>
 </html>"));
 end PRBS;

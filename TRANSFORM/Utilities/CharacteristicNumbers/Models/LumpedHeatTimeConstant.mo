@@ -1,13 +1,13 @@
 within TRANSFORM.Utilities.CharacteristicNumbers.Models;
-model LumpedHeatTimeConstant
-  parameter Boolean use_C = false "= true, to specify thermal capacitance";
-  input SI.ThermalResistance R "Total thermal resistance" annotation(Dialog(group="Inputs"));
+model LumpedHeatTimeConstant "Time constant of a body with one temperature, as a model"
+  parameter Boolean use_C = false "= true to set C, false to set d, cp and V";
+  input SI.ThermalResistance R "Thermal resistance between the body and its surroundings" annotation(Dialog(group="Inputs"));
   input SI.Density d "Density" annotation(Dialog(group="Inputs",enable = not use_C));
   input SI.SpecificHeatCapacity cp "Specific heat capacity" annotation(Dialog(group="Inputs",enable = not use_C));
-  input SI.Volume V "Volume" annotation(Dialog(group="Inputs",enable = not use_C));
-  input SI.HeatCapacity C = d*V*cp "Thermal capacitance" annotation(Dialog(group="Inputs",enable = use_C));
-  SI.Time tau "Diffusive heat transfer time constant";
-  Modelica.Blocks.Interfaces.RealOutput y "Connector of Real output signal" annotation (Placement(
+  input SI.Volume V "Volume of the body" annotation(Dialog(group="Inputs",enable = not use_C));
+  input SI.HeatCapacity C = d*V*cp "Heat capacity of the body" annotation(Dialog(group="Inputs",enable = use_C));
+  SI.Time tau "Time constant";
+  Modelica.Blocks.Interfaces.RealOutput y "Time constant as an output signal" annotation (Placement(
         transformation(extent={{100,-10},{120,10}})));
 algorithm
   tau := R*C;

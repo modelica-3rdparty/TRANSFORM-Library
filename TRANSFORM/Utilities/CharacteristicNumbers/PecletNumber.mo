@@ -1,6 +1,6 @@
 within TRANSFORM.Utilities.CharacteristicNumbers;
 function PecletNumber
-  "Returns Peclet number from Reynolds and Prandtl/Schmidt numbers"
+  "Peclet number from Reynolds and Prandtl or Schmidt number"
   extends Modelica.Icons.Function;
   input SI.ReynoldsNumber Re "Reynolds number";
   input SI.PrandtlNumber Pr "Prandtl or Schmidt number";

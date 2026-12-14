@@ -1,16 +1,16 @@
 within TRANSFORM.Utilities.Visualizers.Outputs;
-model Bar
+model Bar "Bar that shows a value between min and max"
   extends TRANSFORM.Utilities.Visualizers.BaseClasses.Scaling;
 
-  parameter Boolean hideConnector=false;
+  parameter Boolean hideConnector=false "= true to show input_Value, false to show Value";
 
-  input Real input_Value=fromConnector annotation (Dialog(enable=hideConnector));
-  Modelica.Blocks.Interfaces.RealInput Value if not hideConnector annotation (Placement(
+  input Real input_Value=fromConnector "Value shown with hideConnector = true" annotation (Dialog(enable=hideConnector));
+  Modelica.Blocks.Interfaces.RealInput Value if not hideConnector "Value shown with hideConnector = false" annotation (Placement(
         iconTransformation(extent={{-120,-10},{-100,10}}),transformation(extent={{-140,
             -20},{-100,20}})));
   Modelica.Blocks.Sources.RealExpression realExpression(y=input_Value) if hideConnector
     annotation (Placement(transformation(extent={{-20,-40},{0,-20}})));
-  Real y=internalNode;
+  Real y=internalNode "Value shown";
 protected
   constant Real fromConnector=0 "Dummy introduced to get nice dialogs";
   Modelica.Blocks.Interfaces.RealOutput internalNode

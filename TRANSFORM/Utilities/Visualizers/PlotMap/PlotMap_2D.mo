@@ -1,9 +1,9 @@
 within TRANSFORM.Utilities.Visualizers.PlotMap;
-model PlotMap_2D
+model PlotMap_2D "Dot on an image of a diagram"
 
-  parameter String imageName="" "Location of image" annotation (Dialog(
+  parameter String imageName="" "Image file of the diagram" annotation (Dialog(
         loadSelector(filter="All files (*.*);;PNG files (*.png)", caption="Open image file")));
-  parameter Real dotSize=1 "Dot size" annotation (Dialog(group="Effects"));
+  parameter Real dotSize=1 "Radius of the dot, where the image is 100 wide" annotation (Dialog(group="Effects"));
   parameter Integer[3] dotColor={50,205,50} "Dot color" annotation (choices(
       choice={0,0,0} "Black",
       choice={255,0,0} "Red",
@@ -11,35 +11,35 @@ model PlotMap_2D
       choice={0,0,255} "Blue",
       choice={50,205,50} "Green",
       choice={255,255,255} "White"), Dialog(group="Effects"));
-  parameter Real x_scale[2]={0,1} "x-axis bounds";
-  parameter Real y_scale[2]={0,1} "y-axis bounds";
+  parameter Real x_scale[2]={0,1} "Values at the left and right end of the x-axis";
+  parameter Real y_scale[2]={0,1} "Values at the lower and upper end of the y-axis";
 
-  input Real x=0 "Units (i.e., scale) should match x-scale"
+  input Real x=0 "Horizontal value of the dot, in the unit of x_scale"
     annotation (Dialog(group="Inputs"));
-  input Real y=0 "Units (i.e., scale) should match y-scale"
+  input Real y=0 "Vertical value of the dot, in the unit of y_scale"
     annotation (Dialog(group="Inputs"));
 
-  parameter Boolean showAnchors=true
+  parameter Boolean showAnchors=true "= true to show a dot at each corner of the axes"
     annotation (Dialog(tab="Anchor Coordinates {x,y}"));
-  parameter Real anchorSize=1
+  parameter Real anchorSize=1 "Radius of the corner dots"
     annotation (Dialog(tab="Anchor Coordinates {x,y}"));
-  parameter Real lowerLeft[2]={0,0}
+  parameter Real lowerLeft[2]={0,0} "Position of the lower left corner of the axes in the image"
     annotation (Dialog(tab="Anchor Coordinates {x,y}"));
-  parameter Real upperRight[2]={100,100}
+  parameter Real upperRight[2]={100,100} "Position of the upper right corner of the axes in the image"
     annotation (Dialog(tab="Anchor Coordinates {x,y}"));
-  parameter Real upperLeft[2]={lowerLeft[1],upperRight[2]}
+  parameter Real upperLeft[2]={lowerLeft[1],upperRight[2]} "Position of the upper left corner of the axes in the image"
     annotation (Dialog(tab="Anchor Coordinates {x,y}"));
-  parameter Real lowerRight[2]={upperRight[1],lowerLeft[2]}
+  parameter Real lowerRight[2]={upperRight[1],lowerLeft[2]} "Position of the lower right corner of the axes in the image"
     annotation (Dialog(tab="Anchor Coordinates {x,y}"));
 
-  Real x_scaled "Normalized space";
-  Real y_scaled "Normalized space";
+  Real x_scaled "x as a fraction of the x-axis";
+  Real y_scaled "y as a fraction of the y-axis";
 
-  Real x_pixel "Coordinates in pixel space";
-  Real y_pixel "Coordinates in pixel space";
+  Real x_pixel "Horizontal position of the dot in the image";
+  Real y_pixel "Vertical position of the dot in the image";
 
   parameter Boolean log_scale[2]={false,false}
-    "=true if x or y axis are log-scaled";
+    "= true for a logarithmic axis, {x-axis, y-axis}";
 equation
 
   assert(x_scale[2] > x_scale[1], "x_scale[2] must be greater than x_scale[1]");
@@ -112,5 +112,12 @@ equation
           lineColor={0,0,0},
           fillColor=dotColor,
           fillPattern=FillPattern.Sphere)}),
-    Diagram(coordinateSystem(extent={{0,0},{100,100}}, grid={1,1})));
+    Diagram(coordinateSystem(extent={{0,0},{100,100}}, grid={1,1})),
+    Documentation(info="<html>
+<p>Shows the point <code>x</code>, <code>y</code> as a dot on an image of a diagram, such as a map of flow regimes.</p>
+<ul>
+<li><code>lowerLeft</code> and <code>upperRight</code> give the corners of the diagram inside the image, on a scale from 0 to 100 over the whole image in both directions. Set them so that the yellow anchor dots lie on the corners of the axes.</li>
+<li><code>x_scale</code> and <code>y_scale</code> are the values of the axes at these corners.</li>
+</ul>
+</html>"));
 end PlotMap_2D;

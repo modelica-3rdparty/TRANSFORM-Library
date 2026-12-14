@@ -15,6 +15,7 @@ algorithm
 <h4>Assumptions and limits</h4>
 <ul>
 <li><code>Re</code> and <code>Pr</code> are taken at the bulk temperature. Only the wall viscosity in <code>R_mu</code> is at the wall temperature.</li>
+<li>The default factor <code>A</code> is 0.027; [Lienhard2024, Eq. 7.40] gives 0.023.</li>
 </ul>
 <h4>References</h4>
 <p>[Lienhard2024] Lienhard, J. H. V and Lienhard, J. H. IV. <i>A Heat Transfer Textbook</i>, 6th edition. Phlogiston Press, 2024. https://ahtt.mit.edu</p>

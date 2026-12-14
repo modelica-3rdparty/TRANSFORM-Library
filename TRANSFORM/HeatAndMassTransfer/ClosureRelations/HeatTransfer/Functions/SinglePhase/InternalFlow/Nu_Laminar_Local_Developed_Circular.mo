@@ -29,7 +29,7 @@ algorithm
     Nu := Nu_H;
   end if;
   annotation (Documentation(info="<html>
-<p>Local Nusselt number of laminar flow in a round pipe [VDI2010], for Reynolds numbers up to about 2300.</p>
+<p>Local Nusselt number of laminar flow in a round pipe [VDI2010], for Reynolds numbers up to about 2300 and Prandtl numbers of 0.1 to 1000.</p>
 <h4>Assumptions and limits</h4>
 <ul>
 <li><code>x</code> is the distance from the point where heating or cooling starts. The velocity profile is developed there and the temperature profile is not: the value is highest near <code>x = 0</code>, which itself divides by zero, and falls to 3.66 or 4.35.</li>

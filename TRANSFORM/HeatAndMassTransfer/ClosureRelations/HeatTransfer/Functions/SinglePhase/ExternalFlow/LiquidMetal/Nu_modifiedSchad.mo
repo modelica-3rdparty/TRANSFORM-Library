@@ -14,6 +14,7 @@ algorithm
 <h4>Assumptions and limits</h4>
 <ul>
 <li>For Peclet numbers up to 1000. Below 150 the value for 150 is used.</li>
+<li>The value falls above a pitch-to-diameter ratio of about 1.46 and is negative above 1.95: do not use it there.</li>
 </ul>
 <h4>References</h4>
 <p>[Waltar2012] Waltar, A. E., Todd, D. R. and Tsvetkov, P. V. <i>Fast Spectrum Reactors</i>. Springer, 2012.</p>

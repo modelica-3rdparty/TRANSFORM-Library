@@ -42,6 +42,7 @@ algorithm
 <tr><td>Length</td><td>0.2 to 6 m</td></tr>
 <tr><td>Pressure</td><td>0.27 to 14 MPa</td></tr>
 <tr><td>Mass flux</td><td>100 to 6000 kg/(m2.s)</td></tr>
+<tr><td>Quality</td><td>1/(1 + rho_l/rho_g) to 1</td></tr>
 </table>
 <ul>
 <li>The exponent 1.4 of the diameter is the one for tubes of 10 mm or more. Smaller tubes need another exponent [Jauregui2022, Eq. 7].</li>

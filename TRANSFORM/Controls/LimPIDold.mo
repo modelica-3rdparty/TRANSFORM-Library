@@ -76,7 +76,7 @@ block LimPIDold
          then Init.InitialState else Init.NoInit) if with_I "Integral part"
     annotation (Placement(transformation(extent={{-40,-60},{-20,-40}})));
   Modelica.Blocks.Continuous.Derivative D(
-    k=Td/unitTime,
+    k=if derMeas then -Td/unitTime else Td/unitTime,
     T=max([Td/Nd,1.e-14]),
     x_start=xd_start,
     initType=if initType ==InitPID.SteadyState  or initType ==InitPID.InitialOutput

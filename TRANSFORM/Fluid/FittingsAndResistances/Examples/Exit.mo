@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.FittingsAndResistances.Examples;
-model Exit
+model Exit "Reversing air flow through a pipe exit"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
   TRANSFORM.Fluid.FittingsAndResistances.Exit from_dp(

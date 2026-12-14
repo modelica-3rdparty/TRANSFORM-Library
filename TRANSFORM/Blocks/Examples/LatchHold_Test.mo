@@ -1,5 +1,5 @@
 within TRANSFORM.Blocks.Examples;
-model LatchHold_Test
+model LatchHold_Test "Ramp that is held at its last value while a pulse is true"
   extends TRANSFORM.Icons.Example;
 
   Logical.LatchHold

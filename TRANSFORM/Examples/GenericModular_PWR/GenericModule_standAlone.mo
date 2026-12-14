@@ -1,5 +1,5 @@
 within TRANSFORM.Examples.GenericModular_PWR;
-model GenericModule_standAlone
+model GenericModule_standAlone "Modular PWR primary loop and steam generator with steam side boundaries"
   extends BaseClasses.Partial_SubSystem(
     redeclare replaceable CS_Dummy CS,
     redeclare replaceable ED_Dummy ED,

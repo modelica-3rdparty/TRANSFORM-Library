@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Examples;
-model NaturalCirculation2
+model NaturalCirculation2 "Two legs with separate tanks, joined at the bottom, heated in turn"
   extends TRANSFORM.Icons.Example;
   Pipes.GenericPipe_MultiTransferSurface riser(
     redeclare model Geometry =

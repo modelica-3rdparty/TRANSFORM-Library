@@ -1,5 +1,5 @@
 within TRANSFORM.Blocks.Examples;
-model PRTS_Test
+model PRTS_Test "Pseudo-random ternary sequence signal"
   extends TRANSFORM.Icons.Example;
   Noise.PRTS sequencer(
     freqHz=10,

@@ -1,5 +1,5 @@
 within TRANSFORM.Math.Examples;
-model check_cumulativeSum
+model check_cumulativeSum "Running sum of a vector"
   extends TRANSFORM.Icons.Example;
   parameter Real u[11] = linspace(0,10,11);
   Real y[size(u, 1)];

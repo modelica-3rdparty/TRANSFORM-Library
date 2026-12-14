@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Pipes.Examples.GenericPipe_MultiTransferSurface;
-model nParallel_FlowBoundary_MultiTransferSurface
+model nParallel_FlowBoundary_MultiTransferSurface "One pipe and ten parallel pipes with given heat and trace flows"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
   package Medium=Modelica.Media.Water.StandardWater(extraPropertiesNames={"Tritium","blah"});

@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Machines.Examples.PumpTests;
-model Pump_Test
+model Pump_Test "Pump with head and power curves against a rising back pressure"
   extends TRANSFORM.Icons.ObsoleteModel;
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;

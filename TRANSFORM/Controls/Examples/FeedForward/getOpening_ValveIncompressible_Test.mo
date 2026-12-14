@@ -1,5 +1,5 @@
 within TRANSFORM.Controls.Examples.FeedForward;
-model getOpening_ValveIncompressible_Test
+model getOpening_ValveIncompressible_Test "Valve opening calculated from the flow, next to the actual opening"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
   package Medium = Modelica.Media.Water.StandardWater;

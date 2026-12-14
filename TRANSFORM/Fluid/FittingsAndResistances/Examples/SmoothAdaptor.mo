@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.FittingsAndResistances.Examples;
-model SmoothAdaptor
+model SmoothAdaptor "Reversing air flow through a conical change in diameter"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
   TRANSFORM.Fluid.FittingsAndResistances.SmoothAdaptor from_dp(
@@ -83,8 +83,8 @@ equation
     Documentation(info="<html>
 <p>Unit test for <a href=\"modelica://TRANSFORM.Fluid.FittingsAndResistances.SmoothAdaptor\">SmoothAdaptor</a> with a
 15&deg; cone half-angle. The <code>port_a</code> diameter is ramped from 0.005 m through the fixed <code>port_b</code>
-diameter (0.01 m) to 0.015 m, so the adaptor transitions from a contraction to an expansion (and the design flow switches
-between confuser and diffuser behaviour). Two parallel circuits are exercised: <code>from_dp</code> is pressure-driven and
+diameter (0.01 m) to 0.015 m, so the adaptor transitions from an expansion to a contraction (and the design flow switches
+between diffuser and confuser behavior). Two parallel circuits are exercised: <code>from_dp</code> is pressure-driven and
 <code>from_mflow</code> is driven by a sinusoidal (sign-changing) mass flow rate, verifying both loss directions and
 flow reversal.</p>
 </html>"));

@@ -1,5 +1,5 @@
 within TRANSFORM.Nuclear.ReactorKinetics.Examples;
-model PointKinetics_Drift_Test_flat
+model PointKinetics_Drift_Test_flat "Flowing-fuel loop at constant power with a flat power shape"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
   replaceable package Medium =

@@ -1,5 +1,5 @@
 within TRANSFORM.Blocks.Examples;
-model MFBS_Test
+model MFBS_Test "Multi-frequency binary sequence signal"
   extends TRANSFORM.Icons.Example;
   Noise.MFBS sequencer(
     startTime=0.5,

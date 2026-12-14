@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.Examples.WindingDiscretizedModels;
-model Winding_123D
+model Winding_123D "Heated winding cooled at its inner and top surfaces, three-dimensional"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
   DiscritizedModels.Conduction_3D winding(

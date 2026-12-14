@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.FittingsAndResistances.Examples;
-model PipeLoss
+model PipeLoss "Reversing air flow with the friction loss of a round pipe"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
   TRANSFORM.Fluid.FittingsAndResistances.PipeLoss from_dp(redeclare package Medium =

@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.FittingsAndResistances.Examples;
-model Orifice
+model Orifice "Reversing air flow through an orifice in a pipe"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
   TRANSFORM.Fluid.FittingsAndResistances.Orifice from_dp(

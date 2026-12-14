@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Models.Examples.Utilities;
-model Groeneveld2001LUT_FilmBoilingCoefficient
+model Groeneveld2001LUT_FilmBoilingCoefficient "Film boiling coefficient read from the Groeneveld 2001 table"
   extends TRANSFORM.Icons.Example;
   SDF.NDTable alpha(
     readFromFile=true,

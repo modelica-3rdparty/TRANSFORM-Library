@@ -51,9 +51,9 @@ equation
         coordinateSystem(preserveAspectRatio=false)),
     experiment(__Dymola_NumberOfIntervals=100),
     Documentation(info="<html>
-<p>The is a comparison of the steam turbine results using the conditions and comparing the results specified in Example 7.6 in the source.</p>
-<p><br>References:</p>
-<p>Smith, J.M., Vand Ness, H.C., Abbott, M.M.m &apos;Introduction to Chemical Engineering Thermodynamics 7E,&apos;</p>
+<p>The pressures and temperatures are those of the steam turbine in Example 7.6 of the reference, but the working fluid is hydrogen as an ideal gas. The results cannot be compared with the example. The parameters <code>eta</code> and <code>Q_capacity</code> are not used.</p>
+<p>References:</p>
+<p>Smith, J.M., Van Ness, H.C., Abbott, M.M., &apos;Introduction to Chemical Engineering Thermodynamics 7E,&apos;</p>
 <p>pg. 269-270, Example 7.6, 2005.</p>
 </html>"));
 end Turbine_SinglePhase_Test;

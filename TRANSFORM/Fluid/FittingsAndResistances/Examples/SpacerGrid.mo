@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.FittingsAndResistances.Examples;
-model SpacerGrid
+model SpacerGrid "Air flow that varies around a mean value through a spacer grid"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
   TRANSFORM.Fluid.FittingsAndResistances.SpacerGrid from_dp(

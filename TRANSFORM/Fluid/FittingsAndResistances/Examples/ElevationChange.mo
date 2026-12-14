@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.FittingsAndResistances.Examples;
-model ElevationChange
+model ElevationChange "Pressure change of still air as the height difference changes sign"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
   Modelica.Fluid.Sources.FixedBoundary OUT_mflow(

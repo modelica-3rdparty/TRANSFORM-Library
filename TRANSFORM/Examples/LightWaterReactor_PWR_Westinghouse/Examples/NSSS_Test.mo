@@ -1,5 +1,5 @@
 within TRANSFORM.Examples.LightWaterReactor_PWR_Westinghouse.Examples;
-model NSSS_Test
+model NSSS_Test "PWR steam supply system between fixed feedwater and steam conditions"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
   SI.SpecificEnthalpy Ts_tube[PHS.steamGenerator.geometry.nV] = PHS.steamGenerator.tube.mediums.T;

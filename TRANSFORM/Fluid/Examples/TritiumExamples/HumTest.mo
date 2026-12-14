@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Examples.TritiumExamples;
-model HumTest
+model HumTest "Tritium extraction from FLiBe through a permeator tube wall"
   extends TRANSFORM.Icons.Example;
   package Medium =
       TRANSFORM.Media.Fluids.FLiBe.ConstantPropertyLiquidFLiBe (          extraPropertiesNames={"Tritium"});

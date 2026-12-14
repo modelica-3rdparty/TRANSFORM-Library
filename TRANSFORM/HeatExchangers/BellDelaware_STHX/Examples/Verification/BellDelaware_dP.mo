@@ -1,5 +1,5 @@
 within TRANSFORM.HeatExchangers.BellDelaware_STHX.Examples.Verification;
-model BellDelaware_dP
+model BellDelaware_dP "Shell-side pressure drop against a VDI Heat Atlas example"
   extends TRANSFORM.Icons.Example;
   TRANSFORM.Utilities.ErrorAnalysis.Errors_AbsRelRMSold summary_Error(
     n=1,
@@ -65,6 +65,6 @@ equation
     experiment(StopTime=500),
     __Dymola_experimentSetupOutput,
     Documentation(info="<html>
-<p>Solution and comparison to Example problem at end of chapter L1.5 from VDI Heat Atals 2010 (pp. 1100-1102).</p>
+<p>Solution and comparison to Example problem at end of chapter L1.5 from VDI Heat Atlas 2010 (pp. 1100-1102).</p>
 </html>"));
 end BellDelaware_dP;

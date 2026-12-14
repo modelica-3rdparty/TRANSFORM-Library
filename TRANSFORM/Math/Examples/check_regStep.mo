@@ -1,5 +1,5 @@
 within TRANSFORM.Math.Examples;
-model check_regStep
+model check_regStep "Smooth step and its derivatives up to fourth order"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
   Real y "Function value";

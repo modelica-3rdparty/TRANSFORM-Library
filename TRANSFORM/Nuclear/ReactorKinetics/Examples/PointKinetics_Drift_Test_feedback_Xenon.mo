@@ -1,5 +1,5 @@
 within TRANSFORM.Nuclear.ReactorKinetics.Examples;
-model PointKinetics_Drift_Test_feedback_Xenon
+model PointKinetics_Drift_Test_feedback_Xenon "Flowing-fuel loop with xenon, critical for 100 hours between two shutdowns"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
   replaceable package Medium =

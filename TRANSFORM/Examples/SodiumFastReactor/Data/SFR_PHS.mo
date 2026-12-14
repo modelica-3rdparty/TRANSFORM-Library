@@ -124,7 +124,7 @@ model SFR_PHS
   parameter SI.Length D_riserIHX = 0.5 "ihx riser diameter";
   // IHTS - Dimensions not specified in paper (unless noted). Assumed to be same as IHX but with increased air side surface area due to fins
   parameter SI.Length D_pipes_IHTStofromHXs = 12*0.0254 "Pipe diameters to and from HXs in IHTS";
-  parameter SI.Length length_pipes_IHTStofromHXs = 30 "Pipe diameters to and from HXs in IHTS";
+  parameter SI.Length length_pipes_IHTStofromHXs = 30 "Pipe lengths to and from HXs in IHTS";
   parameter Integer nAirHXs = 3 "Number of air HXs per bank";
   parameter SI.Length D_tube_outer_AHX = D_tube_inner_AHX+2*th_tubewall_AHX;
   parameter SI.Length th_tubewall_AHX = 0.889e-3 "Tube wall thickness";
@@ -135,14 +135,14 @@ model SFR_PHS
   // assume 6 rows of tubes 11 rows deep in the vertical direction
   parameter Integer nPasses_AHX = 4 "Number of tube passes - in paper";
   parameter SI.Length height_active_shell_AHX = pitch_tube_AHX*11*nPasses_AHX "Shell height";
-  parameter SI.Length D_shell_outer_AHX = sqrt(4/pi*(pitch_tube_AHX*6)*(length_tube_AHX/nPasses_AHX)) "Shell outer diameter 1.41/1.50";
-  parameter SI.Power Qth_nominal_IHXs_AHX = Qth_nominal/nIHXs/nAirHXs "Nominal design capacity per IHX";
+  parameter SI.Length D_shell_outer_AHX = sqrt(4/pi*(pitch_tube_AHX*6)*(length_tube_AHX/nPasses_AHX)) "Shell outer diameter";
+  parameter SI.Power Qth_nominal_IHXs_AHX = Qth_nominal/nIHXs/nAirHXs "Nominal design capacity per air HX";
   // Air side fins - assume spacing and thickness
   parameter SI.Length th_fins = 0.001;
   parameter SI.Length pitch_fins = 0.004;
   parameter SI.Length D_fins = pitch_tube_AHX*0.5 "Fin diameter";
   parameter SI.Area surfaceArea_perfin_perTube = 0.25*(D_fins - D_tube_outer_AHX)^2*pi*2  + pi*D_fins*th_fins "two sides of each fin and edge";
-  parameter Real nFins_perTube = floor(length_tube_AHX/pitch_fins) "two sides of each fin";
+  parameter Real nFins_perTube = floor(length_tube_AHX/pitch_fins) "Number of fins per tube";
   parameter SI.Area surfaceArea_tube_perTube = pi*D_tube_outer_AHX*length_tube_AHX - pi*D_tube_outer_AHX*th_fins*nFins_perTube;
   parameter SI.Area surfaceArea_fins_perTube = surfaceArea_perfin_perTube*nFins_perTube;
   parameter SI.Area surfaceArea_finnedTube = (surfaceArea_fins_perTube + surfaceArea_tube_perTube)*nTubes_AHX;
@@ -168,8 +168,8 @@ model SFR_PHS
   parameter SI.Length D_shell_innerDRACS = D_shell_outerDRACS - 2*th_shellDRACS;
   // material of tubes is SS304H
   // Air side DRACS - assume spacing and thickness
- parameter SI.Length D_pipes_tofromHXs_DRACS = sqrt(4/pi*m_flow_DRACSsec/2/863) "Pipe diameters to and from HXs in IHTS";
-  parameter SI.Length length_pipes_tofromHXs_DRACS = 30 "Pipe lengths to and from HXs in IHTS";
+ parameter SI.Length D_pipes_tofromHXs_DRACS = sqrt(4/pi*m_flow_DRACSsec/2/863) "Pipe diameters to and from HXs in DRACS";
+  parameter SI.Length length_pipes_tofromHXs_DRACS = 30 "Pipe lengths to and from HXs in DRACS";
   parameter SI.Length D_tube_outer_ADHX = D_tube_outerDRACS;
   parameter SI.Length th_tubewall_ADHX = th_tubewallDRACS "Tube wall thickness";
   parameter SI.Length D_tube_inner_ADHX = D_tube_innerDRACS;
@@ -179,12 +179,12 @@ model SFR_PHS
   // assume 6 rows of tubes 12 rows deep in the horizontal direction
   parameter Integer nPasses_ADHX = 2 "Number of tube passes - up then down";
   parameter SI.Length height_active_shell_ADHX = 0.5*length_tube_ADHX "Shell height";
-  parameter SI.Length D_shell_outer_ADHX = sqrt(4/pi*(pitch_tube_ADHX*6)*(length_tube_ADHX/nPasses_ADHX)) "Shell outer diameter 1.41/1.50";
+  parameter SI.Length D_shell_outer_ADHX = sqrt(4/pi*(pitch_tube_ADHX*6)*(length_tube_ADHX/nPasses_ADHX)) "Shell outer diameter";
   parameter SI.Length th_fins_ADHX = 0.001;
   parameter SI.Length pitch_fins_ADHX = 0.004;
   parameter SI.Length D_fins_ADHX = pitch_tube_ADHX*0.5 "Fin diameter";
   parameter SI.Area surfaceArea_perfin_perTube_ADHX = 0.25*(D_fins_ADHX - D_tube_outer_ADHX)^2*pi*2  + pi*D_fins_ADHX*th_fins_ADHX "two sides of each fin and edge";
-  parameter Real nFins_perTube_ADHX = floor(length_tube_ADHX/pitch_fins_ADHX) "two sides of each fin";
+  parameter Real nFins_perTube_ADHX = floor(length_tube_ADHX/pitch_fins_ADHX) "Number of fins per tube";
   parameter SI.Area surfaceArea_tube_perTube_ADHX = pi*D_tube_outer_ADHX*length_tube_ADHX - pi*D_tube_outer_ADHX*th_fins_ADHX*nFins_perTube_ADHX;
   parameter SI.Area surfaceArea_fins_perTube_ADHX = surfaceArea_perfin_perTube_ADHX*nFins_perTube_ADHX;
   parameter SI.Area surfaceArea_finnedTube_ADHX = (surfaceArea_fins_perTube_ADHX + surfaceArea_tube_perTube_ADHX)*nTubes_ADHX;

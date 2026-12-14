@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Examples;
-model NaturalCirculation
+model NaturalCirculation "Natural circulation loop heated first in one leg, then in the other"
   extends TRANSFORM.Icons.Example;
   Pipes.GenericPipe_MultiTransferSurface
                     riser(

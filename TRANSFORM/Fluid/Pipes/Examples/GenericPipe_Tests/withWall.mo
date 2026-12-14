@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Pipes.Examples.GenericPipe_Tests;
-model withWall
+model withWall "Water pipe with a steel wall at a fixed outer temperature"
   import TRANSFORM;
 extends TRANSFORM.Icons.Example;
   package Medium=Modelica.Media.Water.StandardWater(extraPropertiesNames={"Tritium"},

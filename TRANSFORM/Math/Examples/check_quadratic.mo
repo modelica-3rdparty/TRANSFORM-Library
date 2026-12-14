@@ -1,5 +1,5 @@
 within TRANSFORM.Math.Examples;
-model check_quadratic
+model check_quadratic "Quadratic curve through three points, evaluated for tabulated input"
   extends TRANSFORM.Icons.Example;
   Real y;
   Real[3] c;

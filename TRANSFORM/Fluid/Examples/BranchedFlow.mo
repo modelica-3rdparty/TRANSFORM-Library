@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Examples;
-model BranchedFlow
+model BranchedFlow "Water header that splits into two pipes and recombines"
   extends TRANSFORM.Icons.Example;
   replaceable package Medium = Modelica.Media.Water.StandardWater;
   import Modelica.Fluid.Types.Dynamics;

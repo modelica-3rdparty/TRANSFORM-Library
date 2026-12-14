@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.FittingsAndResistances.Examples;
-model SharpEdgedAdaptor
+model SharpEdgedAdaptor "Reversing air flow through a sharp-edged change in diameter"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
   TRANSFORM.Fluid.FittingsAndResistances.SharpEdgedAdaptor from_dp(redeclare package Medium =

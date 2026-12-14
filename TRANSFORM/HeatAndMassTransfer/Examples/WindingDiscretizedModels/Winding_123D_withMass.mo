@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.Examples.WindingDiscretizedModels;
-model Winding_123D_withMass
+model Winding_123D_withMass "Heated winding with a diffusing trace substance, three-dimensional"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
   DiscritizedModels.HMTransfer_3D winding(

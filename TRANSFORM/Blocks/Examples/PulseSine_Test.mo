@@ -1,5 +1,5 @@
 within TRANSFORM.Blocks.Examples;
-model PulseSine_Test
+model PulseSine_Test "Daily sine pulse next to a tabulated solar profile"
   extends TRANSFORM.Icons.Example;
 
   Utilities.ErrorAnalysis.UnitTests unitTests(x={pulseSine.y})

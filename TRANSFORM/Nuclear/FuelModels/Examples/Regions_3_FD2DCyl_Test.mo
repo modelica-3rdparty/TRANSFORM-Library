@@ -1,5 +1,5 @@
 within TRANSFORM.Nuclear.FuelModels.Examples;
-model Regions_3_FD2DCyl_Test
+model Regions_3_FD2DCyl_Test "Fuel pellet with gap and cladding at a fixed surface temperature"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
   TRANSFORM.Nuclear.FuelModels.Regions_3_FD2DCyl fuelModel(

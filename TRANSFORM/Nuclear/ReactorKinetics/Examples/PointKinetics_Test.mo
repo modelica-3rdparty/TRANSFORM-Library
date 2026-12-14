@@ -1,5 +1,5 @@
 within TRANSFORM.Nuclear.ReactorKinetics.Examples;
-model PointKinetics_Test
+model PointKinetics_Test "Reactor power after a constant reactivity insertion"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
   Modelica.Blocks.Sources.Sine Teff_Fuel(

@@ -7,7 +7,7 @@ model CS_Tavg_CR_P_withLag "Control on Tavg (pump speed), Q_total (control rod r
     annotation (Placement(transformation(extent={{220,10},{240,30}})));
   Modelica.Blocks.Sources.Constant S_external(k=0)
     annotation (Placement(transformation(extent={{220,-20},{240,0}})));
-  Modelica.Blocks.Sources.Constant speedPump_nominal(k=1550) "1500"
+  Modelica.Blocks.Sources.Constant speedPump_nominal(k=1550) "Nominal pump speed"
     annotation (Placement(transformation(extent={{110,160},{130,180}})));
   Modelica.Blocks.Math.Add speedPump
     annotation (Placement(transformation(extent={{150,180},{170,200}})));

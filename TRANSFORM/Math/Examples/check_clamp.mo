@@ -1,5 +1,5 @@
 within TRANSFORM.Math.Examples;
-model check_clamp
+model check_clamp "Sine wave clamped between a lower and an upper limit"
   extends TRANSFORM.Icons.Example;
   parameter Real min = -0.5;
   parameter Real max = 0.5;

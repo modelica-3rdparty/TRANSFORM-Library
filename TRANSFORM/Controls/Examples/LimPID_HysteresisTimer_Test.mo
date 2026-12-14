@@ -1,5 +1,5 @@
 within TRANSFORM.Controls.Examples;
-model LimPID_HysteresisTimer_Test
+model LimPID_HysteresisTimer_Test "Heated volume under PI control with hysteresis and a minimum off time"
   extends TRANSFORM.Icons.Example;
   LimPID_HysteresisTimer                  PID(
     controllerType=Modelica.Blocks.Types.SimpleController.PI,

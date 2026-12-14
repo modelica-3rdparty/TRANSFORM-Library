@@ -1,5 +1,5 @@
 within TRANSFORM.Math.Easing.Examples;
-model Circ
+model Circ "Circular easing functions and their slopes next to spliceTanh"
   extends TRANSFORM.Icons.Example;
 
   parameter Real pos=2;

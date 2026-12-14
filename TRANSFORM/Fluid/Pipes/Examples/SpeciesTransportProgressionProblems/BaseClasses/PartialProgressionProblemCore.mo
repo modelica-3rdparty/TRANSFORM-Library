@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Pipes.Examples.SpeciesTransportProgressionProblems.BaseClasses;
-partial model PartialProgressionProblemCore
+partial model PartialProgressionProblemCore "Base model of the progression problems: pipe with decaying substances"
   extends TRANSFORM.Icons.Example;
 
   package Medium =

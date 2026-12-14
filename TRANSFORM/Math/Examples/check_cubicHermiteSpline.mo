@@ -12,7 +12,7 @@ model check_cubicHermiteSpline "Test problem for cubic hermite splines"
   Real y "Dependent variable without monotone interpolation";
   Real yMonotone "Dependent variable with monotone interpolation";
   Real y_noLinExtrap "Dependent variable without monotone interpolation nor linear extrapolation";
-  Real yMonotone_noLinExtrap "Dependent variable with monotone interpolation nor linear extrapolation";
+  Real yMonotone_noLinExtrap "Monotone interpolation with linear extrapolation, same as yMonotone";
   Integer i "Integer to select data interval";
   Utilities.ErrorAnalysis.UnitTests unitTests(n=4, x={y,yMonotone,y_noLinExtrap,yMonotone_noLinExtrap})
     annotation (Placement(transformation(extent={{80,80},{100,100}})));

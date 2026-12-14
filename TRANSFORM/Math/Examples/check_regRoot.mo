@@ -1,5 +1,5 @@
 within TRANSFORM.Math.Examples;
-model check_regRoot "Test problem for cubic hermite splines"
+model check_regRoot "Square root with a cubic near zero, next to the exact root"
   extends TRANSFORM.Icons.Example;
   parameter Real deltax=1;
   Real y_act=sqrt(x.y);
@@ -17,7 +17,7 @@ equation
   y = regRoot_cinterp(x=x.y, deltax=deltax);
   dy = der(y);
   annotation (experiment(StopTime=2), Documentation(info="<html>
-<p>This example demonstrates the use of the function for cubic hermite interpolation and linear extrapolation. The example use interpolation with two different settings: One settings produces a monotone cubic hermite, whereas the other setting does not enforce monotonicity.</p>
-<p><br><span style=\"font-family: Courier New;\">Adapted&nbsp;from&nbsp;Buildings&nbsp;Library</span></p>
+<p>For arguments smaller than <code>deltax</code> the result <code>y</code> differs on purpose from the exact root <code>y_act</code>: a cubic replaces the root there.</p>
+<p>Adapted from Buildings Library</p>
 </html>"));
 end check_regRoot;

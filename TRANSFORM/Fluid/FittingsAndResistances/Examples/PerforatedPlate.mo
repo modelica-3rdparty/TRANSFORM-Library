@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.FittingsAndResistances.Examples;
-model PerforatedPlate
+model PerforatedPlate "Reversing air flow through a perforated plate"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
   TRANSFORM.Fluid.FittingsAndResistances.PerforatedPlate from_dp(

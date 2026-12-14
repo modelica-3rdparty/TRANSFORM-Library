@@ -1,5 +1,5 @@
 within TRANSFORM.Math.Examples;
-model check_gamma_Lanczos
+model check_gamma_Lanczos "Gamma function at ten points against Matlab values"
   extends TRANSFORM.Icons.Example;
   final parameter Integer n=10;
   Real[n] gamma_Matlab = {2.67893853470775, 1.35411793942640, 1.0,

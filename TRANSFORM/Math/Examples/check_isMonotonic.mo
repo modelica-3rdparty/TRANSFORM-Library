@@ -1,5 +1,5 @@
 within TRANSFORM.Math.Examples;
-model check_isMonotonic
+model check_isMonotonic "Test of a rising and a turning vector for monotonicity"
   extends TRANSFORM.Icons.Example;
   parameter Real x1[11] = cat(1,linspace(0,5,6),linspace(5,9,5));
   parameter Real x2[11] = cat(1,linspace(0,5,6),linspace(5,1,5));

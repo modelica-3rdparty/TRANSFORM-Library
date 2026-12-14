@@ -1,5 +1,5 @@
 within TRANSFORM.Electrical.Examples;
-model SimpleBattery_Test
+model SimpleBattery_Test "Battery charged and discharged by a trapezoidal power signal"
   extends TRANSFORM.Icons.Example;
 
   Batteries.SimpleBattery battery(capacity_max=1e5)

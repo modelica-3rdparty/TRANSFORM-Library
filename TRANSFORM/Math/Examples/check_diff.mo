@@ -1,5 +1,5 @@
 within TRANSFORM.Math.Examples;
-model check_diff
+model check_diff "Differences between neighboring elements of a vector"
   extends TRANSFORM.Icons.Example;
   parameter Real u[:] = {1,2,5,10,20};
   parameter Real y[size(u,1)-1]=diff(u);

@@ -1,5 +1,5 @@
 within TRANSFORM.Math.Examples;
-model check_spliceSigmoid
+model check_spliceSigmoid "Sigmoid function and sigmoid splice with its derivatives"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
   Real y "Function value";

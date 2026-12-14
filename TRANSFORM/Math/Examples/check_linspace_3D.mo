@@ -1,5 +1,5 @@
 within TRANSFORM.Math.Examples;
-model check_linspace_3D
+model check_linspace_3D "Evenly spaced points in three dimensions, single and repeated"
   extends TRANSFORM.Icons.Example;
   parameter Integer n1=3;
   parameter Integer n2=3;

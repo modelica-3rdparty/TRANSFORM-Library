@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.ClosureRelations.VoidFraction.Functions.Examples;
-model Volume_wSlipRatio_noSlip
+model Volume_wSlipRatio_noSlip "Void fraction of water against quality, without slip"
   extends TRANSFORM.Icons.Example;
   constant Integer n = 10 "Number of data points";
   constant SI.Density rho_lsat = 887.1064 "Saturated liquid density at 10 bar";

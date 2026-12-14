@@ -1,5 +1,5 @@
 within TRANSFORM.Math.Examples;
-model check_regFun3 "Test problem for cubic hermite splines"
+model check_regFun3 "Interpolation between four points with regFun3"
   extends TRANSFORM.Icons.Example;
   parameter Real[:] xd={-1,1,5,6} "Support points";
   parameter Real[size(xd, 1)] yd={-1,1,2,10} "Support points";
@@ -36,7 +36,7 @@ algorithm
     y1d=d[i],
     y2d=d[i + 1]);
   annotation (experiment(StopTime=1.0), Documentation(info="<html>
-<p>This example demonstrates the use of the function for cubic hermite interpolation and linear extrapolation. The example use interpolation with two different settings: One settings produces a monotone cubic hermite, whereas the other setting does not enforce monotonicity.</p>
-<p><br><span style=\"font-family: Courier New;\">Adapted&nbsp;from&nbsp;Buildings&nbsp;Library</span></p>
+<p>The slopes at the four support points come from <code>splineDerivatives</code> without forced monotonicity.</p>
+<p>Adapted from Buildings Library</p>
 </html>"));
 end check_regFun3;

@@ -1,5 +1,5 @@
 within TRANSFORM.Examples.MoltenSaltReactor;
-model MSDR_noBOP
+model MSDR_noBOP "Molten salt reactor plant with fuel and coolant salt loops, no steam cycle"
   import TRANSFORM;
   package Medium_PFL =
       TRANSFORM.Media.Fluids.FLiBe.LinearFLiBe_12Th_05U_pT (

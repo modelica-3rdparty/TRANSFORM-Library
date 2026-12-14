@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Pipes.Examples.TransportDelayPipeTests;
-model CheckDelayTime
+model CheckDelayTime "Temperature step that travels through a transport delay pipe"
   extends Icons.Example;
   package Medium=Modelica.Media.Water.StandardWater;
   TransportDelayPipe transportDelayPipe(

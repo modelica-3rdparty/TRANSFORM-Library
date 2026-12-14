@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Examples.TritiumExamples;
-model PbLiTest2
+model PbLiTest2 "Tritium extraction from lead-lithium through permeator tube walls"
   extends TRANSFORM.Icons.Example;
   package Medium=TRANSFORM.Media.Fluids.PbLi.ConstantPropertyLiquidPbLi(extraPropertiesNames={"Tritium"});
   Modelica.Fluid.Sources.MassFlowSource_T source(

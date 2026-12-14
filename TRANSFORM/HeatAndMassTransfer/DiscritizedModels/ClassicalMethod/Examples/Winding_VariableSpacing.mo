@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.DiscritizedModels.ClassicalMethod.Examples;
-model Winding_VariableSpacing
+model Winding_VariableSpacing "Heated winding cooled at its inner and top surfaces, unevenly spaced nodes"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
   Cylinder_FD Winding(

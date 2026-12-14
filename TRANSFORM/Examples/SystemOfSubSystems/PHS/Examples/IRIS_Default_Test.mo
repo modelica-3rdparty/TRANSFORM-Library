@@ -1,5 +1,5 @@
 within TRANSFORM.Examples.SystemOfSubSystems.PHS.Examples;
-model IRIS_Default_Test
+model IRIS_Default_Test "Small modular reactor with fixed feedwater flow and steam pressure"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
   IRIS PHS annotation (Placement(transformation(extent={{-40,-42},{40,38}})));

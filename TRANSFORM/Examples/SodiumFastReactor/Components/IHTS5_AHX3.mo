@@ -1,8 +1,8 @@
 within TRANSFORM.Examples.SodiumFastReactor.Components;
-model IHTS5_AHX3
+model IHTS5_AHX3 "Intermediate sodium loop cooled by three air heat exchangers"
 replaceable package Medium =
       TRANSFORM.Media.Fluids.Sodium.ConstantPropertyLiquidSodium
-    "Primary heat system medium" annotation(choicesAllMatching=true);
+    "Intermediate loop medium" annotation(choicesAllMatching=true);
  replaceable package Medium_Ambient =
       Modelica.Media.Air.DryAirNasa
     "Ambient medium" annotation(choicesAllMatching=true);

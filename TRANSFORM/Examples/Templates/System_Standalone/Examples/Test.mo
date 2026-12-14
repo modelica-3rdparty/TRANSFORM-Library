@@ -1,5 +1,5 @@
 within TRANSFORM.Examples.Templates.System_Standalone.Examples;
-model Test
+model Test "Template for an example that runs a subsystem"
   extends TRANSFORM.Icons.Example;
   SubSystem_Dummy changeMe
     annotation (Placement(transformation(extent={{-40,-42},{40,38}})));

@@ -1,5 +1,5 @@
 within TRANSFORM.Blocks.Examples;
-model PRBS_Test
+model PRBS_Test "Pseudo-random binary sequence signal"
   extends TRANSFORM.Icons.Example;
   TRANSFORM.Blocks.Noise.PRBS sequencer(
     freqHz=10,

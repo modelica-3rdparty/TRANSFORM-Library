@@ -1,5 +1,5 @@
 within TRANSFORM.HeatExchangers.Examples;
-model check_LMTD_HX
+model check_LMTD_HX "Helium-to-air heat exchanger sized by the log mean temperature difference"
 extends TRANSFORM.Icons.Example;
   TRANSFORM.Fluid.BoundaryConditions.MassFlowSource_T boundary_a2(
     redeclare package Medium = Modelica.Media.Air.DryAirNasa,

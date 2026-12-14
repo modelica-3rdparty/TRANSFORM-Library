@@ -1,5 +1,5 @@
 within TRANSFORM.Math.Easing.Examples;
-model Back
+model Back "Back easing functions and their slopes next to spliceTanh"
   extends TRANSFORM.Icons.Example;
 
   parameter Real pos=2;

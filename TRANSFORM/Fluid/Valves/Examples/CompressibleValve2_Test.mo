@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Valves.Examples;
-model CompressibleValve2_Test
+model CompressibleValve2_Test "Valve at constant opening as first the outlet, then the inlet pressure dips"
   extends TRANSFORM.Icons.Example;
   replaceable package Medium =
       Modelica.Media.IdealGases.SingleGases.He;

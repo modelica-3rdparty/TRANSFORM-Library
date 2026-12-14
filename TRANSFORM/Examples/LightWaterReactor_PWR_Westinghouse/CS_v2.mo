@@ -21,7 +21,7 @@ model CS_v2 "Core: Tavg | Boiler Level: dT_avg"
   Modelica.Blocks.Sources.Constant Divisor(k=2)
     annotation (Placement(transformation(extent={{-90,130},{-70,150}})));
   Modelica.Blocks.Sources.Constant T_avg_nominal(k=data.T_core_avg)
-                                                        "576"
+                                                        "Nominal average core temperature"
     annotation (Placement(transformation(extent={{-50,110},{-30,130}})));
   Controls.LimPID PID_CR(
     controllerType=Modelica.Blocks.Types.SimpleController.PI,

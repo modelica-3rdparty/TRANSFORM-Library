@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.Examples;
-model nParallel_Test
+model nParallel_Test "One wall and ten parallel walls with given heat and mass flows"
   extends TRANSFORM.Icons.Example;
   DiscritizedModels.HMTransfer_1D conduction_single(
     redeclare model Geometry =

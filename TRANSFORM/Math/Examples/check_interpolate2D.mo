@@ -1,5 +1,5 @@
 within TRANSFORM.Math.Examples;
-model check_interpolate2D
+model check_interpolate2D "Interpolation in a two-dimensional table, also outside its range"
   extends TRANSFORM.Icons.Example;
   parameter Real[5] x = {0,1,2,3,4};
   parameter Real[5] y = {0,1,2,3,4};

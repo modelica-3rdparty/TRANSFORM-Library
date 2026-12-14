@@ -1,5 +1,5 @@
 within TRANSFORM.Controls.Examples;
-model LimPID_withReset_Test
+model LimPID_withReset_Test "PID controllers with and without reset, next to the standard one"
   extends TRANSFORM.Icons.Example;
   Modelica.Blocks.Sources.Sine setPoi(f=1) "Set point signal"
     annotation (Placement(transformation(extent={{-40,-20},{-20,0}})));
@@ -101,9 +101,7 @@ __Dymola_Commands(file="modelica://IBPSA/Resources/Scripts/Dymola/Controls/Conti
         "Simulate and plot"),
     Documentation(revisions="<html>
 </html>", info="<html>
-<p>
-This tests the LimPID with integrator reset enabled. Whenever the boolean pulse input becomes true,
-the integrator is reset to <code>y_reset</code>.
-</p>
+<p>Each time the boolean pulse becomes true, <code>limPID_parameter</code> is reset with its parameter <code>y_reset</code>, and <code>limPID_input</code> with the signal of <code>conRes</code>.</p>
+<p><code>limPID</code> has no reset. It is compared with the PID controller of the Modelica Standard Library.</p>
 </html>"));
 end LimPID_withReset_Test;

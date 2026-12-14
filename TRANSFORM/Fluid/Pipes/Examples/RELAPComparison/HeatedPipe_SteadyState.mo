@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Pipes.Examples.RELAPComparison;
-model HeatedPipe_SteadyState
+model HeatedPipe_SteadyState "Water in a heated vertical pipe, four cases selected by iTest"
   extends TRANSFORM.Icons.Example;
   import      Modelica.Units.SI;
   package Medium = Modelica.Media.Water.StandardWater;

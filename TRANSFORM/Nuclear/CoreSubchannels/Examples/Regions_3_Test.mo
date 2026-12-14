@@ -1,5 +1,5 @@
 within TRANSFORM.Nuclear.CoreSubchannels.Examples;
-model Regions_3_Test
+model Regions_3_Test "Reactor core with fuel, gap and cladding after two reactivity steps"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
   TRANSFORM.Nuclear.CoreSubchannels.Regions_3 coreSubchannel(

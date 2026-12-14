@@ -1,5 +1,5 @@
 within TRANSFORM.Examples.Demonstrations.Models;
-model BatemanEquations
+model BatemanEquations "Decay chain with production, for any number of isotopes"
   parameter Integer n = 4 "Number of isotopes in decay chain";
   input SItf.InverseTime[n] lambdas = {0.01,0.05,0.05,0.01} "Decay constant for isotope i" annotation(Dialog(group="Inputs"));
   input SI.Area[n] sigmas = {0.4,0.3,0.2,0.1} "Yield cross-section for isotope i generation" annotation(Dialog(group="Inputs"));

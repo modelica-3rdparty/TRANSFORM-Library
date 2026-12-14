@@ -1,5 +1,5 @@
 within TRANSFORM.Math.Examples;
-model check_smoothMax
+model check_smoothMax "Four smooth maximum functions and their derivatives"
   extends TRANSFORM.Icons.Example;
   parameter Real x1=10;
   parameter Real dx=5;

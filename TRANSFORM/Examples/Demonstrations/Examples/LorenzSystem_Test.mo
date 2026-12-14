@@ -1,5 +1,5 @@
 within TRANSFORM.Examples.Demonstrations.Examples;
-model LorenzSystem_Test
+model LorenzSystem_Test "Lorenz system with constant parameters"
   import TRANSFORM;
   extends Icons.Example;
   parameter Real sigma=10;

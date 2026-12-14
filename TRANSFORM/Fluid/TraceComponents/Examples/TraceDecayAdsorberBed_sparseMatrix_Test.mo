@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.TraceComponents.Examples;
-model TraceDecayAdsorberBed_sparseMatrix_Test
+model TraceDecayAdsorberBed_sparseMatrix_Test "Adsorber bed with sparse decay chains in helium, inlet concentration halved"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
   package Medium = Modelica.Media.IdealGases.SingleGases.He (

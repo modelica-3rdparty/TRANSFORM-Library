@@ -1,5 +1,5 @@
 within TRANSFORM.Math.Examples;
-model check_bessel
+model check_bessel "Bessel functions I, J, K and Y against GNU and SciPy values"
   extends TRANSFORM.Icons.Example;
   Real I0_1 = TRANSFORM.Math.besselI(0, 1) "I_0(1)";
   Real I1_3 = TRANSFORM.Math.besselI(1, 3) "I_1(3)";

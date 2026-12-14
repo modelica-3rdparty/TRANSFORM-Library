@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.DiscritizedModels.ClassicalMethod.Examples;
-model variableArea_Test2
+model variableArea_Test2 "Heated winding with two inner cooling zones of changing area"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
   TRANSFORM.HeatAndMassTransfer.DiscritizedModels.ClassicalMethod.Cylinder_FD

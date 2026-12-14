@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.Examples.TwoPhase.NucleateBoiling;
-model alpha_Chen_FvsInvXtt
+model alpha_Chen_FvsInvXtt "Chen correlation: factor F against the inverse Martinelli parameter"
   extends TRANSFORM.Icons.Example;
   package Medium = Modelica.Media.Water.StandardWater;
   parameter Boolean spanQuality = true
@@ -10,20 +10,20 @@ model alpha_Chen_FvsInvXtt
   parameter SI.SpecificEnthalpy h_start = 5e5 "Initial enthalpy value";
   parameter SI.SpecificEnthalpy h_end = 2e6 "Final enthalpy value";
   parameter SI.Length D = 1.0 "Hydraulic diameter";
-  parameter SItf.MassFlux G_start=0 "Total mass flow rate";
-  parameter SItf.MassFlux G_end=5000 "Total mass flow rate";
+  parameter SItf.MassFlux G_start=0 "Initial mass flux";
+  parameter SItf.MassFlux G_end=5000 "Final mass flux";
   parameter SI.Temperature Twall = 400 "Wall temperature";
   SI.SpecificEnthalpy dh "Enthalpy range";
   SI.SpecificEnthalpy h "Enthalpy";
-  SItf.MassFlux G "Total mass flow rate";
+  SItf.MassFlux G "Mass flux";
   SItf.NonDim x_th "Thermodynmic quality";
   SItf.NonDim x_abs "Steam quality (0<x<1)";
   Medium.ThermodynamicState state "Thermodynamic states";
   Medium.SaturationProperties sat "Properties of saturated fluid";
   Medium.ThermodynamicState bubble "Bubble point state";
   Medium.ThermodynamicState dew "Dew point state";
-  Medium.SpecificEnthalpy h_fsat "Saturated liquid temperature";
-  Medium.SpecificEnthalpy h_gsat "Saturated vapour temperature";
+  Medium.SpecificEnthalpy h_fsat "Saturated liquid specific enthalpy";
+  Medium.SpecificEnthalpy h_gsat "Saturated vapor specific enthalpy";
   SI.Density rho_fsat "Saturated liquid density";
   Medium.DynamicViscosity mu_fsat "Dynamic viscosity at bubble point";
   Medium.ThermalConductivity lambda_fsat "Thermal conductivity at bubble point";

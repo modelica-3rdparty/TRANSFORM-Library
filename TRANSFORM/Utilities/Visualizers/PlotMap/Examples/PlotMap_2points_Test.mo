@@ -1,5 +1,5 @@
 within TRANSFORM.Utilities.Visualizers.PlotMap.Examples;
-model PlotMap_2points_Test
+model PlotMap_2points_Test "Maps with two moving points"
   extends TRANSFORM.Icons.Example;
   Modelica.Blocks.Sources.Sine y_coordinate(
     amplitude=3000,

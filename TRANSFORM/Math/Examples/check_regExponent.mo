@@ -1,5 +1,5 @@
 within TRANSFORM.Math.Examples;
-model check_regExponent "Test problem for cubic hermite splines"
+model check_regExponent "Power function with a cubic near zero, next to the exact power"
   extends TRANSFORM.Icons.Example;
   parameter Real deltax=1;
   parameter Real z = 1;
@@ -20,7 +20,7 @@ equation
   dy = der(y);
 
   annotation (experiment(StopTime=2), Documentation(info="<html>
-<p>This example demonstrates the use of the function for cubic hermite interpolation and linear extrapolation. The example use interpolation with two different settings: One settings produces a monotone cubic hermite, whereas the other setting does not enforce monotonicity.</p>
-<p><br><span style=\"font-family: Courier New;\">Adapted&nbsp;from&nbsp;Buildings&nbsp;Library</span></p>
+<p>With the default <code>z</code> = 1 the function returns its argument. Set another exponent to see the cubic that replaces the power for arguments smaller than <code>deltax</code>.</p>
+<p>Adapted from Buildings Library</p>
 </html>"));
 end check_regExponent;

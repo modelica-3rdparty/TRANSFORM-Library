@@ -1,5 +1,5 @@
 within TRANSFORM.Nuclear.ReactorKinetics.SparseMatrix.Examples;
-model PointKinetics_Test_specifiedFuelMass
+model PointKinetics_Test_specifiedFuelMass "Isotope build-up and decay at constant power from a given fuel mass"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
 

@@ -1,5 +1,5 @@
 within TRANSFORM.Nuclear.ReactorKinetics.SparseMatrix.Examples;
-model PointKinetics_Test
+model PointKinetics_Test "Reactor power with oscillating temperatures and isotope tracking"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
   Modelica.Blocks.Sources.Sine Teff_Fuel(

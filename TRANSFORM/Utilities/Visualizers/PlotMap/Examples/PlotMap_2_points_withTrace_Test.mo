@@ -1,5 +1,5 @@
 within TRANSFORM.Utilities.Visualizers.PlotMap.Examples;
-model PlotMap_2_points_withTrace_Test
+model PlotMap_2_points_withTrace_Test "Map with two moving points that leave a trace"
   extends TRANSFORM.Icons.Example;
   Modelica.Blocks.Sources.ExpSine y_coordinate(
     amplitude=3000,

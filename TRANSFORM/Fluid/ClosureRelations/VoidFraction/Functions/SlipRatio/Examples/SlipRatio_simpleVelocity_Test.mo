@@ -1,10 +1,10 @@
 within TRANSFORM.Fluid.ClosureRelations.VoidFraction.Functions.SlipRatio.Examples;
-model SlipRatio_simpleVelocity_Test
+model SlipRatio_simpleVelocity_Test "Slip ratio for a range of vapor velocities"
   extends TRANSFORM.Icons.Example;
   constant Integer n = 10 "Number of data points";
   constant SI.Velocity v_l = 1.0 "Liquid velocity";
   constant SI.Velocity[n] v_v = linspace(0,100*v_l,n) "Vapor velocity";
-  SItf.NonDim[n] S "Void fraction";
+  SItf.NonDim[n] S "Slip ratio";
 equation
   for i in 1:n loop
     S[i] =S_simpleVelocity(v_l, v_v[i]);

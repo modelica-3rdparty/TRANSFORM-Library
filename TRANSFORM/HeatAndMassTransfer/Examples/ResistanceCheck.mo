@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.Examples;
-model ResistanceCheck
+model ResistanceCheck "Heat flow through each heat resistance model at given end temperatures"
   extends Icons.Example;
   Resistances.Heat.Plane plane(
     L=L.y,

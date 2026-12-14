@@ -25,7 +25,7 @@ equation
 experiment(Tolerance=1e-6, StopTime=1),
     Documentation(
 info="<html>
-<p>The input to the two timers are alternating boolean values. Whenever the input becomes <span style=\"font-family: Courier New;\">false(=0)</span>, the timer is reset. The figures below show the input and output of the blocks.</p>
+<p>The inputs of the two timers are opposite boolean signals. Whenever an input becomes false, its timer is reset.</p>
 </html>",
 revisions="<html>
 </html>"));

@@ -1,5 +1,5 @@
 within TRANSFORM.Utilities.Diagnostics.Examples;
-model CheckEquality
+model CheckEquality "Comparison of a constant with the same constant plus a sine"
   extends TRANSFORM.Icons.Example;
   TRANSFORM.Utilities.Diagnostics.CheckEquality check
     annotation (Placement(transformation(extent={{20,-4},{40,16}})));

@@ -1,5 +1,5 @@
 within TRANSFORM.Math.Examples;
-model check_integral_TrapezoidalRule
+model check_integral_TrapezoidalRule "Integral of tabulated data by the trapezoidal rule"
   extends TRANSFORM.Icons.Example;
 parameter Real x[:] = {2.1,2.4,2.7,3.0,3.3,3.6};
 parameter Real z[size(x,1)] = {3.2,2.7,2.9,3.5,4.1,5.2};

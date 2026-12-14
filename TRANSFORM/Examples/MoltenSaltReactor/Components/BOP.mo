@@ -1,5 +1,5 @@
 within TRANSFORM.Examples.MoltenSaltReactor.Components;
-model BOP
+model BOP "Steam cycle heated by coolant salt through a steam generator"
   package Medium_PCL = TRANSFORM.Media.Fluids.FLiBe.LinearFLiBe_pT (
   extraPropertiesNames={"Tritium"},
   C_nominal={1e6}) "Primary coolant loop medium";

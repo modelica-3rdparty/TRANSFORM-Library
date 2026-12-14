@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Valves.Examples;
-model CheckValve_Test
+model CheckValve_Test "Valve with and without check function as the outlet pressure oscillates"
   extends TRANSFORM.Icons.Example;
   CheckValve checkValve_true(redeclare package Medium =
         Modelica.Media.Water.StandardWater, checkValve=true)

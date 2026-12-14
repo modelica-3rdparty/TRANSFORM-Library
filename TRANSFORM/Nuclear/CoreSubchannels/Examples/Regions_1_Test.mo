@@ -1,5 +1,5 @@
 within TRANSFORM.Nuclear.CoreSubchannels.Examples;
-model Regions_1_Test
+model Regions_1_Test "Reactor core with fuel only after two reactivity steps"
   extends TRANSFORM.Icons.Example;
   Modelica.Fluid.Sources.MassFlowSource_T m_boundary(
     nPorts=1,

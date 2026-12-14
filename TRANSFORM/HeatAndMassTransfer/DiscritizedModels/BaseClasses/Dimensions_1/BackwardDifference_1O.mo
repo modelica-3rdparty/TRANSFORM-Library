@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.DiscritizedModels.BaseClasses.Dimensions_1;
-model BackwardDifference_1O
+model BackwardDifference_1O "Conduction by first-order difference, same as ForwardDifference_1O"
   extends TRANSFORM.HeatAndMassTransfer.DiscritizedModels.BaseClasses.Dimensions_1.PartialDistributedFlow;
 equation
   for i in 2:nFM_1 + 1 loop

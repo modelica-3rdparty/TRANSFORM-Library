@@ -4,19 +4,13 @@ connector MolePort_Flow
   extends MolePort;
   annotation(defaultComponentName = "port_a",
     Documentation(info="<html>
-<p>This connector is used for 1-dimensional heat flow between components.
-The variables in the connector are:</p>
-<pre>
-   T       Temperature in [Kelvin].
-   Q_flow  Heat flow rate in [Watt].
-</pre>
-<p>According to the Modelica sign convention, a <b>positive</b> heat flow
-rate <b>Q_flow</b> is considered to flow <b>into</b> a component. This
-convention has to be used whenever this connector is used in a model
-class.</p>
-<p>Note, that the two connector classes <b>HeatPort_a</b> and
-<b>HeatPort_b</b> are identical with the only exception of the different
-<b>icon layout</b>.</p></html>"), Icon(coordinateSystem(preserveAspectRatio=false, extent={{-100,-100},{
+<p>Place it in a component that sets <code>n_flow</code> at the port; <code>MolePort_State</code> is for one that sets <code>C</code>. The two have the same variables and differ only in the icon, which is a guide for the user of the component and not a check; <code>UsersGuide.Connectors</code> shows how to connect them.</p>
+<h4>Use</h4>
+<ul>
+<li>Element <code>i</code> of <code>n_flow</code> and <code>C</code> has to be the same substance in all connected components: the ports carry no names.</li>
+<li>A connection makes the concentrations on both sides equal. Where the concentration jumps, as between a fluid and a wall, place <code>Resistances.Mass.SolubilityInterface</code> between them.</li>
+</ul>
+</html>"), Icon(coordinateSystem(preserveAspectRatio=false, extent={{-100,-100},{
             100,100}}), graphics={Rectangle(
           extent={{40,80},{80,40}},
           lineColor={0,140,72},

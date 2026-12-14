@@ -1,6 +1,6 @@
 within TRANSFORM.HeatAndMassTransfer.Interfaces;
 connector HeatPorts_Flow
-  "Generic connector for vectors of ports defining flow variable (e.g., heat flow rate - Q_flow). Vector dimensions must be added after dragging."
+  "Heat port array that sets Q_flow; add its size after dragging"
   extends HeatPort;
   annotation (
     defaultComponentName="heatPorts",

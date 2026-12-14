@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.Volumes.BaseClasses;
-partial model PartialVolume
+partial model PartialVolume "Base class for lumped solid volumes"
   import Modelica.Fluid.Types.Dynamics;
   extends TRANSFORM.Fluid.Interfaces.Records.Visualization_showName;
   replaceable package Material = TRANSFORM.Media.Solids.SS304 constrainedby TRANSFORM.Media.Interfaces.Solids.PartialAlloy
@@ -9,7 +9,7 @@ partial model PartialVolume
   parameter Dynamics energyDynamics=Dynamics.DynamicFreeInitial
     "Formulation of energy balances"
     annotation (Dialog(tab="Initialization", group="Dynamics"));
-  parameter SI.Temperature T_start=298.15 "Temperature"
+  parameter SI.Temperature T_start=298.15 "Start temperature"
     annotation (Dialog(tab="Initialization", group="Start Value: Temperature"));
   Material.BaseProperties material(T(stateSelect=StateSelect.prefer, start=
           T_start)) "Material properties of the volume";

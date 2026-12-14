@@ -1,15 +1,15 @@
 within TRANSFORM.HeatAndMassTransfer.DiscritizedModels.ClassicalMethod.BoundaryConditions;
 model Convection_FD
   "Convection boundary condition for finite difference between port_a and port_b"
-parameter Integer nNodes(min=2) "# of nodal points";
+parameter Integer nNodes(min=2) "# of nodes";
   parameter Modelica.Units.SI.CoefficientOfHeatTransfer[nNodes]
-    alphas "Convection heat transfer coefficient";
+    alphas "Convection heat transfer coefficient at each node";
   input Modelica.Units.SI.Area[nNodes] Areas=linspace(
                 0,
                 1,
-                nNodes) "Nodal heat transfer area"
+                nNodes) "Heat transfer area of each node"
     annotation (Dialog(group="Inputs"));
-Modelica.Fluid.Interfaces.HeatPorts_a[nNodes] port_a annotation (Placement(
+Modelica.Fluid.Interfaces.HeatPorts_a[nNodes] port_a "Heat port of each node on one side" annotation (Placement(
         transformation(
         extent={{-10,-10},{10,10}},
         rotation=-90,
@@ -17,7 +17,7 @@ Modelica.Fluid.Interfaces.HeatPorts_a[nNodes] port_a annotation (Placement(
         extent={{-40,-10},{40,10}},
         rotation=-90,
         origin={-110,0})));
-Modelica.Fluid.Interfaces.HeatPorts_b[nNodes] port_b annotation (Placement(
+Modelica.Fluid.Interfaces.HeatPorts_b[nNodes] port_b "Heat port of each node on the other side" annotation (Placement(
         transformation(
         extent={{-10,-10},{10,10}},
         rotation=-90,
@@ -101,5 +101,8 @@ equation
         Line(points={{54,-26},{74,-16}}, color={191,0,0}),
         Line(points={{54,-6},{74,-16}},  color={191,0,0}),
         Line(points={{54,14},{74,24}}, color={191,0,0}),
-        Line(points={{54,34},{74,24}}, color={191,0,0})}));
+        Line(points={{54,34},{74,24}}, color={191,0,0})}),
+    Documentation(info="<html>
+<p>Set <code>Areas</code> to the area that belongs to each node, not to the area of the whole surface. A <code>Cylinder_FD</code> calculates these areas, for example <code>solutionMethod.A_outer</code> for its outer surface.</p>
+</html>"));
 end Convection_FD;

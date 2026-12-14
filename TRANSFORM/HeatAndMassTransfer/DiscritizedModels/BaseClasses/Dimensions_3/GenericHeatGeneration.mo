@@ -1,13 +1,13 @@
 within TRANSFORM.HeatAndMassTransfer.DiscritizedModels.BaseClasses.Dimensions_3;
-model GenericHeatGeneration
+model GenericHeatGeneration "Heat generation rate set for each volume"
   extends PartialInternalHeatGeneration;
-  input SI.HeatFlowRate Q_gen=0 "Per volume heat generation"
+  input SI.HeatFlowRate Q_gen=0 "Heat generation rate in every volume"
     annotation (Dialog(group="Inputs"));
   input SI.HeatFlowRate Q_gens[nVs[1],nVs[2],nVs[3]]=fill(
       Q_gen,
       nVs[1],
       nVs[2],
-      nVs[3]) "If non-uniform then set Q_gens"
+      nVs[3]) "Heat generation rate in each volume, if not uniform"
     annotation (Dialog(group="Inputs"));
 equation
   for i in 1:nVs[1] loop

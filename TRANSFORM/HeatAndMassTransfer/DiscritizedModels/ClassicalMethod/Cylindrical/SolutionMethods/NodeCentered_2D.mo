@@ -329,10 +329,12 @@ else
 end if;
   annotation (Icon(coordinateSystem(preserveAspectRatio=false, extent={{-100,
             -100},{100,100}})), Documentation(info="<html>
-<p>Below is a representative stencil for the distribution of the nodes and associated stencil. </p>
-<p>Note that the nodes lie along the boundaries. </p>
-<p>This governs the ability, or lack thereof, to use predefined boundary conditions. </p>
-<p>For example, this stencil WILL NOT directly interface with &apos;DynamicPipe&apos; because that requires volume centered Q_flow and T values.</p>
+<p>The nodes lie on all four faces of the cylinder and between them, so the ports of every face are at the surface temperature.</p>
 <p><img src=\"modelica://TRANSFORM/Resources/Images/NonPowerPoint/FiniteDifference/FD_NodeCentered_2DCyl.PNG\" alt=\"Finite-difference stencil for a 2-D cylinder, node-centered\"/></p>
+<h4>Use</h4>
+<ul>
+<li>The nodes of a surface are not at the centers of the volumes of a pipe, and there is one more of them; connect the two through <code>ClassicalMethod.Interfaces.NodeToVolumeHeatPort</code>, or use <code>AxVolCentered_2D</code>.</li>
+<li><code>zs</code> has to run from 0 to <code>length</code>. The volumes of the nodes follow from the distances between them, and nothing reports a part of the cylinder that they leave out.</li>
+</ul>
 </html>"));
 end NodeCentered_2D;

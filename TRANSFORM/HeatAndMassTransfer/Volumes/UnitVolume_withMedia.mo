@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.Volumes;
-model UnitVolume_withMedia
+model UnitVolume_withMedia "Lumped solid volume model"
   import Modelica.Fluid.Types.Dynamics;
   extends TRANSFORM.Fluid.Interfaces.Records.Visualization_showName;
   parameter Real nParallel=1 "# of parallel components";
@@ -9,19 +9,19 @@ model UnitVolume_withMedia
   parameter Dynamics energyDynamics=Dynamics.DynamicFreeInitial
     "Formulation of energy balances"
     annotation (Dialog(tab="Initialization", group="Dynamics"));
-  parameter SI.Temperature T_start = 298.15 "Temperature"
+  parameter SI.Temperature T_start = 298.15 "Start temperature"
     annotation(Dialog(tab = "Initialization",group="Start Value: Temperature"));
   parameter SI.Density d_reference=Material.density(Material.setState_T(T_start))
-    "Reference density of mass reference for constant volumes"
+    "Reference density that sets the volume mass m"
     annotation (Dialog(tab="Advanced"));
-  input SI.Volume V "Volume" annotation(Dialog(group="Inputs"));
-  input SI.HeatFlowRate Q_gen = 0 "Internal heat generation" annotation(Dialog(group="Inputs"));
+  input SI.Volume V "Volume of one parallel component" annotation(Dialog(group="Inputs"));
+  input SI.HeatFlowRate Q_gen = 0 "Heat generation rate in one parallel component" annotation(Dialog(group="Inputs"));
   SI.InternalEnergy U "Internal energy";
   SI.Mass m "Mass";
-  SI.Mass delta_m "Change in mass of constant volume";
+  SI.Mass delta_m "Mass at reference density minus mass at current density";
   Material.BaseProperties material(T(stateSelect=StateSelect.prefer,
-        start=T_start));
-  Interfaces.HeatPort_State port "Heat flow across boundary"
+        start=T_start)) "Material properties of the volume";
+  Interfaces.HeatPort_State port "Heat port of the volume"
     annotation (Placement(transformation(extent={{-10,-110},{10,-90}})));
 initial equation
   if energyDynamics == Dynamics.SteadyStateInitial then
@@ -72,11 +72,10 @@ equation
           visible=DynamicSelect(true,showName))}),
     Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Interface and base class for a solid volume able to store energy. The following boundary flow and source terms are part of the energy balance and must be specified in an extending class: </p>
+<p>Solid volume with one temperature and one heat port, with the properties of a material package. As in <code>UnitVolume</code>, the port is at the temperature of the volume; <code>SimpleWall</code> includes the conduction resistance.</p>
+<h4>Assumptions and limits</h4>
 <ul>
-<li>Qb_flow: heat flow rate across boundary</li>
-<li>Q_gen: internal heat generation, e.g. q_ppp*Volume</li>
+<li>The stored energy uses the current density, not <code>d_reference</code>, and the balance has no term for the mass that a change of density adds or removes; <code>delta_m</code> reports that mass.</li>
 </ul>
-<p>The component volume, V, is an input that needs to be set in the extending class to complete the model. </p>
 </html>"));
 end UnitVolume_withMedia;

@@ -1,10 +1,10 @@
 within TRANSFORM.HeatAndMassTransfer.Interfaces.Records.InitialConditions.BaseClasses;
-record T_ab
+record T_ab "Start temperatures at two ports"
   parameter SI.Temperature T_a_start
-      "Temperature at port a"
+      "Start temperature at port_a"
     annotation(Dialog(tab = "Initialization",group="Start Value: Temperature"));
   parameter SI.Temperature T_b_start=T_a_start
-      "Temperature at port b"
+      "Start temperature at port_b"
     annotation(Dialog(tab = "Initialization",group="Start Value: Temperature"));
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)));

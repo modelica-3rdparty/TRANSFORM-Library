@@ -1,12 +1,12 @@
 within TRANSFORM.HeatAndMassTransfer.DiscritizedModels.BaseClasses.Dimensions_2;
-model VolumetricHeatGeneration
+model VolumetricHeatGeneration "Heat generation rate per unit volume"
   extends PartialInternalHeatGeneration;
-  input SItf.VolumetricHeatGenerationRate q_ppp=0 "Volumetric heat generation"
+  input SItf.VolumetricHeatGenerationRate q_ppp=0 "Heat generation rate per unit volume in every volume"
     annotation (Dialog(group="Inputs"));
   input SItf.VolumetricHeatGenerationRate q_ppps[nVs[1],nVs[2]]=fill(
       q_ppp,
       nVs[1],
-      nVs[2]) "If non-uniform then set q_ppps"
+      nVs[2]) "Heat generation rate per unit volume, if not uniform"
     annotation (Dialog(group="Inputs"));
 equation
   for i in 1:nVs[1] loop

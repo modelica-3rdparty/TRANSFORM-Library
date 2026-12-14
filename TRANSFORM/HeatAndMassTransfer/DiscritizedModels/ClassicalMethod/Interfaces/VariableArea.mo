@@ -3,11 +3,11 @@ model VariableArea
   "Balances Q_flow and T for a variable area (e.g., liquid/vapor) connected to a fixed area (e.g., wall)"
   parameter Integer nVar = 1 "# of variable nodal areas";
   parameter Integer nFixed = 1 "# of fixed nodal areas";
-  input SI.Area[nVar] surfaceAreas_Var "Variable surface areas. sum(Var) = sum(Fixed)" annotation(Dialog(group="Inputs"));
-  input SI.Area[nFixed] surfaceAreas_Fixed "Fixed surface areas. sum(Var) = sum(Fixed)" annotation(Dialog(group="Inputs"));
+  input SI.Area[nVar] surfaceAreas_Var "Variable surface areas, same total as surfaceAreas_Fixed" annotation(Dialog(group="Inputs"));
+  input SI.Area[nFixed] surfaceAreas_Fixed "Fixed surface areas, same total as surfaceAreas_Var" annotation(Dialog(group="Inputs"));
   Real[nVar,nFixed] fA "Weighted average area correction factors";
   Real[nVar,nFixed] f "Weighted area correction factors";
-  TRANSFORM.HeatAndMassTransfer.Interfaces.HeatPorts_Flow heatPorts_Var[nVar]
+  TRANSFORM.HeatAndMassTransfer.Interfaces.HeatPorts_Flow heatPorts_Var[nVar] "Heat ports of the variable areas"
     annotation (Placement(transformation(
         extent={{10,-10},{-10,10}},
         rotation=-90,
@@ -15,7 +15,7 @@ model VariableArea
         extent={{-40,-10},{40,10}},
         rotation=-90,
         origin={-100,0})));
-  TRANSFORM.HeatAndMassTransfer.Interfaces.HeatPorts_Flow heatPorts_Fixed[nFixed]
+  TRANSFORM.HeatAndMassTransfer.Interfaces.HeatPorts_Flow heatPorts_Fixed[nFixed] "Heat ports of the fixed areas"
     annotation (Placement(transformation(
         extent={{10,-10},{-10,10}},
         rotation=-90,

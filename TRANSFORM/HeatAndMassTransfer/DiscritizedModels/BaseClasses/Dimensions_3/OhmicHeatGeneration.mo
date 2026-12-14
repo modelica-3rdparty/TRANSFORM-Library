@@ -1,13 +1,13 @@
 within TRANSFORM.HeatAndMassTransfer.DiscritizedModels.BaseClasses.Dimensions_3;
-model OhmicHeatGeneration
+model OhmicHeatGeneration "Ohmic heat generation of a current along dimension 1"
   extends PartialInternalHeatGeneration;
-  input SI.Current I=0 "Current through material"
+  input SI.Current I=0 "Current through every volume along dimension 1"
     annotation (Dialog(group="Inputs"));
   input SI.Current Is[nVs[1],nVs[2],nVs[3]]=fill(
       I,
       nVs[1],
       nVs[2],
-      nVs[3]) "If non-uniform then set Is"
+      nVs[3]) "Current through each volume, if not uniform"
     annotation (Dialog(group="Inputs"));
   SI.Resistance R[nVs[1],nVs[2],nVs[3]] "Electrical resistance";
   SI.Resistivity rho_e[nVs[1],nVs[2],nVs[3]]=Material.electricalResistivity(

@@ -1,22 +1,22 @@
 within TRANSFORM.HeatAndMassTransfer.Volumes;
-model UnitVolume
+model UnitVolume "Lumped solid volume model with properties as inputs"
   import Modelica.Fluid.Types.Dynamics;
   extends TRANSFORM.Fluid.Interfaces.Records.Visualization_showName;
   parameter Real nParallel=1 "# of parallel components";
   parameter Dynamics energyDynamics=Dynamics.DynamicFreeInitial
     "Formulation of energy balances"
     annotation (Dialog(tab="Initialization", group="Dynamics"));
-  parameter SI.Temperature T_start = 298.15 "Temperature"
+  parameter SI.Temperature T_start = 298.15 "Start temperature"
     annotation(Dialog(tab = "Initialization",group="Start Value: Temperature"));
-  parameter SI.Temperature T_reference = 273.15 "Reference temperature for zero enthalpy" annotation(Dialog(tab="Advanced"));
-  input SI.Volume V "Volume" annotation(Dialog(group="Inputs"));
+  parameter SI.Temperature T_reference = 273.15 "Reference temperature for zero internal energy" annotation(Dialog(tab="Advanced"));
+  input SI.Volume V "Volume of one parallel component" annotation(Dialog(group="Inputs"));
   input SI.Density d "Density" annotation(Dialog(group="Inputs"));
   input SI.SpecificHeatCapacity cp "Specific heat capacity" annotation(Dialog(group="Inputs"));
-  input SI.HeatFlowRate Q_gen = 0 "Internal heat generation" annotation(Dialog(group="Inputs"));
+  input SI.HeatFlowRate Q_gen = 0 "Heat generation rate in one parallel component" annotation(Dialog(group="Inputs"));
   SI.InternalEnergy U "Internal energy";
   SI.Mass m "Mass";
   SI.Temperature T(stateSelect=StateSelect.prefer,start=T_start) "Temperature";
-  Interfaces.HeatPort_State port "Heat flow across boundary"
+  Interfaces.HeatPort_State port "Heat port of the volume"
     annotation (Placement(transformation(extent={{-10,-110},{10,-90}})));
 initial equation
   if energyDynamics == Dynamics.SteadyStateInitial then
@@ -66,11 +66,10 @@ equation
           visible=DynamicSelect(true,showName))}),
     Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Interface and base class for a solid volume able to store energy. The following boundary flow and source terms are part of the energy balance and must be specified in an extending class: </p>
+<p>Solid volume with one temperature and one heat port. The port is at the temperature of the volume, without the conduction resistance between its center and its surface; <code>SimpleWall_noMedia</code> includes that resistance, and <code>UnitVolume_withMedia</code> takes the properties from a material package.</p>
+<h4>Use</h4>
 <ul>
-<li>Qb_flow: heat flow rate across boundary</li>
-<li>Q_gen: internal heat generation, e.g. q_ppp*Volume</li>
+<li>The stored energy is <code>m*cp*(T - T_reference)</code>, so if <code>cp</code> is an expression of <code>T</code>, the heat capacity of the volume is not <code>m*cp</code>.</li>
 </ul>
-<p>The component volume, V, is an input that needs to be set in the extending class to complete the model. </p>
 </html>"));
 end UnitVolume;

@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.DiscritizedModels.BaseClasses.Dimensions_1;
-partial model PartialMassDiffusionCoefficient
+partial model PartialMassDiffusionCoefficient "Base class for trace substance diffusion coefficient models"
   replaceable package Material =
     TRANSFORM.Media.Interfaces.Solids.PartialAlloy
     "Material properties" annotation (choicesAllMatching=true,Dialog(tab="Internal Interface"));
@@ -14,12 +14,12 @@ partial model PartialMassDiffusionCoefficient
     annotation (Dialog(group="Inputs", tab="Internal Interface"));
   input SI.Volume Vs[nVs[1]] "Volumes"
     annotation (Dialog(group="Inputs",tab="Internal Interface"));
-  input SI.Area crossAreas_1[nVs[1]+1] "Volume cross sectional area"
+  input SI.Area crossAreas_1[nVs[1]+1] "Area of the volume faces of dimension 1"
     annotation (Dialog(group="Inputs",tab="Internal Interface"));
-  input SI.Length lengths_1[nVs[1]] "Volume length"
+  input SI.Length lengths_1[nVs[1]] "Length of each volume in dimension 1"
     annotation (Dialog(group="Inputs",tab="Internal Interface"));
   // Variables defined by model
-  output SI.DiffusionCoefficient D_abs[nVs[1],nC] "Diffusion coefficient"
+  output SI.DiffusionCoefficient D_abs[nVs[1],nC] "Diffusion coefficient of each substance in each volume"
     annotation (Dialog(
       group="Outputs",
       tab="Internal Interface",

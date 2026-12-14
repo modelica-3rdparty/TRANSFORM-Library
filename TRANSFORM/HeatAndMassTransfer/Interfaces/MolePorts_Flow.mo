@@ -1,6 +1,6 @@
 within TRANSFORM.HeatAndMassTransfer.Interfaces;
 connector MolePorts_Flow
-  "Generic connector for vectors of ports defining flow variable (e.g., molar flow rate - n_flow). Vector dimensions must be added after dragging."
+  "Mole port array that sets n_flow; add its size after dragging"
   extends MolePort;
   annotation (defaultComponentName="heatPorts_a",
        Icon(coordinateSystem(

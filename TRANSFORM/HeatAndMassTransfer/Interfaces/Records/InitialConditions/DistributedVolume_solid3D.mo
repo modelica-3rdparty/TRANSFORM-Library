@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.Interfaces.Records.InitialConditions;
-record DistributedVolume_solid3D
+record DistributedVolume_solid3D "Material and start temperatures of a 3-D discretized solid"
   extends TRANSFORM.HeatAndMassTransfer.Interfaces.Records.Material_solid;
   extends TRANSFORM.HeatAndMassTransfer.Interfaces.Records.InitialConditions.BaseClasses.Ts3D(
     T_a1_start=Material.T_reference,

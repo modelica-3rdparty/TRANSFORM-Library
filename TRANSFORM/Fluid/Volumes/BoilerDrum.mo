@@ -264,7 +264,7 @@ equation
 <ul>
 <li>The riser flow has to be wetter than the steam separated from it. If it is drier, more steam joins the vapor than the risers bring, and the difference is taken from the liquid.</li>
 <li>Species carried through the ports are ignored, so the medium has to be a single species.</li>
-<li>Trace substances move with the mass between the regions, also by evaporation: a substance that stays in the liquid, such as boron, is carried into the vapor too.</li>
+<li>Trace substances move with the mass between the regions, also by evaporation and with the steam separated from the riser flow: a substance that stays in the liquid, such as boron, is carried into the vapor too.</li>
 <li><code>feedwaterPort</code> and <code>blowdownPort</code> are at the vapor pressure: the liquid head is not added there.</li>
 </ul>
 </html>"));

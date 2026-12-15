@@ -185,9 +185,11 @@ equation
     mXib_vapor[i] = 0;
     mXib_liquid[i] = 0;
   end for;
+  // Trace substance moves with the mass between the regions: vapor that condenses, in the bulk or at
+  // the surface, takes C_vapor to the liquid, as in the mass balance above.
   mCb_vapor = m_flow_riser_vapor*actualStream(riserPort.C_outflow) +
     m_flow_eBulk*C_liquid + steamPort.m_flow*actualStream(steamPort.C_outflow) -
-    (m_flow_cBulk - m_flow_cSurface)*C_vapor;
+    (m_flow_cBulk + m_flow_cSurface)*C_vapor;
   mCb_liquid = feedwaterPort.m_flow*actualStream(feedwaterPort.C_outflow) +
     m_flow_riser_liquid*actualStream(riserPort.C_outflow) + (m_flow_cBulk +
     m_flow_cSurface)*C_vapor + downcomerPort.m_flow*actualStream(downcomerPort.C_outflow)
@@ -262,6 +264,7 @@ equation
 <ul>
 <li>The riser flow has to be wetter than the steam separated from it. If it is drier, more steam joins the vapor than the risers bring, and the difference is taken from the liquid.</li>
 <li>Species carried through the ports are ignored, so the medium has to be a single species.</li>
+<li>Trace substances move with the mass between the regions, also by evaporation and with the steam separated from the riser flow: a substance that stays in the liquid, such as boron, is carried into the vapor too.</li>
 <li><code>feedwaterPort</code> and <code>blowdownPort</code> are at the vapor pressure: the liquid head is not added there.</li>
 </ul>
 </html>"));

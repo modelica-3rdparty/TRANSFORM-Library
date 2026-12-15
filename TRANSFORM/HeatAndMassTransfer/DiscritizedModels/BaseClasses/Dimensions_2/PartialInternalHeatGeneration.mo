@@ -9,18 +9,18 @@ partial model PartialInternalHeatGeneration "Base class for internal heat genera
   input Material.ThermodynamicState states[nVs[1],nVs[2]]
     "Volume thermodynamic state"
     annotation (Dialog(group="Inputs",tab="Internal Interface"));
-  input SI.Volume Vs[nVs[1],nVs[2]] "Volumes"
+  input SI.Volume Vs[nVs[1],nVs[2]] "Volumes, all parallel components together"
     annotation (Dialog(group="Inputs",tab="Internal Interface"));
-  input SI.Area crossAreas_1[nVs[1]+1,nVs[2]] "Area of the volume faces of dimension 1"
+  input SI.Area crossAreas_1[nVs[1]+1,nVs[2]] "Area of the volume faces of dimension 1, all parallel components together"
     annotation (Dialog(group="Inputs",tab="Internal Interface"));
-  input SI.Area crossAreas_2[nVs[1],nVs[2]+1] "Area of the volume faces of dimension 2"
+  input SI.Area crossAreas_2[nVs[1],nVs[2]+1] "Area of the volume faces of dimension 2, all parallel components together"
     annotation (Dialog(group="Inputs",tab="Internal Interface"));
   input SI.Length lengths_1[nVs[1],nVs[2]] "Length of each volume in dimension 1"
     annotation (Dialog(group="Inputs",tab="Internal Interface"));
   input SI.Length lengths_2[nVs[1],nVs[2]] "Length of each volume in dimension 2"
     annotation (Dialog(group="Inputs",tab="Internal Interface"));
   // Variables defined by model
-  output SI.HeatFlowRate Q_flows[nVs[1],nVs[2]] "Heat generation rate in each volume" annotation(Dialog(group="Outputs", tab="Internal Interface",enable=false));
+  output SI.HeatFlowRate Q_flows[nVs[1],nVs[2]] "Heat generation rate in each volume, all parallel components together" annotation(Dialog(group="Outputs", tab="Internal Interface",enable=false));
   annotation (Icon(coordinateSystem(preserveAspectRatio=false), graphics={
           Bitmap(extent={{-120,-100},{120,100}}, fileName="modelica://TRANSFORM/Resources/Images/Icons/ClosureModel_Qgen.jpg")}),
                                                                  Diagram(

@@ -99,8 +99,10 @@ input SI.CoefficientOfHeatTransfer alphas_ambient[pipe.geometry.nV] = fill(10,pi
   parameter Boolean showDesignFlowDirection = true "= false to hide the flow direction arrow" annotation(Dialog(tab="Visualization"));
   extends TRANSFORM.Utilities.Visualizers.IconColorMap(showColors=systemTF.showColors, val_min=systemTF.val_min,val_max=systemTF.val_max, val=pipe.summary.T_effective);
   parameter Boolean use_heatPort_addWall = false "= true to add heat ports between wall and insulation" annotation(Dialog(group="Heat Transfer"));
+  // Wall and insulation stand for those of all nParallel pipes: their length is nParallel times
+  // the pipe's, so mass, conduction and outer area scale with nParallel (no heat flows along them).
   HeatAndMassTransfer.Volumes.SimpleWall_Cylinder wall[pipe.geometry.nV](
-    length=pipe.geometry.dlengths,
+    length=pipe.geometry.dlengths*nParallel,
     r_inner={pipe.geometry.surfaceAreas[i, 1]/(pipe.geometry.dlengths[i]*2*
         Modelica.Constants.pi) for i in 1:pipe.geometry.nV},
     redeclare package Material = Material_wall,
@@ -113,7 +115,7 @@ input SI.CoefficientOfHeatTransfer alphas_ambient[pipe.geometry.nV] = fill(10,pi
         rotation=90,
         origin={0,-50})));
   HeatAndMassTransfer.Volumes.SimpleWall_Cylinder insulation[pipe.geometry.nV](
-    length=pipe.geometry.dlengths,
+    length=pipe.geometry.dlengths*nParallel,
     r_inner=wall.r_outer,
     each exposeState_a=true,
     redeclare package Material = Material_insulation,
@@ -148,7 +150,7 @@ input SI.CoefficientOfHeatTransfer alphas_ambient[pipe.geometry.nV] = fill(10,pi
   HeatAndMassTransfer.Interfaces.HeatPort_Flow heatPorts_addWall[geometry.nV] if use_heatPort_addWall "Heat ports between wall and insulation" annotation (Placement(
         transformation(extent={{20,-46},{40,-26}}), iconTransformation(extent={{
             20,22},{40,42}})));
-  input SI.HeatFlowRate Q_gen[geometry.nV]=zeros(geometry.nV) "Heat generated in the wall at each volume" annotation(Dialog(group="Inputs"));
+  input SI.HeatFlowRate Q_gen[geometry.nV]=zeros(geometry.nV) "Heat generated in the wall at each volume, all parallel pipes together" annotation(Dialog(group="Inputs"));
   Interfaces.FluidPort_State fluidPorts[size(iVs, 1)](redeclare each package Medium = Medium)
     "Side fluid ports at the volume states"
     annotation (Placement(visible=size(iVs, 1) > 0, transformation(extent={{-6,-110},{14,-90}}),
@@ -282,6 +284,7 @@ another port on that volume.
 <ul>
 <li><code>T_wall_start</code> does not follow the start temperature of the fluid: set it too.</li>
 <li>The wall is a cylinder whose inside has the area of the first heat transfer surface. For a channel that is not round, choose the thicknesses so that the wall has the right mass.</li>
+<li>With <code>nParallel</code> above 1, wall and insulation stand for those of all pipes together: their <code>length</code> is <code>nParallel</code> times that of the pipe, and <code>Q_gen</code> is the heat of all walls.</li>
 </ul>
 </html>"));
 end GenericPipe_withWallAndInsulation;

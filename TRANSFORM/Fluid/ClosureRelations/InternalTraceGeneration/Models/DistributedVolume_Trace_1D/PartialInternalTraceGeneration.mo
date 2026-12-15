@@ -10,12 +10,12 @@ partial model PartialInternalTraceGeneration "Base model of trace substance gene
   input SItf.ExtraProperty Cs[nV,Medium.nC] "Trace substance mass-specific value in each volume"
     annotation (Dialog(group="Inputs", tab="Internal Interface"));
   input SI.Volume Vs[nV]
-    "Fluid volumes of one parallel component"
+    "Fluid volumes, all parallel pipes together"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
   input SI.Diameter dimensions[nV]
     "Characteristic dimension (e.g. hydraulic diameter)"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
-  input SI.Area crossAreas[nV] "Flow cross section of each volume"
+  input SI.Area crossAreas[nV] "Flow cross section of each volume, all parallel pipes together"
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
   input SI.Length dlengths[nV]
     "Flow length of each volume"

@@ -234,7 +234,7 @@ model GenericPipe_withWallx2 "Pipe model with two concentric walls, 2-D conducti
             20,22},{40,42}})));
   parameter Boolean use_heatPort_addWall = false "= true to add heat ports between the two walls" annotation(Dialog(group="Heat Transfer"));
   HeatAndMassTransfer.Resistances.Heat.Contact contact[geometry.nZ](surfaceArea=
-       wall.geometry.crossAreas_1[end, :], Rc_pp=Rc_pps + dRc_pps)
+       nParallel*wall.geometry.crossAreas_1[end, :], Rc_pp=Rc_pps + dRc_pps)
                                                          if not idealContact "Contact resistance between the two walls"
                                                         annotation (Placement(
         transformation(

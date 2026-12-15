@@ -99,7 +99,7 @@ partial model PartialTurbine "Base model for turbines"
   Medium.SpecificEnthalpy h_is "Isentropic outlet enthalpy";
   Medium.SpecificEnthalpy dh_ideal "Ideal enthalpy change";
   Medium.SpecificEnthalpy dh "Actual enthalpy change";
-  SI.Power Q_mech "Mechanical power";
+  SI.Power Q_mech "Mechanical power at the shaft";
   SI.Power Ub "Energy balance";
   //    SI.Energy U "Energy";
 
@@ -122,10 +122,10 @@ equation
   dh = eta_is*dh_ideal;
   dh = h_in - h_out;
   // Mechanical shaft power output
-  Q_mech = -eta_mech*omega*tau;
+  Q_mech = -omega*tau;
   // Energy balace
-  Ub =port_a.m_flow*actualStream(port_a.h_outflow) + port_b.m_flow*actualStream(
-    port_b.h_outflow) - Q_mech;
+  Ub = eta_mech*(port_a.m_flow*actualStream(port_a.h_outflow) + port_b.m_flow*actualStream(
+    port_b.h_outflow)) - Q_mech;
   //    if energyDynamics == Dynamics.SteadyState then
   0 = Ub;
   //    else
@@ -189,7 +189,7 @@ equation
           textString="%name",
           visible=DynamicSelect(true, showName))}),
     Documentation(info="<html>
-<p>Base of turbines for any medium, with the isentropic and the mechanical efficiency as inputs. An extending model adds one equation, for the mass flow rate. There is no shaft inertia; if needed, connect a <code>Modelica.Mechanics.Rotational.Components.Inertia</code> to the shaft.</p>
+<p>Base of turbines for any medium, with the isentropic and the mechanical efficiency as inputs. The shaft gets <code>eta_mech</code> times the power the fluid gives up. An extending model adds one equation, for the mass flow rate. There is no shaft inertia; if needed, connect a <code>Modelica.Mechanics.Rotational.Components.Inertia</code> to the shaft.</p>
 </html>", revisions="<html>
 <ul>
 <li><i>20 Apr 2005</i>

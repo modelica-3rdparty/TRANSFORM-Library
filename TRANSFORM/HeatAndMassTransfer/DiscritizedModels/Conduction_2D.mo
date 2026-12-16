@@ -96,9 +96,9 @@ model Conduction_2D "Discretized 2-D heat conduction model"
   InternalHeatModel internalHeatModel(
     redeclare final package Material = Material,
     final nVs=nVs,
-    final Vs=geometry.Vs,
-    final crossAreas_1=geometry.crossAreas_1,
-    final crossAreas_2=geometry.crossAreas_2,
+    final Vs=geometry.Vs*nParallel,
+    final crossAreas_1=geometry.crossAreas_1*nParallel,
+    final crossAreas_2=geometry.crossAreas_2*nParallel,
     final lengths_1=geometry.dlengths_1,
     final lengths_2=geometry.dlengths_2,
     final states=materials.state) "Internal heat generation model" annotation (

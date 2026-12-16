@@ -12,13 +12,13 @@ partial model PartialInternalMassGeneration "Base class for internal trace subst
     annotation (Dialog(group="Inputs",tab="Internal Interface"));
   input SI.Concentration Cs[nVs[1],nVs[2],nVs[3],nC] "Concentration in volumes"
     annotation (Dialog(group="Inputs", tab="Internal Interface"));
-  input SI.Volume Vs[nVs[1],nVs[2],nVs[3]] "Volumes"
+  input SI.Volume Vs[nVs[1],nVs[2],nVs[3]] "Volumes, all parallel components together"
     annotation (Dialog(group="Inputs",tab="Internal Interface"));
-  input SI.Area crossAreas_1[nVs[1]+1,nVs[2],nVs[3]] "Area of the volume faces of dimension 1"
+  input SI.Area crossAreas_1[nVs[1]+1,nVs[2],nVs[3]] "Area of the volume faces of dimension 1, all parallel components together"
     annotation (Dialog(group="Inputs",tab="Internal Interface"));
-  input SI.Area crossAreas_2[nVs[1],nVs[2]+1,nVs[3]] "Area of the volume faces of dimension 2"
+  input SI.Area crossAreas_2[nVs[1],nVs[2]+1,nVs[3]] "Area of the volume faces of dimension 2, all parallel components together"
     annotation (Dialog(group="Inputs",tab="Internal Interface"));
-  input SI.Area crossAreas_3[nVs[1],nVs[2],nVs[3]+1] "Area of the volume faces of dimension 3"
+  input SI.Area crossAreas_3[nVs[1],nVs[2],nVs[3]+1] "Area of the volume faces of dimension 3, all parallel components together"
     annotation (Dialog(group="Inputs",tab="Internal Interface"));
   input SI.Length lengths_1[nVs[1],nVs[2],nVs[3]] "Length of each volume in dimension 1"
     annotation (Dialog(group="Inputs",tab="Internal Interface"));
@@ -27,7 +27,7 @@ partial model PartialInternalMassGeneration "Base class for internal trace subst
   input SI.Length lengths_3[nVs[1],nVs[2],nVs[3]] "Length of each volume in dimension 3"
     annotation (Dialog(group="Inputs",tab="Internal Interface"));
   // Variables defined by model
-  output SI.MolarFlowRate n_flows[nVs[1],nVs[2],nVs[3],nC] "Molar generation rate in each volume"
+  output SI.MolarFlowRate n_flows[nVs[1],nVs[2],nVs[3],nC] "Molar generation rate in each volume, all parallel components together"
     annotation (Dialog(
       group="Outputs",
       tab="Internal Interface",

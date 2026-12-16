@@ -58,7 +58,7 @@ model Winding_12D "Two parallel heated windings cooled at inner and top surfaces
     annotation (Placement(transformation(extent={{60,-10},{40,10}})));
   Real hA_val_inner[nNodes_2.k];
   Real hA_val_top[nNodes_1.k];
-  Modelica.Blocks.Sources.RealExpression Vs[nNodes_1.k,nNodes_2.k](y=winding.geometry.Vs)
+  Modelica.Blocks.Sources.RealExpression Vs[nNodes_1.k,nNodes_2.k](y=winding.nParallel*winding.geometry.Vs)
     annotation (Placement(transformation(extent={{-56,38},{-40,50}})));
   Modelica.Blocks.Sources.RealExpression q_ppp[nNodes_1.k,nNodes_2.k](each y=6e5)
     annotation (Placement(transformation(extent={{-56,30},{-40,42}})));
@@ -79,10 +79,10 @@ model Winding_12D "Two parallel heated windings cooled at inner and top surfaces
       :, nNodes_2.k].T);
 equation
   for j in 1:nNodes_2.k loop
-    hA_val_inner[j] = 400*winding.geometry.crossAreas_1[1, j];
+    hA_val_inner[j] = 400*winding.nParallel*winding.geometry.crossAreas_1[1, j];
   end for;
   for i in 1:nNodes_1.k loop
-    hA_val_top[i] = 400*winding.geometry.crossAreas_2[i, nNodes_2.k];
+    hA_val_top[i] = 400*winding.nParallel*winding.geometry.crossAreas_2[i, nNodes_2.k];
   end for;
   connect(T_max.y, display.u)
     annotation (Line(points={{-21.2,-60},{-11.5,-60}}, color={0,0,127}));

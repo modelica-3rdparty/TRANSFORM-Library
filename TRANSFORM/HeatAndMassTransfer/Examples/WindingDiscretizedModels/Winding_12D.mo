@@ -42,13 +42,13 @@ model Winding_12D "Two parallel heated windings cooled at inner and top surfaces
         rotation=90,
         origin={0,56})));
   Resistances.Heat.Convection convection_inner[nNodes_2.k](each alpha=400,
-      surfaceArea=winding.geometry.crossAreas_1[1, :]) annotation (Placement(
+      surfaceArea=winding.nParallel*winding.geometry.crossAreas_1[1, :]) annotation (Placement(
         transformation(
         extent={{-10,10},{10,-10}},
         rotation=180,
         origin={-40,0})));
   Resistances.Heat.Convection convection_top[nNodes_1.k](each alpha=400,
-      surfaceArea=winding.geometry.crossAreas_2[:, end]) annotation (Placement(
+      surfaceArea=winding.nParallel*winding.geometry.crossAreas_2[:, end]) annotation (Placement(
         transformation(
         extent={{-10,10},{10,-10}},
         rotation=90,
@@ -67,7 +67,7 @@ model Winding_12D "Two parallel heated windings cooled at inner and top surfaces
     minX=0.01,
     maxX=0.02,
     minY=45,
-    maxY=55) "X - Axial Location (m) | T - Temperature (C) - Bottom Boundary"
+    maxY=60) "X - Axial Location (m) | T - Temperature (C) - Bottom Boundary"
     annotation (Placement(transformation(extent={{16,-76},{58,-36}})));
   TRANSFORM.Utilities.Visualizers.Outputs.SpatialPlot Temperature_y_th_half(
     x=xval2,
@@ -75,7 +75,7 @@ model Winding_12D "Two parallel heated windings cooled at inner and top surfaces
     minX=0.01,
     maxX=0.02,
     minY=45,
-    maxY=55) "X - Axial Location (m) | T - Temperature (C) - Top Boundary"
+    maxY=60) "X - Axial Location (m) | T - Temperature (C) - Top Boundary"
     annotation (Placement(transformation(extent={{62,-76},{104,-36}})));
  Real xval[nNodes_1.k] = abs(winding.geometry.cs_1[:, 1]);
   Real yval[nNodes_1.k]=

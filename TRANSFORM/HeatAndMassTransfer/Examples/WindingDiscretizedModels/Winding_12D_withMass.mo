@@ -46,13 +46,13 @@ model Winding_12D_withMass "Heated winding with a diffusing trace substance, two
         rotation=90,
         origin={0,56})));
   Resistances.Heat.Convection convection_inner[nNodes_2.k](each alpha=400,
-      surfaceArea=winding.geometry.crossAreas_1[1, :]) annotation (Placement(
+      surfaceArea=winding.nParallel*winding.geometry.crossAreas_1[1, :]) annotation (Placement(
         transformation(
         extent={{-10,10},{10,-10}},
         rotation=180,
         origin={-40,0})));
   Resistances.Heat.Convection convection_top[nNodes_1.k](each alpha=400,
-      surfaceArea=winding.geometry.crossAreas_2[:, end]) annotation (Placement(
+      surfaceArea=winding.nParallel*winding.geometry.crossAreas_2[:, end]) annotation (Placement(
         transformation(
         extent={{-10,10},{10,-10}},
         rotation=90,
@@ -71,7 +71,7 @@ model Winding_12D_withMass "Heated winding with a diffusing trace substance, two
     minX=0.01,
     maxX=0.02,
     minY=45,
-    maxY=55) "X - Axial Location (m) | T - Temperature (C) - Bottom Boundary"
+    maxY=60) "X - Axial Location (m) | T - Temperature (C) - Bottom Boundary"
     annotation (Placement(transformation(extent={{16,-76},{58,-36}})));
   TRANSFORM.Utilities.Visualizers.Outputs.SpatialPlot Temperature_y_th_half(
     x=xval2,
@@ -79,18 +79,18 @@ model Winding_12D_withMass "Heated winding with a diffusing trace substance, two
     minX=0.01,
     maxX=0.02,
     minY=45,
-    maxY=55) "X - Axial Location (m) | T - Temperature (C) - Top Boundary"
+    maxY=60) "X - Axial Location (m) | T - Temperature (C) - Top Boundary"
     annotation (Placement(transformation(extent={{62,-76},{104,-36}})));
   TRANSFORM.HeatAndMassTransfer.BoundaryConditions.Mass.Concentration
     T_inf_inner1[nNodes_2.k](each C={1})
     annotation (Placement(transformation(extent={{-80,-32},{-60,-12}})));
-  Resistances.Mass.Convection convection_inner1[nNodes_2.k](surfaceArea=winding.geometry.crossAreas_1
+  Resistances.Mass.Convection convection_inner1[nNodes_2.k](surfaceArea=winding.nParallel*winding.geometry.crossAreas_1
         [1, :], each alphaM={1000})
                                   annotation (Placement(transformation(
         extent={{-10,10},{10,-10}},
         rotation=180,
         origin={-40,-22})));
-  Resistances.Mass.Convection convection_top1[nNodes_1.k](surfaceArea=winding.geometry.crossAreas_2
+  Resistances.Mass.Convection convection_top1[nNodes_1.k](surfaceArea=winding.nParallel*winding.geometry.crossAreas_2
         [:, end], each alphaM={1e-3})
                                     annotation (Placement(transformation(
         extent={{-10,10},{10,-10}},

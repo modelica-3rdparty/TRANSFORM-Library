@@ -55,8 +55,8 @@ model HMTransfer_1D "Discretized 1-D heat conduction and trace substance diffusi
     redeclare final package Material = Material,
     final nVs=nVs,
     final nC=nC,
-    final Vs=geometry.Vs,
-    final crossAreas_1=geometry.crossAreas_1,
+    final Vs=geometry.Vs*nParallel,
+    final crossAreas_1=geometry.crossAreas_1*nParallel,
     final lengths_1=geometry.dlengths_1,
     final Cs=Cs,
     final states=materials.state) "Internal mass generation model" annotation (Placement(

@@ -169,9 +169,9 @@ model GenericPipe_MultiTransferSurface "Pipe model in nV volumes with any number
   InternalHeatGen internalHeatGen(
     redeclare final package Medium = Medium,
     final nV=nV,
-    final Vs=geometry.Vs,
+    final Vs=geometry.Vs*nParallel,
     final dimensions=geometry.dimensions,
-    final crossAreas=geometry.crossAreas,
+    final crossAreas=geometry.crossAreas*nParallel,
     final dlengths=geometry.dlengths,
     final states=mediums.state) "Internal heat generation"
     annotation (Placement(transformation(extent={{-38,82},{-22,98}}, rotation=0)));
@@ -230,9 +230,9 @@ model GenericPipe_MultiTransferSurface "Pipe model in nV volumes with any number
     redeclare final package Medium = Medium,
     final nV=nV,
     final Cs = Cs,
-    final Vs=geometry.Vs,
+    final Vs=geometry.Vs*nParallel,
     final dimensions=geometry.dimensions,
-    final crossAreas=geometry.crossAreas,
+    final crossAreas=geometry.crossAreas*nParallel,
     final dlengths=geometry.dlengths,
     final states=mediums.state) "Internal trace substance generation"
     annotation (Placement(transformation(extent={{-18,82},{-2,98}},  rotation=0)));

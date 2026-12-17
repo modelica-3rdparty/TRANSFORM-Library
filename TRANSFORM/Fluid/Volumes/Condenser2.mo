@@ -2,6 +2,7 @@ within TRANSFORM.Fluid.Volumes;
 model Condenser2 "Condenser model with a log mean coolant temperature"
   import TRANSFORM.Types.Dynamics;
   import Modelica.Constants.pi;
+  outer TRANSFORM.Fluid.SystemTF systemTF "System properties";
   // Geometry Model
   replaceable model Geometry =
       TRANSFORM.Fluid.ClosureRelations.Geometry.Models.TwoVolume_withLevel.withInternals.Cylinder_wInternalPipe
@@ -37,7 +38,7 @@ model Condenser2 "Condenser model with a log mean coolant temperature"
   input SI.CoefficientOfHeatTransfer alphaInt_WInt=16912
     "Heat transfer coefficient at the inside of the tubes"
     annotation (Dialog(group="Inputs Heat Transfer"));
-  input SI.Acceleration g_n=Modelica.Constants.g_n "Gravitational acceleration"
+  input SI.Acceleration g_n=systemTF.g_n "Gravitational acceleration"
     annotation (Dialog(tab="Advanced", group="Inputs"));
   parameter SI.Temperature T_start_wall=293.15
     "Tube wall temperature start value"

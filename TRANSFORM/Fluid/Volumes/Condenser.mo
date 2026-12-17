@@ -2,6 +2,7 @@ within TRANSFORM.Fluid.Volumes;
 model Condenser "Shell-and-tube condenser model with a liquid level"
   import TRANSFORM.Types.Dynamics;
   import Modelica.Constants.pi;
+  outer TRANSFORM.Fluid.SystemTF systemTF "System properties";
   extends BaseClasses.Icon_TwoVolume;
   // Geometry Model
   replaceable model Geometry =
@@ -38,7 +39,7 @@ model Condenser "Shell-and-tube condenser model with a liquid level"
   input SI.CoefficientOfHeatTransfer alphaInt_WExt=1
     "Heat transfer coefficient at the outside of the tubes"
     annotation (Dialog(group="Inputs Heat Transfer"));
-  input SI.Acceleration g_n=Modelica.Constants.g_n "Gravitational acceleration"
+  input SI.Acceleration g_n=systemTF.g_n "Gravitational acceleration"
     annotation (Dialog(tab="Advanced", group="Inputs"));
   parameter SI.Temperature T_start_wall=293.15
     "Tube wall temperature start value"

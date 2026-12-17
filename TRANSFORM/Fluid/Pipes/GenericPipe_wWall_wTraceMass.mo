@@ -16,7 +16,7 @@ model GenericPipe_wWall_wTraceMass "Pipe model with a wall for heat and trace su
     final nV=pipe.geometry.nV,
     use_HeatTransfer=true,
     use_TraceMassTransfer=true);
-  input SI.Acceleration g_n=Modelica.Constants.g_n "Gravitational acceleration"
+  input SI.Acceleration g_n=systemTF.g_n "Gravitational acceleration"
     annotation (Dialog(tab="Advanced", group="Inputs"));
   replaceable package Material = TRANSFORM.Media.Solids.SS316 constrainedby TRANSFORM.Media.Interfaces.Solids.PartialAlloy
                                             "Wall material properties"

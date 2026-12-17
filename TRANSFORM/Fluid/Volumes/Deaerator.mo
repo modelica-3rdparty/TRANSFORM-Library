@@ -2,6 +2,7 @@ within TRANSFORM.Fluid.Volumes;
 model Deaerator "Deaerator vessel model with a liquid level"
   import TRANSFORM.Types.Dynamics;
   import Modelica.Constants.pi;
+  outer TRANSFORM.Fluid.SystemTF systemTF "System properties";
   extends BaseClasses.Icon_TwoVolume;
   // Geometry Model
   replaceable model Geometry =
@@ -31,9 +32,10 @@ model Deaerator "Deaerator vessel model with a liquid level"
      Evaluate=true, Dialog(group="Inputs Heat Transfer"));
   parameter SI.Temperature Twall_start=293.15 "Initial wall temperature"
     annotation (Dialog(tab="Initialization"));
-  input SI.Acceleration g_n=g_n_start
+  // A model that sets only g_n_start keeps that gravity during the run; otherwise this is systemTF.g_n.
+  input SI.Acceleration g_n=if abs(g_n_start - systemTF.g_n_start) > Modelica.Constants.eps then g_n_start else systemTF.g_n
     "Gravitational acceleration" annotation (Dialog(tab="Advanced"));
-  parameter SI.Acceleration g_n_start=Modelica.Constants.g_n
+  parameter SI.Acceleration g_n_start=systemTF.g_n_start
     "Initial gravitational acceleration" annotation (Dialog(tab="Advanced"));
   SI.HeatFlowRate Q_flow_WInt "Heat flow from the wall to the internal state";
   SI.HeatFlowRate Q_flow_WExt "Heat flow from the wall to the atmosphere";

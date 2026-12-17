@@ -2,6 +2,7 @@ within TRANSFORM.Fluid.Volumes;
 model DumpTank "Tank model with cover gas, filled at the liquid surface"
   import Modelica.Fluid.Types.Dynamics;
   extends TRANSFORM.Fluid.Interfaces.Records.Medium_fluid;
+  outer TRANSFORM.Fluid.SystemTF systemTF "System properties";
   TRANSFORM.Fluid.Interfaces.FluidPort_State port_a(
     redeclare package Medium = Medium,
     m_flow(min=if allowFlowReversal then -Modelica.Constants.inf else 0))
@@ -32,7 +33,7 @@ model DumpTank "Tank model with cover gas, filled at the liquid surface"
   parameter Dynamics traceDynamics=massDynamics
     "Formulation of trace substance balances"
     annotation (Evaluate=true, Dialog(tab="Advanced", group="Dynamics"));
-  input Real g_n=Modelica.Constants.g_n "Gravitational acceleration" annotation(Dialog(tab="Advanced"));
+  input SI.Acceleration g_n=systemTF.g_n "Gravitational acceleration" annotation(Dialog(tab="Advanced"));
   // Initialization
   parameter SI.Pressure p_start=1e5 "Start pressure" annotation (Dialog(tab="Initialization"));
   parameter SI.Length level_start "Start level"

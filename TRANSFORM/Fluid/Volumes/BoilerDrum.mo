@@ -1,6 +1,7 @@
 within TRANSFORM.Fluid.Volumes;
 model BoilerDrum "Boiler drum model with separate liquid and vapor states"
   import Modelica.Fluid.Types.Dynamics;
+  outer TRANSFORM.Fluid.SystemTF systemTF "System properties";
   extends BaseClasses.Icon_TwoVolume;
   // Geometry Model
   replaceable model Geometry =
@@ -65,9 +66,10 @@ model BoilerDrum "Boiler drum model with separate liquid and vapor states"
     annotation (Dialog(group="Inputs Heat Transfer"));
   parameter SI.Temperature Twall_start=293.15 "Initial wall temperature"
     annotation (Dialog(tab="Initialization"));
-  input SI.Acceleration g_n=g_n_start
+  // A model that sets only g_n_start keeps that gravity during the run; otherwise this is systemTF.g_n.
+  input SI.Acceleration g_n=if abs(g_n_start - systemTF.g_n_start) > Modelica.Constants.eps then g_n_start else systemTF.g_n
     "Gravitational acceleration" annotation (Dialog(tab="Advanced"));
-  parameter SI.Acceleration g_n_start=Modelica.Constants.g_n
+  parameter SI.Acceleration g_n_start=systemTF.g_n_start
     "Initial gravitational acceleration" annotation (Dialog(tab="Advanced"));
   SI.Temperature Twall(start=Twall_start) "Wall temperature";
   Real x_abs_riser "Steam quality of the fluid from the risers";

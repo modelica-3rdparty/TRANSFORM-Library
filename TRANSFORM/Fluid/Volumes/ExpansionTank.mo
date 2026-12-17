@@ -1,6 +1,7 @@
 within TRANSFORM.Fluid.Volumes;
 model ExpansionTank "Expansion tank model with cover gas and two ports"
   extends TRANSFORM.Fluid.Interfaces.Records.Medium_fluid;
+  outer TRANSFORM.Fluid.SystemTF systemTF "System properties";
   //   package Medium = Modelica.Media.Water.StandardWater (extraPropertiesNames={"CO2"},
   //         C_nominal={1.519E-1});
   import Modelica.Fluid.Types.Dynamics;
@@ -34,7 +35,10 @@ model ExpansionTank "Expansion tank model with cover gas and two ports"
       tab="Initialization",
       group="Start Value: Trace Substances",
       enable=Medium.nC > 0));
-  constant Real g_n=Modelica.Constants.g_n "Gravitational acceleration";
+  input SI.Acceleration g_n=systemTF.g_n "Gravitational acceleration"
+    annotation (Dialog(tab="Advanced", group="Inputs"));
+  parameter SI.Acceleration g_n_start=systemTF.g_n_start "Gravitational acceleration for the start pressures"
+    annotation (Dialog(tab="Initialization"));
   Medium.ThermodynamicState state_liquid "Thermodynamic state of the liquid";
   SI.Length level(start=level_start, stateSelect=StateSelect.prefer)
     "Liquid level";
@@ -60,7 +64,7 @@ model ExpansionTank "Expansion tank model with cover gas and two ports"
     redeclare package Medium = Medium,
     m_flow(min=if allowFlowReversal then -Modelica.Constants.inf else 0),
     h_outflow(start=h_start),
-    p(start=Medium.density(Medium.setState_phX(p_start, h_start))*g_n*
+    p(start=Medium.density(Medium.setState_phX(p_start, h_start))*g_n_start*
           level_start + p_start))
     "Fluid port a at the tank bottom (design inlet)"
     annotation (Placement(transformation(extent={{-90,-70},{-50,-30}}, rotation=
@@ -69,7 +73,7 @@ model ExpansionTank "Expansion tank model with cover gas and two ports"
     redeclare package Medium = Medium,
     m_flow(max=if allowFlowReversal then +Modelica.Constants.inf else 0),
     h_outflow(start=h_start),
-    p(start=Medium.density(Medium.setState_phX(p_start, h_start))*g_n*
+    p(start=Medium.density(Medium.setState_phX(p_start, h_start))*g_n_start*
           level_start + p_start))
     "Fluid port b at the tank bottom (design outlet)"
     annotation (Placement(transformation(extent={{50,-70},{90,-30}}, rotation=0),

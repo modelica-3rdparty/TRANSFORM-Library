@@ -1,6 +1,7 @@
 within TRANSFORM.Fluid.Volumes;
 model ExpansionTank_1Port "Expansion tank model with cover gas and one port"
    extends TRANSFORM.Fluid.Interfaces.Records.Medium_fluid;
+  outer TRANSFORM.Fluid.SystemTF systemTF "System properties";
 //    package Medium = TRANSFORM.Media.Fluids.FLiBe.LinearFLiBe_pT (extraPropertiesNames={"CO2"},
 //          C_nominal={1.519E-1});
   import Modelica.Fluid.Types.Dynamics;
@@ -34,7 +35,10 @@ model ExpansionTank_1Port "Expansion tank model with cover gas and one port"
       tab="Initialization",
       group="Start Value: Trace Substances",
       enable=Medium.nC > 0));
-  constant Real g_n=Modelica.Constants.g_n "Gravitational acceleration";
+  input SI.Acceleration g_n=systemTF.g_n "Gravitational acceleration"
+    annotation (Dialog(tab="Advanced", group="Inputs"));
+  parameter SI.Acceleration g_n_start=systemTF.g_n_start "Gravitational acceleration for the start pressures"
+    annotation (Dialog(tab="Initialization"));
   Medium.ThermodynamicState state_liquid "Thermodynamic state of the liquid";
   SI.Length level(start=level_start, stateSelect=StateSelect.prefer)
     "Liquid level";
@@ -63,7 +67,7 @@ model ExpansionTank_1Port "Expansion tank model with cover gas and one port"
     p(start=Medium.density(Medium.setState_phX(
           p_start,
           h_start,
-          X_start))*g_n*(level_start + dheight) + p_start))
+          X_start))*g_n_start*(level_start + dheight) + p_start))
     "Fluid port below the tank bottom by dheight (design inlet)"
     annotation (Placement(transformation(extent={{-20,-100},{20,-60}}, rotation=
            0), iconTransformation(extent={{-10,-94},{10,-74}})));

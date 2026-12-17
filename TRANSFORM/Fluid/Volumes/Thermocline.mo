@@ -2,6 +2,7 @@ within TRANSFORM.Fluid.Volumes;
 model Thermocline "Thermocline storage tank model with two mixed zones"
   replaceable package Medium = Modelica.Media.Interfaces.PartialMedium "Medium in the component"
     annotation (choicesAllMatching=true);
+  outer TRANSFORM.Fluid.SystemTF systemTF "System properties";
 
   SI.Energy Q_storage = volume_upper.m*(volume_upper.h - Medium.specificEnthalpy(Medium.setState_pTX(p_start,T_start_lower))) "Upper zone energy above T_start_lower";
   Real Q_storage_MWt_h = Q_storage/1e6/3600 "Upper zone energy above T_start_lower [MWh]";
@@ -12,6 +13,8 @@ model Thermocline "Thermocline storage tank model with two mixed zones"
   ExpansionTank_1Port
                 volume_upper(
     redeclare package Medium = Medium,
+    g_n=g_n,
+    g_n_start=g_n_start,
     A=A,
     p_surface=p_surface,
     p_start=p_start,
@@ -22,10 +25,12 @@ model Thermocline "Thermocline storage tank model with two mixed zones"
   ExpansionTank_1Port
                 volume_lower(
     redeclare package Medium = Medium,
+    g_n=g_n,
+    g_n_start=g_n_start,
     A=A,
     p_surface=p_surface + Medium.density(Medium.setState_pTX(p_surface, Medium.temperature(
-        volume_upper.state_liquid)))*Modelica.Constants.g_n*volume_upper.level,
-    p_start=p_start + Medium.density(Medium.setState_pTX(p_start, T_start_upper))*Modelica.Constants.g_n
+        volume_upper.state_liquid)))*g_n*volume_upper.level,
+    p_start=p_start + Medium.density(Medium.setState_pTX(p_start, T_start_upper))*g_n_start
         *volume_upper.level_start,
     level_start=(1 - levelFrac_start)*length,
     T_start=T_start_lower,
@@ -39,6 +44,10 @@ model Thermocline "Thermocline storage tank model with two mixed zones"
   parameter SI.Area A "Cross-sectional area";
   parameter SI.Length length "Total thermocline length";
   input SI.Pressure p_surface=p_start "Liquid surface/gas pressure" annotation (Dialog(group="Inputs"));
+  input SI.Acceleration g_n=systemTF.g_n "Gravitational acceleration"
+    annotation (Dialog(tab="Advanced", group="Inputs"));
+  parameter SI.Acceleration g_n_start=systemTF.g_n_start "Gravitational acceleration for the start pressures"
+    annotation (Dialog(tab="Initialization"));
   parameter SI.Pressure p_start=1e5 "Start pressure at the upper surface"
     annotation (Dialog(tab="Initialization"));
   parameter SItf.NonDim levelFrac_start=0.5 "Fraction of length filling the upper volume" annotation (Dialog(tab="Initialization"));

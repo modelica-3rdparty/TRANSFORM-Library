@@ -9,10 +9,13 @@ model SystemTF
     "Default ambient pressure" annotation (Dialog(group="Environment"));
   parameter Modelica.Units.SI.Temperature T_ambient=293.15
     "Default ambient temperature" annotation (Dialog(group="Environment"));
+  parameter Modelica.Units.SI.Acceleration g_n_start=g
+    "Gravitational acceleration at the start; set this one for a constant gravity" annotation (Dialog(group="Environment"));
+  input Modelica.Units.SI.Acceleration g_n=g_n_start
+    "Gravitational acceleration during the run; may change in time" annotation (Dialog(group="Environment"));
+  // Old name of g_n_start, kept working for one release (conversion rule in ConvertTRANSFORM_from_1.3.0.mos); goes in 1.5.0.
   parameter Modelica.Units.SI.Acceleration g=Modelica.Constants.g_n
-    "Constant gravity acceleration" annotation (Dialog(group="Environment"));
-  input Modelica.Units.SI.Acceleration g_n=Modelica.Constants.g_n
-    "Constant gravity acceleration" annotation (Dialog(group="Environment"));
+    "Deprecated, removed in 1.5.0: use g_n_start" annotation (Dialog(tab="Advanced", group="Deprecated"));
   parameter Boolean allowFlowReversal = true
     "= true to allow flow reversal, false restricts to design direction (port_a -> port_b)"
     annotation(Dialog(tab="Advanced"), Evaluate=true);
@@ -86,26 +89,20 @@ to specify system properties.",
           fillPattern=FillPattern.Solid,
           fillColor={226,226,226})}),
     Documentation(info="<html>
-<p>
- A system component is needed in each fluid model to provide system-wide settings, such as ambient conditions and overall modeling assumptions.
- The system settings are propagated to the fluid models using the inner/outer mechanism.
-</p>
-<p>
- A model should never directly use system parameters.
- Instead a local parameter should be declared, which uses the global setting as default.
- The only exceptions are:</p>
- <ul>
-  <li>the gravity system.g,</li>
-  <li>the global system.eps_m_flow, which is used to define a local m_flow_small for the local m_flow_nominal:
-      <pre>m_flow_small = system.eps_m_flow*m_flow_nominal</pre>
-  </li>
- </ul>
-<p>
- The global system.m_flow_small and system.dp_small are classic parameters.
- They do not distinguish between laminar flow and regularization of zero flow.
- Absolute small values are error prone for models with local nominal values.
- Moreover dp_small can generally be obtained automatically.
- Consider using the new system.use_eps_Re = true (see Advanced tab).
-</p>
+<p>Settings shared by a whole model. Place one, with the name <code>systemTF</code> and the prefix <code>inner</code>, in the top-level model.</p>
+<h4>Settings the components follow</h4>
+<ul>
+<li>Gravity: <code>g_n_start</code> and <code>g_n</code>. Set <code>g_n_start</code> for a constant gravity; it also enters the start pressures of the tanks. Set <code>g_n</code> as well if gravity changes in time. The pipes, volumes, tanks and fittings whose pressures depend on a height or a level take <code>g_n</code> as the default of their own <code>g_n</code>, so a single component can still have another value. <code>BoilerDrum</code> and <code>Deaerator</code> also keep a <code>g_n_start</code> of their own during the run.</li>
+<li>Colors: <code>showColors</code>, <code>val_min</code> and <code>val_max</code>, for the pipes, volumes and heat exchangers whose icon can show a color.</li>
+</ul>
+<h4>Settings for convenience</h4>
+<p>All other settings (the ambient conditions, flow reversal, dynamics, start values, and the display of names and flow directions) do nothing on their own. Assign them to the components that should share them, for example <code>energyDynamics=systemTF.energyDynamics</code>: one change here then reaches all of them.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>Place it only at the top level. A subsystem that has its own <code>systemTF</code> uses that one, without a message, and no longer follows the top level.</li>
+<li>Without a <code>systemTF</code> the tool adds one with the default values and reports it.</li>
+<li>Pumps keep the standard gravity of the earth, because their head curves are given in meters at that gravity.</li>
+<li>The boiling, condensation and bubble rise correlations keep the standard gravity of the earth.</li>
+</ul>
 </html>"));
 end SystemTF;

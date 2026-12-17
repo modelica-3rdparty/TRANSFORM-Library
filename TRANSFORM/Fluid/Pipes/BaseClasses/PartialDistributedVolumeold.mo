@@ -67,7 +67,7 @@ partial model PartialDistributedVolumeold
   SItf.ExtraPropertyExtrinsic mCs[nV,Medium.nC] "Trace substance extrinsic value";
   // C has the additional parameter because it is not included in the medium
   // i.e.,Xi has medium[:].Xi but there is no variable medium[:].C
-  SItf.ExtraProperty Cs[nV,Medium.nC](each stateSelect=StateSelect.prefer, start=Cs_start)
+  SItf.ExtraProperty Cs[nV,Medium.nC](nominal=fill({min(1, Medium.C_nominal[j]) for j in 1:Medium.nC}, nV), each stateSelect=StateSelect.prefer, start=Cs_start)
     "Trace substance mass-specific value";
   // Mass Balance
   SI.MassFlowRate mb_flows[nV]
@@ -190,9 +190,14 @@ equation
     for i in 1:nV loop
       zeros(Medium.nC) =mCb_flows [i, :] +mCb_volumes [i, :];
     end for;
+  elseif massDynamics == Dynamics.SteadyState then
+    for i in 1:nV loop
+      der(mCs[i, :]) = mCb_flows[i, :] + mCb_volumes[i, :];
+    end for;
   else
     for i in 1:nV loop
-      der(mCs[i, :]) =mCb_flows [i, :] +mCb_volumes [i, :];
+      // Cs is the state: see TRANSFORM.Fluid.Volumes.BaseClasses.PartialVolume
+      ms[i]*der(Cs[i, :]) + Cs[i, :]*der(ms[i]) = mCb_flows[i, :] + mCb_volumes[i, :];
     end for;
   end if;
   annotation (Documentation(info="<html>

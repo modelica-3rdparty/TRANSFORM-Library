@@ -100,17 +100,17 @@ partial model PartialTwoVolume_wlevelnew "Base model of two regions without volu
   SI.InternalEnergy U_liquid "Liquid region internal energy";
   SI.Mass mXi_liquid[Medium.nXi] "Species mass";
   SItf.ExtraPropertyExtrinsic mC_liquid[Medium.nC] "Trace substance extrinsic value";
-  SI.Mass[Medium.nC] mC_scaled_liquid "Scaled trace substance mass for improved numerical stability";
+  SI.Mass[Medium.nC] mC_scaled_liquid "Trace substance extrinsic value over Medium.C_nominal";
   SI.Mass m_vapor "Vapor region mass";
   SI.InternalEnergy U_vapor "Vapor region internal energy";
   SI.Mass mXi_vapor[Medium.nXi] "Species mass";
   SItf.ExtraPropertyExtrinsic mC_vapor[Medium.nC] "Trace substance extrinsic value";
-  SI.Mass[Medium.nC] mC_scaled_vapor "Scaled trace substance mass for improved numerical stability";
+  SI.Mass[Medium.nC] mC_scaled_vapor "Trace substance extrinsic value over Medium.C_nominal";
   // C has the additional parameter because it is not included in the medium
   // i.e.,Xi has medium[:].Xi but there is no variable medium[:].C
-  SItf.ExtraProperty C_liquid[Medium.nC](each stateSelect=StateSelect.prefer, start=C_liquid_start)
+  SItf.ExtraProperty C_liquid[Medium.nC](nominal={min(1, Medium.C_nominal[j]) for j in 1:Medium.nC}, each stateSelect=StateSelect.prefer, start=C_liquid_start)
     "Trace substance mass-specific value";
-  SItf.ExtraProperty C_vapor[Medium.nC](each stateSelect=StateSelect.prefer, start=C_vapor_start)
+  SItf.ExtraProperty C_vapor[Medium.nC](nominal={min(1, Medium.C_nominal[j]) for j in 1:Medium.nC}, each stateSelect=StateSelect.prefer, start=C_vapor_start)
     "Trace substance mass-specific value";
   // Mass Balance
   SI.MassFlowRate mb_liquid "Net mass flow rate into the liquid region";
@@ -239,10 +239,18 @@ equation
   if traceDynamics == Dynamics.SteadyState then
     zeros(Medium.nC) = mCb_liquid;
     zeros(Medium.nC) = mCb_vapor;
-  else
-    der(mC_scaled_liquid)  = mCb_liquid./Medium.C_nominal;
     mC_liquid = mC_scaled_liquid.*Medium.C_nominal;
-    der(mC_scaled_vapor)  = mCb_vapor./Medium.C_nominal;
+    mC_vapor = mC_scaled_vapor.*Medium.C_nominal;
+  elseif massDynamics == Dynamics.SteadyState then
+    der(mC_scaled_liquid) = mCb_liquid./Medium.C_nominal;
+    der(mC_scaled_vapor) = mCb_vapor./Medium.C_nominal;
+    mC_liquid = mC_scaled_liquid.*Medium.C_nominal;
+    mC_vapor = mC_scaled_vapor.*Medium.C_nominal;
+  else
+    // C_liquid and C_vapor are the states: see PartialVolume
+    m_liquid*der(C_liquid) + C_liquid*der(m_liquid) = mCb_liquid;
+    m_vapor*der(C_vapor) + C_vapor*der(m_vapor) = mCb_vapor;
+    mC_liquid = mC_scaled_liquid.*Medium.C_nominal;
     mC_vapor = mC_scaled_vapor.*Medium.C_nominal;
   end if;
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(

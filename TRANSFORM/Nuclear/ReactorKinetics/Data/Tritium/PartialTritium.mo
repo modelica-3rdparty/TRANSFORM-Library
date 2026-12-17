@@ -3,7 +3,7 @@ partial record PartialTritium "Base class for records of substances that form tr
   extends TRANSFORM.Icons.Record;
   constant String[:] extraPropertiesNames= fill("", 0) "Names of the tritium contributors";
   final constant Integer nC=size(extraPropertiesNames, 1) "# of tritium contributors (e.g., Li7/Li6)";
-  constant Real C_nominal[nC] = fill(1e14,nC) "Nominal amounts that scale the trace-substance inventories in fluid volumes; see the documentation of ReactorKinetics.Data";
+  constant Real C_nominal[nC] = fill(1e14,nC) "Nominal values of the concentrations; see the documentation of ReactorKinetics.Data";
   // Data
   parameter SItf.InverseTime[nC] lambdas "Decay constants for each tritium contributor";
   parameter SI.Area sigmasA[nC]=fill(0, nC)

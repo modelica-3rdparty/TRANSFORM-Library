@@ -37,7 +37,7 @@ model summary_traceSubstances "Names and decay data of all trace substances in o
       data_FP.C_nominal,
       data_TR.C_nominal,
       data_CP.C_nominal)
-    "Nominal amounts that scale the trace-substance inventories in fluid volumes; see the documentation of ReactorKinetics.Data";
+    "Nominal values of the concentrations; see the documentation of ReactorKinetics.Data";
   // Indexing of substance categories
   final constant Integer[2] iPG={1,data_PG.nC}
     "First and last index of precursor groups";

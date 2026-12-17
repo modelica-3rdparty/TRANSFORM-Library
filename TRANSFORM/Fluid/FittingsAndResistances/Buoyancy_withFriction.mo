@@ -7,7 +7,7 @@ model Buoyancy_withFriction "Buoyancy-driven flow model, calculated friction fac
   input SI.Angle angle = 0 "Angle from the horizontal (-pi/2 < x < pi/2)" annotation(Dialog(group="Inputs"));
   input SItf.NonDim K = 0 "Minor loss coefficient" annotation(Dialog(group="Inputs"));
   input SI.Length roughness = 2.5e-5 "Average height of surface asperities" annotation(Dialog(group="Inputs"));
-  input SI.Acceleration g_n = systemTF.g_n "Gravitational acceleration, from systemTF unless set here" annotation(Dialog(group="Inputs"));
+  input SI.Acceleration g_n = systemTF.g_n "Gravitational acceleration" annotation(Dialog(group="Inputs"));
   SI.Length dheight = length*sin(angle) "Height(port_b) - Height(port_a)";
   SI.Density d_delta = Medium.density(state_b)-Medium.density(state_a) "Density at port_b minus density at port_a";
   SI.ReynoldsNumber Re "Reynolds number";

@@ -39,7 +39,7 @@ model Condenser "Shell-and-tube condenser model with a liquid level"
   input SI.CoefficientOfHeatTransfer alphaInt_WExt=1
     "Heat transfer coefficient at the outside of the tubes"
     annotation (Dialog(group="Inputs Heat Transfer"));
-  input SI.Acceleration g_n=systemTF.g_n "Gravitational acceleration, from systemTF unless set here"
+  input SI.Acceleration g_n=systemTF.g_n "Gravitational acceleration"
     annotation (Dialog(tab="Advanced", group="Inputs"));
   parameter SI.Temperature T_start_wall=293.15
     "Tube wall temperature start value"

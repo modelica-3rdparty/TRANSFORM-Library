@@ -44,7 +44,7 @@ model Thermocline "Thermocline storage tank model with two mixed zones"
   parameter SI.Area A "Cross-sectional area";
   parameter SI.Length length "Total thermocline length";
   input SI.Pressure p_surface=p_start "Liquid surface/gas pressure" annotation (Dialog(group="Inputs"));
-  input SI.Acceleration g_n=systemTF.g_n "Gravitational acceleration, from systemTF unless set here"
+  input SI.Acceleration g_n=systemTF.g_n "Gravitational acceleration"
     annotation (Dialog(tab="Advanced", group="Inputs"));
   parameter SI.Acceleration g_n_start=systemTF.g_n_start "Gravitational acceleration for the start pressures"
     annotation (Dialog(tab="Initialization"));

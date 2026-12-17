@@ -25,7 +25,7 @@ model GenericPipe_withWallx2 "Pipe model with two concentric walls, 2-D conducti
     constrainedby TRANSFORM.Fluid.ClosureRelations.FluidConduction.Models.DistributedVolume_1D.PartialFluidConduction
     "Heat conduction in the fluid between neighboring volumes" annotation (Dialog(group="Heat Transfer"),
       choicesAllMatching=true);
-  input SI.Acceleration g_n=systemTF.g_n "Gravitational acceleration, from systemTF unless set here"
+  input SI.Acceleration g_n=systemTF.g_n "Gravitational acceleration"
     annotation (Dialog(tab="Advanced", group="Inputs"));
   replaceable package Material =
       TRANSFORM.Media.Solids.SS316                     constrainedby TRANSFORM.Media.Interfaces.Solids.PartialAlloy

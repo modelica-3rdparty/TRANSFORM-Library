@@ -34,9 +34,9 @@ model Deaerator "Deaerator vessel model with a liquid level"
     annotation (Dialog(tab="Initialization"));
   // A model that sets only g_n_start keeps that gravity during the run; otherwise this is systemTF.g_n.
   input SI.Acceleration g_n=if abs(g_n_start - systemTF.g_n_start) > Modelica.Constants.eps then g_n_start else systemTF.g_n
-    "Gravitational acceleration, from systemTF unless set here" annotation (Dialog(tab="Advanced"));
+    "Gravitational acceleration" annotation (Dialog(tab="Advanced"));
   parameter SI.Acceleration g_n_start=systemTF.g_n_start
-    "Gravitational acceleration at the start; also during the run if it differs from systemTF.g_n_start and g_n is not set" annotation (Dialog(tab="Advanced"));
+    "Initial gravitational acceleration" annotation (Dialog(tab="Advanced"));
   SI.HeatFlowRate Q_flow_WInt "Heat flow from the wall to the internal state";
   SI.HeatFlowRate Q_flow_WExt "Heat flow from the wall to the atmosphere";
   SI.Temperature Twall(start=Twall_start) "Wall temperature";

@@ -4,7 +4,7 @@ model ElevationChange "Elevation pressure change (i.e., port_a.p - port_b.p = dp
   outer TRANSFORM.Fluid.SystemTF systemTF "System properties";
   input SI.Length dheight=0 "Height change (port_b - port_a)"
     annotation (Dialog(group="Inputs"));
-  input SI.Acceleration g_n=systemTF.g_n "Gravitational acceleration, from systemTF unless set here"
+  input SI.Acceleration g_n=systemTF.g_n "Gravitational acceleration"
     annotation (Dialog(group="Inputs"));
   input SI.Density d = Medium.density(state) "Density" annotation (Dialog(group="Inputs"));
 equation

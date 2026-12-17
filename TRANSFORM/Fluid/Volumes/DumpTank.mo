@@ -33,7 +33,7 @@ model DumpTank "Tank model with cover gas, filled at the liquid surface"
   parameter Dynamics traceDynamics=massDynamics
     "Formulation of trace substance balances"
     annotation (Evaluate=true, Dialog(tab="Advanced", group="Dynamics"));
-  input SI.Acceleration g_n=systemTF.g_n "Gravitational acceleration, from systemTF unless set here" annotation(Dialog(tab="Advanced"));
+  input SI.Acceleration g_n=systemTF.g_n "Gravitational acceleration" annotation(Dialog(tab="Advanced"));
   // Initialization
   parameter SI.Pressure p_start=1e5 "Start pressure" annotation (Dialog(tab="Initialization"));
   parameter SI.Length level_start "Start level"

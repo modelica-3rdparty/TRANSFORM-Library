@@ -9,7 +9,7 @@ model TransportDelayPipe "Pipe model with plug flow transport delay"
   parameter SI.Area crossArea "Cross-sectional flow area";
   parameter SI.Length length "Pipe length";
   //parameter SI.Density d;
-  input SI.Acceleration g_n=systemTF.g_n "Gravitational acceleration, from systemTF unless set here"
+  input SI.Acceleration g_n=systemTF.g_n "Gravitational acceleration"
     annotation (Dialog(group="Inputs"));
   parameter SI.Height dheight=0 "Height(port_b) - Height(port_a)";
   parameter SI.Height roughness=2.5e-5 "Average height of surface asperities";

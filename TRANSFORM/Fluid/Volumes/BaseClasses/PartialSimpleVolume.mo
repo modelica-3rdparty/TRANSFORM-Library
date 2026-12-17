@@ -25,7 +25,7 @@ model PartialSimpleVolume "Base two-port volume model without port equations"
   Geometry geometry "Shape and dimensions"
     annotation (Placement(transformation(extent={{-78,82},{-62,98}})));
 
-  input SI.Acceleration g_n=systemTF.g_n "Gravitational acceleration, from systemTF unless set here"
+  input SI.Acceleration g_n=systemTF.g_n "Gravitational acceleration"
     annotation (Dialog(tab="Advanced", group="Inputs"));
   parameter Boolean use_HeatPort=false "= true to add a heat port"
     annotation (Dialog(tab="Advanced", group="Heat Transfer"), Evaluate=true);

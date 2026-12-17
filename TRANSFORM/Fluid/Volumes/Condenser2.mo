@@ -38,7 +38,7 @@ model Condenser2 "Condenser model with a log mean coolant temperature"
   input SI.CoefficientOfHeatTransfer alphaInt_WInt=16912
     "Heat transfer coefficient at the inside of the tubes"
     annotation (Dialog(group="Inputs Heat Transfer"));
-  input SI.Acceleration g_n=systemTF.g_n "Gravitational acceleration, from systemTF unless set here"
+  input SI.Acceleration g_n=systemTF.g_n "Gravitational acceleration"
     annotation (Dialog(tab="Advanced", group="Inputs"));
   parameter SI.Temperature T_start_wall=293.15
     "Tube wall temperature start value"

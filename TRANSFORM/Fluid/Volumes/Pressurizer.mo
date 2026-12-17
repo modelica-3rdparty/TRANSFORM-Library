@@ -3,7 +3,7 @@ model Pressurizer
   "Pressurizer model with separate liquid and vapor states"
   extends TRANSFORM.Fluid.Volumes.BaseClasses.BaseDrum.PartialDrum2Phase(V_total=drumType.V_total_parameter);
   outer TRANSFORM.Fluid.SystemTF systemTF "System properties";
-  input SI.Acceleration g_n=systemTF.g_n "Gravitational acceleration, from systemTF unless set here"
+  input SI.Acceleration g_n=systemTF.g_n "Gravitational acceleration"
     annotation (Dialog(tab="Advanced", group="Inputs"));
   /* General */
   replaceable model DrumType =

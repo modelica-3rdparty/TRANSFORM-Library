@@ -2,6 +2,9 @@ within TRANSFORM.Fluid.Volumes;
 model Pressurizer
   "Pressurizer model with separate liquid and vapor states"
   extends TRANSFORM.Fluid.Volumes.BaseClasses.BaseDrum.PartialDrum2Phase(V_total=drumType.V_total_parameter);
+  outer TRANSFORM.Fluid.SystemTF systemTF "System properties";
+  input SI.Acceleration g_n=systemTF.g_n "Gravitational acceleration, from systemTF unless set here"
+    annotation (Dialog(tab="Advanced", group="Inputs"));
   /* General */
   replaceable model DrumType =
     TRANSFORM.Fluid.Volumes.BaseClasses.BaseDrum.DrumTypes.PartialDrumType
@@ -180,7 +183,7 @@ equation
   x_abs_vapor = homotopy(noEvent(if h_vapor >= h_gsat then 1 else x_th_vapor), 1);
   /* Connector Stream Definitions */
   // Surge Port
-  surgePort.p = p + rho_liquid*Modelica.Constants.g_n*level;
+  surgePort.p = p + rho_liquid*g_n*level;
   surgePort.m_flow = W_surge;
   surgePort.h_outflow = h_liquid;
   h_surge = homotopy(if not allowFlowReversal then inStream(surgePort.h_outflow)

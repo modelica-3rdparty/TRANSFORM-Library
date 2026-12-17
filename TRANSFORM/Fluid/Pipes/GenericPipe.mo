@@ -229,7 +229,7 @@ model GenericPipe "Superseded pipe model with one heat transfer surface"
     "Formulation of momentum balances"
     annotation (Evaluate=true, Dialog(tab="Advanced", group="Dynamics"));
   // Advanced
-  input SI.Acceleration g_n=Modelica.Constants.g_n "Gravitational acceleration"
+  input SI.Acceleration g_n=systemTF.g_n "Gravitational acceleration, from systemTF unless set here"
     annotation (Dialog(tab="Advanced", group="Inputs"));
   parameter Boolean useInnerPortProperties=false
     "= true to take port properties for flow models from the volumes"

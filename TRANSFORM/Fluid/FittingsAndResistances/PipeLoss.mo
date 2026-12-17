@@ -2,6 +2,7 @@ within TRANSFORM.Fluid.FittingsAndResistances;
 model PipeLoss "Pipe pressure loss model without a fluid volume"
   extends TRANSFORM.Icons.UnderConstruction;
   extends TRANSFORM.Fluid.FittingsAndResistances.BaseClasses.PartialResistancenew;
+  outer TRANSFORM.Fluid.SystemTF systemTF "System properties";
   //   parameter Boolean use_Dimension=true
   //     "=true to specify characteristic dimension else cross-sectional area and wetted perimeter"
   //     annotation (Evaluate=true);
@@ -26,7 +27,7 @@ model PipeLoss "Pipe pressure loss model without a fluid volume"
     constrainedby TRANSFORM.Fluid.ClosureRelations.Geometry.Models.PipeLossResistance.PartialGeometry
     annotation (choicesAllMatching=true);
   Geometry geometry "Shape and dimensions" annotation (Placement(transformation(extent={{-96,84},{-84,96}})));
-  input SI.Acceleration g_n=Modelica.Constants.g_n "Gravitational acceleration"
+  input SI.Acceleration g_n=systemTF.g_n "Gravitational acceleration, from systemTF unless set here"
     annotation (Dialog(group="Inputs"));
   input SItf.NonDim K_ab=0 "Minor loss coefficient. Flow in direction a -> b"
     annotation (Dialog(group="Inputs"));

@@ -33,3 +33,5 @@ convertClass("TRANSFORM.Fluid.Machines.BaseClasses.TurbineCharacteristics.Effici
              "TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.Efficiency.Examples.Constant_Test");
 convertClass("TRANSFORM.Fluid.Machines.BaseClasses.TurbineCharacteristics.Efficiency.Examples.QuadraticCurve_Test",
              "TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.Efficiency.Examples.QuadraticCurve_Test");
+// Fluid.SystemTF.g is now g_n_start; the old name goes in 1.5.0.
+convertElement({"TRANSFORM.Fluid.SystemTF"}, "g", "g_n_start");

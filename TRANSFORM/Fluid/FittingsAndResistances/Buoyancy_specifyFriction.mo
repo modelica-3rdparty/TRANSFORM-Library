@@ -1,12 +1,13 @@
 within TRANSFORM.Fluid.FittingsAndResistances;
 model Buoyancy_specifyFriction "Buoyancy-driven flow model, user specified friction factor"
   extends BaseClasses.PartialResistancenew;
+  outer TRANSFORM.Fluid.SystemTF systemTF "System properties";
   input SI.Length dimension = 1 "Characteristic dimension" annotation(Dialog(group="Inputs"));
   input SI.Length length = 1 "Characteristic length" annotation(Dialog(group="Inputs"));
   input SI.Angle angle = 0 "Angle from the horizontal (-pi/2 < x < pi/2)" annotation(Dialog(group="Inputs"));
   input SItf.NonDim f = 0.01 "Friction factor" annotation(Dialog(group="Inputs"));
   input SItf.NonDim K = 0 "Minor loss coefficient" annotation(Dialog(group="Inputs"));
-  input SI.Acceleration g_n = Modelica.Constants.g_n "Gravitational acceleration" annotation(Dialog(group="Inputs"));
+  input SI.Acceleration g_n = systemTF.g_n "Gravitational acceleration, from systemTF unless set here" annotation(Dialog(group="Inputs"));
   SI.Length dheight = length*sin(angle) "Height(port_b) - Height(port_a)";
   SI.Density d_delta = Medium.density(state_b)-Medium.density(state_a) "Density at port_b minus density at port_a";
 equation

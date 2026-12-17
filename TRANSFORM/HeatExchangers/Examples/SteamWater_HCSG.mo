@@ -102,6 +102,9 @@ equation
   annotation (
     Diagram(coordinateSystem(preserveAspectRatio=false, extent={{-100,-100},{
             100,100}})),
-    experiment(StopTime=1000, __Dymola_NumberOfIntervals=1000),
+    experiment(
+      StopTime=1000,
+      __Dymola_NumberOfIntervals=1000,
+      Tolerance=1e-06),
     __Dymola_experimentSetupOutput);
 end SteamWater_HCSG;

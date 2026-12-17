@@ -980,7 +980,8 @@ equation
     experiment(
       StopTime=10000,
       __Dymola_NumberOfIntervals=1000,
-      __Dymola_Algorithm="Esdirk45a"),
+      Tolerance=1e-06,
+      __Dymola_Algorithm="Dassl"),
     Documentation(info="<html>
 <p>Dynamic model of the University of California - Berkeley&apos;s Compact Integral Effects Test facility (CIET). CIET is as an integral effects test for a fluoride salt-cooled high temperature reactors (FHR). The facility was designed to match the transient thermal hydraulic response of a prototypical FHR during forced and natural circulation for the purpose of code validation.<span style=\"color: #ff0000;\"> </span>It uses Dowtherm A as a simulant heat transfer fluid for molten salt, matching the Reynolds, Grashof, Prandtl, and Froude numbers at much lower temperatures.</p>
 <p>This model was created for steady state and frequency response tests. More details can be found in de Wet et. al. 2019 (Source 1).</p>

@@ -3,7 +3,7 @@ partial record PartialPrecursorGroup "Base class for delayed neutron precursor g
   extends TRANSFORM.Icons.Record;
   constant String[:] extraPropertiesNames= fill("",0) "Names of precursor groups";
   final constant Integer nC=size(extraPropertiesNames, 1) "# of precursor groups";
-  constant Real C_nominal[nC]=fill(1e14, nC) "Nominal amounts that scale the trace-substance inventories in fluid volumes; see the documentation of ReactorKinetics.Data";
+  constant Real C_nominal[nC]=fill(1e14, nC) "Nominal values of the concentrations; see the documentation of ReactorKinetics.Data";
   // Data
   parameter SItf.NonDim[nC] alphas "Normalized precursor fractions [betas = alphas*Beta]";
   parameter SItf.NonDim Beta "Effective delayed neutron fraction";

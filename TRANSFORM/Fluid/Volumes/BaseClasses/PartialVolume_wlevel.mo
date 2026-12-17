@@ -82,10 +82,10 @@ partial model PartialVolume_wlevel "Base fluid volume model with a liquid level"
   SI.InternalEnergy U "Internal energy";
   SI.Mass mXi[Medium.nXi] "Species mass";
   SItf.ExtraPropertyExtrinsic mC[Medium.nC] "Trace substance extrinsic value";
-  SItf.ExtraPropertyExtrinsic[Medium.nC] mC_scaled "Scaled trace substance for improved numerical stability";
+  SItf.ExtraPropertyExtrinsic[Medium.nC] mC_scaled "Trace substance extrinsic value over Medium.C_nominal";
   // C has the additional parameter because it is not included in the medium
   // i.e.,Xi has medium[:].Xi but there is no variable medium[:].C
-  SItf.ExtraProperty C[Medium.nC](each stateSelect=StateSelect.prefer, start=C_start)
+  SItf.ExtraProperty C[Medium.nC](nominal={min(1, Medium.C_nominal[j]) for j in 1:Medium.nC}, each stateSelect=StateSelect.prefer, start=C_start)
     "Trace substance mass-specific value";
   // Mass Balance
   SI.MassFlowRate mb "Net mass flow rate into the volume";
@@ -172,8 +172,13 @@ equation
   // Trace Balance
   if traceDynamics == Dynamics.SteadyState then
     zeros(Medium.nC) = mCb;
+    mC = mC_scaled.*Medium.C_nominal;
+  elseif massDynamics == Dynamics.SteadyState then
+    der(mC_scaled) = mCb./Medium.C_nominal;
+    mC = mC_scaled.*Medium.C_nominal;
   else
-    der(mC_scaled)  = mCb./Medium.C_nominal;
+    // C is the state: see PartialVolume
+    m*der(C) + C*der(m) = mCb;
     mC = mC_scaled.*Medium.C_nominal;
   end if;
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(

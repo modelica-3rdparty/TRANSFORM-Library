@@ -52,7 +52,7 @@ model ExpansionTank_1Port "Expansion tank model with cover gas and one port"
   SItf.ExtraPropertyExtrinsic mC[Medium.nC] "Trace substance extrinsic value";
   SI.MassFraction Xi[Medium.nXi](start=Medium.reference_X[1:Medium.nXi])
     "Structurally independent mass fractions";
-  SItf.ExtraProperty C[Medium.nC](each stateSelect=StateSelect.prefer, start=C_start)
+  SItf.ExtraProperty C[Medium.nC](nominal={min(1, Medium.C_nominal[j]) for j in 1:Medium.nC}, each stateSelect=StateSelect.prefer, start=C_start)
     "Trace substance mass-specific value";
   // Species Balance
   SI.MassFlowRate mXib[Medium.nXi]
@@ -149,7 +149,8 @@ equation
   if traceDynamics == Dynamics.SteadyState then
     zeros(Medium.nC) = mCb;
   else
-    der(mC) = mCb;
+    // C is the state: see BaseClasses.PartialVolume
+    m*der(C) + C*der(m) = mCb;
   end if;
   for i in 1:Medium.nXi loop
     mXib[i] =port.m_flow*actualStream(port.Xi_outflow[i]);

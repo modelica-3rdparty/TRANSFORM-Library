@@ -73,10 +73,12 @@ partial model PartialVolume
   SI.Mass mXi[Medium.nXi] "Species mass";
   SItf.ExtraPropertyExtrinsic mC[Medium.nC] "Trace substance extrinsic value";
   SItf.ExtraPropertyExtrinsic[Medium.nC] mC_scaled
-    "Scaled trace substance for improved numerical stability";
+    "Trace substance extrinsic value over Medium.C_nominal";
   // C has the additional parameter because it is not included in the medium
   // i.e.,Xi has medium[:].Xi but there is no variable medium[:].C
-  SItf.ExtraProperty C[Medium.nC](each stateSelect=StateSelect.prefer, start=C_start)
+  // The nominal value makes the solver accurate for small concentrations. It stops at 1: a larger one would
+  // allow larger errors.
+  SItf.ExtraProperty C[Medium.nC](nominal={min(1, Medium.C_nominal[j]) for j in 1:Medium.nC}, each stateSelect=StateSelect.prefer, start=C_start)
     "Trace substance mass-specific value";
   // Mass Balance
   SI.MassFlowRate mb=0 "Net mass flow rate into the volume";
@@ -176,11 +178,20 @@ equation
   else
     der(mXi) = mXib;
   end if;
-  // Trace Balance
+  // Trace Balance. mC_scaled has its equation in each branch: moved out of the if, it makes OpenModelica several
+  // times slower with massDynamics = SteadyState.
   if traceDynamics == Dynamics.SteadyState then
     zeros(Medium.nC) = mCb;
-  else
+    mC = mC_scaled .* Medium.C_nominal;
+  elseif massDynamics == Dynamics.SteadyState then
+    // m still changes with the density, and tools cannot always differentiate it here
     der(mC_scaled) = mCb ./ Medium.C_nominal;
+    mC = mC_scaled .* Medium.C_nominal;
+  else
+    // This is der(m*C) = mCb, written out so that C is the state. With der(mC), keeping C as the state gives
+    // a nonlinear system in every volume, and with mC_scaled as the state C_start is lost when the initial
+    // conditions are free (#94).
+    m*der(C) + C*der(m) = mCb;
     mC = mC_scaled .* Medium.C_nominal;
   end if;
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(

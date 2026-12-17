@@ -3,7 +3,7 @@ partial record PartialDecayHeat_powerBased "Base class for decay heat group reco
   extends TRANSFORM.Icons.Record;
   constant String[:] extraPropertiesNames= fill("",0) "Names of decay heat groups";
   final constant Integer nC=size(extraPropertiesNames, 1) "# of decay heat groups";
-  constant Real C_nominal[nC]=fill(1e14, nC) "Nominal amounts that scale the trace-substance inventories in fluid volumes; see the documentation of ReactorKinetics.Data";
+  constant Real C_nominal[nC]=fill(1e14, nC) "Nominal values of the concentrations; see the documentation of ReactorKinetics.Data";
   // Data
   parameter SItf.InverseTime[nC] lambdas "Decay constants for each decay heat group";
   parameter SItf.NonDim efs[nC]

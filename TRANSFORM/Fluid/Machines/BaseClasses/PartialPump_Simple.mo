@@ -106,7 +106,7 @@ partial model PartialPump_Simple "Base model for pumps with a flow connector at 
   SI.Power W_lost
     "Shaft power not given to the fluid where the enthalpy rise is regularized (V = 0); 0 with V > 0";
   SI.Mass mXi[Medium.nXi] "Species masses of the fluid held in the pump";
-  SItf.ExtraProperty C[Medium.nC](each stateSelect=StateSelect.prefer, start=C_start)
+  SItf.ExtraProperty C[Medium.nC](nominal={min(1, Medium.C_nominal[j]) for j in 1:Medium.nC}, each stateSelect=StateSelect.prefer, start=C_start)
     "Trace substances of the fluid held in the pump, mass-specific (V > 0); C_start without storage";
   SItf.ExtraPropertyExtrinsic mC[Medium.nC] "Trace substances of the fluid held in the pump";
   SI.HeatFlowRate Q_lost
@@ -183,7 +183,7 @@ protected
     m_flow) >= m_flow_band then abs(m_flow) else (m_flow^2/m_flow_band + m_flow_band)/2)) else 0
     "Rise of the held fluid from heatPort and fluidPorts (V > 0), left out of dh";
   SItf.ExtraPropertyExtrinsic mC_scaled[Medium.nC]
-    "Trace substances held, scaled by Medium.C_nominal for the integration";
+    "Trace substances held, over Medium.C_nominal";
 
   // The fluid ports are conditional, so they appear in connect equations only. They are
   // connected to a conditional FluidPortsState, which sets them to the held fluid's state and
@@ -320,8 +320,9 @@ equation
       der(m) = port_a.m_flow + port_b.m_flow + m_flow_fluidPorts;
       der(mXi) = port_a.m_flow*actualStream(port_a.Xi_outflow) + port_b.m_flow*
         actualStream(port_b.Xi_outflow) + mXi_flow_fluidPorts;
-      der(mC_scaled) = (port_a.m_flow*actualStream(port_a.C_outflow) + port_b.m_flow*
-        actualStream(port_b.C_outflow) + mC_flow_internal + mC_flow_fluidPorts) ./ Medium.C_nominal;
+      // C is the state: see TRANSFORM.Fluid.Volumes.BaseClasses.PartialVolume
+      m*der(C) + C*der(m) = port_a.m_flow*actualStream(port_a.C_outflow) + port_b.m_flow*
+        actualStream(port_b.C_outflow) + mC_flow_internal + mC_flow_fluidPorts;
     end if;
   else
     // Not used without storage: fixed at the start values, apart from the ports

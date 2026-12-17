@@ -5,7 +5,7 @@ partial record PartialFissionProduct "Base class for fission product records"
   constant String[:] fissionSourceNames = fill("", 0) "Names of the fissile sources";
   constant String[:] fissionTypes = fill("", 0) "Names of the fission types, e.g., thermal and fast";
   final constant Integer nC=size(extraPropertiesNames, 1) "# of fission products (e.g., I/Xe)";
-  constant Real C_nominal[nC] = fill(1e14,nC) "Nominal amounts that scale the trace-substance inventories in fluid volumes; see the documentation of ReactorKinetics.Data";
+  constant Real C_nominal[nC] = fill(1e14,nC) "Nominal values of the concentrations; see the documentation of ReactorKinetics.Data";
   final constant Integer nFS=size(fissionSourceNames, 1) "# of fissile sources (e.g., U/Pu)";
   final constant Integer nT=size(fissionTypes, 1) "# of fission types (e.g., thermal/fast)";
   // Data

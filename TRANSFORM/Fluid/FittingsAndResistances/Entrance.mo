@@ -11,7 +11,7 @@ model Entrance
 protected
   SItf.NonDim K_signed "Signed minor loss coefficient";
 equation
-  K_signed = smooth(0, noEvent(if m_flow >= 0 then K else -K));
+  K_signed = noEvent(if m_flow >= 0 then K else -K);
   dp = K_signed*m_flow^2/(2*Medium.density(state)*crossArea^2);
   v = abs(m_flow)/(Medium.density(state)*crossArea);
   annotation (

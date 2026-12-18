@@ -1,12 +1,18 @@
 # TRANSFORM-Library
 __TRANsient Simulation Framework of Reconfigurable Models__
 
+[![Release](https://img.shields.io/github/v/release/WyrdLab/TRANSFORM-Library)](https://github.com/WyrdLab/TRANSFORM-Library/releases)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE.txt)
+[![Modelica Standard Library 4.0.0](https://img.shields.io/badge/Modelica%20Standard%20Library-4.0.0-informational)](https://github.com/modelica/ModelicaStandardLibrary)
+[![Tested in Dymola and OpenModelica](https://img.shields.io/badge/tested-Dymola%20%7C%20OpenModelica-success)](https://github.com/WyrdLab/TRANSFORM-UnitTests)
+[![DOI](https://img.shields.io/badge/DOI-10.11578%2Fdc.20171025.2022-blue)](https://doi.org/10.11578/dc.20171025.2022)
+
 A Modelica library for transient models of thermal-hydraulic energy systems, such as nuclear reactors,
 power cycles and heat exchangers, and of other multi-physics systems.
 
 <div align="center">
   <a href="https://youtu.be/lEhW7kK8ypw">
-    <img src="https://img.youtube.com/vi/esUoh9zBK-M/0.jpg" alt="TRANSFORM demo reel">
+    <img src="https://img.youtube.com/vi/lEhW7kK8ypw/hqdefault.jpg" alt="TRANSFORM demo reel">
   </a>
 </div>
 
@@ -59,4 +65,4 @@ Copyright 2017, UT-Battelle, LLC. Licensed under the Apache License, Version 2.0
 [LICENSE.txt](LICENSE.txt).
 
 Greenwood, M. S. TRANSFORM - TRANsient Simulation Framework of Reconfigurable Models. Computer Software.
-https://github.com/WyrdLab/TRANSFORM-Library. USDOE. 26 Sep. 2017. Web. doi:10.11578/dc.20171025.2022.
+https://github.com/WyrdLab/TRANSFORM-Library. USDOE. 26 Sep. 2017. Web. [doi:10.11578/dc.20171025.2022](https://doi.org/10.11578/dc.20171025.2022).

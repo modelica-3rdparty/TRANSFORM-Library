@@ -13,7 +13,7 @@ power cycles and heat exchangers, and of other multi-physics systems.
 ## Getting started
 
 1. Download a [release](https://github.com/WyrdLab/TRANSFORM-Library/releases) or clone this repository.
-2. Open `TRANSFORM/package.mo` in Dymola or OpenModelica. It uses the Modelica Standard Library 4.0.0.
+2. Open `TRANSFORM/package.mo` in a compatible Modelica IDE (e.g., Dymola, OpenModelica, etc.).
 3. Start from an example: whole systems (reactors, power cycles, test loops) in `TRANSFORM.Examples`,
    single components in the `Examples` package of each part of the library. `TRANSFORM.UsersGuide`
    holds the conventions and modeling tips.

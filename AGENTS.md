@@ -1,0 +1,31 @@
+# Instructions for AI coding agents
+
+This repository is TRANSFORM, a released Modelica library for thermal-hydraulic and nuclear systems.
+People we do not know by name build on it, so a change must not break their models without warning.
+
+## What is where
+
+- `TRANSFORM/`: the library. Modelica tools load only this folder.
+- `plugin/`: agent skills for using and changing TRANSFORM (Claude Code and Codex). The skill
+  `modelica-library-pr` is the full procedure for a change to the library.
+- Tests and their reference results are in a separate repository,
+  [TRANSFORM-UnitTests](https://github.com/WyrdLab/TRANSFORM-UnitTests), run with DSTF
+  (DynamicSystemsTestingFramework). New regression tests go into its `TRANSFORMTest` library.
+
+## Rules for every change
+
+- Read [CONTRIBUTING.md](CONTRIBUTING.md) first; reviews start from [REVIEW.md](REVIEW.md).
+- Deprecate, don't delete: a renamed or moved class keeps its old name working, with a conversion
+  rule and a date it goes away. A removed class moves to `TRANSFORM.Obsolete`.
+- New behaviour is opt-in. Existing results do not change unless changing them is the point; then
+  say which, and why, in the pull request.
+- Every change gets a line in [CHANGELOG.md](CHANGELOG.md); every bug fix gets a test that fails
+  without it.
+- Library documentation stays short and general: no measurements, issue links or project names.
+- Do not tune start values from a simulation: write them as expressions of parameters.
+
+## Checks
+
+- A change to `TRANSFORM/`: the conversion guard (CONTRIBUTING.md, Conversion guard) and the tests
+  that use the changed classes, in Dymola and OpenModelica.
+- A change to `plugin/`: `python3 plugin/check_skills.py`.

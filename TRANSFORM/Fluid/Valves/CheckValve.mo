@@ -1,6 +1,6 @@
 within TRANSFORM.Fluid.Valves;
 model CheckValve "Check valve model with linear resistance"
-  extends TRANSFORM.Fluid.Valves.BaseClasses.PartialTwoPort(final allowFlowReversal=checkValve);
+  extends TRANSFORM.Fluid.Valves.BaseClasses.PartialTwoPort;
   input SItf.HydraulicResistance R = Modelica.Constants.eps "Hydraulic resistance when open" annotation(Dialog(group="Inputs"));
   parameter Boolean checkValve=true "= true to prevent reverse flow";
   parameter SI.MassFlowRate m_flow_start = 0 "Start mass flow rate" annotation(Dialog(tab="Initialization"));

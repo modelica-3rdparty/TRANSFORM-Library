@@ -24,7 +24,7 @@ equation
     port_a.m_flow = m_flow_nominal*TRANSFORM.Math.regRoot_cinterp(dp/dp_nominal*d
       /d_nominal, deltax);
   else
-    dp = dp_nominal*d_nominal*port_a.m_flow*port_a.m_flow/(m_flow_nominal*m_flow_nominal*d);
+    dp = dp_nominal*d_nominal*port_a.m_flow*abs(port_a.m_flow)/(m_flow_nominal*m_flow_nominal*d);
   end if;
   annotation (defaultComponentName="generic",
         Icon(coordinateSystem(preserveAspectRatio=false), graphics={Text(
@@ -35,7 +35,7 @@ equation
     Documentation(info="<html>
 <p>Pressure loss that grows with the square of the flow through a known operating point, such as a measured or rated pressure drop of a component.</p>
 <h4>Equations</h4>
-<p><code>dp = dp_nominal*(m_flow/m_flow_nominal)^2*d_nominal/d</code>, with the inlet density <code>d</code>. Which density is used at reversed flow is on <a href=\"modelica://TRANSFORM.Fluid.FittingsAndResistances.BaseClasses.PartialResistance\">BaseClasses.PartialResistance</a>.</p>
+<p><code>dp = dp_nominal*(m_flow/m_flow_nominal)^2*d_nominal/d</code> with the sign of <code>m_flow</code>, with the inlet density <code>d</code>. Which density is used at reversed flow is on <a href=\"modelica://TRANSFORM.Fluid.FittingsAndResistances.BaseClasses.PartialResistance\">BaseClasses.PartialResistance</a>.</p>
 <h4>Use</h4>
 <ul>
 <li>If the loss follows from a shape, use the fitting for it, such as <a href=\"modelica://TRANSFORM.Fluid.FittingsAndResistances.Elbow\">Elbow</a> or <a href=\"modelica://TRANSFORM.Fluid.FittingsAndResistances.Orifice\">Orifice</a>.</li>

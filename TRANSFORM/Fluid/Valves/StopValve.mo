@@ -1,6 +1,6 @@
 within TRANSFORM.Fluid.Valves;
 model StopValve "Open or closed flow path, fixed for the whole run"
-  extends TRANSFORM.Fluid.Valves.BaseClasses.PartialTwoPort(final allowFlowReversal=stopValve);
+  extends TRANSFORM.Fluid.Valves.BaseClasses.PartialTwoPort;
   parameter Boolean stopValve=true "= true to stop the flow, false no resistance";
 equation
   if stopValve then

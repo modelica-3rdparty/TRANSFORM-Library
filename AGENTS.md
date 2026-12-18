@@ -15,6 +15,9 @@ People we do not know by name build on it, so a change must not break their mode
 ## Rules for every change
 
 - Read [CONTRIBUTING.md](CONTRIBUTING.md) first; reviews start from [REVIEW.md](REVIEW.md).
+- Follow `TRANSFORM.UsersGuide.Conventions`, the style guide inside the library: names, units,
+  documentation.
+- A new class also goes into its package's `package.order`, at the place it should appear.
 - Deprecate, don't delete: a renamed or moved class keeps its old name working, with a conversion
   rule and a date it goes away. A removed class moves to `TRANSFORM.Obsolete`.
 - New behaviour is opt-in. Existing results do not change unless changing them is the point; then
@@ -23,6 +26,10 @@ People we do not know by name build on it, so a change must not break their mode
   without it.
 - Library documentation stays short and general: no measurements, issue links or project names.
 - Do not tune start values from a simulation: write them as expressions of parameters.
+- A change must work in Dymola and OpenModelica. Before a workaround, check how the Modelica
+  Standard Library and Buildings handle the same pattern.
+- Apply a fix to every class of the family that shares it, not to one. Keep diffs small: do not
+  let a tool re-save files you did not change (Dymola rewrites annotations and formatting).
 
 ## Checks
 

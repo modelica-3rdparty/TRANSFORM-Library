@@ -46,3 +46,6 @@ TRANSFORM 0.*
 TRANSFORM/Resources/ReferenceResults/
 TRANSFORM/Resources/Scripts/*
 !TRANSFORM/Resources/Scripts/Conversion/
+
+# Personal agent instructions
+CLAUDE.local.md

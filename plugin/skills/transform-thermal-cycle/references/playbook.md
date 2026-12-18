@@ -8,9 +8,9 @@ model on Modelica + the TRANSFORM library.
 constants or operating points appear — those belong in the host project's records
 and ADRs.
 
-**Provenance.** Distilled from one full-cycle build: a PWR secondary side
+**Provenance.** Distilled from one full-cycle build: the steam side of a power plant
 (turbine train, moisture separator/reheater, feedwater heater train, condenser,
-pump banks, control system), carried from first translation through benchmark validation against measured plant transients to an exported
+pump banks, control system), carried from first translation through validation against measured transients to an exported
 co-simulation FMU. Every rule below cost something to learn. Where a rule exists
 because a plausible alternative failed, that failure is stated — those are the
 expensive parts.
@@ -230,10 +230,9 @@ Nusselt law depends on flow per tube, so per-tube flow must not change), and eve
   gain expressed in kg/s divides by N too.
 - **Re-read every control law that redistributes across the node you split.** A
   share-trim that handed a railed pump's deficit to its sibling was correct on one
-  shared header; after the split the sibling fed the *other* steam generator
-  (a loss of tens of MW at 70 % pump capacity) and no benchmark moved, because
-  none degraded one pump. The mirror case: a per-loop limit checked while one pump
-  feeds both loops.
+  shared header; after the split the sibling fed a *different* parallel unit
+  (a loss of tens of MW) and no benchmark moved, because none degraded one pump.
+  The mirror case: a limit per parallel unit checked while one pump feeds them all.
 - Prove the split at N = 1 against the unsplit model (§5's refactor rule)
   before you trust N = 2.
 
@@ -253,7 +252,7 @@ slow tanks, prefer proportional-dominant tuning.
 ## 4. Validation method
 
 **Force the boundary, predict everything else (measured-boundary forcing).** Impose the
-measured primary-side boundary — per-loop hot-leg temperature, primary flow, load
+measured boundary — the heat source's temperature and flow, the load
 command — and predict every secondary quantity. Do not tune secondary knobs to
 match secondary measurements.
 
@@ -261,7 +260,7 @@ match secondary measurements.
 own rule because it caught two multi-week detours here. A benchmark "miss" is
 frequently an artifact of how the comparison was *built*:
 
-- Plant tag pairs may average a live instrument with a dead leg. Check for a
+- Paired instruments may average a live one with a dead one. Check for a
   physical impossibility as the tell — here, a pump discharge column that read
   *below* the header it feeds, which no live pump can do. The model reproduced the
   same artifact because it averaged the same way.

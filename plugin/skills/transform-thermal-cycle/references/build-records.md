@@ -46,8 +46,8 @@ heater drain → valve → fixed-pressure boundary   (mass leaves)
 makeup source (m_flow = sum of drains) → condensate pump suction   (mass returns)
 ```
 
-It is mass-closed but **energy-leaky** — on the order of a hundred MW on a PWR
-secondary cascade, which biased feedwater temperature tens of kelvin low. No
+It is mass-closed but **energy-leaky** — on the order of a hundred MW on a large
+plant's heater cascade, which biased feedwater temperature tens of kelvin low. No
 heat-transfer or valve setting closes that; only routing the drain into a state-bearing volume (a drain tank with a
 steam space and its own level-controlled let-down) does. Use the lossy form to get
 running, then migrate.

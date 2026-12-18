@@ -6,8 +6,8 @@ when_to_use: feedwater heater level drains to zero; a heater floods in a runback
 
 # Building a thermal-hydraulic cycle on TRANSFORM
 
-Rules and diagnoses from one full Rankine balance-of-plant build (a PWR secondary side
-carried from first translation to benchmark validation and an exported FMU). Most
+Rules and diagnoses from one full Rankine balance-of-plant build (the steam side of a
+power plant, carried from first translation to validation and an exported FMU). Most
 transfer to any TRANSFORM steam or water cycle.
 
 **Not this skill:** a model that translates and runs but is slow, stalls, or whose
@@ -56,7 +56,7 @@ Dymola will not start → `dymola-sim-debug`. Exporting or running an FMU →
 
 ## Validating against plant data
 
-- Force the measured boundary (primary hot-leg temperature, flow, load command from
+- Force the measured boundary (the heat source's temperature and flow, load command from
   measured **power**) and predict everything else; never tune secondary knobs to
   secondary measurements.
 - Judge on settled windows; use whole-window RMSE only to detect change.

@@ -34,7 +34,7 @@ model SharpEdgedAdaptor "Sudden change between two flow areas (minor loss)"
 equation
   Re = 4.0*abs(m_flow)/(Modelica.Constants.pi*min(dimensions)*
     Medium.dynamicViscosity(state));
-  K = smooth(0, noEvent(if m_flow >= 0 then K_ab else -K_ba));
+  K = noEvent(if m_flow >= 0 then K_ab else -K_ba);
   dp = K*m_flow^2/(2*Medium.density(state)*min(crossAreas)^2);
   K_ab =TRANSFORM.Math.spliceTanh(
     ClosureRelations.PressureLoss.Functions.Orifices.K_suddenContraction(

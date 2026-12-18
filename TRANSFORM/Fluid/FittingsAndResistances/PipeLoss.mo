@@ -51,9 +51,9 @@ model PipeLoss "Pipe pressure loss model without a fluid volume"
 equation
   Re = 4.0*abs(m_flow)/(Modelica.Constants.pi*geometry.dimension*
     Medium.dynamicViscosity(state));
-  K = smooth(0, noEvent(if m_flow >= 0 then K_ab else -K_ba));
+  K = noEvent(if m_flow >= 0 then K_ab else -K_ba);
   dp = dp_f + dp_K - dp_g;
-  dp_K = K*m_flow^2/(2*Medium.density(state)*geometry.crossArea)^2;
+  dp_K = K*m_flow^2/(2*Medium.density(state)*geometry.crossArea^2);
   fRe2_lam =
     TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.TubesAndConduits.SinglePhase.fRe2_Laminar_Local_Developed_Circular(
     Re);

@@ -24,7 +24,7 @@ protected
 equation
   Re = 4.0*abs(m_flow)/(Modelica.Constants.pi*sqrt(4*min(crossAreas)/
     Modelica.Constants.pi)*Medium.dynamicViscosity(state));
-  K = smooth(0, noEvent(if m_flow >= 0 then K_ab else -K_ba));
+  K = noEvent(if m_flow >= 0 then K_ab else -K_ba);
   dp = K*m_flow^2/(2*Medium.density(state)*min(crossAreas)^2);
   // Flow a->b is a contraction (confuser) when port_a is larger, else an expansion (diffuser).
   K_ab = TRANSFORM.Math.spliceTanh(

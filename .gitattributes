@@ -10,3 +10,7 @@
 *.mat binary
 *.whl binary
 *.egg binary
+
+# Agent-skill scripts are run directly
+plugin/bin/* text eol=lf
+plugin/**/*.py text eol=lf

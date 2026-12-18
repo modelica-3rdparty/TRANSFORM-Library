@@ -1,0 +1,12 @@
+{
+  "name": "transform",
+  "owner": { "name": "TRANSFORM developers" },
+  "metadata": { "description": "Agent skills for the TRANSFORM Modelica library." },
+  "plugins": [
+    {
+      "name": "transform",
+      "source": "./plugin",
+      "description": "Build and debug TRANSFORM models in Dymola and OpenModelica, plant cycles, FMU export, and changes to the library itself."
+    }
+  ]
+}

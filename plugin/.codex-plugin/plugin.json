@@ -1,0 +1,12 @@
+{
+  "name": "transform",
+  "version": "1.4.0-dev",
+  "description": "Agent skills for the TRANSFORM Modelica library: build and debug models in Dymola and OpenModelica, plant cycles, FMU export, and changes to the library itself.",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "TRANSFORM",
+    "shortDescription": "Model with the TRANSFORM Modelica library",
+    "developerName": "TRANSFORM developers",
+    "category": "Coding"
+  }
+}

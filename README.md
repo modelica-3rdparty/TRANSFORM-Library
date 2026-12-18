@@ -4,7 +4,11 @@ __TRANsient Simulation Framework of Reconfigurable Models__
 A Modelica library for transient models of thermal-hydraulic energy systems, such as nuclear reactors,
 power cycles and heat exchangers, and of other multi-physics systems.
 
-[![TRANSFORM demo reel](http://img.youtube.com/vi/esUoh9zBK-M/0.jpg)](https://youtu.be/lEhW7kK8ypw)
+<div align="center">
+  <a href="https://youtu.be/lEhW7kK8ypw">
+    <img src="https://img.youtube.com/vi/esUoh9zBK-M/0.jpg" alt="TRANSFORM demo reel">
+  </a>
+</div>
 
 ## Getting started
 

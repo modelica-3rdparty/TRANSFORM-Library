@@ -1,47 +1,68 @@
 # TRANSFORM-Library
 __TRANsient Simulation Framework of Reconfigurable Models__
 
-A Modelica based library for modeling thermal hydraulic energy systems and other multi-physics systems.
+[![Release](https://img.shields.io/github/v/release/WyrdLab/TRANSFORM-Library)](https://github.com/WyrdLab/TRANSFORM-Library/releases)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE.txt)
+[![Modelica Standard Library 4.0.0](https://img.shields.io/badge/Modelica%20Standard%20Library-4.0.0-informational)](https://github.com/modelica/ModelicaStandardLibrary)
+[![Tested in Dymola and OpenModelica](https://img.shields.io/badge/tested-Dymola%20%7C%20OpenModelica-success)](https://github.com/WyrdLab/TRANSFORM-UnitTests)
+[![DOI](https://img.shields.io/badge/DOI-10.11578%2Fdc.20171025.2022-blue)](https://doi.org/10.11578/dc.20171025.2022)
 
-## Check out the TRANSFORM demo reel to get excited!
+A Modelica library for transient models of thermal-hydraulic energy systems, such as nuclear reactors,
+power cycles and heat exchangers, and of other multi-physics systems.
 
-[![TRANSFORMDemo](http://img.youtube.com/vi/esUoh9zBK-M/0.jpg)](https://youtu.be/lEhW7kK8ypw)
+<div align="center">
+  <a href="https://youtu.be/lEhW7kK8ypw">
+    <img src="https://img.youtube.com/vi/lEhW7kK8ypw/hqdefault.jpg" alt="TRANSFORM demo reel">
+  </a>
+</div>
 
-## Requirements
+## Getting started
 
-Dymola
+1. Download a [release](https://github.com/WyrdLab/TRANSFORM-Library/releases) or clone this repository.
+2. Open `TRANSFORM/package.mo` in a compatible Modelica IDE (e.g., Dymola, OpenModelica, etc.).
+3. Start from an example: whole systems (reactors, power cycles, test loops) in `TRANSFORM.Examples`,
+   single components in the `Examples` package of each part of the library. `TRANSFORM.UsersGuide`
+   holds the conventions and modeling tips.
 
 Optional libraries, needed only by the models that use them:
 
-- [ExternalMedia](https://github.com/modelica-3rdparty/ExternalMedia) 4.0.0, for the CoolProp media in `TRANSFORM.Media.ExternalMedia` and the models that use them.
+- [ExternalMedia](https://github.com/modelica-3rdparty/ExternalMedia) 4.0.0, for the CoolProp media in `TRANSFORM.Media.ExternalMedia`.
 - [SDF](https://github.com/ScientificDataFormat/SDF-Modelica) 0.4.5, for the critical heat flux and film boiling look-up tables. Dymola 2026x ships it.
 
-## Related Training
+What changed in each release: [CHANGELOG.md](CHANGELOG.md). Training material:
+[TRANSFORM-Training](https://github.com/WyrdLab/TRANSFORM-Training).
 
-For training related to TRANSFORM, please see the [TRANSFORM Training repository](https://github.com/WyrdLab/TRANSFORM-Training)
+## Tests
 
-### Check that the Library is working
+The regression tests and their reference results are in
+[TRANSFORM-UnitTests](https://github.com/WyrdLab/TRANSFORM-UnitTests), run in Dymola and OpenModelica
+with [DSTF](https://github.com/WyrdLab/DynamicSystemsTestingFramework) (Dynamic Systems Testing
+Framework). Its `docs/validation` pages show what each tested part computes and how it is checked.
 
-- The regression tests and their reference results live in [TRANSFORM-UnitTests](https://github.com/WyrdLab/TRANSFORM-UnitTests). They run with [DSTF](https://github.com/WyrdLab/DynamicSystemsTestingFramework) (Dynamic Systems Testing Framework); see the TRANSFORM-UnitTests README for the commands.
+## Skills for AI coding agents
 
-## License
+`plugin/` holds skills that help an AI coding agent (Claude Code or Codex) build and debug TRANSFORM
+models, plant cycles and FMUs, and change the library itself. In Claude Code:
 
-TRANSFORM itself is licensed as follows:
+```
+/plugin marketplace add WyrdLab/TRANSFORM-Library
+/plugin install transform@transform
+```
 
-Copyright 2017, UT-Battelle, LLC
+This follows `main`. To use the skills of a copy of TRANSFORM you already have, give its folder instead
+(`/plugin marketplace add ./TRANSFORM-Library`). Release tags, updates and Codex:
+[plugin/README.md](plugin/README.md).
 
-Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance with the License. You may obtain a copy of the License at
+## Contributing
 
-http://www.apache.org/licenses/LICENSE-2.0
+Report problems with the Issues button; pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md)
+says how to change the library without breaking user models; [AGENTS.md](AGENTS.md) holds the same
+rules for AI coding agents.
 
-Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.
+## License and citation
 
-## To Contribute...
-You may report any issues with using the Issues button.
+Copyright 2017, UT-Battelle, LLC. Licensed under the Apache License, Version 2.0: see
+[LICENSE.txt](LICENSE.txt).
 
-Contributions in the form of Pull Requests are always welcome.
-See [CONTRIBUTING.md](CONTRIBUTING.md) for how to change the library without breaking user models.
-Prior to issuing a pull request, make sure your code follows the conventions in `TRANSFORM.UsersGuide.Conventions` (the Conventions package of the User's Guide inside the library, [TRANSFORM/UsersGuide/Conventions](TRANSFORM/UsersGuide/Conventions)). Its Checklist page lists what to check.
-
-## Citation
-Greenwood, M. S.. TRANSFORM - TRANsient Simulation Framework of Reconfigurable Models. Computer Software. https://github.com/WyrdLab/TRANSFORM-Library. USDOE. 26 Sep. 2017. Web. doi:10.11578/dc.20171025.2022.
+Greenwood, M. S. TRANSFORM - TRANsient Simulation Framework of Reconfigurable Models. Computer Software.
+https://github.com/WyrdLab/TRANSFORM-Library. USDOE. 26 Sep. 2017. Web. [doi:10.11578/dc.20171025.2022](https://doi.org/10.11578/dc.20171025.2022).

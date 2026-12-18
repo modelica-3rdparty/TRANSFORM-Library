@@ -1,7 +1,7 @@
 # Instructions for AI coding agents
 
 This repository is TRANSFORM, a released Modelica library for thermal-hydraulic and nuclear systems.
-People we do not know by name build on it, so a change must not break their models without warning.
+Other people's models depend on it, so a change must not break them without warning.
 
 ## What is where
 

@@ -35,10 +35,11 @@ download: give its folder instead, and the skills match that copy.
 /plugin install transform@transform
 ```
 
-Claude Code keeps its own copy of the skills, filed by the plugin's version. Editing the skills in
-the repository changes nothing until the version changes; then `/plugin marketplace update
-transform` and `/plugin update transform@transform` bring them in. So the skills move with the
-library's releases. To use the skills of a working copy directly, start Claude Code with
+Claude Code keeps its own copy of the skills. The plugin has no version number, so Claude Code
+names each copy by the commit it came from (`/plugin` shows it as the version), and every new
+commit is an update: `/plugin marketplace update transform`, or turn on auto-update for the
+`transform` marketplace in `/plugin`. Installed from a tag, the skills stay at that release. To
+try skill edits before they are committed, start Claude Code with
 `claude --plugin-dir <TRANSFORM-Library>/plugin`.
 
 Codex reads the same skills through `.agents/plugins/marketplace.json`.

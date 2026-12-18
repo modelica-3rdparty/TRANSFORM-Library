@@ -8,7 +8,9 @@ Run from anywhere:  python3 plugin/check_skills.py
    and at a heading that exists when it names one; every path written as
    ${CLAUDE_PLUGIN_ROOT}/... or ${CLAUDE_SKILL_DIR}/... exists; both marketplace
    lists point at this folder.
-3. Both plugin manifests carry the library's version from TRANSFORM/package.mo.
+3. The Codex manifest carries the library's version from TRANSFORM/package.mo; the
+   Claude Code manifest has no version, so Claude Code takes each commit as a new
+   version and an update brings every change to main.
 4. If the `claude` command is installed, `claude plugin validate` passes.
 
 Exit 0 when all pass, 1 otherwise. Python 3 standard library only.
@@ -115,11 +117,15 @@ def check_versions() -> list[str]:
     text = (REPO / "TRANSFORM" / "package.mo").read_text(encoding="utf-8")
     lib = re.search(r'^\s*version\s*=\s*"([^"]+)"', text, re.M).group(1)
     bad = []
-    for m in (PLUGIN / ".claude-plugin" / "plugin.json", PLUGIN / ".codex-plugin" / "plugin.json"):
-        v = json.loads(m.read_text(encoding="utf-8")).get("version")
-        if v != lib:
-            bad.append(f"{m.relative_to(REPO)} has version {v}, the library {lib}")
-    print(f"versions: library {lib}, {len(bad)} manifests differ")
+    codex = PLUGIN / ".codex-plugin" / "plugin.json"
+    v = json.loads(codex.read_text(encoding="utf-8")).get("version")
+    if v != lib:
+        bad.append(f"{codex.relative_to(REPO)} has version {v}, the library {lib}")
+    claude = PLUGIN / ".claude-plugin" / "plugin.json"
+    if "version" in json.loads(claude.read_text(encoding="utf-8")):
+        bad.append(f"{claude.relative_to(REPO)} has a version: installed copies would stop "
+                   "updating until it changes; leave it out")
+    print(f"versions: library {lib}, {len(bad)} problems")
     return bad
 
 

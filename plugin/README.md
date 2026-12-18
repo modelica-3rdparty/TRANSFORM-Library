@@ -27,6 +27,20 @@ Leave out `#v1.4.0` to follow `main`. The marketplace step downloads the whole r
 the command line, `claude plugin marketplace add WyrdLab/TRANSFORM-Library --sparse .claude-plugin plugin`
 downloads only what the plugin needs.
 
+From a copy of TRANSFORM you already have (a clone, a download or a git submodule), no second
+download: give its folder instead, and the skills match that copy.
+
+```
+/plugin marketplace add ./TRANSFORM-Library
+/plugin install transform@transform
+```
+
+Claude Code keeps its own copy of the skills, filed by the plugin's version. Editing the skills in
+the repository changes nothing until the version changes; then `/plugin marketplace update
+transform` and `/plugin update transform@transform` bring them in. So the skills move with the
+library's releases. To use the skills of a working copy directly, start Claude Code with
+`claude --plugin-dir <TRANSFORM-Library>/plugin`.
+
 Codex reads the same skills through `.agents/plugins/marketplace.json`.
 
 ## Changing a skill

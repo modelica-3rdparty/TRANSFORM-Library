@@ -72,9 +72,26 @@ It needs Dymola, git and tar. See the TRANSFORM-UnitTests README for the options
 
 ## Making a release
 
-1. In `TRANSFORM/package.mo`, set `version="1.1.0"` and `versionDate="YYYY-MM-DD"`. Add the development version to the conversion annotation: `noneFromVersion="1.1.0-dev"`, or add `"1.1.0-dev"` to the `from(version=…)` list if the release has a conversion script.
+1. In `TRANSFORM/package.mo`, set `version="1.1.0"` and `versionDate="YYYY-MM-DD"`; set the same version in `plugin/.claude-plugin/plugin.json` and `plugin/.codex-plugin/plugin.json` (`python3 plugin/check_skills.py` checks it). Add the development version to the conversion annotation: `noneFromVersion="1.1.0-dev"`, or add `"1.1.0-dev"` to the `from(version=…)` list if the release has a conversion script.
 2. Run the conversion guard on this edited annotation.
 3. In CHANGELOG.md, rename **Unreleased** to `[1.1.0] - YYYY-MM-DD` and start a new empty **Unreleased** section.
 4. Add a class for the version to `TRANSFORM.UsersGuide.ReleaseNotes`, summarizing the changelog section and saying whether models need conversion.
 5. Commit, tag the commit `v1.1.0`, and make a GitHub release from the tag.
-6. On `main`, set the next development version, for example `version="1.2.0-dev"`, with `noneFromVersion="1.1.0"` added. Use `"2.0.0-dev"` instead once the first change that waits for 2.0 is merged; when main moves from `"1.2.0-dev"` to `"2.0.0-dev"`, add `"1.2.0-dev"` to the conversion annotation as in step 1, because Dymola matches version strings exactly.
+6. On `main`, set the next development version, for example `version="1.2.0-dev"`, also in the two plugin manifests, with `noneFromVersion="1.1.0"` added. Use `"2.0.0-dev"` instead once the first change that waits for 2.0 is merged; when main moves from `"1.2.0-dev"` to `"2.0.0-dev"`, add `"1.2.0-dev"` to the conversion annotation as in step 1, because Dymola matches version strings exactly.
+
+## The agent skills
+
+`plugin/` holds skills for AI coding agents (Claude Code and Codex): building and debugging models, plant cycles, FMU export, and changing the library. They ship with the library so that they match its version: install them from a release tag, as `plugin/README.md` shows.
+
+A change to `plugin/` comes as a pull request with a line in CHANGELOG.md, and `python3 plugin/check_skills.py` must pass. It checks that every `TRANSFORM.` class a skill names exists, that the links between the skill files work, and that the plugin carries the library's version. A pull request that renames or removes a class runs it too.
+
+Where a lesson goes. Ask these in order; the first that settles it wins.
+
+1. Would an agent find it anyway, in the code or the documentation, when it needs it? Then leave it out, or add one line that points there.
+2. Is it how one person or team likes to work? It belongs in their own agent instructions, not here.
+3. Is it a fact about one machine or its installed tools? It belongs in that machine's notes.
+4. Can the reason be given from the library code, the Modelica language or physics, without a private model? If not, it stays in your project. Better than arguing: show it on a small model that shares nothing with yours.
+5. Would a library change make it unnecessary? Propose that change. A skill line that works around it says so, and goes when the change lands.
+6. When is it needed? Choosing or wiring parts: `transform-modeling`. A run that is slow or stalls: `dymola-sim-debug`. A steam or water cycle, calibration, regression checks: `transform-thermal-cycle`. Exporting an FMU: `dymola-fmu-cosim`. Changing the library: `modelica-library-pr`.
+
+A lesson with two homes is split: the rule and its reason in the skill, the local fact in your project.

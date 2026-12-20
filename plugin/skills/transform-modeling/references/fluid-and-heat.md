@@ -72,10 +72,7 @@ pressure (or flow) at its port: treat it as a state (or flow) end for the altern
     incompressible medium: `Sodium_Incompressible`, the MSL oils and glycols). That medium drops
     the p/rho part of the enthalpy, so nothing balances gravity and a rising pipe cools by
     g*height/cp that is not real: 39 mK over 10 m in a thermal oil, the hand value; 0 with it off.
-    An ideal gas also has h(T), but there it is exact: keep the term. In any medium the term
-    leaves out the loss coefficients (`Ks_ab`, `Ks_ba`), so a pipe that has them loses about
-    V_flow*dp_K of heat: a suspected library bug, not yet proven (seen in oil; the sum of the
-    work term has `dps_fg` but no `dps_K`). The pipes with walls pass `calc_Wb` through.
+    An ideal gas also has h(T), but there it is exact: keep the term. The pipes with walls pass `calc_Wb` through.
     [verified: two liquids, Dymola and OpenModelica]
 - `GenericPipe_withWall`: a pipe plus a conducting wall.
   - `redeclare package Material = TRANSFORM.Media.Solids.SS316`,

@@ -575,35 +575,32 @@ another port on that volume.
     Cs[nV, :])/nParallel;
   // Wb_flow = v*A*dpdx + v*F_fric
   //         = v*A*dpdx + v*A*flowModel.dp_fg - v*A*dp_grav
+  // Each volume takes half of each neighbouring flow segment, its pressure change and its losses
+  // (friction and the lagged minor losses) alike; a segment between a port and the first or last
+  // state goes wholly to that volume. In steady flow the pressure change and the losses cancel.
+  // The loss terms stay written inline: a helper variable for their sum changed how OpenModelica
+  // solves the pipe, and a sudden pressure step then failed even without loss coefficients.
   if calc_Wb then
    if nV == 1 or useLumpedPressure then
-     Wb_flows = geometry.dxs*((vs*geometry.dxs)*(geometry.crossAreas*geometry.dxs)*((port_b.p - port_a.p) + sum(flowModel.dps_fg) - g_n*(geometry.dheights*mediums.d)));
+     Wb_flows = geometry.dxs*((vs*geometry.dxs)*(geometry.crossAreas*geometry.dxs)*((port_b.p - port_a.p) + (sum(flowModel.dps_fg) + sum(flowModel.firstOrder_dps_K.y)) - g_n*(geometry.dheights*mediums.d)));
    else
      if exposeState_a and exposeState_b or exposeState_a and not exposeState_b then
-       Wb_flows[2:nV - 1] = {vs[i]*geometry.crossAreas[i]*((mediums[i + 1].p - mediums[i - 1].p)/2 + (flowModel.dps_fg[i - 1] + flowModel.dps_fg[i])/2 - g_n*geometry.dheights[i]*mediums[i].d) for i in 2:nV - 1};
+       Wb_flows[2:nV - 1] = {vs[i]*geometry.crossAreas[i]*((mediums[i + 1].p - mediums[i - 1].p)/2 + ((flowModel.dps_fg[i - 1] + flowModel.firstOrder_dps_K[i - 1].y) + (flowModel.dps_fg[i] + flowModel.firstOrder_dps_K[i].y))/2 - g_n*geometry.dheights[i]*mediums[i].d) for i in 2:nV - 1};
     else
-       Wb_flows[2:nV - 1] = {vs[i]*geometry.crossAreas[i]*((mediums[i + 1].p - mediums[i - 1].p)/2 + (flowModel.dps_fg[i] + flowModel.dps_fg[i + 1])/2 - g_n*geometry.dheights[i]*mediums[i].d) for i in 2:nV - 1};
+       Wb_flows[2:nV - 1] = {vs[i]*geometry.crossAreas[i]*((mediums[i + 1].p - mediums[i - 1].p)/2 + ((flowModel.dps_fg[i] + flowModel.firstOrder_dps_K[i].y) + (flowModel.dps_fg[i + 1] + flowModel.firstOrder_dps_K[i + 1].y))/2 - g_n*geometry.dheights[i]*mediums[i].d) for i in 2:nV - 1};
      end if;
      if exposeState_a and exposeState_b then
-       Wb_flows[1] = vs[1]*geometry.crossAreas[1]*((mediums[2].p - mediums[1].p)/2 + flowModel.dps_fg[1]/2 - g_n*geometry.dheights[1]*mediums[1].d);
-       Wb_flows[nV] = vs[nV]*geometry.crossAreas[nV]*((mediums[nV].p - mediums[nV - 1].p)/2 + flowModel.dps_fg[nV - 1]/2 - g_n*geometry.dheights[nV]*mediums[nV].d);
+       Wb_flows[1] = vs[1]*geometry.crossAreas[1]*((mediums[2].p - mediums[1].p)/2 + (flowModel.dps_fg[1] + flowModel.firstOrder_dps_K[1].y)/2 - g_n*geometry.dheights[1]*mediums[1].d);
+       Wb_flows[nV] = vs[nV]*geometry.crossAreas[nV]*((mediums[nV].p - mediums[nV - 1].p)/2 + (flowModel.dps_fg[nV - 1] + flowModel.firstOrder_dps_K[nV - 1].y)/2 - g_n*geometry.dheights[nV]*mediums[nV].d);
      elseif exposeState_a and not exposeState_b then
-       Wb_flows[1] = vs[1]*geometry.crossAreas[1]*((mediums[2].p - mediums[1].p)/2 + flowModel.dps_fg[1]/2 - g_n*geometry.dheights[1]*mediums[1].d);
-       if nV == 2 then
-         Wb_flows[nV] = vs[nV]*geometry.crossAreas[nV]*((port_b.p - mediums[nV - 1].p)*5/8 + flowModel.dps_fg[nV - 1]/2 + flowModel.dps_fg[nV] - g_n*geometry.dheights[nV]*mediums[nV].d);
-       else
-         Wb_flows[nV] = vs[nV]*geometry.crossAreas[nV]*((port_b.p - mediums[nV - 1].p)/1.5 + flowModel.dps_fg[nV - 1]/2 + flowModel.dps_fg[nV] - g_n*geometry.dheights[nV]*mediums[nV].d);
-       end if;
+       Wb_flows[1] = vs[1]*geometry.crossAreas[1]*((mediums[2].p - mediums[1].p)/2 + (flowModel.dps_fg[1] + flowModel.firstOrder_dps_K[1].y)/2 - g_n*geometry.dheights[1]*mediums[1].d);
+       Wb_flows[nV] = vs[nV]*geometry.crossAreas[nV]*((mediums[nV].p - mediums[nV - 1].p)/2 + (port_b.p - mediums[nV].p) + (flowModel.dps_fg[nV - 1] + flowModel.firstOrder_dps_K[nV - 1].y)/2 + (flowModel.dps_fg[nV] + flowModel.firstOrder_dps_K[nV].y) - g_n*geometry.dheights[nV]*mediums[nV].d);
      elseif not exposeState_a and exposeState_b then
-       if nV == 2 then
-         Wb_flows[1] = vs[1]*geometry.crossAreas[1]*((mediums[2].p - port_a.p)*5/8 + flowModel.dps_fg[1] + flowModel.dps_fg[2]/2 - g_n*geometry.dheights[1]*mediums[1].d);
-       else
-         Wb_flows[1] = vs[1]*geometry.crossAreas[1]*((mediums[2].p - port_a.p)/1.5 + flowModel.dps_fg[1] + flowModel.dps_fg[2]/2 - g_n*geometry.dheights[1]*mediums[1].d);
-       end if;
-       Wb_flows[nV] = vs[nV]*geometry.crossAreas[nV]*((mediums[nV].p - mediums[nV - 1].p)/2 + flowModel.dps_fg[nV]/2 - g_n*geometry.dheights[nV]*mediums[nV].d);
+       Wb_flows[1] = vs[1]*geometry.crossAreas[1]*((mediums[2].p - mediums[1].p)/2 + (mediums[1].p - port_a.p) + (flowModel.dps_fg[1] + flowModel.firstOrder_dps_K[1].y) + (flowModel.dps_fg[2] + flowModel.firstOrder_dps_K[2].y)/2 - g_n*geometry.dheights[1]*mediums[1].d);
+       Wb_flows[nV] = vs[nV]*geometry.crossAreas[nV]*((mediums[nV].p - mediums[nV - 1].p)/2 + (flowModel.dps_fg[nV] + flowModel.firstOrder_dps_K[nV].y)/2 - g_n*geometry.dheights[nV]*mediums[nV].d);
      elseif not exposeState_a and not exposeState_b then
-       Wb_flows[1] = vs[1]*geometry.crossAreas[1]*((mediums[2].p - port_a.p)/1.5 + flowModel.dps_fg[1] + flowModel.dps_fg[2]/2 - g_n*geometry.dheights[1]*mediums[1].d);
-       Wb_flows[nV] = vs[nV]*geometry.crossAreas[nV]*((port_b.p - mediums[nV - 1].p)/1.5 + flowModel.dps_fg[nV]/2 + flowModel.dps_fg[nV + 1] - g_n*geometry.dheights[nV]*mediums[nV].d);
+       Wb_flows[1] = vs[1]*geometry.crossAreas[1]*((mediums[2].p - mediums[1].p)/2 + (mediums[1].p - port_a.p) + (flowModel.dps_fg[1] + flowModel.firstOrder_dps_K[1].y) + (flowModel.dps_fg[2] + flowModel.firstOrder_dps_K[2].y)/2 - g_n*geometry.dheights[1]*mediums[1].d);
+       Wb_flows[nV] = vs[nV]*geometry.crossAreas[nV]*((mediums[nV].p - mediums[nV - 1].p)/2 + (port_b.p - mediums[nV].p) + (flowModel.dps_fg[nV] + flowModel.firstOrder_dps_K[nV].y)/2 + (flowModel.dps_fg[nV + 1] + flowModel.firstOrder_dps_K[nV + 1].y) - g_n*geometry.dheights[nV]*mediums[nV].d);
      else
        assert(false, "Unknown model structure");
      end if;

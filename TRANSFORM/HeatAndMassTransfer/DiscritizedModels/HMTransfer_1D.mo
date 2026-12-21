@@ -106,6 +106,7 @@ for ic in 1:nC loop
   if traceDynamics == Dynamics.SteadyState then
     for i in 1:nVs[1] loop
       0 = nCbs[i, ic];
+      nCs[i, ic] = nCs_scaled[i, ic]*C_nominal[ic];
     end for;
   else
     if use_nCs_scaled then

@@ -36,7 +36,12 @@ equation
   for j in 1:nC loop
     if use_noGen then
       if TRANSFORM.Math.exists(j, i_noGen) then
-        mC_gens[j] = 0.0;
+        // Held constant: with a steady balance the amount is fixed instead, as a fuel isotope that only depletes has no steady state
+        if traceDynamics == Dynamics.SteadyState then
+          mCs[j] = mCs_start[j];
+        else
+          mC_gens[j] = 0.0;
+        end if;
       else
         mC_gens[j] = sum({data.l_lambdas[l_lambdas_count_sum[j] + k]
           *mCs[data.l_lambdas_col[l_lambdas_count_sum[j] + k]] for

@@ -154,6 +154,7 @@ for ic in 1:nC loop
     for i in 1:nVs[1] loop
       for j in 1:nVs[2] loop
         0 = nCbs[i, j, ic];
+        nCs[i, j, ic] = nCs_scaled[i, j, ic]*C_nominal[ic];
       end for;
     end for;
   else

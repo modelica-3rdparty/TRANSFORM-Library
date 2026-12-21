@@ -28,7 +28,7 @@ power cycles and heat exchangers, and of other multi-physics systems.
 Optional libraries, needed only by the models that use them:
 
 - [ExternalMedia](https://github.com/modelica-3rdparty/ExternalMedia) 4.0.0, for the CoolProp media in `TRANSFORM.Media.ExternalMedia`.
-- [SDF](https://github.com/ScientificDataFormat/SDF-Modelica) 0.4.5, for the critical heat flux and film boiling look-up tables. Dymola 2026x ships it.
+- [SDF](https://github.com/ScientificDataFormat/SDF-Modelica) 0.4.5 or later, for the critical heat flux and film boiling look-up tables. Dymola 2026x ships 0.4.6.
 
 What changed in each release: [CHANGELOG.md](CHANGELOG.md). Training material:
 [TRANSFORM-Training](https://github.com/WyrdLab/TRANSFORM-Training).

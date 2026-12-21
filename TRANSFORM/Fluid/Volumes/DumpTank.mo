@@ -69,7 +69,7 @@ model DumpTank "Tank model with cover gas, filled at the liquid surface"
   SI.MassFraction Xi[Medium.nXi](start=Medium.reference_X[1:Medium.nXi])
     "Structurally independent mass fractions";
   SItf.ExtraPropertyExtrinsic mC[Medium.nC] "Trace substance extrinsic value";
-  SItf.ExtraProperty C[Medium.nC](nominal={min(1, Medium.C_nominal[j]) for j in 1:Medium.nC}, each stateSelect=StateSelect.prefer, start=
+  SItf.ExtraProperty C[Medium.nC](nominal={min(1, Medium.C_nominal[j]) for j in 1:Medium.nC}, each stateSelect=if traceDynamics == Dynamics.SteadyState then StateSelect.default else StateSelect.prefer, start=
         C_start) "Trace substance mass-specific value";
   // Mass Balance
   SI.MassFlowRate mb=port_a.m_flow + port_b.m_flow

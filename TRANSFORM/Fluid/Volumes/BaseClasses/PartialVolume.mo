@@ -78,7 +78,7 @@ partial model PartialVolume
   // i.e.,Xi has medium[:].Xi but there is no variable medium[:].C
   // The nominal value makes the solver accurate for small concentrations. It stops at 1: a larger one would
   // allow larger errors.
-  SItf.ExtraProperty C[Medium.nC](nominal={min(1, Medium.C_nominal[j]) for j in 1:Medium.nC}, each stateSelect=StateSelect.prefer, start=C_start)
+  SItf.ExtraProperty C[Medium.nC](nominal={min(1, Medium.C_nominal[j]) for j in 1:Medium.nC}, each stateSelect=if traceDynamics == Dynamics.SteadyState then StateSelect.default else StateSelect.prefer, start=C_start)
     "Trace substance mass-specific value";
   // Mass Balance
   SI.MassFlowRate mb=0 "Net mass flow rate into the volume";

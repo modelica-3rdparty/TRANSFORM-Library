@@ -106,7 +106,7 @@ partial model PartialPump_Simple "Base model for pumps with a flow connector at 
   SI.Power W_lost
     "Shaft power not given to the fluid where the enthalpy rise is regularized (V = 0); 0 with V > 0";
   SI.Mass mXi[Medium.nXi] "Species masses of the fluid held in the pump";
-  SItf.ExtraProperty C[Medium.nC](nominal={min(1, Medium.C_nominal[j]) for j in 1:Medium.nC}, each stateSelect=StateSelect.prefer, start=C_start)
+  SItf.ExtraProperty C[Medium.nC](nominal={min(1, Medium.C_nominal[j]) for j in 1:Medium.nC}, each stateSelect=if massDynamics == Dynamics.SteadyState then StateSelect.default else StateSelect.prefer, start=C_start)
     "Trace substances of the fluid held in the pump, mass-specific (V > 0); C_start without storage";
   SItf.ExtraPropertyExtrinsic mC[Medium.nC] "Trace substances of the fluid held in the pump";
   SI.HeatFlowRate Q_lost

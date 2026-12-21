@@ -13,7 +13,7 @@ model UnitVolume_wTraceMass "Lumped solid volume model with trace substances, pr
   parameter SItf.NonDim C_nominal[nC] = fill(1e-6,nC) "Nominal concentration that scales nCs_scaled [mol/m3]" annotation(Dialog(tab="Advanced"));
   SItf.Mole nCs[nC] "Trace substance moles";
   SItf.Mole[nC] nCs_scaled "Trace substance moles divided by C_nominal";
-  SI.Concentration C[nC](each stateSelect=StateSelect.prefer, start=C_start)
+  SI.Concentration C[nC](each stateSelect=(if traceDynamics == Dynamics.SteadyState then StateSelect.default else StateSelect.prefer), start=C_start)
     "Trace substance concentration";
   Interfaces.MolePort_State portM(nC=nC) "Trace substance port of the volume"
     annotation (Placement(transformation(extent={{30,-110},{50,-90}}),

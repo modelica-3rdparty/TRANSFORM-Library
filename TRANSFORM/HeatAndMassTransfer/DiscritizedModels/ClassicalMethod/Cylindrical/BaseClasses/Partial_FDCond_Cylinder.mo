@@ -14,7 +14,7 @@ partial model Partial_FDCond_Cylinder "Base class for finite difference conducti
   SI.Temperature T_outerAvg "Average temperature of the outer surface nodes";
   SI.Temperature T_topAvg "Average temperature of the top face nodes";
   SI.Temperature T_bottomAvg "Average temperature of the bottom face nodes";
-  SI.Temperature Ts[nR,nZ](start=Ts_start, each stateSelect=StateSelect.prefer)
+  SI.Temperature Ts[nR,nZ](start=Ts_start, each stateSelect=(if energyDynamics == Dynamics.SteadyState then StateSelect.default else StateSelect.prefer))
     "Nodal temperatures";
   SI.Power Q_gen_total "Total heat generation rate";
   SI.Power[nR,nZ] Q_gen "Heat generation rate at each node";

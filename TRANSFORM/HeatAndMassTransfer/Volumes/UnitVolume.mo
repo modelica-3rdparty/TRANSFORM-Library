@@ -15,7 +15,7 @@ model UnitVolume "Lumped solid volume model with properties as inputs"
   input SI.HeatFlowRate Q_gen = 0 "Heat generation rate in one parallel component" annotation(Dialog(group="Inputs"));
   SI.InternalEnergy U "Internal energy";
   SI.Mass m "Mass";
-  SI.Temperature T(stateSelect=StateSelect.prefer,start=T_start) "Temperature";
+  SI.Temperature T(stateSelect=(if energyDynamics == Dynamics.SteadyState then StateSelect.default else StateSelect.prefer),start=T_start) "Temperature";
   Interfaces.HeatPort_State port "Heat port of the volume"
     annotation (Placement(transformation(extent={{-10,-110},{10,-90}})));
 initial equation

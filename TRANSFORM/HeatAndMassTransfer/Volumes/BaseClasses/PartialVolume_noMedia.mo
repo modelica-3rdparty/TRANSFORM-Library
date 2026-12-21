@@ -14,7 +14,7 @@ partial model PartialVolume_noMedia "Base class for lumped solid volumes with pr
   input SI.Density d "Density" annotation (Dialog(group="Inputs"));
   input SI.SpecificHeatCapacity cp "Specific heat capacity"
     annotation (Dialog(group="Inputs"));
-  SI.Temperature T(stateSelect=StateSelect.prefer, start=T_start) "Temperature";
+  SI.Temperature T(stateSelect=(if energyDynamics == Dynamics.SteadyState then StateSelect.default else StateSelect.prefer), start=T_start) "Temperature";
   // Total quantities
   SI.Mass m "Mass";
   SI.InternalEnergy U "Internal energy";

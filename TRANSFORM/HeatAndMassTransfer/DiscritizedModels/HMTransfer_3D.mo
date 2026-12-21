@@ -109,7 +109,7 @@ model HMTransfer_3D "Discretized 3-D heat conduction and trace substance diffusi
   // Total quantities
   SItf.Mole nCs[nVs[1],nVs[2],nVs[3],nC] "Trace substance moles";
   SItf.Mole[nVs[1],nVs[2],nVs[3],nC] nCs_scaled "Trace substance moles divided by C_nominal, if used";
-  SI.Concentration Cs[nVs[1],nVs[2],nVs[3],nC](each stateSelect=StateSelect.prefer,
+  SI.Concentration Cs[nVs[1],nVs[2],nVs[3],nC](each stateSelect=(if traceDynamics == Dynamics.SteadyState then StateSelect.default else StateSelect.prefer),
       start=Cs_start) "Trace substance concentration";
   // Energy Balance
   SI.MolarFlowRate nCbs[nVs[1],nVs[2],nVs[3],nC]

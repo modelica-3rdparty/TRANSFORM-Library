@@ -9,9 +9,9 @@ import Modelica.Math;
 
 annotation (
   uses(
-    ModelicaServices(version="4.0.0"),
-    Complex(version="4.0.0"),
-    Modelica(version="4.0.0"),
+    ModelicaServices(version="4.1.0"),
+    Complex(version="4.1.0"),
+    Modelica(version="4.1.0"),
     ExternalMedia(version="4.0.0"),
     SDF(version="0.4.5")),
   version="1.4.0-dev",

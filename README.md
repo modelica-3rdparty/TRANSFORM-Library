@@ -3,7 +3,7 @@ __TRANsient Simulation Framework of Reconfigurable Models__
 
 [![Release](https://img.shields.io/github/v/release/WyrdLab/TRANSFORM-Library)](https://github.com/WyrdLab/TRANSFORM-Library/releases)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE.txt)
-[![Modelica Standard Library 4.0.0](https://img.shields.io/badge/Modelica%20Standard%20Library-4.0.0-informational)](https://github.com/modelica/ModelicaStandardLibrary)
+[![Modelica Standard Library 4.1.0](https://img.shields.io/badge/Modelica%20Standard%20Library-4.1.0-informational)](https://github.com/modelica/ModelicaStandardLibrary)
 [![Tested in Dymola and OpenModelica](https://img.shields.io/badge/tested-Dymola%20%7C%20OpenModelica-success)](https://github.com/WyrdLab/TRANSFORM-UnitTests)
 [![DOI](https://img.shields.io/badge/DOI-10.11578%2Fdc.20171025.2022-blue)](https://doi.org/10.11578/dc.20171025.2022)
 
@@ -20,6 +20,7 @@ power cycles and heat exchangers, and of other multi-physics systems.
 
 1. Download a [release](https://github.com/WyrdLab/TRANSFORM-Library/releases) or clone this repository.
 2. Open `TRANSFORM/package.mo` in a compatible Modelica IDE (e.g., Dymola, OpenModelica, etc.).
+   TRANSFORM uses the [Modelica Standard Library](https://github.com/modelica/ModelicaStandardLibrary) 4.1.0.
 3. Start from an example: whole systems (reactors, power cycles, test loops) in `TRANSFORM.Examples`,
    single components in the `Examples` package of each part of the library. `TRANSFORM.UsersGuide`
    holds the conventions and modeling tips.
@@ -27,7 +28,7 @@ power cycles and heat exchangers, and of other multi-physics systems.
 Optional libraries, needed only by the models that use them:
 
 - [ExternalMedia](https://github.com/modelica-3rdparty/ExternalMedia) 4.0.0, for the CoolProp media in `TRANSFORM.Media.ExternalMedia`.
-- [SDF](https://github.com/ScientificDataFormat/SDF-Modelica) 0.4.5, for the critical heat flux and film boiling look-up tables. Dymola 2026x ships it.
+- [SDF](https://github.com/ScientificDataFormat/SDF-Modelica) 0.4.5 or later, for the critical heat flux and film boiling look-up tables. Dymola 2026x ships 0.4.6.
 
 What changed in each release: [CHANGELOG.md](CHANGELOG.md). Training material:
 [TRANSFORM-Training](https://github.com/WyrdLab/TRANSFORM-Training).

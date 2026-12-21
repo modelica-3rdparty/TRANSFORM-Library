@@ -162,6 +162,7 @@ initial equation
 equation
   if traceDynamics == Dynamics.SteadyState then
     zeros(nC) = mC_gens[:];
+    mCs[:] = mCs_scaled[:] .* mC_nominal;
   else
     der(mCs_scaled[:]) = mC_gens[:] ./ mC_nominal;
     mCs[:] = mCs_scaled[:] .* mC_nominal;

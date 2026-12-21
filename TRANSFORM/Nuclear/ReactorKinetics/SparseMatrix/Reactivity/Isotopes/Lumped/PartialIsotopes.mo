@@ -70,6 +70,7 @@ equation
   // Mass Balance
   if traceDynamics == Dynamics.SteadyState then
     zeros(nC) = mC_gens[:];
+    mCs[:] = mCs_scaled[:] .* data.C_nominal;
   else
     der(mCs_scaled[:]) = mC_gens[:] ./ data.C_nominal;
     mCs[:] = mCs_scaled[:] .* data.C_nominal;

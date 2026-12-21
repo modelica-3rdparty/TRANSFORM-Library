@@ -30,6 +30,7 @@ equation
   // Trace Balance
   if traceDynamics == Dynamics.SteadyState then
     zeros(nC) = portM.n_flow/nParallel + nC_gen;
+    nCs = nCs_scaled.*C_nominal;
   else
     der(nCs_scaled)  = (portM.n_flow/nParallel + nC_gen)./C_nominal;
     nCs = nCs_scaled.*C_nominal;

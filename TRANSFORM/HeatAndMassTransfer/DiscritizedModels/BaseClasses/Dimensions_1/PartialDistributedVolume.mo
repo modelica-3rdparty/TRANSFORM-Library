@@ -19,7 +19,7 @@ partial model PartialDistributedVolume
   parameter SI.Density ds_reference[nVs[1]]=Material.density(Material.setState_T(Ts_start))
     "Reference density that sets the volume masses ms"
     annotation (Dialog(tab="Advanced"));
-  Material.BaseProperties materials[nVs[1]](T(each stateSelect=StateSelect.prefer,
+  Material.BaseProperties materials[nVs[1]](T(each stateSelect=(if energyDynamics == Dynamics.SteadyState then StateSelect.default else StateSelect.prefer),
         start=Ts_start)) "Material properties of each volume";
   // Total quantities
   SI.Mass ms[nVs[1]] "Mass";

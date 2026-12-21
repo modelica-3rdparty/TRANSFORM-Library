@@ -19,7 +19,7 @@ model UnitVolume_withMedia "Lumped solid volume model"
   SI.InternalEnergy U "Internal energy";
   SI.Mass m "Mass";
   SI.Mass delta_m "Mass at reference density minus mass at current density";
-  Material.BaseProperties material(T(stateSelect=StateSelect.prefer,
+  Material.BaseProperties material(T(stateSelect=(if energyDynamics == Dynamics.SteadyState then StateSelect.default else StateSelect.prefer),
         start=T_start)) "Material properties of the volume";
   Interfaces.HeatPort_State port "Heat port of the volume"
     annotation (Placement(transformation(extent={{-10,-110},{10,-90}})));

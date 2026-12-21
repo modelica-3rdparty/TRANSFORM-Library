@@ -11,7 +11,7 @@ partial model PartialVolume "Base class for lumped solid volumes"
     annotation (Dialog(tab="Initialization", group="Dynamics"));
   parameter SI.Temperature T_start=298.15 "Start temperature"
     annotation (Dialog(tab="Initialization", group="Start Value: Temperature"));
-  Material.BaseProperties material(T(stateSelect=StateSelect.prefer, start=
+  Material.BaseProperties material(T(stateSelect=(if energyDynamics == Dynamics.SteadyState then StateSelect.default else StateSelect.prefer), start=
           T_start)) "Material properties of the volume";
   // Total quantities
   SI.Mass m "Mass";

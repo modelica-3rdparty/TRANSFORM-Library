@@ -5,7 +5,7 @@ model Annulus "Annulus | From its inner and outer areas"
   input SI.Area crossArea_outer = 0.0 "Cross-sectional area within the outer wall" annotation (Dialog(group="Inputs"));
   SI.Area crossArea = crossArea_outer - crossArea_inner "Cross-sectional area between the walls";
   extends TRANSFORM.Fluid.ClosureRelations.Geometry.Models.LumpedVolume.GenericVolume(
-     final V=pi*crossArea*length, dheight=length*sin(angle));
+     final V=crossArea*length, dheight=length*sin(angle));
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)));
 end Annulus;

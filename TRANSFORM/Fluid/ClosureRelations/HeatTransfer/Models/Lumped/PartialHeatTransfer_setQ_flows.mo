@@ -17,9 +17,8 @@ partial model PartialHeatTransfer_setQ_flows "Base model of convection and radia
 equation
   if use_RadHT then
       for i in 1:nSurfaces loop
-        Q_flows_radHT[i] = (Ts_wall[i] - T_fluid)*(surfaceAreas[i]
-          *sigma*epsilons[i]*(Ts_wall[i]^2 - T_fluid^2)*(Ts_wall[i]
-           - T_fluid));
+        Q_flows_radHT[i] = sigma*epsilons[i]*surfaceAreas[i]*(Ts_wall[i] - T_fluid)
+          *(Ts_wall[i]^2 + T_fluid^2)*(Ts_wall[i] + T_fluid);
       end for;
   else
     Q_flows_radHT = zeros(nSurfaces);

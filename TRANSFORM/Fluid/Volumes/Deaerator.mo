@@ -87,10 +87,10 @@ equation
   end if;
   mb = feed.m_flow + steam.m_flow + drain.m_flow;
   Ub = feed.m_flow*actualStream(feed.h_outflow) + steam.m_flow*actualStream(
-    steam.h_outflow) + drain.m_flow*actualStream(drain.h_outflow);
+    steam.h_outflow) + drain.m_flow*actualStream(drain.h_outflow) + Q_flow_WInt;
   for i in 1:Medium.nXi loop
     mXib[i] = feed.m_flow*actualStream(feed.Xi_outflow[i]) + drain.m_flow*
-      actualStream(drain.Xi_outflow[i]) + steam.m_flow*actualStream(steam.C_outflow[
+      actualStream(drain.Xi_outflow[i]) + steam.m_flow*actualStream(steam.Xi_outflow[
       i]);
   end for;
   for i in 1:Medium.nC loop
@@ -99,8 +99,8 @@ equation
       i]);
   end for;
   V =(1 - mediaProps.x_abs)*m/mediaProps.rho_lsat;
-  Q_flow_WExt = alpha_external*geometry.surfaceArea*(Twall - T_external);
-  Q_flow_WInt = alpha_internal*geometry.surfaceArea_outer*(Twall - medium.T);
+  Q_flow_WExt = alpha_external*geometry.surfaceArea_outer*(Twall - T_external);
+  Q_flow_WInt = alpha_internal*geometry.surfaceArea*(Twall - medium.T);
   // Boundary conditions
   feed.p = medium.p;
   feed.h_outflow =mediaProps.h_lsat;
@@ -131,10 +131,12 @@ equation
 <p>Deaerator vessel with a liquid level and one fluid temperature. The feed streams mix in it, saturated liquid leaves at <code>drain</code> and saturated vapor at <code>steam</code>.</p>
 <h4>Assumptions and limits</h4>
 <ul>
+<li>The wall has one temperature. It exchanges heat with the fluid through its inner area and with the outside through its outer area.</li>
 <li>Dissolved gases are not stripped: a trace substance has the same concentration at <code>drain</code> and at <code>steam</code>.</li>
 </ul>
 <h4>Use</h4>
 <ul>
+<li>A wall with mass (<code>d_wall</code>, <code>cp_wall</code>) starts at <code>Twall_start</code>, 293.15 K unless given, with <code>energyDynamics = FixedInitial</code>, and then takes heat from a hotter fluid until it is warm.</li>
 <li><code>BaseClasses.PartialVolume_wlevel</code> says what the start options fix.</li>
 </ul>
 </html>"));

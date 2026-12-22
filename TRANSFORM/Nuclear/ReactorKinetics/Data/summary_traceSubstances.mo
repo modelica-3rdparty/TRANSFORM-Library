@@ -73,14 +73,14 @@ model summary_traceSubstances "Names and decay data of all trace substances in o
       fill(0,data_PG.nC,nC - data_PG.nC)) "Rows of parents for the precursor groups";
   constant Real[data_FP.nC,nC] p_FP=cat(
       2,
-      fill(0,data_FP.nC,nC - data_FP.nC),data_FP.parents) "Rows of parents for the fission products";
+      fill(0,data_FP.nC,iFP[1] - 1),
+      data_FP.parents,
+      fill(0,data_FP.nC,nC - iFP[2])) "Rows of parents for the fission products";
   constant Real p_TR[data_TR.nC,nC]=cat(
       2,
-      fill(
-        0,
-        data_TR.nC,
-        nC - data_TR.nC),
-      data_TR.parents) "Rows of parents for the tritium contributors";
+      fill(0,data_TR.nC,iTR[1] - 1),
+      data_TR.parents,
+      fill(0,data_TR.nC,nC - iTR[2])) "Rows of parents for the tritium contributors";
   constant Real[data_CP.nC,nC] p_CP=cat(
       2,
       fill(0,data_CP.nC,nC -data_CP.nC),data_CP.parents) "Rows of parents for the corrosion products";

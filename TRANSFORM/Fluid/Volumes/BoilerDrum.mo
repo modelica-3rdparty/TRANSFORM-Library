@@ -200,7 +200,7 @@ equation
   m_flow_eBulk = mediaProps_liquid.x_abs*medium_liquid.d*V_liquid/tau_eBulk;
   m_flow_cBulk = (1 - mediaProps_vapor.x_abs)*medium_vapor.d*V_vapor/tau_cBulk;
   m_flow_cSurface = alphaM_VL*geometry.surfaceArea_VL*(mediaProps_vapor.sat.Tsat- medium_liquid.T);
-  Q_flow_WExt = alpha_external*geometry.surfaceArea*(Twall - T_external);
+  Q_flow_WExt = alpha_external*geometry.surfaceArea_outer*(Twall - T_external);
   Q_flow_WL = alpha_WL*geometry.surfaceArea_WL*(Twall - medium_liquid.T);
   Q_flow_WV = alpha_WV*geometry.surfaceArea_WV*(Twall - medium_vapor.T);
   Q_flow_VL = alpha_VL*geometry.surfaceArea_VL*(medium_vapor.T -

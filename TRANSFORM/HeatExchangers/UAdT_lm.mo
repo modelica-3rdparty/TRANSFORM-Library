@@ -20,8 +20,9 @@ equation
   end if;
   abs(Q_flow) = U*surfaceArea*dT_lm;
   UA = U*surfaceArea;
-  dT_lm = (dTs[2] - dTs[1])/log(dTs[2]/dTs[1]);
-  // or (dTs[1] -  dTs[2])/log(dTs[1]/ dTs[2]);
+  // Equal end differences give 0/0 in the log mean; its limit is their mean.
+  dT_lm = noEvent(if abs(dTs[2] - dTs[1]) <= 1e-4 then 0.5*(dTs[1] + dTs[2])
+     else (dTs[2] - dTs[1])/log(dTs[2]/dTs[1]));
   if counterCurrent then
     dTs[1] = Ts_h[1] - Ts_c[2];
     dTs[2] = Ts_h[2] - Ts_c[1];

@@ -20,7 +20,7 @@ algorithm
     dT_1 :=T_hi - T_ci;
     dT_2 :=T_ho - T_co;
   end if;
-   dT_lm :=smooth(1, if abs(dT_1 - dT_2) <= 1e-4 then 0
+   dT_lm :=smooth(1, if abs(dT_1 - dT_2) <= 1e-4 then 0.5*(dT_1 + dT_2)
                     else (dT_1 - dT_2)/log(max(0.000001,dT_1/dT_2)));
   annotation (Documentation(info="<html>
 <p>Log mean temperature difference from the inlet and outlet temperatures of the two fluids. <a href=\"modelica://TRANSFORM.HeatExchangers.Utilities.Functions.logMean\">logMean</a> takes the two end differences instead and is meant for equations, where these may become equal or change sign while the tool solves.</p>

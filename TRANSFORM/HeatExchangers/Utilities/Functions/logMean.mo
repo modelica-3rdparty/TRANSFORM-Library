@@ -14,15 +14,16 @@ algorithm
    x := abs(dTx);
    y := abs(dTy);
    if sign(dTx) <> sign(dTy) then // crossed T-gradients, no use of log-mean
-     lmTd := TRANSFORM.Math.spliceTanh(0.5*max(dTx,dTy),0,min(dTx,dTy)+small_dT/4,small_dT/4);
+     lmTd := TRANSFORM.Math.spliceTanh(0.5*max(dTx,dTy),0,min(dTx,dTy)+small_dT/4,small_dT/4)
+       + TRANSFORM.Math.spliceTanh(0.5*min(dTx,dTy),0,-max(dTx,dTy)+small_dT/4,small_dT/4);
      // lmTd := 0.5*(abs(max(dTx,dTy)) - abs(min(dTx,dTy)));
      // lmTd := sign(max(dTx,dTy))*0.5*abs(x-y) "sign(max()) must be wrong, always positive";
    else
-     if ((x > small_dT) and (y > small_dT) and abs(x-y) > tol*max(x,y)) then
+     if ((x >= small_dT) and (y >= small_dT) and abs(x-y) > tol*max(x,y)) then
        lmTd := sign(dTx)*(x - y)/Modelica.Math.log(x/y)
          "standard logmean expression";
      elseif (abs(x-y) < tol*max(x,y)) then
-       lmTd := (x + y)/2*(1 - (x - y)*(x - y)/(12*x*y)*(1 - (x - y)*(x - y)/(12*x*y)));
+       lmTd := sign(dTx)*(x + y)/2*(1 - (x - y)*(x - y)/(12*x*y)*(1 - (x - y)*(x - y)/(12*x*y)));
      elseif ((x < small_dT) or (y < small_dT)) and min(x,y)>0 then
        lmTd := TRANSFORM.Math.spliceTanh(
          sign(dTx)*(x - y)/Modelica.Math.log(x/y),
@@ -36,6 +37,7 @@ algorithm
    annotation(derivative(zeroDerivative=small_dT,zeroDerivative=tol)=logMean_der,
     Documentation(info="<html>
 <p>Log mean of the temperature differences at the two ends of a heat exchanger, with a finite value also where the formula has none.</p>
+<p>Both differences negative give a negative log mean of the same size as for the positive ones, so the heat flows the other way.</p>
 <h4>Assumptions and limits</h4>
 <ul>
 <li>If a difference is below <code>small_dT</code>, the result moves toward the arithmetic mean, which is larger than the log mean.</li>

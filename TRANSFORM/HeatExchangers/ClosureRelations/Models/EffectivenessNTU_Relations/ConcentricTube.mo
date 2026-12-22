@@ -7,14 +7,14 @@ equation
     if not counterflow then
       method = (1 - exp(-NTU*(1 + C_r)))/(1 + C_r);
     else
-      method = noEvent(if C_r < 1 then (1 - exp(-NTU*(1 - C_r)))/(1 - C_r*exp(-
+      method = noEvent(if C_r < 1 - 1e-6 then (1 - exp(-NTU*(1 - C_r)))/(1 - C_r*exp(-
         NTU*(1 - C_r))) else NTU/(1 + NTU));
     end if;
   else
     if not counterflow then
       method = -log(1 - epsilon*(1 + C_r))/(1 + C_r);
     else
-      method = noEvent(if C_r < 1 then 1/(C_r - 1)*log((epsilon - 1)/(epsilon*
+      method = noEvent(if C_r < 1 - 1e-6 then 1/(C_r - 1)*log((epsilon - 1)/(epsilon*
         C_r - 1)) else epsilon/(1 - epsilon));
     end if;
   end if;

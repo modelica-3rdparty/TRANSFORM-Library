@@ -5,6 +5,6 @@ function T_ps "Return temperature from pressure and specific entropy"
   input SpecificEntropy s "Specific entropy";
   output Temperature T "Temperature";
 algorithm
-  T := reference_T*cp_const/(s - reference_s - (p - reference_p)*(-
-    beta_const/reference_d) - cp_const);
+  T := reference_T*cp_const/(cp_const - s + reference_s + (p - reference_p)*(-
+    beta_const/reference_d));
 end T_ps;

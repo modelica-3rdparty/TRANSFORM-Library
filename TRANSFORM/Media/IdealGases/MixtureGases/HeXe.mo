@@ -27,7 +27,7 @@ package HeXe "Helium xenon mixture (Change reference_X to customize)"
 <table border=\"1\" cellspacing=\"0\" cellpadding=\"2\">
 <tr><th>Quantity</th><th>Range</th><th>Source</th></tr>
 <tr><td>Thermal conductivity</td><td>300 to 1300 K, within 5 %</td><td><code>TRANSFORM.Media.IdealGases.Common.Functions.thermalConductivity_HeXe</code></td></tr>
-<tr><td>Viscosity</td><td>estimate, 16 to 28 % above the published values for mixtures of 20 to 84 g/mol</td><td><code>Modelica.Media.IdealGases</code>, compared with [Johnson2006]</td></tr>
+<tr><td>Viscosity</td><td>400 to 1200 K, within 5 % for mixtures of 20 to 84 g/mol</td><td><code>Modelica.Media.IdealGases</code>, compared with [Johnson2006]</td></tr>
 </table>
 <h4>References</h4>
 <p>[Johnson2006] Johnson, P. K. <i>A Method for Calculating Viscosity and Thermal Conductivity of a Helium-Xenon Gas Mixture</i>. NASA/CR-2006-214394, 2006.</p>

@@ -21,11 +21,11 @@ model Turbine_SinglePhase_Stodola "Single-phase turbine model with Stodola's law
   parameter Boolean use_T_nominal=true
     "= true to size Kt from T_nominal, false from d_nominal" annotation (Dialog(group="Stodola's Law Coefficient",
         enable=if use_NominalInlet and use_Stodola then true else false));
-  parameter SI.Temperature T_nominal=T_a_start "Nominal inlet temperature"
+  parameter SI.Temperature T_nominal=if use_T_start then T_a_start else
+      Medium.temperature_phX(p_inlet_nominal, h_a_start, X_start) "Nominal inlet temperature"
     annotation (Dialog(group="Stodola's Law Coefficient", enable=if
           use_NominalInlet and use_T_nominal and use_Stodola then true else false));
-  parameter SI.Density d_nominal=Medium.density(Medium.setState_phX(p_inlet_nominal, Medium.specificEnthalpy_pTX(p_inlet_nominal,
-        T_nominal, Medium.reference_X), Medium.reference_X)) "Nominal inlet density" annotation (Dialog(group="Stodola's Law Coefficient",
+  parameter SI.Density d_nominal=d_inlet_T_nominal "Nominal inlet density" annotation (Dialog(group="Stodola's Law Coefficient",
         enable=if use_NominalInlet and not use_T_nominal and use_Stodola then true
            else false));
   final parameter SI.Area Kt(fixed=false) "Flow area coefficient";
@@ -36,16 +36,22 @@ model Turbine_SinglePhase_Stodola "Single-phase turbine model with Stodola's law
 
 Real p_ratio "Outlet to inlet pressure ratio";
 
+protected
+  // An enthalpy also fixes the density of wet steam, a temperature does not. So h_a_start sets the
+  // density, unless the user gives a T_nominal that is not the temperature at h_a_start.
+  final parameter SI.Density d_inlet_T_nominal=if use_T_start or abs(T_nominal -
+      Medium.temperature_phX(p_inlet_nominal, h_a_start, X_start)) > 1e-6 then
+      Medium.density(Medium.setState_phX(p_inlet_nominal, Medium.specificEnthalpy_pTX(p_inlet_nominal,
+      T_nominal, Medium.reference_X), Medium.reference_X)) else Medium.density_phX(
+      p_inlet_nominal, h_a_start, X_start) "Inlet density at T_nominal, or at h_a_start";
 initial equation
   if use_NominalInlet then
     if use_T_nominal then
-      Kt = m_flow_nominal/(sqrt(p_inlet_nominal*Medium.density(
-        Medium.setState_phX(p_inlet_nominal, Medium.specificEnthalpy_pTX(p_inlet_nominal,
-        T_nominal, Medium.reference_X), Medium.reference_X)))*
+      Kt = m_flow_nominal/(partialArc_nominal*sqrt(p_inlet_nominal*d_inlet_T_nominal)*
         Modelica.Fluid.Utilities.regRoot(1 - (p_outlet_nominal/p_inlet_nominal)
         ^2));
     else
-      Kt = m_flow_nominal/(sqrt(p_inlet_nominal*d_nominal)*
+      Kt = m_flow_nominal/(partialArc_nominal*sqrt(p_inlet_nominal*d_nominal)*
         Modelica.Fluid.Utilities.regRoot(1 - (p_outlet_nominal/p_inlet_nominal)
         ^2));
     end if;
@@ -64,7 +70,7 @@ equation
       *Modelica.Fluid.Utilities.regRoot(1 - p_ratio^2), partialArc/
       partialArc_nominal*m_flow_nominal/p_inlet_nominal*port_a.p);
   else
-    m_flow = homotopy(port_a.p*partialArc*m_flow_nominal/p_inlet_nominal,
+    m_flow = homotopy(port_a.p*partialArc/partialArc_nominal*m_flow_nominal/p_inlet_nominal,
       partialArc/partialArc_nominal*m_flow_nominal/p_inlet_nominal*port_a.p);
   end if;
 
@@ -83,7 +89,8 @@ equation
 </ul>
 <h4>Use</h4>
 <ul>
-<li>With <code>use_T_start = false</code>, set <code>T_nominal</code> (or <code>d_nominal</code> with <code>use_T_nominal = false</code>): it follows <code>T_a_start</code>, not <code>h_a_start</code>, and <code>Kt</code> is sized with it.</li>
+<li><code>Kt</code> is sized with the inlet density at <code>T_a_start</code>, or with <code>use_T_start = false</code> at <code>h_a_start</code>. For another nominal point set <code>T_nominal</code>, or <code>d_nominal</code> with <code>use_T_nominal = false</code>.</li>
+<li><code>m_flow_nominal</code> is the flow at the nominal pressures and the admission <code>partialArc_nominal</code>.</li>
 </ul>
 <h4>References</h4>
 <p>[Dixon1998] Dixon, S. L. <i>Fluid Mechanics and Thermodynamics of Turbomachinery</i>. 4th ed., Butterworth-Heinemann, 1998.</p>

@@ -12,7 +12,7 @@ model HeXeAlternate "Test of HeXe using alternate mixture"
   SI.ThermalConductivity lambda[n] = Medium.thermalConductivity(mediums.state);
   SI.Density d_exp[n] = {0.35285044,0.08821261,0.035285044};
   SI.DynamicViscosity eta_exp[n] = {3.3651588e-05,8.628391e-05,0.00015639707};
-  SI.ThermalConductivity lambda_exp[n] = {0.011834513,0.014603701,0.026483329};
+  SI.ThermalConductivity lambda_exp[n] = {0.1644,0.4038,0.7310};
   TRANSFORM.Utilities.ErrorAnalysis.UnitTests unitTests(
     n=9,
     x=cat(

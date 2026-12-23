@@ -12,7 +12,7 @@ package FluidData
                        meltingPoint =           161.40,
                        normalBoilingPoint =     165.051,
                        criticalTemperature =    289.733,
-                       criticalPressure =         8.1747e4,
+                       criticalPressure =         5.842e6,
                        criticalMolarVolume =     1/8400,
                        acentricFactor =           0.00363,
                        dipoleMoment =             0.0,

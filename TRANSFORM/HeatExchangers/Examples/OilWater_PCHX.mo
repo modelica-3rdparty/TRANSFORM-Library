@@ -50,10 +50,10 @@ model OilWater_PCHX
         Modelica.Fluid.Types.Dynamics.FixedInitial},
     redeclare model HeatTransfer_shell =
         Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface.Nus (
-         use_LambdaState=false, lambda0=0.625),
+         use_LambdaState=false, lambda0=0.138),
     redeclare model HeatTransfer_tube =
         Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface.Nus (
-         use_LambdaState=false, lambda0=0.138),
+         use_LambdaState=false, lambda0=0.625),
     redeclare model Geometry =
         TRANSFORM.Fluid.ClosureRelations.Geometry.Models.DistributedVolume_1D.HeatExchanger.PrintedCircuitHX (
         length=0.131,
@@ -92,6 +92,6 @@ equation
     experiment(StopTime=1000, __Dymola_NumberOfIntervals=1000),
     __Dymola_experimentSetupOutput,
     Documentation(info="<html>
-<p>A counterflow, compact, plate-type heat exchanger with oil and water taken from Example 11.2 (pp. 683-686) of Fundamentals of Heat and Mass Transfer by Incropera and DeWitt.</p>
+<p>A counterflow printed circuit heat exchanger with the fluids, flows and inlet temperatures of Example 11.2 (pp. 683-686) of Fundamentals of Heat and Mass Transfer by Incropera and DeWitt, which is a plate-type heat exchanger.</p>
 </html>"));
 end OilWater_PCHX;

@@ -73,43 +73,26 @@ protected
   Real diameter = 0.5*(IN_con.diameter_a+IN_con.diameter_b) "Average diameter";
   Real crossArea = 0.5*(IN_con.crossArea_a+IN_con.crossArea_b)
     "Average cross area";
-  SI.DynamicViscosity mu "Upstream viscosity";
-  SI.Density rho "Upstream density";
+  SI.DynamicViscosity mu "Upstream viscosity of the mixture";
+  SI.Density rho "Upstream density of the mixture";
   Real lambda2 "Modified friction coefficient (= lambda*Re^2)";
   SI.ReynoldsNumber Re "Reynolds number";
   Real dRe_ddp "dRe/ddp";
   Real aux1;
   Real aux2;
-  SI.DynamicViscosity mu_lsat "Upstream liquid viscosity";
-  SI.Density rho_lsat "Upstream liquid density";
-  SI.DynamicViscosity mu_vsat "Upstream vapor viscosity";
-  SI.Density rho_vsat "Upstream vapor density";
-  SItf.NonDim x_abs "Upstream absolute quality";
-  Real phi2 "Two-phase modifier";
 algorithm
   // Determine upstream density and upstream viscosity
   if dp_fric >= 0 then
     rho := IN_var.rho_a;
     mu  := IN_var.mu_a;
-    rho_lsat := IN_var.rho_lsat_a;
-    mu_lsat  := IN_var.mu_lsat_a;
-    rho_vsat := IN_var.rho_vsat_a;
-    mu_vsat  := IN_var.mu_vsat_a;
-    x_abs := IN_var.x_abs_a;
   else
     rho := IN_var.rho_b;
     mu  := IN_var.mu_b;
-    rho_lsat := IN_var.rho_lsat_b;
-    mu_lsat  := IN_var.mu_lsat_b;
-    rho_vsat := IN_var.rho_vsat_b;
-    mu_vsat  := IN_var.mu_vsat_b;
-    x_abs := IN_var.x_abs_b;
   end if;
-  phi2 := TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.Utilities.TwoPhaseFrictionMultiplier(x_abs,mu_lsat,mu_vsat,rho_lsat,rho_vsat);
   // Positive mass flow rate
-    lambda2 := abs(dp_fric)*2*diameter^3*rho/(IN_con.length*mu*mu)/phi2
+    lambda2 := abs(dp_fric)*2*diameter^3*rho/(IN_con.length*mu*mu)
       "Known as lambda2=f(dp)";
-   aux1:=(2*diameter^3*rho)/(IN_con.length*mu^2)/phi2;
+   aux1:=(2*diameter^3*rho)/(IN_con.length*mu^2);
   // Determine Re and dRe/ddp under the assumption of laminar flow
   Re := lambda2/64 "Hagen-Poiseuille";
   dRe_ddp := aux1/64 "Hagen-Poiseuille";

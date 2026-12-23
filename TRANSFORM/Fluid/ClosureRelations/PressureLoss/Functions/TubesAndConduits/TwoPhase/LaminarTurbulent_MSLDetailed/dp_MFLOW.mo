@@ -25,16 +25,10 @@ protected
          then 1 else 0.0065/Delta))^0.97, IN_con.Re_turbulent)
     "Re leaving laminar curve";
     SI.ReynoldsNumber Re2=IN_con.Re_turbulent "Re entering turbulent curve";
-    SI.DynamicViscosity mu "Upstream viscosity";
-    SI.Density rho "Upstream density";
+    SI.DynamicViscosity mu "Upstream viscosity of the mixture";
+    SI.Density rho "Upstream density of the mixture";
     SI.ReynoldsNumber Re "Reynolds number";
     Real lambda2 "Modified friction coefficient (= lambda*Re^2)";
-  SI.DynamicViscosity mu_lsat "Upstream liquid viscosity";
-  SI.Density rho_lsat "Upstream liquid density";
-  SI.DynamicViscosity mu_vsat "Upstream vapor viscosity";
-  SI.Density rho_vsat "Upstream vapor density";
-  SItf.NonDim x_abs "Upstream absolute quality";
-  Real phi2 "Two-phase modifier";
     function interpolateInRegion2
        input Real Re_turbulent;
        input SI.ReynoldsNumber Re1;
@@ -74,22 +68,11 @@ algorithm
   if dp >= 0 then
     rho := IN_var.rho_a;
     mu  := IN_var.mu_a;
-    rho_lsat := IN_var.rho_lsat_a;
-    mu_lsat  := IN_var.mu_lsat_a;
-    rho_vsat := IN_var.rho_vsat_a;
-    mu_vsat  := IN_var.mu_vsat_a;
-    x_abs := IN_var.x_abs_a;
   else
     rho := IN_var.rho_b;
     mu  := IN_var.mu_b;
-    rho_lsat := IN_var.rho_lsat_b;
-    mu_lsat  := IN_var.mu_lsat_b;
-    rho_vsat := IN_var.rho_vsat_b;
-    mu_vsat  := IN_var.mu_vsat_b;
-    x_abs := IN_var.x_abs_b;
   end if;
-  phi2 := TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.Utilities.TwoPhaseFrictionMultiplier(x_abs,mu_lsat,mu_vsat,rho_lsat,rho_vsat);
-    lambda2 := abs(dp)*2*diameter*diameter*diameter*rho/(IN_con.length*mu*mu)/phi2;
+    lambda2 := abs(dp)*2*diameter*diameter*diameter*rho/(IN_con.length*mu*mu);
     // Determine Re under the assumption of laminar flow
     Re := lambda2/64;
     // Modify Re, if turbulent flow

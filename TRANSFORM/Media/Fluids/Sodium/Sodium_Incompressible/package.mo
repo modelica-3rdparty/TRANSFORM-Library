@@ -32,17 +32,11 @@ package Sodium_Incompressible "Sodium | Incompressible"
     annotation (Documentation(info="<html>
 <p>Table units:</p>
 <p>Temperature: K</p>
-<p>Density: kg/m^2</p>
+<p>Density: kg/m^3</p>
 <p>Constant Pressure Specific Heat Capacity: J/(kg-K)</p>
 <p>Dynamic Viscosity: N-s/m^2</p>
 <p>Thermal Conductivity: W/(m-K)</p>
-<p><br><br>Source:</p>
-<p>Thermal-Fluids Central: Engine Oil, Unused</p>
-<p>URL:https://www.thermalfluidscentral.org/encyclopedia/index.php/Thermophysical_Properties:_Engine_Oil,_Unused</p>
-<p>Data references:</p>
-<ol>
-<li><span style=\"font-family: sans-serif; background-color: #ffffff;\">Bejan, A., 2004, Convection Heat Transfer, 3rd ed., John Wiley &AMP; Sons, New York, NY.</span></li>
-<li><span style=\"font-family: sans-serif; background-color: #ffffff;\">Faghri Amir , Zhang Yuwen , Howell John, 2010, Advanced Heat and Mass Transfer, Global Digital Press, Columbia, MO</span></li>
-</ol>
+<h4>References</h4>
+<p>[Fink1995] Fink, J. K. and Leibowitz, L. <i>Thermodynamic and Transport Properties of Sodium Liquid and Vapor</i>. ANL/RE-95/2, 1995.</p>
 </html>"));
 end Sodium_Incompressible;

@@ -10,12 +10,12 @@ constant Modelica.Media.Interfaces.Types.TwoPhase.FluidConstants[1]
   each molarMass=0.0229897697,
   each criticalTemperature=2573,
   each criticalPressure=35e6,
-  each criticalMolarVolume=1/322.0*0.0229897697,
+  each criticalMolarVolume=1/219*0.0229897697,
   each normalBoilingPoint=1156,
   each meltingPoint=370.87,
-  each triplePointTemperature=273.16,
-  each triplePointPressure=611.657,
-  each acentricFactor=0.344,
-  each dipoleMoment=1.8,
+  each triplePointTemperature=370.87,
+  each triplePointPressure=1.6e-5,
+  each acentricFactor=-0.077,
+  each dipoleMoment=0,
   each hasCriticalData=true);
 end Sodium;

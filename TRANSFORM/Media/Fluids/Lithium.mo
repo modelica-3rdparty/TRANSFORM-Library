@@ -12,7 +12,7 @@ Properties have been calculated based on a weighted average basis between T_min 
       each structureFormula="Li",
       each casRegistryNumber="7439-93-2",
       each iupacName="lithium",
-      each molarMass=0.0694);
+      each molarMass=0.006941);
 
     extends Modelica.Media.Interfaces.PartialSimpleMedium(
       mediumName="SimpleLiquidLithium",
@@ -21,16 +21,25 @@ Properties have been calculated based on a weighted average basis between T_min 
       d_const=467.356,
       eta_const=3.879e-4,
       lambda_const=55.885,
-      a_const=1,
+      a_const=4554,
       T_min=455,
       T_max=1500,
       T0=298.15,
-      MM_const=0.0694,
+      MM_const=0.006941,
       T_default = 800,
       fluidConstants=simpleLithiumConstants);
 
     annotation (Documentation(info="<html>
-
+<p>Liquid lithium with constant properties.</p>
+<h4>Assumptions and limits</h4>
+<table border=\"1\" cellspacing=\"0\" cellpadding=\"2\">
+<tr><th>Quantity</th><th>Taken at</th><th>Source</th></tr>
+<tr><td>Density, heat capacity, viscosity, thermal conductivity</td><td>mean of the values at 455 and 1500 K</td><td>[Zinkle1998]</td></tr>
+<tr><td>Velocity of sound</td><td>melting point</td><td>[Mokshin2018]</td></tr>
+</table>
+<h4>References</h4>
+<p>[Zinkle1998] Zinkle, S. J. <i>Summary of Physical Properties for Lithium, Pb-17Li, and (LiF)n-BeF2 Coolants</i>. APEX Study Meeting, 1998.</p>
+<p>[Mokshin2018] Mokshin, A. V. and Galimzyanov, B. N. Self-consistent description of local density dynamics in simple liquids. The case of molten lithium. arXiv:1801.04879, 2018.</p>
 </html>"));
   end ConstantPropertyLiquidLithium;
 constant Modelica.Media.Interfaces.Types.TwoPhase.FluidConstants[1]
@@ -39,16 +48,16 @@ constant Modelica.Media.Interfaces.Types.TwoPhase.FluidConstants[1]
   each structureFormula="Li",
   each casRegistryNumber="7439-93-2",
   each iupacName="lithium",
-  each molarMass=0.0694,
-  each criticalTemperature=3220,
-  each criticalPressure=67e6,
-  each criticalMolarVolume=Modelica.Constants.R*lithiumConstants.criticalTemperature/lithiumConstants.criticalPressure,
+  each molarMass=0.006941,
+  each criticalTemperature=3503,
+  each criticalPressure=38.42e6,
+  each criticalMolarVolume=1/110.4*0.006941,
   each normalBoilingPoint=1615,
   each meltingPoint=454,
   each triplePointTemperature=454,
-  each triplePointPressure=1e5,
-  each acentricFactor=1,
-  each dipoleMoment=1,
+  each triplePointPressure=2.0e-8,
+  each acentricFactor=-0.102,
+  each dipoleMoment=0,
   each hasCriticalData=true);
   package Lithium_Incompressible "Lithium | Incompressible"
     //Based on summary by S. Zinkle "Summary of Physical Properties for Lithium, Pb-17Li, and (LiF)n•BeF2 Coolants"
@@ -125,18 +134,12 @@ constant Modelica.Media.Interfaces.Types.TwoPhase.FluidConstants[1]
       annotation (Documentation(info="<html>
 <p>Table units:</p>
 <p>Temperature: K</p>
-<p>Density: kg/m^2</p>
+<p>Density: kg/m^3</p>
 <p>Constant Pressure Specific Heat Capacity: J/(kg-K)</p>
 <p>Dynamic Viscosity: N-s/m^2</p>
 <p>Thermal Conductivity: W/(m-K)</p>
-<p><br><br>Source:</p>
-<p>Thermal-Fluids Central: Engine Oil, Unused</p>
-<p>URL:https://www.thermalfluidscentral.org/encyclopedia/index.php/Thermophysical_Properties:_Engine_Oil,_Unused</p>
-<p>Data references:</p>
-<ol>
-<li><span style=\"font-family: sans-serif; background-color: #ffffff;\">Bejan, A., 2004, Convection Heat Transfer, 3rd ed., John Wiley &AMP; Sons, New York, NY.</span></li>
-<li><span style=\"font-family: sans-serif; background-color: #ffffff;\">Faghri Amir , Zhang Yuwen , Howell John, 2010, Advanced Heat and Mass Transfer, Global Digital Press, Columbia, MO</span></li>
-</ol>
+<h4>References</h4>
+<p>[Zinkle1998] Zinkle, S. J. <i>Summary of Physical Properties for Lithium, Pb-17Li, and (LiF)n-BeF2 Coolants</i>. APEX Study Meeting, 1998.</p>
 </html>"));
   end Lithium_Incompressible;
 
@@ -148,28 +151,35 @@ constant Modelica.Media.Interfaces.Types.TwoPhase.FluidConstants[1]
       input SI.Temperature T;
       output SI.Density d;
     algorithm
-      d:=-0.24093*T+1.0196e3;
+      d:=278.5 - 0.04657*T + 274.6*(1 - T/3500)^0.467;
     end d_T;
 
     function eta_T
       input SI.Temperature T;
       output SI.DynamicViscosity eta;
     algorithm
-      eta:=7.9419e-5*exp(822.5/T);//-3.0655e-7*state.T+5.2303e-4
+      eta:=exp(-4.164 - 0.6374*log(T) + 292.1/T);
     end eta_T;
 
     function lambda_T
       input SI.Temperature T;
       output SI.ThermalConductivity lambda;
     algorithm
-      lambda:=-0.043096*T + 99.3504;
+      lambda:=22.28 + 0.0500*T - 1.243e-5*T^2;
     end lambda_T;
 
     function cp_T
       input SI.Temperature T;
       output SI.SpecificHeatCapacity cp;
     algorithm
-      cp:=7.4338e-3*T+1.287e3;
+      cp:=4754 - 0.925*T + 2.91e-4*T^2;
     end cp_T;
+  annotation (Documentation(info="<html>
+<p>Density, viscosity, thermal conductivity and heat capacity of liquid lithium as functions of temperature.</p>
+<h4>Assumptions and limits</h4>
+<p>Valid from 455 to 1500 K [Zinkle1998].</p>
+<h4>References</h4>
+<p>[Zinkle1998] Zinkle, S. J. <i>Summary of Physical Properties for Lithium, Pb-17Li, and (LiF)n-BeF2 Coolants</i>. APEX Study Meeting, 1998.</p>
+</html>"));
   end Utilities;
 end Lithium;

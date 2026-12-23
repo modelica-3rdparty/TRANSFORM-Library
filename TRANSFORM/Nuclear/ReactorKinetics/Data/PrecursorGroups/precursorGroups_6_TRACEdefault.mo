@@ -10,5 +10,7 @@ record precursorGroups_6_TRACEdefault
   annotation (defaultComponentName="data",
     Icon(coordinateSystem(preserveAspectRatio=false)),
     Diagram(coordinateSystem(preserveAspectRatio=false)),
-    Documentation(info=""));
+    Documentation(info="<html>
+<p>The values of <code>alphas</code> are those of the table and add up to 0.999999, so <code>sum(betas)</code> is smaller than <code>Beta</code> by one part in a million.</p>
+</html>"));
 end precursorGroups_6_TRACEdefault;

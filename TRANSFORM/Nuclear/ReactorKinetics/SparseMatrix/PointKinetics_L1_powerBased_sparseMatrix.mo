@@ -426,6 +426,7 @@ equation
 <ul>
 <li>Redeclare the data of the <code>Reactivity</code> model and give its <code>mCs_start</code>, the atoms of the fissile isotopes included: without them the flux is undefined.</li>
 <li>The isotopes count with their full reactivity, not the change since the start, so a steady start needs a <code>rho_input</code> that offsets it. The isotopes listed in <code>actinideIndex</code> of the data add no reactivity, all others count as absorbers: give the effect of burnup through <code>rho_input</code>.</li>
+<li><code>Q_total</code> is the fission power and the decay heat of <code>Data_DH</code>. The decay heat that a <code>Reactivity</code> model with decay heat calculates, <code>reactivity.Q_near</code> and <code>reactivity.Q_far</code>, is not in it: add it yourself, and leave <code>Data_DH</code> at its default, or it counts twice.</li>
 </ul>
 </html>"));
 end PointKinetics_L1_powerBased_sparseMatrix;

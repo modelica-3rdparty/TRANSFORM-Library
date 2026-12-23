@@ -23,10 +23,12 @@ extends TRANSFORM.Icons.UnderConstruction;
 
   input Integer i_noGen[:]={0};
 
-  output SItf.ExtraPropertyExtrinsic mCs[nC];
+  output SItf.ExtraPropertyExtrinsic mCs[nC]
+    "0 for an isotope that neither decays nor absorbs neutrons, as it has no equilibrium";
 
 protected
   SItf.ExtraPropertyExtrinsic mCs_start[nC]=mCs_guess;
+  Real loss "Decay and absorption per atom";
   Real it=0;
   Real itmax=10;
   Real error=100;
@@ -38,14 +40,15 @@ algorithm
       if TRANSFORM.Math.exists(j, i_noGen) then
         mCs[j] := mCs_start[j];
       else
-        mCs[j] := (sum({l_lambdas[sum(l_lambdas_count[1:j - 1]) + k]*mCs[
+        loss := lambdas[j] + sigmasA[j]*phi;
+        mCs[j] := if loss > 0 then (sum({l_lambdas[sum(l_lambdas_count[1:j - 1]) + k]*mCs[
           l_lambdas_col[sum(l_lambdas_count[1:j - 1]) + k]] for k in 1:
           l_lambdas_count[j]}) + sum({f_sigmasA[sum(f_sigmasA_count[1:j - 1]) +
           k]*mCs[f_sigmasA_col[sum(f_sigmasA_count[1:j - 1]) + k]] for k in 1:
-          f_sigmasA_count[j]})*phi)/(lambdas[j] + sigmasA[j]*phi);
+          f_sigmasA_count[j]})*phi)/loss else 0;
       end if;
     end for;
-    error := sum(abs(mCs_start - mCs) ./ mCs);
+    error := sum({if mCs[j] > 0 then abs(mCs_start[j] - mCs[j])/mCs[j] else abs(mCs_start[j]) for j in 1:nC});
     mCs_start := mCs;
     it := it + 1;
   end while;

@@ -36,9 +36,10 @@ function Initial_FissionProducts "Equilibrium fission product atoms at a constan
   input SI.Volume Vs_start=0.1
     "Fuel volume that holds the fission products"
     annotation (Dialog(tab="Initialization"));
-    output SItf.ExtraPropertyExtrinsic mCs[nC] "# of atoms of each fission product in the fuel volume at equilibrium";
+    output SItf.ExtraPropertyExtrinsic mCs[nC] "# of atoms of each fission product in the fuel volume at equilibrium; 0 for a product that neither decays nor absorbs neutrons, as it has none";
 protected
   SItf.ExtraPropertyExtrinsic mCs_start[nC] = mCs_guess;
+  Real loss "Decay and absorption per atom";
   Real it = 0;
   Real itmax = 10;
   Real error = 100;
@@ -46,13 +47,13 @@ protected
 algorithm
   while it<itmax and error > error_min loop
  for j in 1:nC loop
- mCs[j] :=(Qs_fission_start/w_f_start*sum({fissionSources_start[k]*sum({
+ loss :=lambdas_start[j] + sigmasA_start[j]*Qs_fission_start/(w_f_start*SigmaF_start)/Vs_start;
+ mCs[j] :=if loss > 0 then (Qs_fission_start/w_f_start*sum({fissionSources_start[k]*sum({
       fissionTypes_start[k, m]*fissionYields_start[j, k, m] for m in 1:nT})
       for k in 1:nFS}) + sum({if i == j then 0 else lambdas_start[i]*mCs_start[
-      i]*parents[j, i] for i in 1:nC}))/(lambdas_start[j] + sigmasA_start[j]*
-      Qs_fission_start/(w_f_start*SigmaF_start)/Vs_start);
+      i]*parents[j, i] for i in 1:nC}))/loss else 0;
       end for;
- error :=sum(abs(mCs_start - mCs)./mCs);
+ error :=sum({if mCs[j] > 0 then abs(mCs_start[j] - mCs[j])/mCs[j] else abs(mCs_start[j]) for j in 1:nC});
  mCs_start := mCs;
       it :=it + 1;
  end while;

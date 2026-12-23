@@ -31,7 +31,7 @@ model Regions_3_Test "Reactor core with fuel, gap and cladding after two reactiv
     redeclare package Medium = Modelica.Media.Water.StandardWater,
     redeclare model Geometry =
         ClosureRelations.Geometry.Models.CoreSubchannels.Generic (
-        nPins=23496,
+        nPins=1,
         crossArea=2.726627/23496,
         perimeter=767.6466/23496,
         length=4.27,

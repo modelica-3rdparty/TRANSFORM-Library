@@ -19,7 +19,7 @@ model Regions_2_Test "Reactor core with fuel and cladding after two reactivity s
     rho_input=ControlRod_Reactivity.y + Other_Reactivity.y,
     redeclare model Geometry =
         ClosureRelations.Geometry.Models.CoreSubchannels.Generic (
-        nPins=23496,
+        nPins=1,
         crossArea=2.726627/23496,
         perimeter=767.6466/23496,
         length=4.27,

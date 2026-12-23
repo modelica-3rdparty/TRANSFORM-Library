@@ -19,7 +19,7 @@ equation
     crossArea_empty = 0.5*3*sqrt(3)*(width_FtoF_inner/sqrt(3))^2;
     perimeter_empty = 6*(width_FtoF_inner/sqrt(3));
   else
-    assert(false,"Unknown channel type");
+    assert(false,"Unknown assemblyType: choose Square or Hexagonal");
   end if;
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)),

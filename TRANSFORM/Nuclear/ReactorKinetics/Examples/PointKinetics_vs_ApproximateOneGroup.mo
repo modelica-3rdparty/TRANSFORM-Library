@@ -27,7 +27,7 @@ model PointKinetics_vs_ApproximateOneGroup
   Real Pratio_ref "Reference power to nominal power ratio";
   Real Pratio_exp "Reactor kinetics model power to nominal power ratio";
 equation
-  Pratio_ref = Beta/(Beta - rho0)*exp(time*Lambda*rho0/(Beta - rho0)) - rho0/(Beta - rho0)*exp(time*(rho0 - Beta)/Lambda);
+  Pratio_ref = Beta/(Beta - rho0)*exp(time*lambda*rho0/(Beta - rho0)) - rho0/(Beta - rho0)*exp(time*(rho0 - Beta)/Lambda);
   Pratio_exp =kinetics.Q_fission/kinetics.Q_nominal;
   annotation (
     Diagram(coordinateSystem(preserveAspectRatio=false, extent={{-100,-100},{100,

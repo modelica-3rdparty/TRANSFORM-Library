@@ -33,7 +33,7 @@ model Regions_1_Test "Reactor core with fuel only after two reactivity steps"
         perimeter=767.6466/23496,
         length=4.27,
         rs_outer={0.5*0.0095},
-        nPins=23496),
+        nPins=1),
     rho_input=ControlRod_Reactivity.y + Other_Reactivity.y,
     Teffref_fuel=624.087,
     Teffref_coolant=547.25,

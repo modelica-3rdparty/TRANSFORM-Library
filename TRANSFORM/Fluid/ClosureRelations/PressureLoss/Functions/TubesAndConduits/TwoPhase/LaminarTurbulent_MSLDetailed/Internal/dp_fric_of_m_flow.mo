@@ -70,39 +70,22 @@ protected
   Real diameter = 0.5*(IN_con.diameter_a+IN_con.diameter_b) "Average diameter";
   Real crossArea = 0.5*(IN_con.crossArea_a+IN_con.crossArea_b)
     "Average cross area";
-  SI.DynamicViscosity mu "Upstream viscosity";
-  SI.Density rho "Upstream density";
+  SI.DynamicViscosity mu "Upstream viscosity of the mixture";
+  SI.Density rho "Upstream density of the mixture";
   SI.ReynoldsNumber Re "Reynolds number";
   Real lambda2 "Modified friction coefficient (= lambda*Re^2)";
   Real dlambda2_dm_flow "dlambda2/dm_flow";
   Real aux1;
   Real aux2;
-  SI.DynamicViscosity mu_lsat "Upstream liquid viscosity";
-  SI.Density rho_lsat "Upstream liquid density";
-  SI.DynamicViscosity mu_vsat "Upstream vapor viscosity";
-  SI.Density rho_vsat "Upstream vapor density";
-  SItf.NonDim x_abs "Upstream absolute quality";
-  Real phi2 "Two-phase modifier";
 algorithm
   // Determine upstream density and upstream viscosity
   if m_flow >= 0 then
     rho := IN_var.rho_a;
     mu  := IN_var.mu_a;
-    rho_lsat := IN_var.rho_lsat_a;
-    mu_lsat  := IN_var.mu_lsat_a;
-    rho_vsat := IN_var.rho_vsat_a;
-    mu_vsat  := IN_var.mu_vsat_a;
-    x_abs := IN_var.x_abs_a;
   else
     rho := IN_var.rho_b;
     mu  := IN_var.mu_b;
-    rho_lsat := IN_var.rho_lsat_b;
-    mu_lsat  := IN_var.mu_lsat_b;
-    rho_vsat := IN_var.rho_vsat_b;
-    mu_vsat  := IN_var.mu_vsat_b;
-    x_abs := IN_var.x_abs_b;
   end if;
-  phi2 := TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.Utilities.TwoPhaseFrictionMultiplier(x_abs,mu_lsat,mu_vsat,rho_lsat,rho_vsat);
   // Determine Reynolds number
   Re := abs(m_flow)*diameter/(crossArea*mu);
   aux1 := diameter/(crossArea*mu);
@@ -120,9 +103,9 @@ algorithm
     (lambda2, dlambda2_dm_flow) := interpolateInRegion2(Re, Re1, Re2, Delta, m_flow);
   end if;
   // Compute pressure drop from lambda2
-  dp_fric :=IN_con.length*mu*mu/(2*rho*diameter*diameter*diameter)*phi2*
+  dp_fric :=IN_con.length*mu*mu/(2*rho*diameter*diameter*diameter)*
        (if m_flow >= 0 then lambda2 else -lambda2);
   // Compute derivative from dlambda2/dm_flow
-  ddp_fric_dm_flow := (IN_con.length*mu^2)/(2*diameter^3*rho)*dlambda2_dm_flow*phi2;
+  ddp_fric_dm_flow := (IN_con.length*mu^2)/(2*diameter^3*rho)*dlambda2_dm_flow;
   annotation(smoothOrder=1);
 end dp_fric_of_m_flow;

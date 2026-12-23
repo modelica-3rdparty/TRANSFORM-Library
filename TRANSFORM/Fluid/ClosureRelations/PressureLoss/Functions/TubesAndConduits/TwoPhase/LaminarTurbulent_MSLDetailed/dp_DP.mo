@@ -25,16 +25,10 @@ protected
        then 1 else 0.0065/Delta), IN_con.Re_turbulent)
     "Re leaving laminar curve";
   SI.ReynoldsNumber Re2=IN_con.Re_turbulent "Re entering turbulent curve";
-  SI.DynamicViscosity mu "Upstream viscosity";
-  SI.Density rho "Upstream density";
+  SI.DynamicViscosity mu "Upstream viscosity of the mixture";
+  SI.Density rho "Upstream density of the mixture";
   SI.ReynoldsNumber Re "Reynolds number";
   Real lambda2 "Modified friction coefficient (= lambda*Re^2)";
-  SI.DynamicViscosity mu_lsat "Upstream liquid viscosity";
-  SI.Density rho_lsat "Upstream liquid density";
-  SI.DynamicViscosity mu_vsat "Upstream vapor viscosity";
-  SI.Density rho_vsat "Upstream vapor density";
-  SItf.NonDim x_abs "Upstream absolute quality";
-  Real phi2 "Two-phase modifier";
   function interpolateInRegion2
      input SI.ReynoldsNumber Re;
      input SI.ReynoldsNumber Re1;
@@ -72,27 +66,16 @@ algorithm
   if m_flow >= 0 then
     rho := IN_var.rho_a;
     mu  := IN_var.mu_a;
-    rho_lsat := IN_var.rho_lsat_a;
-    mu_lsat  := IN_var.mu_lsat_a;
-    rho_vsat := IN_var.rho_vsat_a;
-    mu_vsat  := IN_var.mu_vsat_a;
-    x_abs := IN_var.x_abs_a;
   else
     rho := IN_var.rho_b;
     mu  := IN_var.mu_b;
-    rho_lsat := IN_var.rho_lsat_b;
-    mu_lsat  := IN_var.mu_lsat_b;
-    rho_vsat := IN_var.rho_vsat_b;
-    mu_vsat  := IN_var.mu_vsat_b;
-    x_abs := IN_var.x_abs_b;
   end if;
-  phi2 := TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.Utilities.TwoPhaseFrictionMultiplier(x_abs,mu_lsat,mu_vsat,rho_lsat,rho_vsat);
   // Determine Re, lambda2 and pressure drop
   Re := diameter*abs(m_flow)/(crossArea*mu);
   lambda2 := if Re <= Re1 then 64*Re else
             (if Re >= Re2 then 0.25*(Re/Math.log10(Delta/3.7 + 5.74/Re^0.9))^2 else
              interpolateInRegion2(Re, Re1, Re2, Delta));
-  DP :=IN_con.length*mu*mu/(2*rho*diameter*diameter*diameter)*phi2*
+  DP :=IN_con.length*mu*mu/(2*rho*diameter*diameter*diameter)*
        (if m_flow >= 0 then lambda2 else -lambda2);
           annotation (smoothOrder=1, Documentation(info="<html>
 

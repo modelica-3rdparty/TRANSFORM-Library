@@ -56,8 +56,16 @@ model LaminarTurbulent_MSLDetailed
     annotation (Placement(transformation(extent={{-100,-100},{-80,-80}})));
   SI.PressureDifference dps_start[nFM]={ps_start[i + 1] - ps_start[i] for i in 1
       :nFM};
-  SI.DynamicViscosity mus_a[nFM]=mediaProps[1:nFM].mu;
-  SI.DynamicViscosity mus_b[nFM]=mediaProps[2:nFM + 1].mu;
+  SI.DynamicViscosity mus_a[nFM]=TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.Utilities.homogeneousViscosity(
+      x_abs_a,
+      mus_l_a,
+      mus_v_a,
+      mediaProps[1:nFM].mu);
+  SI.DynamicViscosity mus_b[nFM]=TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.Utilities.homogeneousViscosity(
+      x_abs_b,
+      mus_l_b,
+      mus_v_b,
+      mediaProps[2:nFM + 1].mu);
   SI.Density ds_a[nFM]=mediaProps[1:nFM].d;
   SI.Density ds_b[nFM]=mediaProps[2:nFM + 1].d;
   SI.Density ds_l_a[nFM]=mediaProps[1:nFM].rho_lsat;

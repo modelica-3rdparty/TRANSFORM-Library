@@ -45,9 +45,9 @@ model OilWater_PTHX
     T_a_start_tube=tube_inlet.T,
     T_b_start_tube=tube_outlet.T,
     p_a_start_shell=shell_outlet.p + 100,
-    nParallel=30,
     redeclare model Geometry =
         Fluid.ClosureRelations.Geometry.Models.DistributedVolume_1D.HeatExchanger.CompactPlateHX (
+        nPairs=30,
         height_tube=0.00218,
         width=0.131,
         length=0.131,
@@ -58,10 +58,10 @@ model OilWater_PTHX
         Modelica.Fluid.Types.Dynamics.FixedInitial},
     redeclare model HeatTransfer_shell =
         Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface.Nus (
-         use_LambdaState=false, lambda0=0.625),
+         use_LambdaState=false, lambda0=0.138),
     redeclare model HeatTransfer_tube =
         Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface.Nus (
-         use_LambdaState=false, lambda0=0.138))
+         use_LambdaState=false, lambda0=0.625))
     annotation (Placement(transformation(extent={{-21,-20},{21,20}})));
   TRANSFORM.Utilities.Visualizers.Outputs.SpatialPlot2 spatialPlot2_1(
     y1={STHX.tube.mediums[i].T for i in 1:STHX.geometry.nV},
@@ -93,6 +93,6 @@ equation
     experiment(StopTime=1000, __Dymola_NumberOfIntervals=1000),
     __Dymola_experimentSetupOutput,
     Documentation(info="<html>
-<p>A counterflow, compact, plate-type heat exchanger with oil and water taken from Example 11.2 (pp. 683-686) of Fundamentals of Heat and Mass Transfer by Incropera and DeWitt.</p>
+<p>A counterflow, compact, plate-type heat exchanger with oil and water taken from Example 11.2 (pp. 683-686) of Fundamentals of Heat and Mass Transfer by Incropera and DeWitt: a stack of 60 channels, 30 for each fluid. In the book the oil leaves at 60 degC.</p>
 </html>"));
 end OilWater_PTHX;

@@ -1,7 +1,7 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.TwoPhase.CHF;
 function EPRI_flux "EPRI | Critical heat flux | Rod bundles"
   input SI.HeatFlux q_flux "Local heat flux";
-  input SI.HeatFlux q_avg "Average heat flux";
+  input SI.HeatFlux q_avg "Average heat flux from the inlet to this point, used with nu = true";
   input Real x_th "Local thermodynamic quality";
   input SItf.MassFlux G "Mass flux";
   input Real x_th_in "Thermodynamic quality at inlet";
@@ -14,7 +14,7 @@ protected
   Real P[8]={0.5328,0.1212,1.6151,1.4066,-0.3040,0.4843,-0.3285,-2.0749} "EPRI Regressed Constants";
   // Convert from SI to English Units
   Real G_en=abs(G)*7.3733812*10^(-4) "[kg/m^2-s] to [Mlbm/ft^2-hr]";
-  // EPRI Defined Variables
+  // EPRI Defined Variables, for heat flux in MBtu/(ft^2.hr): 1 W/m^2 = 3.169983306e-7 MBtu/(ft^2.hr)
   Real A=P[1]*P_red^(P[2])*G_en^(P[5] + P[7]*P_red);
   Real C=P[3]*P_red^(P[4])*G_en^(P[6] + P[8]*P_red);
   // Grid spacer effect correction factor
@@ -29,7 +29,7 @@ protected
 algorithm
   B:=C*F_g*F_C*F_nu;
   H:=(x_th - x_th_in);
-  D:=max(0.0001, q_flux); //Allows for a solve when flux is zero during startup or times of no heat transfer.
+  D:=max(0.0001, q_flux)*3.169983306e-7; //Allows for a solve when flux is zero during startup or times of no heat transfer.
   CHF :=((A*F_A - x_th_in)/(B + H/D))/3.169983306e-7; //(3.169983306e-4) "[BTU/ft^2-hr] to [W/m^2]";
 
 
@@ -37,6 +37,7 @@ algorithm
 <p>Critical heat flux of water in square rod bundles of pressurized and boiling water reactors, from the EPRI correlation [Reddy1983].</p>
 <h4>Assumptions and limits</h4>
 <ul>
+<li>The local quality must not be below the inlet quality; below it, the correlation can give negative or very large values.</li>
 <li>Flow and quality are those of one subchannel of the bundle. The correlation was made for these ranges [Cheng2003, p. 26-27]:</li>
 </ul>
 <table border=\"1\" cellspacing=\"0\" cellpadding=\"2\">

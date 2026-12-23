@@ -76,10 +76,9 @@ algorithm
   // Source 1: Figure 6
   X_tt_inv :=(x_limit/(1 - x_limit))^(0.9)*(rho_fsat/rho_gsat)^(0.5)*(mu_gsat/mu_fsat)^(0.1);
   F :=TRANSFORM.Math.spliceSigmoid(
-     1.0,
      2.35*(X_tt_inv + 0.213)^(0.736),
-     X_tt_inv,
-     0.1);
+     1.0,
+     X_tt_inv - 0.1);
   // Source 1: eq. 9
   alpha_f :=lambda_fsat/D*
     TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.SinglePhase.InternalFlow.Nu_DittusBoelter(
@@ -88,8 +87,8 @@ algorithm
   Re_tp :=Re_fsat*F^(1.25);
   // Source 1: Figure 7
   S :=1/(1 + 2.53e-6*Re_tp^(1.17));
-  // Source 1: eq. 17
-  alpha_FZ:=0.00122*(lambda_fsat^(0.79)*cp_fsat^(0.45)*rho_fsat^(0.49)*Modelica.Constants.g_n^(0.25))/(sigma^(0.5)*mu_fsat^(0.29)
+  // Source 1: eq. 17, without its unit conversion factor g_c^0.25, which is 1 in SI units
+  alpha_FZ:=0.00122*(lambda_fsat^(0.79)*cp_fsat^(0.45)*rho_fsat^(0.49))/(sigma^(0.5)*mu_fsat^(0.29)
     *h_fg^(0.24)*rho_gsat^(0.24))*max(0,Delta_Tsat)^(0.24)*max(0,Delta_psat)^(0.75);
   // Source 1: eq. 9, 17, 18
   alpha_cb :=alpha_f*F;

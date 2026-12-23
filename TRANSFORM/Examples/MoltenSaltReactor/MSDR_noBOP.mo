@@ -181,7 +181,7 @@ parameter SI.MoleFraction Li6_molefrac = 1.0-Li7_molefrac
   SI.Power[fuelCellG.nVs[1],fuelCellG.nVs[2]] Qs_gen_fuellCellG={{kinetics.fissionProducts.Qs_far[
       j]/fuelCellG.nVs[1] for j in 1:fuelCellG.nVs[2]} for i in 1:fuelCellG.nVs[
       1]};
-  SI.Power[reflRG.nVs[1],reflRG.nVs[2]] Qs_gen_reflRG = {{QsG_reflRG[j]/reflRG.nVs[1] + Qs_gen_fuellCellG[i,j] for j in 1:reflRG.nVs[2]} for i in 1:reflRG.nVs[1]};
+  SI.Power[reflRG.nVs[1],reflRG.nVs[2]] Qs_gen_reflRG = {{QsG_reflRG[j]/reflRG.nVs[1] for j in 1:reflRG.nVs[2]} for i in 1:reflRG.nVs[1]};
   SI.Power[reflA_upperG.nVs[1],reflA_upperG.nVs[2]] Qs_gen_reflA_upperG = {{QsG_reflA_upperG[j]/reflA_upperG.nVs[1] for j in 1:reflA_upperG.nVs[2]} for i in 1:reflA_upperG.nVs[1]};
   // Decay Heat Calculations: Off-Gas/DrainTank
   SI.Power Qs_gen_drainTank_gas=sum({(kinetics.summary_data.w_near_decay[j] +
@@ -1418,13 +1418,13 @@ public
     Ka=kH_reflA_lower.kHs,
     Kb=kS_reflAG_lower.kSs)
     annotation (Placement(transformation(extent={{-8,-78},{-16,-70}})));
-  TRANSFORM.Utilities.ErrorAnalysis.UnitTests unitTests(n=15, x={Qt_total,
+  TRANSFORM.Utilities.ErrorAnalysis.UnitTests unitTests(n=16, x={Qt_total,
         plenum_upper.medium.T,plenum_lower.medium.T,drainTank_liquid.state_liquid.T,
         DRACS.thimble_outer_drainTank.material.T,drainTank_liquid.level,
         DRACS.riser_DRACS.port_a.m_flow,DRACS.port_thimbleWall[1].Q_flow,
         DRACS.waterTank.state_liquid.T,DRACS.waterTank.port_a.m_flow,
         plenum_upper.C[1],plenum_upper.C[6],pumpBowl_PFL.C[9],drainTank_gas.C[9],
-        pumpBowl_PFL.C[7]})
+        pumpBowl_PFL.C[7],sum(Qs_gen_reflRG)})
     annotation (Placement(transformation(extent={{-360,160},{-340,180}})));
 equation
   connect(resistance_fuelCell_outlet.port_a, fuelCell.port_b)

@@ -10,12 +10,12 @@ protected
   SI.PecletNumber Pe=TRANSFORM.Utilities.CharacteristicNumbers.PecletNumber(Re,
       Pr);
   SI.NusseltNumber Nu_T
-    "Constant wall temperature Nusselt number - S1:Eq. 10-2";
+    "Constant wall temperature Nusselt number - S1:Eq. 10-3";
   SI.NusseltNumber Nu_H
-    "Constant heat flux Nusselt number  - S1:Eq. 10-3";
+    "Constant heat flux Nusselt number - S1:Eq. 10-2";
 algorithm
-  Nu_T := 7.0 + 0.025*Pe^0.8;
-  Nu_H := 5.0 + 0.025*Pe^0.8;
+  Nu_T := 5.0 + 0.025*Pe^0.8;
+  Nu_H := 7.0 + 0.025*Pe^0.8;
   if constantTwall then
     Nu := Nu_T;
   else

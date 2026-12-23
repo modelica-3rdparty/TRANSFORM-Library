@@ -19,8 +19,7 @@ model Alphas_TwoPhase_5Region "User specified alpha | Two phase | 5 regions: lam
       dimensions,
       roughnesses) "Turbulent coefficient of heat transfer in the liquid region"
     annotation (Dialog(group="Inputs"));
-  input SI.CoefficientOfHeatTransfer[nHT] alpha_TwoPhaseSaturated={mediums_film[
-      i].lambda/dimensions[i]*
+  input SI.CoefficientOfHeatTransfer[nHT] alpha_TwoPhaseSaturated={
       Functions.TwoPhase.NucleateBoiling.alpha_Chen_TubeFlow(
       D=dimensions[i],
       G=m_flows[i]/crossAreas[i],

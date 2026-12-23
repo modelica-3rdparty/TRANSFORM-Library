@@ -8,7 +8,7 @@ protected
   SI.PecletNumber Pe=TRANSFORM.Utilities.CharacteristicNumbers.PecletNumber(Re,
       Pr);
 algorithm
-  Nu :=0.25 + 6.2*PDratio + (0.32*PDratio - 0.007)*Pe^(0.8 - 0.024*PDratio);
+  Nu :=0.25 + 6.2*PDratio + (0.032*PDratio - 0.007)*Pe^(0.8 - 0.024*PDratio);
   annotation (Documentation(info="<html>
 <p>Nusselt number of liquid metal that flows along the rods of a triangular bundle, from the correlation of Graber and Rieger [Waltar2012, Eq. 9.34].</p>
 <h4>Assumptions and limits</h4>

@@ -6,18 +6,17 @@ model Condensation_PhaseSeparation_TerminalVelocity "Phase separation | Droplets
   1. NUREG-CR-4449 pg 28
   */
   input SI.Volume V_fluid "Volume of fluid" annotation(Dialog(group="Inputs"));
-  input SI.Length L_c "Average distance the droplets travel" annotation(Dialog(group="Inputs"));
+  input SI.Length L_c "Average height the droplets fall" annotation(Dialog(group="Inputs"));
   parameter SI.Velocity v_drop = 0.79248 "Terminal velocity of the droplets";
-   Modelica.Blocks.Nonlinear.VariableDelay delay(delayMax=Modelica.Constants.inf) "Delay by the travel time of the droplets"
-     annotation (Placement(transformation(extent={{-10,-8},{10,12}})));
-  SI.MassFlowRate m_flow_noDelay "Mass flow rate with no time delay";
-protected
-  constant SI.Time tt = 1 "Time for correct variables";
+  SI.MassFlowRate m_flow_noDelay = m_flow "Deprecated, removed in 1.5.0: use m_flow";
 equation
-   delay.u = m_flow_noDelay;
-   delay.delayTime = L_c/v_drop;
-   m_flow_noDelay = (1.0 - medium.x_abs)*medium.d*V_fluid/tt;
-   m_flow = delay.y;
+  m_flow = (1.0 - medium.x_abs)*medium.d*V_fluid*v_drop/L_c;
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Liquid that falls out of a steam region: droplets, spread evenly in the volume, fall at the velocity <code>v_drop</code> through the height <code>L_c</code>.</p>
+<h4>Equations</h4>
+<pre>m_flow = (1 - x)*d*V_fluid*v_drop/L_c</pre>
+<p>with the steam quality <code>x</code> and the density <code>d</code> of the mixture: velocity, area <code>V_fluid/L_c</code>, liquid fraction and density multiplied [NUREG/CR-4449, p. 28].</p>
+</html>"));
 end Condensation_PhaseSeparation_TerminalVelocity;

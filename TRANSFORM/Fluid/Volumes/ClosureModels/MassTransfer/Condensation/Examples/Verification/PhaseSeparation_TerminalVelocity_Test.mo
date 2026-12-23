@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.Volumes.ClosureModels.MassTransfer.Condensation.Examples.Verification;
-model PhaseSeparation_TerminalVelocity_Test "Droplet transport with a travel delay"
+model PhaseSeparation_TerminalVelocity_Test "Droplet fall-out at ten states"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
   package Medium=Modelica.Media.Water.StandardWater;

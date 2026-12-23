@@ -15,7 +15,7 @@ extends TRANSFORM.Icons.UnderConstruction;
         extraPropertiesNames=cat(1,data_PG.extraPropertiesNames,data_ISO.extraPropertiesNames)) constrainedby
     Modelica.Media.Interfaces.PartialMedium "Medium properties" annotation (
       choicesAllMatching=true);
-  parameter Integer nV=1 "# of volumes";
+  parameter Integer nV=1 "# of volumes; a daughter decays in the volumes after the one it forms in";
 
   input SI.SpecificVolume K[Medium.nC]=fill(1e3, Medium.nC)
     "Dynamic adsorption coefficient"
@@ -23,12 +23,12 @@ extends TRANSFORM.Icons.UnderConstruction;
   input SI.Energy Qs_decay[Medium.nC]=fill(0, Medium.nC)
     "Energy released per decay" annotation (Dialog(group="Inputs"));
   parameter Boolean use_tau=true
-    "= true to set mAdsorber from tau_res; the decay always uses tau_res";
+    "= true to enter tau_res in the dialog, false to enter mAdsorber; a given mAdsorber always counts";
   parameter Integer iC=1
     "Index of the trace substance that tau_res refers to"
     annotation (Dialog(enable=use_tau));
   input SI.Time tau_res=from_hr(1)
-    "Residence time of the trace substances in the bed, for their decay"
+    "Residence time of trace substance iC in the bed"
     annotation (Dialog(group="Inputs", enable=use_tau));
   input SI.Mass mAdsorber=V_flow*tau_res/K[iC] "Total mass of adsorber"
     annotation (Dialog(group="Inputs", enable=not use_tau));
@@ -60,7 +60,7 @@ extends TRANSFORM.Icons.UnderConstruction;
   SItf.ExtraPropertyFlowRate mC_flows[nV + 1,Medium.nC]
     "Trace substance flow rate between volumes";
   SItf.ExtraPropertyFlowRate mCs_decay[nV,Medium.nC]
-    "Trace substance flow rate lost in each volume";
+    "Trace substance flow rate that decays in each volume";
   SI.HeatFlowRate Qs_perC[nV,Medium.nC]
     "Heat released from decay per volume per substance";
   SI.HeatFlowRate Qs[nV] "Heat released from decay per volume";
@@ -121,11 +121,11 @@ equation
   for i in 2:nV + 1 loop
 
     for j in 1:data_PG.nC loop
-    mC_flows[i, j] = mC_flows[i - 1, j] .* exp(-data_PG.lambdas[j]*tau_res/nV) + mC_gens[i-1,j];
+    mC_flows[i, j] = mC_flows[i - 1, j] .* exp(-data_PG.lambdas[j]*taus[j]/nV) + mC_gens[i-1,j];
     end for;
 
     for j in 1:data_ISO.nC loop
-      mC_flows[i, j+data_PG.nC] = mC_flows[i - 1, j+data_PG.nC] .* exp(-data_ISO.lambdas[j]*tau_res/nV) + mC_gens[i-1,j+data_PG.nC];// sum(mCs_decay[i-1,:].*parents[j,:]);
+      mC_flows[i, j+data_PG.nC] = mC_flows[i - 1, j+data_PG.nC] .* exp(-data_ISO.lambdas[j]*taus[j+data_PG.nC]/nV) + mC_gens[i-1,j+data_PG.nC];// sum(mCs_decay[i-1,:].*parents[j,:]);
     end for;
 
   end for;
@@ -138,8 +138,8 @@ equation
       end for;
 
      for j in 1:data_ISO.nC loop
-           mC_gens[i, j+data_PG.nC] = sum({data_ISO.l_lambdas[l_lambdas_count_sum[j] + k]*mCs_decay[i,
-             data_ISO.l_lambdas_col[l_lambdas_count_sum[j] + k]] for k in 1:data_ISO.l_lambdas_count[j]});// - lambdas[j]*mCs[i, j];
+           mC_gens[i, j+data_PG.nC] = sum({data_ISO.l_lambdas[l_lambdas_count_sum[j] + k]/data_ISO.lambdas[data_ISO.l_lambdas_col[l_lambdas_count_sum[j] + k]]*mCs_decay[i,
+             data_PG.nC + data_ISO.l_lambdas_col[l_lambdas_count_sum[j] + k]] for k in 1:data_ISO.l_lambdas_count[j]});// - lambdas[j]*mCs[i, j];
      end for;
    end for;
 
@@ -147,7 +147,7 @@ equation
 
   for i in 1:nV loop
     //der(mCs[i,:]) = mCs_decay[i, :]; to get accumulation of products use this with factor to who being born
-    mCs_decay[i, :] = mC_flows[i, :] - mC_flows[i + 1, :];
+    mCs_decay[i, :] = mC_flows[i, :] .* (1 .- exp(-cat(1, data_PG.lambdas, data_ISO.lambdas) .* taus/nV));
     Qs_perC[i, :] = mCs_decay[i, :] .* Qs_decay;
     Qs[i] = sum(Qs_perC[i, :]);
   end for;
@@ -169,7 +169,7 @@ equation
   // Energy Balance
   if energyDynamics == Dynamics.SteadyState then
     for i in 1:nV loop
-      0 = H_flows[i] - H_flows[i + 1] + Qs[i];
+      0 = H_flows[i] - H_flows[i + 1] + Qs[i] + Q_flows_internal[i];
     end for;
   else
     for i in 1:nV loop
@@ -189,14 +189,18 @@ equation
     inStream(port_b.h_outflow),
     inStream(port_b.Xi_outflow));
   // Stream variables balance
-  port_a.h_outflow = Medium.specificEnthalpy_pT(port_a.p, Ts_adsorber[1]);
-  port_b.h_outflow = Medium.specificEnthalpy_pT(port_b.p, Ts_adsorber[nV]);
+  port_a.h_outflow = Medium.specificEnthalpy_pT(ps[1], Ts_adsorber[1]);
+  port_b.h_outflow = Medium.specificEnthalpy_pT(ps[nV], Ts_adsorber[nV]);
   port_a.Xi_outflow = inStream(port_b.Xi_outflow);
   port_b.Xi_outflow = inStream(port_a.Xi_outflow);
   port_a.C_outflow = mC_flows[1, :] ./ m_flow;
   port_b.C_outflow = mC_flows[nV + 1, :] ./ m_flow;
   annotation (Documentation(info="<html>
 <p><b>Under construction.</b> This class is still being developed: any release may change, move or remove it without a deprecation period.</p>
+<p>In each volume the trace substances that enter decay for <code>1/nV</code> of their residence time <code>taus</code> in the bed.
+The daughters that form in a volume leave it with the flow and decay in the volumes after it. Use several volumes where
+the decay of daughters matters: with <code>nV = 1</code> the daughters that form in the bed do not decay there.</p>
+<p>The bed stores no trace substances: a change at the inlet reaches the outlet at once.</p>
 </html>"), 
     defaultComponentName="adsorberBed",
     Icon(coordinateSystem(preserveAspectRatio=false), graphics={

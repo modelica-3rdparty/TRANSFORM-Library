@@ -18,6 +18,7 @@ model Trapezoid "Trapezoid"
     final perimeter=a1+a2+h*(1/sin(theta1)+1/sin(theta2)));
   Real R_ah=0.5*(a1+a2)/h "Ratio of parallel sides/height";
 protected
+  // The tables run over the ratio of the short to the long side
   Real data_R[7]={0,0.1,0.2,0.4,0.6,0.8,1.0};
   Real data_lam[size(data_R, 1)]={1.50,1.34,1.20,1.02,0.94,0.90,0.89} "Re < 2000";
   Real data_turb[size(data_R, 1)]={1.10,1.08,1.06,1.04,1.02,1.01,1.0} "Re > 2000";
@@ -25,16 +26,17 @@ equation
   ks[1] = Math.interpolate_wLimit(
     data_R,
     data_lam,
-    R_ah,
+    min(R_ah, 1/R_ah),
     useBound=true);
   ks[2] = Math.interpolate_wLimit(
     data_R,
     data_turb,
-    R_ah,
+    min(R_ah, 1/R_ah),
     useBound=true);
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
 <p><img src=\"modelica://TRANSFORM/Resources/Images/Information/Resistences_ Geometry_PipeLoss_Trapezoid.jpg\"/></p>
+<p>The factors are those of a rectangle with the mean width <code>0.5*(a1 + a2)</code> and the height <code>h</code>; either may be the longer side.</p>
 </html>"));
 end Trapezoid;

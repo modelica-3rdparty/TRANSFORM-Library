@@ -67,7 +67,7 @@ equation
     "Energy balance";
   for i in 1:Medium.nXi loop
     mXib[i] = feed.m_flow*actualStream(feed.Xi_outflow[i]) + drain.m_flow*
-      actualStream(drain.Xi_outflow[i]) + steam.m_flow*actualStream(steam.C_outflow[
+      actualStream(drain.Xi_outflow[i]) + steam.m_flow*actualStream(steam.Xi_outflow[
       i]);
   end for;
   for i in 1:Medium.nC loop

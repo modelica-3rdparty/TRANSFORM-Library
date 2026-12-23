@@ -140,14 +140,14 @@ parameter SI.MoleFraction Li6_molefrac = 1.0-Li7_molefrac
       kinetics.summary_data.w_far_decay[j])*kinetics.summary_data.lambdas[j]*
       plenum_lower.mC[j] for j in 1:kinetics.summary_data.nC});
   SI.Power[reflA_lower.nV] Qs_gen_reflA_lower={sum({kinetics.summary_data.w_near_decay[
-      j]*kinetics.summary_data.lambdas[j]*reflA_lower.mCs[i, j] for j in 1:
+      j]*kinetics.summary_data.lambdas[j]*reflA_lower.mCs[i, j]*reflA_lower.nParallel for j in 1:
       kinetics.summary_data.nC}) for i in 1:reflA_lower.nV};
   SI.Power[fuelCell.nV] Qs_gen_fuelCell=kinetics.Qs;
   SI.Power[reflR.nV] Qs_gen_reflR={sum({kinetics.summary_data.w_near_decay[j]*
-      kinetics.summary_data.lambdas[j]*reflR.mCs[i, j] for j in 1:
+      kinetics.summary_data.lambdas[j]*reflR.mCs[i, j]*reflR.nParallel for j in 1:
       kinetics.summary_data.nC}) for i in 1:reflR.nV};
   SI.Power[reflA_upper.nV] Qs_gen_reflA_upper={sum({kinetics.summary_data.w_near_decay[
-      j]*kinetics.summary_data.lambdas[j]*reflA_upper.mCs[i, j] for j in 1:
+      j]*kinetics.summary_data.lambdas[j]*reflA_upper.mCs[i, j]*reflA_upper.nParallel for j in 1:
       kinetics.summary_data.nC}) for i in 1:reflA_upper.nV};
   SI.Power Qs_gen_plenum_upper=sum({(kinetics.summary_data.w_near_decay[j] +
       kinetics.summary_data.w_far_decay[j])*kinetics.summary_data.lambdas[j]*
@@ -157,25 +157,25 @@ parameter SI.MoleFraction Li6_molefrac = 1.0-Li7_molefrac
       pumpBowl_PFL.mC[j] for j in 1:kinetics.summary_data.nC});
   SI.Power[pipeToPHX_PFL.nV] Qs_gen_pipeToPHX_PFL={sum({(kinetics.summary_data.w_near_decay[
       j] + kinetics.summary_data.w_far_decay[j])*kinetics.summary_data.lambdas[j]
-      *pipeToPHX_PFL.mCs[i, j] for j in 1:kinetics.summary_data.nC}) for i in 1:
+      *pipeToPHX_PFL.mCs[i, j]*pipeToPHX_PFL.nParallel for j in 1:kinetics.summary_data.nC}) for i in 1:
       pipeToPHX_PFL.nV};
   SI.Power[PHX.tube.nV] Qs_gen_PHX_tube={sum({(kinetics.summary_data.w_near_decay[
       j] + kinetics.summary_data.w_far_decay[j])*kinetics.summary_data.lambdas[j]
-      *PHX.tube.mCs[i, j] for j in 1:kinetics.summary_data.nC}) for i in 1:PHX.tube.nV};
+      *PHX.tube.mCs[i, j]*PHX.tube.nParallel for j in 1:kinetics.summary_data.nC}) for i in 1:PHX.tube.nV};
   SI.Power[pipeFromPHX_PFL.nV] Qs_gen_pipeFromPHX_PFL={sum({(
       kinetics.summary_data.w_near_decay[j] + kinetics.summary_data.w_far_decay[j])
-      *kinetics.summary_data.lambdas[j]*pipeFromPHX_PFL.mCs[i, j] for j in 1:
+      *kinetics.summary_data.lambdas[j]*pipeFromPHX_PFL.mCs[i, j]*pipeFromPHX_PFL.nParallel for j in 1:
       kinetics.summary_data.nC}) for i in 1:pipeFromPHX_PFL.nV};
   // Decay Heat Calculations: PFL - solid
   SI.Power[reflA_lower.nV] QsG_reflA_lowerG={sum({kinetics.summary_data.w_far_decay[
-      j]*kinetics.summary_data.lambdas[j]*reflA_lower.mCs[i, j] for j in 1:
+      j]*kinetics.summary_data.lambdas[j]*reflA_lower.mCs[i, j]*reflA_lower.nParallel for j in 1:
       kinetics.summary_data.nC}) for i in 1:reflA_lower.nV};
   //SI.Power[fuelCell.nV] QsG_fuelCellG = {sum({kinetics.summary_data.wG_decay[j]*kinetics.summary_data.lambdas[j]*fuelCell.mCs[i, j] for j in 1:kinetics.summary_data.nC}) for i in 1:fuelCell.nV};
   SI.Power[reflR.nV] QsG_reflRG={sum({kinetics.summary_data.w_far_decay[j]*
-      kinetics.summary_data.lambdas[j]*reflR.mCs[i, j] for j in 1:
+      kinetics.summary_data.lambdas[j]*reflR.mCs[i, j]*reflR.nParallel for j in 1:
       kinetics.summary_data.nC}) for i in 1:reflR.nV};
   SI.Power[reflA_upper.nV] QsG_reflA_upperG={sum({kinetics.summary_data.w_far_decay[
-      j]*kinetics.summary_data.lambdas[j]*reflA_upper.mCs[i, j] for j in 1:
+      j]*kinetics.summary_data.lambdas[j]*reflA_upper.mCs[i, j]*reflA_upper.nParallel for j in 1:
       kinetics.summary_data.nC}) for i in 1:reflA_upper.nV};
   SI.Power[reflA_lowerG.nVs[1],reflA_lowerG.nVs[2]] Qs_gen_reflA_lowerG = {{QsG_reflA_lowerG[j]/reflA_lowerG.nVs[1] for j in 1:reflA_lowerG.nVs[2]} for i in 1:reflA_lowerG.nVs[1]};
   SI.Power[fuelCellG.nVs[1],fuelCellG.nVs[2]] Qs_gen_fuellCellG={{kinetics.fissionProducts.Qs_far[
@@ -198,7 +198,7 @@ parameter SI.MoleFraction Li6_molefrac = 1.0-Li7_molefrac
   SItf.ExtraPropertyFlowRate[reflR.nV,kinetics.summary_data.nC] mC_gens_reflR = {{-kinetics.summary_data.lambdas[j]*reflR.mCs[i, j]*reflR.nParallel + mC_gens_reflR_PtoD[i,j] for j in 1:kinetics.summary_data.nC} for i in 1:reflR.nV};
   SItf.ExtraPropertyFlowRate[reflA_upper.nV,kinetics.summary_data.nC] mC_gens_reflA_upper = {{-kinetics.summary_data.lambdas[j]*reflA_upper.mCs[i, j]*reflA_upper.nParallel + mC_gens_reflA_upper_PtoD[i,j] for j in 1:kinetics.summary_data.nC} for i in 1:reflA_upper.nV};
   SItf.ExtraPropertyFlowRate[kinetics.summary_data.nC] mC_gen_plenum_upper = {-kinetics.summary_data.lambdas[j]*plenum_upper.mC[j] + mC_gen_plenum_upper_PtoD[j] for j in 1:kinetics.summary_data.nC};
-  SItf.ExtraPropertyFlowRate[kinetics.summary_data.nC] mC_gen_pumpBowl_PFL={-kinetics.summary_data.lambdas[j]*pumpBowl_PFL.mC[j]*3 + mC_flows_fromOG[j] + mC_gen_pumpBowl_PFL_PtoD[j] for j in 1:kinetics.summary_data.nC};
+  SItf.ExtraPropertyFlowRate[kinetics.summary_data.nC] mC_gen_pumpBowl_PFL={-kinetics.summary_data.lambdas[j]*pumpBowl_PFL.mC[j] + mC_flows_fromOG[j] + mC_gen_pumpBowl_PFL_PtoD[j] for j in 1:kinetics.summary_data.nC};
   SItf.ExtraPropertyFlowRate[pipeToPHX_PFL.nV,kinetics.summary_data.nC] mC_gens_pipeToPHX_PFL = {{-kinetics.summary_data.lambdas[j]*pipeToPHX_PFL.mCs[i, j]*pipeToPHX_PFL.nParallel + mC_gens_pipeToPHX_PFL_PtoD[i,j] for j in 1:kinetics.summary_data.nC} for i in 1:pipeToPHX_PFL.nV};
   SItf.ExtraPropertyFlowRate[PHX.tube.nV,kinetics.summary_data.nC] mC_gens_PHX_tube = {{-kinetics.summary_data.lambdas[j]*PHX.tube.mCs[i, j]*PHX.tube.nParallel + mC_gens_PHX_tube_PtoD[i,j] for j in 1:kinetics.summary_data.nC} for i in 1:PHX.tube.nV};
   SItf.ExtraPropertyFlowRate[pipeFromPHX_PFL.nV,kinetics.summary_data.nC] mC_gens_pipeFromPHX_PFL = {{-kinetics.summary_data.lambdas[j]*pipeFromPHX_PFL.mCs[i, j]*pipeFromPHX_PFL.nParallel + mC_gens_pipeFromPHX_PFL_PtoD[i,j] for j in 1:kinetics.summary_data.nC} for i in 1:pipeFromPHX_PFL.nV};

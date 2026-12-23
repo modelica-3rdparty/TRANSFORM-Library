@@ -5,7 +5,7 @@ function d_T
   output SI.Density d;
 algorithm
   if option == 1 then
-  d:= 2260 - 0.778*(T-273.15);
+  d:= 2226 - 0.778*(T-273.15);
   elseif option == 2 then
   d:= 1974-0.5878*(T-273.15);
   else

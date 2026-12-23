@@ -3,5 +3,5 @@ function cp_T
   input SI.Temperature T;
   output SI.SpecificHeatCapacity cp;
 algorithm
-  cp:=1051;
+  cp:=1172;
 end cp_T;

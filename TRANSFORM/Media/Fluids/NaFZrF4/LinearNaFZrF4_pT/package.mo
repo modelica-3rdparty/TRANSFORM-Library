@@ -4,7 +4,7 @@ package LinearNaFZrF4_pT "NaFZrF4 | NaF-ZrF4 59.5%-40.5% | Linear compressibilit
 // references are based on 800K
 // assumed specific enthalpy at 273.15 is zero
   extends TRANSFORM.Media.Interfaces.Fluids.PartialLinearFluid(
-    mediumName="Linear FLiNaK",
+    mediumName="Linear NaFZrF4",
     constantJacobian=false,
     reference_p=1e5,
     reference_T=800,

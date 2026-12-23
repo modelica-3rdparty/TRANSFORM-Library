@@ -12,7 +12,7 @@ extends TRANSFORM.Media.Interfaces.Fluids.PartialLinearFluid(
   reference_d=Utilities_30_20_50.d_T(reference_T),
   reference_h=Utilities_30_20_50.cp_T(reference_T)*(reference_T - 273.15),
   reference_s=0,
-  beta_const=4.20515e-4,
+  beta_const=4.28388e-4,
   kappa_const=2.89e-10,
   cp_const=Utilities_30_20_50.cp_T(reference_T),
   MM_const=0.3*(elem.Na.MM + elem.Cl.MM) + 0.2*(elem.K.MM + elem.Cl.MM) + 0.5*(

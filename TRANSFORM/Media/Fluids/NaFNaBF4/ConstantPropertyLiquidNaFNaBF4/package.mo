@@ -16,8 +16,8 @@ package ConstantPropertyLiquidNaFNaBF4 "NaFNaBF4i: Molten fluoroborate salt (inc
     cp_const=1507,
     cv_const=1130,
     d_const=1871,
-    eta_const=0.001602,
-    lambda_const=0.5,
+    eta_const=0.00138,
+    lambda_const=0.4,
     a_const=1372,
     T_min=658,
     T_max=1600,
@@ -26,6 +26,14 @@ package ConstantPropertyLiquidNaFNaBF4 "NaFNaBF4i: Molten fluoroborate salt (inc
     fluidConstants=simpleNaFNaBF4Constants);
 
   annotation (Documentation(info="<html>
-
+<p>Sodium fluoroborate salt NaF-NaBF4 (8-92 mol %) with constant properties, taken at 813 K.</p>
+<h4>Assumptions and limits</h4>
+<table border=\"1\" cellspacing=\"0\" cellpadding=\"2\">
+<tr><th>Quantity</th><th>Taken at</th><th>Source</th></tr>
+<tr><td>Viscosity <code>8.77e-5*exp(2240/T)</code></td><td>813 K</td><td>[Williams2006]</td></tr>
+<tr><td>Thermal conductivity</td><td>measured at 894 K</td><td>[Williams2006]</td></tr>
+</table>
+<h4>References</h4>
+<p>[Williams2006] Williams, D. F. <i>Assessment of Candidate Molten Salt Coolants for the NGNP/NHI Heat-Transfer Loop</i>. ORNL/TM-2006/69, 2006.</p>
 </html>"));
 end ConstantPropertyLiquidNaFNaBF4;

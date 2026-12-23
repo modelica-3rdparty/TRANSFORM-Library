@@ -181,7 +181,7 @@ parameter SI.MoleFraction Li6_molefrac = 1.0-Li7_molefrac
   SI.Power[fuelCellG.nVs[1],fuelCellG.nVs[2]] Qs_gen_fuellCellG={{kinetics.fissionProducts.Qs_far[
       j]/fuelCellG.nVs[1] for j in 1:fuelCellG.nVs[2]} for i in 1:fuelCellG.nVs[
       1]};
-  SI.Power[reflRG.nVs[1],reflRG.nVs[2]] Qs_gen_reflRG = {{QsG_reflRG[j]/reflRG.nVs[1] + Qs_gen_fuellCellG[i,j] for j in 1:reflRG.nVs[2]} for i in 1:reflRG.nVs[1]};
+  SI.Power[reflRG.nVs[1],reflRG.nVs[2]] Qs_gen_reflRG = {{QsG_reflRG[j]/reflRG.nVs[1] for j in 1:reflRG.nVs[2]} for i in 1:reflRG.nVs[1]};
   SI.Power[reflA_upperG.nVs[1],reflA_upperG.nVs[2]] Qs_gen_reflA_upperG = {{QsG_reflA_upperG[j]/reflA_upperG.nVs[1] for j in 1:reflA_upperG.nVs[2]} for i in 1:reflA_upperG.nVs[1]};
   // Decay Heat Calculations: Off-Gas/DrainTank
   SI.Power Qs_gen_drainTank_gas=sum({(kinetics.summary_data.w_near_decay[j] +

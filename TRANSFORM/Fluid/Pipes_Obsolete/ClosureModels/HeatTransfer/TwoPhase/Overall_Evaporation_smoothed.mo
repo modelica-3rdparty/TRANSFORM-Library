@@ -87,7 +87,7 @@ equation
        lambda=lambdas[i],
        Re=Res[i],
        Pr=Prs[i]);
-    alphas_original[i] = TRANSFORM.Math.spliceSigmoid(TRANSFORM.Math.spliceSigmoid(alphas_SinglephaseLiquid[i],alphas_TwoPhaseSaturated[i],x_th[i],0),alphas_SinglephaseVapor[i],x_th[i],1);
+    alphas_original[i] = TRANSFORM.Math.spliceSigmoid(alphas_SinglephaseVapor[i],TRANSFORM.Math.spliceSigmoid(alphas_TwoPhaseSaturated[i],alphas_SinglephaseLiquid[i],x_th[i]),x_th[i] - 1);
   end for;
   // Corrections due to boundaries near the nodes to the left
   // to achieve continuous h.t.c.
@@ -266,7 +266,7 @@ equation
     end if;
   end for;
   for i in 1:nHT loop
-    alphas[i] = TRANSFORM.Math.spliceSigmoid(TRANSFORM.Math.spliceSigmoid(alphas_SinglephaseLiquid[i],alphas_TwoPhaseSaturated[i],x_th[i],0),alphas_SinglephaseVapor[i],x_th[i],1);
+    alphas[i] = TRANSFORM.Math.spliceSigmoid(alphas_SinglephaseVapor[i],TRANSFORM.Math.spliceSigmoid(alphas_TwoPhaseSaturated[i],alphas_SinglephaseLiquid[i],x_th[i]),x_th[i] - 1);
     //alphas[i] = alphas_smoothLeft[i] + alphas_original[i] + alphas_smoothRight[i];
     Nus[i] = dimensions[i]/lambdas[i]*alphas[i];
   end for;

@@ -15,7 +15,7 @@ model GraberRieger
 equation
   Pes = TRANSFORM.Utilities.CharacteristicNumbers.PecletNumber(Res, Prs);
   for i in 1:nHT loop
-    Nus[i] = 0.25 + 6.2*PDratio + (0.32*PDratio - 0.007)*Pes[i]^(0.8-0.024*PDratio);
+    Nus[i] = 0.25 + 6.2*PDratio + (0.032*PDratio - 0.007)*Pes[i]^(0.8-0.024*PDratio);
     alphas[i] = TRANSFORM.Utilities.CharacteristicNumbers.HeatTransferCoeffient(
        Nu=Nus[i],
        D=dimensions[i],

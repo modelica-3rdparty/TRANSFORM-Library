@@ -14,7 +14,7 @@ model TraceDecayAdsorberBed "Adsorber bed model with decay of the trace substanc
         extraPropertiesNames={"dummy"}) constrainedby Modelica.Media.Interfaces.PartialMedium
                                             "Medium properties" annotation (
       choicesAllMatching=true);
-  parameter Integer nV=1 "# of volumes";
+  parameter Integer nV=1 "# of volumes; a daughter decays in the volumes after the one it forms in";
   input SItf.InverseTime lambdas[Medium.nC]=fill(1e-3, Medium.nC)
     "Decay constant of trace substances"
     annotation (Dialog(group="Inputs"));
@@ -24,7 +24,7 @@ model TraceDecayAdsorberBed "Adsorber bed model with decay of the trace substanc
   input SI.Energy Qs_decay[Medium.nC]=fill(1, Medium.nC)
     "Energy released per decay" annotation (Dialog(group="Inputs"));
   parameter Boolean use_tau=true
-    "= true to size the bed by tau_res, false by mAdsorber";
+    "= true to enter tau_res in the dialog, false to enter mAdsorber; a given mAdsorber always counts";
   parameter Integer iC=1
     "Index of the trace substance that tau_res refers to"
     annotation (Dialog(enable=use_tau));
@@ -61,7 +61,7 @@ model TraceDecayAdsorberBed "Adsorber bed model with decay of the trace substanc
   SItf.ExtraPropertyFlowRate mC_flows[nV + 1,Medium.nC]
     "Trace substance flow rate between volumes";
   SItf.ExtraPropertyFlowRate mCs_decay[nV,Medium.nC]
-    "Trace substance flow rate lost in each volume";
+    "Trace substance flow rate that decays in each volume";
   SI.HeatFlowRate Qs_perC[nV,Medium.nC]
     "Heat released from decay per volume per substance";
   SI.HeatFlowRate Qs[nV] "Heat released from decay per volume";
@@ -104,7 +104,7 @@ equation
   end for;
   for i in 1:nV loop
     //der(mCs[i,:]) = mCs_decay[i, :]; to get accumulation of products use this with factor to who being born
-    mCs_decay[i, :] = mC_flows[i, :] - mC_flows[i + 1, :];
+    mCs_decay[i, :] = mC_flows[i, :] .* (1 .- exp(-lambdas .* taus/nV));
     Qs_perC[i, :] = mCs_decay[i, :] .* Qs_decay;
     Qs[i] = sum(Qs_perC[i, :]);
   end for;
@@ -126,7 +126,7 @@ equation
   // Energy Balance
   if energyDynamics == Dynamics.SteadyState then
     for i in 1:nV loop
-      0 = H_flows[i] - H_flows[i + 1] + Qs[i];
+      0 = H_flows[i] - H_flows[i + 1] + Qs[i] + Q_flows_internal[i];
     end for;
   else
     for i in 1:nV loop
@@ -146,14 +146,18 @@ equation
     inStream(port_b.h_outflow),
     inStream(port_b.Xi_outflow));
   // Stream variables balance
-  port_a.h_outflow = Medium.specificEnthalpy_pT(port_a.p, Ts_adsorber[1]);
-  port_b.h_outflow = Medium.specificEnthalpy_pT(port_b.p, Ts_adsorber[nV]);
+  port_a.h_outflow = Medium.specificEnthalpy_pT(ps[1], Ts_adsorber[1]);
+  port_b.h_outflow = Medium.specificEnthalpy_pT(ps[nV], Ts_adsorber[nV]);
   port_a.Xi_outflow = inStream(port_b.Xi_outflow);
   port_b.Xi_outflow = inStream(port_a.Xi_outflow);
   port_a.C_outflow = mC_flows[1, :] ./ m_flow;
   port_b.C_outflow = mC_flows[nV + 1, :] ./ m_flow;
   annotation (Documentation(info="<html>
 <p><b>Under construction.</b> This class is still being developed: any release may change, move or remove it without a deprecation period.</p>
+<p>In each volume the trace substances that enter decay for <code>1/nV</code> of their residence time <code>taus</code> in the bed.
+The daughters that form in a volume leave it with the flow and decay in the volumes after it. Use several volumes where
+the decay of daughters matters: with <code>nV = 1</code> the daughters that form in the bed do not decay there.</p>
+<p>The bed stores no trace substances: a change at the inlet reaches the outlet at once.</p>
 </html>"), 
     defaultComponentName="adsorberBed",
     Icon(coordinateSystem(preserveAspectRatio=false), graphics={

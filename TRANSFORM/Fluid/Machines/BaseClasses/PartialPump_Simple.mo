@@ -72,7 +72,7 @@ partial model PartialPump_Simple "Base model for pumps with a flow connector at 
   Medium.ThermodynamicState state_a "State of the fluid arriving at port_a";
   Medium.ThermodynamicState state_b "State of the fluid arriving at port_b";
   SI.PressureDifference dp(start=p_b_start-p_a_start) "Pressure rise";
-  SI.MassFlowRate m_flow(start=m_flow_start) "Mass flow rate of one pump";
+  SI.MassFlowRate m_flow(start=m_flow_start/nParallel) "Mass flow rate of one pump";
   Medium.SpecificEnthalpy dh_ideal "Ideal enthalpy rise";
   Medium.SpecificEnthalpy dh
     "Enthalpy rise without that from the optional ports";

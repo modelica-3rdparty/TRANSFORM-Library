@@ -97,7 +97,7 @@ partial model PartialPump_nom "Base model for centrifugal pumps with flow from h
       X_start) "Start density";
   final parameter SI.Power W_nominal = V_flow_nominal*dp_nominal "Nominal hydraulic power";
 
-  final parameter SI.VolumeFlowRate V_flow_start=m_flow_start/d_start "Start volume flow rate";
+  final parameter SI.VolumeFlowRate V_flow_start=m_flow_start/nParallel/d_start "Start volume flow rate of one pump";
   final parameter SI.Height head_start=(p_b_start - p_a_start)/Modelica.Constants.g_n
       /d_start "Start head";
 

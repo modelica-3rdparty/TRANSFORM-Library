@@ -481,8 +481,9 @@ model GenericDistributed_HX_withMass
     exposeState_b2=exposeState_b_tube,
     redeclare model Geometry =
         TRANSFORM.HeatAndMassTransfer.ClosureRelations.Geometry.Models.Cylinder_2D_r_z (
-        r_inner=0.5*sum(geometry.dimensions_tube)/geometry.nV,
-        r_outer=0.5*sum(geometry.dimensions_tube_outer)/geometry.nV,
+        r_inner=geometry.r_inner_wall,
+        r_outer=geometry.r_outer_wall,
+        dthetas=fill(geometry.angles_wall, geometry.nR),
         length_z=sum(geometry.dlengths_tube),
         drs=geometry.drs,
         nR=geometry.nR,
@@ -511,13 +512,11 @@ model GenericDistributed_HX_withMass
         origin={0,-34})));
   TRANSFORM.HeatExchangers.BaseClasses.Summary summary(
     R_shell=if shell.heatTransfer.flagIdeal == 1 then 0 else 1/(sum({shell.heatTransfer.alphas[
-        i, 1]*shell.geometry.surfaceAreas[i, 1] for i in 1:shell.nV})*shell.nParallel
-        /shell.nV),
-    R_tubeWall=log(tubeWall.geometry.r_outer/tubeWall.geometry.r_inner)/(2*
-        Modelica.Constants.pi*geometry.length_tube*tubeWall.summary.lambda_effective),
+        i, 1]*shell.geometry.surfaceAreas[i, 1] for i in 1:shell.nV})*shell.nParallel),
+    R_tubeWall=log(tubeWall.geometry.r_outer/tubeWall.geometry.r_inner)/(sum(tubeWall.geometry.dthetas[
+        1, :] .* tubeWall.geometry.dzs[1, :])*tubeWall.summary.lambda_effective*tube.nParallel),
     R_tube=if tube.heatTransfer.flagIdeal == 1 then 0 else 1/(sum({tube.heatTransfer.alphas[
-        i, 1]*tube.geometry.surfaceAreas[i, 1] for i in 1:tube.nV})*tube.nParallel
-        /tube.nV)) "Convenience quantities for analysis and visualization"
+        i, 1]*tube.geometry.surfaceAreas[i, 1] for i in 1:tube.nV})*tube.nParallel)) "Convenience quantities for analysis and visualization"
     annotation (Placement(transformation(extent={{80,-100},{100,-80}})));
   parameter Integer nC=0 "# of trace substances transferred through the wall, at most the number in either medium" annotation(Dialog(tab="Trace Mass Transfer"),Evaluate=true);
   parameter Boolean use_TraceMassTransfer_shell=false

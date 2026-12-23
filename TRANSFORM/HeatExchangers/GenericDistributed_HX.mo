@@ -460,8 +460,9 @@ model GenericDistributed_HX
     exposeState_b2=exposeState_b_tube,
     redeclare model Geometry =
         TRANSFORM.HeatAndMassTransfer.ClosureRelations.Geometry.Models.Cylinder_2D_r_z (
-        r_inner=0.5*sum(geometry.dimensions_tube)/geometry.nV,
-        r_outer=0.5*sum(geometry.dimensions_tube_outer)/geometry.nV,
+        r_inner=geometry.r_inner_wall,
+        r_outer=geometry.r_outer_wall,
+        dthetas=fill(geometry.angles_wall, geometry.nR),
         length_z=sum(geometry.dlengths_tube),
         drs=geometry.drs,
         nR=geometry.nR,
@@ -473,14 +474,12 @@ model GenericDistributed_HX
         rotation=90,
         origin={0,-30})));
   TRANSFORM.HeatExchangers.BaseClasses.Summary summary(
-    R_tubeWall=log(tubeWall.geometry.r_outer/tubeWall.geometry.r_inner)/(2*
-        Modelica.Constants.pi*geometry.length_tube*tubeWall.summary.lambda_effective),
+    R_tubeWall=log(tubeWall.geometry.r_outer/tubeWall.geometry.r_inner)/(sum(tubeWall.geometry.dthetas[
+        1, :] .* tubeWall.geometry.dzs[1, :])*tubeWall.summary.lambda_effective*tube.nParallel),
     R_shell=if shell.heatTransfer.flagIdeal == 1 then 0 else 1/(sum({shell.heatTransfer.alphas[
-        i, 1]*shell.geometry.surfaceAreas[i, 1] for i in 1:shell.nV})*shell.nParallel
-        /shell.nV),
+        i, 1]*shell.geometry.surfaceAreas[i, 1] for i in 1:shell.nV})*shell.nParallel),
     R_tube=if tube.heatTransfer.flagIdeal == 1 then 0 else 1/(sum({tube.heatTransfer.alphas[
-        i, 1]*tube.geometry.surfaceAreas[i, 1] for i in 1:tube.nV})*tube.nParallel
-        /tube.nV)) "Convenience quantities for analysis and visualization"
+        i, 1]*tube.geometry.surfaceAreas[i, 1] for i in 1:tube.nV})*tube.nParallel)) "Convenience quantities for analysis and visualization"
     annotation (Placement(transformation(extent={{80,-100},{100,-80}})));
   TRANSFORM.HeatAndMassTransfer.BoundaryConditions.Heat.Adiabatic_multi
     adiabaticWall_a2(nPorts=geometry.nR) "No heat flow through the wall end at tube volume 1"
@@ -700,7 +699,7 @@ equation
 <p>Two fluids that exchange heat through a wall, each divided into volumes along its flow path, for a known geometry. Each side is a <a href=\"modelica://TRANSFORM.Fluid.Pipes.GenericPipe_MultiTransferSurface\">GenericPipe_MultiTransferSurface</a>, whose page explains the balances, the flow model and the ports. Plenums are not included. If only <code>UA</code> is known, use <a href=\"modelica://TRANSFORM.HeatExchangers.Simple_HX\">Simple_HX</a>; for a steady duty or size, <a href=\"modelica://TRANSFORM.HeatExchangers.LMTD_HX_Q\">LMTD_HX_Q</a>, <a href=\"modelica://TRANSFORM.HeatExchangers.LMTD_HX_UA\">LMTD_HX_UA</a> or <a href=\"modelica://TRANSFORM.HeatExchangers.LMTD_HX_A\">LMTD_HX_A</a>.</p>
 <h4>Assumptions and limits</h4>
 <ul>
-<li>The wall conducts heat as a cylinder with the hydraulic diameter of the tube side, also for channels of another shape. This matters where the wall is a large part of the thermal resistance.</li>
+<li>The wall is a round tube with the hydraulic diameter of the tube side, or flat if the geometry sets <code>use_flatWall</code>, as <code>CompactPlateHX</code> and <code>PrintedCircuitHX</code> do. For channels of another shape, set <code>use_flatWall</code> and <code>widths_wall</code> in the geometry.</li>
 </ul>
 <h4>Use</h4>
 <ul>

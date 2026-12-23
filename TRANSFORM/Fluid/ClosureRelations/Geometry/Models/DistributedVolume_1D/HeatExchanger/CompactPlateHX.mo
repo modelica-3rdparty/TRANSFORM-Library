@@ -26,7 +26,10 @@ model CompactPlateHX "Compact plate heat exchanger | One unit of channels"
     final dimension_shell=4*crossArea_shell/perimeter_shell,
     final crossArea_shell=nShells*width*height_shell,
     final perimeter_shell=nShells*(2*width + 2*height_shell),
-    final length_shell=length);
+    final length_shell=length,
+    use_flatWall=true,
+    widths_wall=fill(if plateStructure == "Tube-Shell-Tube" then width elseif plateStructure == "Shell-Tube-Shell"
+         then 2*width else width*(2*nPairs - 1)/nPairs, nV));
   parameter String plateStructure="Tube-Shell" "Order of the channels in one unit" annotation (choices(
       choice="Tube-Shell-Tube",
       choice="Tube-Shell",
@@ -75,6 +78,6 @@ equation
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>One unit of the heat exchanger, a stack of channels in the order of <code>plateStructure</code>; the number of units is <code>nParallel</code> of the heat exchanger. Heat passes between the channels of a unit only, not through its outer faces to the next unit.</p><p>For a stack of alternating channels, use Tube-Shell with <code>nPairs</code> pairs in one unit: heat then passes through all <code>2*nPairs - 1</code> plates between channels.</p><p>The heat exchanger models the wall as a cylinder with the hydraulic diameter of a tube channel, not as a plate. Its resistance is too large for wide channels, which matters when it is not small against the resistance of the fluids.</p>
+<p>One unit of the heat exchanger, a stack of channels in the order of <code>plateStructure</code>; the number of units is <code>nParallel</code> of the heat exchanger. Heat passes between the channels of a unit only, not through its outer faces to the next unit.</p><p>For a stack of alternating channels, use Tube-Shell with <code>nPairs</code> pairs in one unit: heat then passes through all <code>2*nPairs - 1</code> plates between channels.</p><p>The wall is flat, with the area of the plates between the channels. The outer plates of a unit are not included.</p>
 </html>"));
 end CompactPlateHX;

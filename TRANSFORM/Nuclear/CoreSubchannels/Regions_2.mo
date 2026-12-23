@@ -313,7 +313,7 @@ model Regions_2
   // Visualization
   parameter Boolean showName = true "= true to show the component name on the icon" annotation(Dialog(tab="Visualization"));
   parameter Boolean showDesignFlowDirection = true "= false to hide the flow direction arrow" annotation(Dialog(tab="Visualization"));
-  Real SF_mC_add[geometry.nV,Medium.nC] = {{coolantSubchannel.mCs[i, j]/sum(coolantSubchannel.mCs[:, j]) for j in 1:Medium.nC} for i in 1:geometry.nV} "Share of each trace substance in each volume";
+  Real SF_mC_add[geometry.nV,Medium.nC] = {{if noEvent(abs(sum(coolantSubchannel.mCs[:, j])) > 0) then coolantSubchannel.mCs[i, j]/sum(coolantSubchannel.mCs[:, j]) else 0 for j in 1:Medium.nC} for i in 1:geometry.nV} "Share of each trace substance in each volume, 0 without the substance";
   Modelica.Blocks.Sources.RealExpression Q_total(y=kinetics.Q_total)
     "Total power (fission + decay)"
     annotation (Placement(transformation(extent={{50,26},{34,36}})));
@@ -368,7 +368,6 @@ model Regions_2
     mCs_start=mCs_fp_start,
     mCs_add={sum(coolantSubchannel.mCs[:, j])*coolantSubchannel.nParallel for j in
             1:Medium.nC},
-    Vs_add=coolantSubchannel.geometry.V_total*coolantSubchannel.nParallel,
     toggle_ReactivityFP=toggle_ReactivityFP) "Reactor kinetics"
     annotation (Placement(transformation(extent={{-10,40},{10,60}})));
   Fluid.Pipes.GenericPipe_MultiTransferSurface

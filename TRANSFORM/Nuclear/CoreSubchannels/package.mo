@@ -11,7 +11,7 @@ annotation (Icon(coordinateSystem(preserveAspectRatio=false, extent={{-100,-100}
 <li><code>nPins</code> in the geometry is the number of pins that one channel cools, and <code>nParallel</code> the number of channels; their product is the number of pins in the core.</li>
 <li>All powers are those of all channels together, and the heat is generated in region 1 only.</li>
 <li>The reactivity feedbacks use the volume average temperature of region 1 and the mass average temperature of the coolant, and are zero at <code>Teffref_fuel</code> and <code>Teffref_coolant</code>. For the signs, the start values and the fission products, see <a href=\"modelica://TRANSFORM.Nuclear.ReactorKinetics.PointKinetics_L1_powerBased\">PointKinetics_L1_powerBased</a>.</li>
-<li>Trace substances of the coolant absorb neutrons with <code>sigmasA_add_start</code>; their <code>C</code> must then be in atoms per kg.</li>
+<li>Trace substances of the coolant absorb neutrons with <code>sigmasA_add_start</code>; their <code>C</code> must then be in atoms per kg. They get the same neutron flux as the fuel.</li>
 </ul>
 </html>"));
 end CoreSubchannels;

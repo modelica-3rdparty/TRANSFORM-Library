@@ -53,10 +53,10 @@ equation
   K = noEvent(if m_flow >= 0 then K_ab else -K_ba);
   dp = dp_f + dp_K - dp_g;
   dp_K = K*m_flow^2/(2*Medium.density(state)*geometry.crossArea^2);
-  fRe2_lam = geometry.ks[1]*
+  fRe2_lam = CFs[1]*geometry.ks[1]*
     TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.TubesAndConduits.SinglePhase.fRe2_Laminar_Local_Developed_Circular(
     Re);
-  fRe2_turb = geometry.ks[2]*
+  fRe2_turb = CFs[2]*geometry.ks[2]*
     TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.TubesAndConduits.SinglePhase.fRe2_Turbulent_Local_Developed_SwameeJain(
     Re,
     geometry.dimension,

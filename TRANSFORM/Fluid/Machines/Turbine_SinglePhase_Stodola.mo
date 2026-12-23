@@ -40,9 +40,9 @@ protected
   // An enthalpy also fixes the density of wet steam, a temperature does not. So h_a_start sets the
   // density, unless the user gives a T_nominal that is not the temperature at h_a_start.
   final parameter SI.Density d_inlet_T_nominal=if use_T_start or abs(T_nominal -
-      Medium.temperature_phX(p_inlet_nominal, h_a_start, X_start)) > 1e-6 then
+      Medium.temperature_phX(p_inlet_nominal, h_a_start, X_start)) > 0.05 then
       Medium.density(Medium.setState_phX(p_inlet_nominal, Medium.specificEnthalpy_pTX(p_inlet_nominal,
-      T_nominal, Medium.reference_X), Medium.reference_X)) else Medium.density_phX(
+      T_nominal, X_start), X_start)) else Medium.density_phX(
       p_inlet_nominal, h_a_start, X_start) "Inlet density at T_nominal, or at h_a_start";
 initial equation
   if use_NominalInlet then

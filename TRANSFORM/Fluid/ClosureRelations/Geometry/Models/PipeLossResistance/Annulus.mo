@@ -30,7 +30,7 @@ protected
       data_B,
       R_d0d1,
       useBound=true);
-  Real CF_e_lam=1/(1 + B*e_bar)^2 "Laminar eccentricity correction factor";
+  Real CF_e_lam=1/(1 + B*e_bar^2) "Laminar eccentricity correction factor";
   Real CF_e_turb=1 - 0.9*(1 - 2/3*e_bar)*e_bar^2
     "Turbulent eccentricity correction factor";
 equation

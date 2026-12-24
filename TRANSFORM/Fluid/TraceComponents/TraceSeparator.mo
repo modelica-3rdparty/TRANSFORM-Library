@@ -36,14 +36,19 @@ model TraceSeparator "Separator model that moves trace substances to a carrier f
   input SI.MassFlowRate m_flow_sepFluid=0
     "Mass flow rate of fluid leaving at port_sepFluid"
     annotation (Dialog(group="Inputs"));
+  parameter SI.MassFlowRate m_flow_small_carrier(min=Modelica.Constants.eps)=1e-9
+    "Carrier flow below which less goes over, down to nothing at rest"
+    annotation (Dialog(tab="Advanced"));
+  SItf.NonDim share_carrier=smooth(1, noEvent(if x_carrier >= 1 then 1.0 elseif x_carrier > 0 then x_carrier^2*(3 - 2*x_carrier) else 0.0))
+    "Share of eta that goes over: 1 with carrier flow, 0 at rest";
   SItf.NonDim[Medium.nC] eta_sep=TRANSFORM.Math.replaceArrayValues(
       zeros(Medium.nC),
       iSep,
-      eta) "Fraction removed of every trace substance in Medium";
+      share_carrier*eta) "Fraction removed of every trace substance in Medium";
   SItf.NonDim[Medium.nC] eta_notSep=TRANSFORM.Math.replaceArrayValues(
       fill(1, Medium.nC),
       iSep,
-      fill(1, nSep) - eta) "Fraction kept of every trace substance in Medium";
+      fill(1, nSep) - share_carrier*eta) "Fraction kept of every trace substance in Medium";
   SItf.ExtraPropertyFlowRate[Medium.nC] mC_flows
     "Flow rate of substances before separation";
   SItf.ExtraPropertyFlowRate[Medium.nC] mC_flows_sep "Flow rate of substances separated";
@@ -55,13 +60,16 @@ model TraceSeparator "Separator model that moves trace substances to a carrier f
 protected
   SItf.ExtraProperty[Medium_carrier.nC] Cs_in_carrier=inStream(port_a_carrier.C_outflow)
     "Trace substances flowing in at port_a_carrier";
+  SItf.NonDim x_carrier=port_a_carrier.m_flow/m_flow_small_carrier;
+  Real share_per_flow(unit="s/kg")=smooth(0, noEvent(if x_carrier >= 1 then 1/max(port_a_carrier.m_flow, m_flow_small_carrier) elseif x_carrier > 0 then x_carrier*(3 - 2*x_carrier)/m_flow_small_carrier else 0.0))
+    "share_carrier/port_a_carrier.m_flow, without 0/0 at rest";
 equation
   for i in 1:nSep loop
     assert(iCar[i] >= 1 and iCar[i] <= Medium_carrier.nC, "Each entry of iCar must be the index of a trace substance of Medium_carrier");
   end for;
   // Equations, not an algorithm: OpenModelica gave the result of an algorithm several output steps late.
   for k in 1:Medium_carrier.nC loop
-    port_b_carrier.C_outflow[k] = Cs_in_carrier[k] + sum(if iCar[i] == k then mC_flows_sep[iSep[i]] else 0 for i in 1:nSep)/port_a_carrier.m_flow;
+    port_b_carrier.C_outflow[k] = Cs_in_carrier[k] + share_per_flow*sum(if iCar[i] == k then eta[i]*mC_flows[iSep[i]] else 0 for i in 1:nSep);
   end for;
   mC_flows = port_a.m_flow*actualStream(port_a.C_outflow);
   mC_flows_sep = eta_sep .* mC_flows;
@@ -142,7 +150,8 @@ equation
 <h4>Assumptions and limits</h4>
 <ul>
 <li><code>m_flow_sepFluid</code> is fluid that leaves through <code>port_sepFluid</code>, not into the carrier, with the composition of the fluid after the separation.</li>
-<li>Both fluids must flow in the design direction. The flow of the first may be zero: then nothing goes over. The flow of the carrier may not: without it nothing takes the substances away, and the run stops with a division by zero, also when both flows are zero.</li>
+<li>Both fluids must flow in the design direction. Either flow may be zero: then nothing goes over, and each fluid keeps its substances.</li>
+<li>From the carrier flow <code>m_flow_small_carrier</code> on, the full fraction <code>eta</code> goes over. Below it the share <code>x&sup2;(3 - 2x)</code> of <code>eta</code> does, with <code>x = port_a_carrier.m_flow/m_flow_small_carrier</code>, so that the transfer ends smoothly. What leaves the first fluid always arrives in the carrier. A very small carrier flow holds the substances at a very high concentration; a larger <code>m_flow_small_carrier</code> limits it.</li>
 </ul>
 </html>"));
 end TraceSeparator;

@@ -1,6 +1,6 @@
 within TRANSFORM.Fluid.Pipes.Examples.SpeciesTransportProgressionProblems_old;
 model Problem_3
-  "Single species drift with decay non-uniform concentration"
+  "Single species that decays in a flow, with a decay product that stays at the wall"
   extends TRANSFORM.Icons.Example;
 
   package Medium = Modelica.Media.Water.StandardWater (extraPropertiesNames=fill(
@@ -28,12 +28,7 @@ model Problem_3
   final parameter SItf.ExtraProperty Cs_inlet[nC]={C_i_inlet[j]/Medium.density_pT(p_start, T_start) for j in 1:
       nC};
 
-  // Pipe cell centers are a shifted from linspace in the pipe due to volume centered geometry
-  //parameter SI.Length x[nV]={if i == 1 then 0.5*length/nV else x[i - 1] + length/nV for i in 1:nV};
-   parameter SI.Length x[nV]=linspace(
-       0,
-       length,
-       nV);
+  parameter SI.Length x[nV]={(i - 0.5)*length/nV for i in 1:nV} "Centers of the volumes";
 
   SItf.ExtraPropertyConcentration C_i[nV,nC];
   SItf.ExtraPropertyConcentration C_i_w[nV,nC];
@@ -99,7 +94,9 @@ equation
     annotation (Line(points={{-40,0},{-10,0}}, color={0,127,255}));
   connect(pipe.port_b, boundary1.ports[1])
     annotation (Line(points={{10,0},{40,0}}, color={0,127,255}));
-  annotation (
+  annotation (Documentation(info="<html>
+<p>A substance decays in a fluid that brings it in at a constant concentration; what it decays to stays where it is made, for example at the wall. <code>C_i_analytical</code> and <code>C_i_w_analytical</code> are the exact solutions for a flow without mixing along the pipe, at the centers of the volumes. The pipe mixes each volume, so <code>C_i</code> and <code>C_i_w</code> differ from them, less with more volumes.</p>
+</html>"),
     Icon(coordinateSystem(preserveAspectRatio=false)),
     Diagram(coordinateSystem(preserveAspectRatio=false)),
     experiment(

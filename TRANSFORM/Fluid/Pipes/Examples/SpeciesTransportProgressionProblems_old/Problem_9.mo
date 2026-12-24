@@ -1,16 +1,4 @@
 within TRANSFORM.Fluid.Pipes.Examples.SpeciesTransportProgressionProblems_old;
-model Problem_9
-  "Iodine Decay to Xenon with Bubble Transport and Growth"
-  extends TRANSFORM.Icons.Example;
-  extends TRANSFORM.Icons.UnderConstruction;
-
-  annotation (Documentation(info="<html>
-<p><b>Under construction.</b> This class is still being developed: any release may change, move or remove it without a deprecation period.</p>
-</html>"), 
-    Icon(coordinateSystem(preserveAspectRatio=false)),
-    Diagram(coordinateSystem(preserveAspectRatio=false)),
-    experiment(
-      StopTime=20,
-      __Dymola_NumberOfIntervals=400,
-      __Dymola_Algorithm="Dassl"));
-end Problem_9;
+model Problem_9 = TRANSFORM.Obsolete.Fluid.Pipes.Examples.SpeciesTransportProgressionProblems_old.Problem_9
+  "Deprecated: moved to TRANSFORM.Obsolete.Fluid.Pipes.Examples.SpeciesTransportProgressionProblems_old.Problem_9"
+  annotation (obsolete="Deprecated in 1.4.0 and removed in 1.5.0: moved to TRANSFORM.Obsolete.Fluid.Pipes.Examples.SpeciesTransportProgressionProblems_old.Problem_9; use TRANSFORM.Fluid.Pipes.Examples.SpeciesTransportProgressionProblems.Problem_7", experiment(StopTime=20));

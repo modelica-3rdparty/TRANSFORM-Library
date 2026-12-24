@@ -1,6 +1,8 @@
 within TRANSFORM.Nuclear.CoreSubchannels.Examples;
 model Regions_1_Test "Reactor core with fuel only after two reactivity steps"
   extends TRANSFORM.Icons.Example;
+  parameter SItf.NonDim rho_start(fixed=false, start=0)
+    "Reactivity that holds the core at its nominal power until the control rod moves";
   Modelica.Fluid.Sources.MassFlowSource_T m_boundary(
     nPorts=1,
     redeclare package Medium = Modelica.Media.Water.StandardWater,
@@ -34,7 +36,7 @@ model Regions_1_Test "Reactor core with fuel only after two reactivity steps"
         length=4.27,
         rs_outer={0.5*0.0095},
         nPins=1),
-    rho_input=ControlRod_Reactivity.y + Other_Reactivity.y,
+    rho_input=rho_start + ControlRod_Reactivity.y + Other_Reactivity.y,
     Teffref_fuel=624.087,
     Teffref_coolant=547.25,
     T_start_1=623.15)
@@ -45,6 +47,8 @@ model Regions_1_Test "Reactor core with fuel only after two reactivity steps"
   Modelica.Blocks.Sources.Step     Other_Reactivity(
              height=-0.001, startTime=250)
     annotation (Placement(transformation(extent={{-60,40},{-40,60}})));
+initial equation
+  coreSubchannel.kinetics.Q_total = coreSubchannel.Q_nominal;
 equation
   connect(m_boundary.ports[1], coreSubchannel.port_a)
     annotation (Line(points={{-88,0},{-49,0},{-10,0}}, color={0,127,255}));
@@ -53,5 +57,9 @@ equation
   annotation (
     Icon(coordinateSystem(preserveAspectRatio=false)),
     Diagram(coordinateSystem(preserveAspectRatio=false)),
-    experiment(StopTime=1000, __Dymola_NumberOfIntervals=1000));
+    experiment(StopTime=1000, __Dymola_NumberOfIntervals=1000),
+    Documentation(info="<html>
+<p>A core with bare fuel pins, cooled by water at its nominal power of 1 MW. At 100 s a control rod adds a reactivity of 0.001, which is taken back at 250 s; the power rises with hardly any feedback, because 1 MW hardly warms the pins, and then falls back slowly.</p>
+<p>The temperatures at nominal power give a feedback that is not zero, so a steady start with the rods alone would end at another power, or at zero. The initial equation asks for the nominal power, and <code>rho_start</code> becomes the reactivity that balances the feedback, as boron or other rods would.</p>
+</html>"));
 end Regions_1_Test;

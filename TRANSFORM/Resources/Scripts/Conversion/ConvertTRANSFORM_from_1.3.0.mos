@@ -82,6 +82,31 @@ convertClass("TRANSFORM.Examples.LightWaterReactor_PWR_Westinghouse.NSSS_old",
              "TRANSFORM.Obsolete.Examples.LightWaterReactor_PWR_Westinghouse.NSSS_old");
 convertClass("TRANSFORM.Examples.LightWaterReactor_PWR_Westinghouse.Components.dataold",
              "TRANSFORM.Obsolete.Examples.LightWaterReactor_PWR_Westinghouse.Components.dataold");
+// The older package of the transport problems; it goes in 1.5.0. Problem_10 moved to the newer package, Problem_3 stays.
+convertClass("TRANSFORM.Fluid.Pipes.Examples.SpeciesTransportProgressionProblems_old.Problem_10",
+             "TRANSFORM.Fluid.Pipes.Examples.SpeciesTransportProgressionProblems.Problem_10");
+convertClass("TRANSFORM.Fluid.Pipes.Examples.SpeciesTransportProgressionProblems_old.Problem_1",
+             "TRANSFORM.Obsolete.Fluid.Pipes.Examples.SpeciesTransportProgressionProblems_old.Problem_1");
+convertClass("TRANSFORM.Fluid.Pipes.Examples.SpeciesTransportProgressionProblems_old.Problem_2",
+             "TRANSFORM.Obsolete.Fluid.Pipes.Examples.SpeciesTransportProgressionProblems_old.Problem_2");
+convertClass("TRANSFORM.Fluid.Pipes.Examples.SpeciesTransportProgressionProblems_old.Problem_4new",
+             "TRANSFORM.Obsolete.Fluid.Pipes.Examples.SpeciesTransportProgressionProblems_old.Problem_4new");
+convertClass("TRANSFORM.Fluid.Pipes.Examples.SpeciesTransportProgressionProblems_old.Problem_4",
+             "TRANSFORM.Obsolete.Fluid.Pipes.Examples.SpeciesTransportProgressionProblems_old.Problem_4");
+convertClass("TRANSFORM.Fluid.Pipes.Examples.SpeciesTransportProgressionProblems_old.Problem_5",
+             "TRANSFORM.Obsolete.Fluid.Pipes.Examples.SpeciesTransportProgressionProblems_old.Problem_5");
+convertClass("TRANSFORM.Fluid.Pipes.Examples.SpeciesTransportProgressionProblems_old.Problem_6",
+             "TRANSFORM.Obsolete.Fluid.Pipes.Examples.SpeciesTransportProgressionProblems_old.Problem_6");
+convertClass("TRANSFORM.Fluid.Pipes.Examples.SpeciesTransportProgressionProblems_old.Problem_8",
+             "TRANSFORM.Obsolete.Fluid.Pipes.Examples.SpeciesTransportProgressionProblems_old.Problem_8");
+convertClass("TRANSFORM.Fluid.Pipes.Examples.SpeciesTransportProgressionProblems_old.Problem_9",
+             "TRANSFORM.Obsolete.Fluid.Pipes.Examples.SpeciesTransportProgressionProblems_old.Problem_9");
+convertClass("TRANSFORM.Fluid.Pipes.Examples.SpeciesTransportProgressionProblems_old.Problem_11",
+             "TRANSFORM.Obsolete.Fluid.Pipes.Examples.SpeciesTransportProgressionProblems_old.Problem_11");
+convertClass("TRANSFORM.Fluid.Pipes.Examples.SpeciesTransportProgressionProblems_old.Problem_12",
+             "TRANSFORM.Obsolete.Fluid.Pipes.Examples.SpeciesTransportProgressionProblems_old.Problem_12");
+convertClass("TRANSFORM.Fluid.Pipes.Examples.SpeciesTransportProgressionProblems_old.Problem_13",
+             "TRANSFORM.Obsolete.Fluid.Pipes.Examples.SpeciesTransportProgressionProblems_old.Problem_13");
 // GrashofNumber returned the Jakob number; it goes in 1.5.0. Use JakobNumber or GrashofNumber_buoyancy.
 convertClass("TRANSFORM.Utilities.CharacteristicNumbers.GrashofNumber",
              "TRANSFORM.Obsolete.Utilities.CharacteristicNumbers.GrashofNumber");

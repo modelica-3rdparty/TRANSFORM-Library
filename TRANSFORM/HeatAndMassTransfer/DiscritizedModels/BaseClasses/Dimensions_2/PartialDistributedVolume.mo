@@ -29,7 +29,7 @@ partial model PartialDistributedVolume
   // Total quantities
   final parameter SI.Mass ms[nVs[1],nVs[2]](each fixed=false)
     "Mass, that of the size at the start";
-  SI.Mass delta_ms[nVs[1],nVs[2]] "Mass ms minus mass of the current volume at the current density";
+  SI.Mass delta_ms[nVs[1],nVs[2]](each min=-Modelica.Constants.inf) "Mass ms minus mass of the current volume at the current density";
   SI.InternalEnergy Us[nVs[1],nVs[2]] "Internal energy";
   // Energy Balance
   SI.HeatFlowRate Ubs[nVs[1],nVs[2]]

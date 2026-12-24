@@ -755,7 +755,7 @@ equation
     annotation (Line(points={{-4,-55},{-4,-44}}, color={0,140,72}));
   connect(adiabaticM_tubeSide.port, tubeWall.portM_a1)
     annotation (Line(points={{-40,-52},{-4,-52},{-4,-44}}, color={0,140,72}));
-  connect(adiabatic_tubeSide.port, tube.heatPorts[:, 1])
+  connect(adiabatic_tubeSide.port, tubeWall.port_a1)
     annotation (Line(points={{40,-52},{0,-52},{0,-75}}, color={191,0,0}));
   connect(adiabatic_a.port, tubeWall.port_a2)
     annotation (Line(points={{-40,-34},{-10,-34}}, color={191,0,0}));

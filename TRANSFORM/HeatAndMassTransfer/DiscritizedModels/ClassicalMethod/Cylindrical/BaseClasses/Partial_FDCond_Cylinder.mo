@@ -7,6 +7,7 @@ partial model Partial_FDCond_Cylinder "Base class for finite difference conducti
   SI.Volume V_total=pi*(r_outer^2 - r_inner^2)*length
     "Total cylinder volume";
   SI.Volume Vs[nR,nZ] "Volume of each node";
+  final parameter SI.Volume Vs_start[nR,nZ](each fixed=false) "Volume of each node at the start, which sets its mass";
   SI.Temperature T_max "Maximum temperature";
   SI.Temperature T_effective
     "Effective (volume weighted average) temperature";
@@ -27,7 +28,7 @@ partial model Partial_FDCond_Cylinder "Base class for finite difference conducti
   SI.Area[nR] A_bottom "Area of each bottom face node";
   SI.Area[nR] A_top "Area of each top face node";
   SI.Density d_effective "Volume averaged effective density";
-  SI.Density d[nR,nZ] "Density at the reference temperature of Material, which sets the mass of each node";
+  SI.Density d[nR,nZ] "Mass of each node, that of its size at the start, divided by its current volume";
   SI.ThermalConductivity lambda_effective
     "Volume averaged effective thermal conductivity";
   SI.ThermalConductivity[nR,nZ] lambda "Thermal conductivity";
@@ -48,6 +49,7 @@ protected
   SI.SpecificHeatCapacity[nR,nZ] cp_volavg
     "Volume weighted heat capacity";
 initial equation
+  Vs_start = Vs;
   if energyDynamics == Dynamics.SteadyStateInitial then
     der(Ts) = zeros(nR, nZ);
   elseif energyDynamics == Dynamics.FixedInitial then
@@ -77,8 +79,8 @@ Q_flow_bottomTotal = sum(heatPorts_bottom.Q_flow);
   T_max = max(Ts);
   for i in 1:nR loop
     for j in 1:nZ loop
-      // The nodes store the heat of a fixed mass, so d does not follow the temperature.
-      d[i, j] = Material.density_T(T=Material.T_reference);
+      // The nodes store the heat of a fixed mass, so d follows the size but not the temperature.
+      d[i, j] = Material.density_T(T=Material.T_reference)*(Vs_start[i, j]/Vs[i, j]);
     lambda[i,j] =Material.thermalConductivity_T(T=Ts[i, j]);
     cp[i,j] =Material.specificHeatCapacityCp_T(T=Ts[i, j]);
       d_volavg[i, j] = Material.density_T(T=Ts[i, j])*Vs[i, j]/V_total;

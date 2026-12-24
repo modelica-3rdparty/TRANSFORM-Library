@@ -19,7 +19,7 @@ model UnitVolume_withMedia "Lumped solid volume model"
   input SI.HeatFlowRate Q_gen = 0 "Heat generation rate in one parallel component" annotation(Dialog(group="Inputs"));
   SI.InternalEnergy U "Internal energy";
   final parameter SI.Mass m(fixed=false) "Mass, that of V at the start";
-  SI.Mass delta_m "Mass m minus mass of the current volume at the current density";
+  SI.Mass delta_m(min=-Modelica.Constants.inf) "Mass m minus mass of the current volume at the current density";
   Material.BaseProperties material(T(stateSelect=(if energyDynamics == Dynamics.SteadyState then StateSelect.default else StateSelect.prefer),
         start=T_start)) "Material properties of the volume";
   Interfaces.HeatPort_State port "Heat port of the volume"

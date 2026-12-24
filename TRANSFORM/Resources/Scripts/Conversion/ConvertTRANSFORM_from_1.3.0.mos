@@ -116,3 +116,8 @@ convertElement({"TRANSFORM.Fluid.SystemTF"}, "g", "g_n_start");
 convertModifiers({"TRANSFORM.Fluid.Volumes.ClosureModels.MassTransfer.Condensation.PhaseSeparation_TerminalVelocity",
                   "TRANSFORM.Fluid.ClosureRelations.MassTransfer.Models.Lumped.Condensation_PhaseSeparation_TerminalVelocity"},
                  {"delay"}, fill("", 0), true);
+// EffectivenessNTU_HX has fluid ports now: the temperatures and flows come from them, NTU and epsilon are calculated.
+convertModifiers({"TRANSFORM.HeatExchangers.EffectivenessNTU_HX"},
+                 {"T_1_hot", "T_1_cold", "T_2_hot", "T_2_cold", "m_flow_1", "m_flow_2", "NTU", "epsilon"}, fill("", 0), true);
+// Bar was written anew without this inner block. Use input_Value instead of realExpression.y.
+convertModifiers({"TRANSFORM.Utilities.Visualizers.Outputs.Bar"}, {"realExpression"}, fill("", 0), true);

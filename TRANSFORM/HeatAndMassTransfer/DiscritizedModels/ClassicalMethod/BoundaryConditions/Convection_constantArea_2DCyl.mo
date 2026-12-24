@@ -65,9 +65,9 @@ equation
     A = Modelica.Constants.pi*(r_outer^2-r_inner^2);
     dxr = (r_outer-r_inner)/(nNodes-1);
     xr[1:nNodes] = {dxr*(i-1) + r_inner for i in 1:nNodes};
-    A_node[1] = Modelica.Constants.pi*xr[1]*dxr;
+    A_node[1] = Modelica.Constants.pi*(xr[1]*dxr + 0.25*dxr^2);
     A_node[2:nNodes-1] = {2*Modelica.Constants.pi*xr[i]*dxr for i in 2:nNodes-1};
-    A_node[nNodes] = Modelica.Constants.pi*xr[end]*dxr;
+    A_node[nNodes] = Modelica.Constants.pi*(xr[end]*dxr - 0.25*dxr^2);
   end if;
   for i in 1:nNodes loop
     port_a[i].Q_flow + port_b[i].Q_flow = 0 "Conservation of energy";

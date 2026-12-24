@@ -57,8 +57,8 @@ equation
   T_effective = sum(T_volavg);
 T_innerAvg =sum(heatPorts_inner.T)/nZ;
 T_outerAvg =sum(heatPorts_outer.T)/nZ;
-T_topAvg =sum(heatPorts_top.T)/nZ;
-T_bottomAvg =sum(heatPorts_bottom.T)/nZ;
+T_topAvg =sum(heatPorts_top.T)/nR;
+T_bottomAvg =sum(heatPorts_bottom.T)/nR;
 connect(q_ppp,q_ppp_input);
 if not use_q_ppp then
   q_ppp =zeros(nR, nZ);

@@ -16,9 +16,8 @@ equation
   for i in 1:nVs[1] loop
     for j in 1:nVs[2] loop
       for k in 1:nVs[3] loop
-        R[i, j, k] = rho_e[i, j, k]*lengths_1[i, j, k]*6/(crossAreas_1[i, j, k]
-           + crossAreas_1[i + 1, j, k] + crossAreas_2[i, j, k] + crossAreas_2[i,
-          j + 1, k] + crossAreas_3[i, j, k] + crossAreas_3[i, j, k + 1]);
+        R[i, j, k] = rho_e[i, j, k]*lengths_1[i, j, k]*2/(crossAreas_1[i, j, k]
+           + crossAreas_1[i + 1, j, k]);
         Q_flows[i, j, k] = R[i, j, k]*Is[i, j, k]^2;
       end for;
     end for;

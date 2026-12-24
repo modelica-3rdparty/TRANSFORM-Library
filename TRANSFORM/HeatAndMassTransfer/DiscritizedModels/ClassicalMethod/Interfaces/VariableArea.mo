@@ -26,10 +26,13 @@ model VariableArea
 algorithm
     (fA,f) :=Math.meanFactor(surfaceAreas_Var, surfaceAreas_Fixed);
 equation
-  assert(abs(sum(surfaceAreas_Var)-sum(surfaceAreas_Fixed)) < Modelica.Constants.eps, "Total variable and fixed surface areas must be equal");
+  assert(abs(sum(surfaceAreas_Var)-sum(surfaceAreas_Fixed)) <= 1e-9*sum(surfaceAreas_Fixed), "Total variable and fixed surface areas must be equal");
   for i in 1:nVar loop
-    heatPorts_Var[i].Q_flow + f[i,:]*heatPorts_Fixed[:].Q_flow = 0;
     heatPorts_Var[i].T = fA[i,:]*heatPorts_Fixed[:].T;
+  end for;
+  // The same factors spread the heat of a variable area over its fixed areas. Each row of fA adds up to 1, so no heat is lost.
+  for j in 1:nFixed loop
+    heatPorts_Fixed[j].Q_flow = -fA[:,j]*heatPorts_Var[:].Q_flow;
   end for;
   annotation (defaultComponentName="variableArea",
   Diagram(coordinateSystem(preserveAspectRatio=false, extent={{-100,

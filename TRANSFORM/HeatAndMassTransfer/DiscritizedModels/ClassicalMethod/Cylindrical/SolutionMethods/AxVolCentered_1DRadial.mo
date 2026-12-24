@@ -8,9 +8,12 @@ model AxVolCentered_1DRadial
     "Radial nodal spacing";
   SI.Length[nZ] dz={if i == 1 then 2*zs[i] else 2*(zs[i] - zs[i - 1]) -
       dz[i - 1] for i in 1:nZ} "Height of each axial volume";
-  Real beta_max = max(dr)/min(dz) "Maximum skewness of dr/dz";
+  // noEvent: without it, a wrong zs stops the run with a division by zero before the message below
+  Real beta_max = noEvent(if min(dz) > 0 then max(dr)/min(dz) else 0) "Maximum skewness of dr/dz";
   Real beta_min = min(dr)/max(dz) "Minimum skewness of dr/dz";
 equation
+  assert(min(dz) > 0,
+    "zs must be the centers of the axial volumes, the first at half a volume height above the bottom. The default of zs, nodes from 0 to length, does not fit this method.");
   /* 
 
   Energy Equations with Boundary Conditions specified externally.

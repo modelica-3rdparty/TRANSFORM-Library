@@ -64,6 +64,8 @@ model Alphas_TwoPhase_5Region "User specified alpha | Two phase | 5 regions: lam
     "Thermodynamic quality at the change from boiling to vapor"
     annotation (Dialog(group="Heat Transfer Model:"));
 protected
+  final parameter SItf.NonDim x_join=min(0.5, 0.5*x_CHF)
+    "Quality within the boiling region where the curves from liquid to boiling and from boiling to vapor are joined";
   SI.CoefficientOfHeatTransfer[nHT] alpha_SinglePhase_Liquid;
   SI.CoefficientOfHeatTransfer[nHT] alpha_SinglePhase_Vapor;
   SI.CoefficientOfHeatTransfer[nHT]
@@ -96,7 +98,7 @@ equation
     alphas[i] = TRANSFORM.Math.spliceTanh(
       alpha_SinglePhase_TwoPhaseSaturated_To_Vapor[i],
       alpha_SinglePhase_Liquid_To_TwoPhaseSaturated[i],
-      mediums[i].x_th - 0.5,
+      mediums[i].x_th - x_join,
       deltax=0.02);
   end for;
   Nus = alphas .* L_char ./ lambda;

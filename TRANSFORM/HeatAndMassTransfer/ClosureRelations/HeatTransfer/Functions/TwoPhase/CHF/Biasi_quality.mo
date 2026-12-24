@@ -16,7 +16,7 @@ protected
  //CISE-GE correlation
   Real A1 = 1.0;
   Real B1 = (1.048*10^(-8)*G^(1.6)*D_htd^(1.4)*h_lv)/hp;
-  Real A2 = fp/G^(1/6);
+  Real A2 = 1.468*fp/G^(1/6);
   Real B2 = 5.707*10^(-8)*G^(7/6)*D_htd^(1.4)*h_lv;
   Real x_CHF_1;
   Real x_CHF_2;

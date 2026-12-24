@@ -12,7 +12,7 @@ block ArrayToMatrix "Arranges a vector as a matrix, row by row"
 equation
   for ii in 1:nrows loop
     for jj in 1:ncolumns loop
-      y[ii, jj] = u[nrows*(ii - 1) + jj];
+      y[ii, jj] = u[ncolumns*(ii - 1) + jj];
     end for;
   end for;
   annotation (Icon(coordinateSystem(preserveAspectRatio=false),

@@ -3,17 +3,16 @@ block PulseSine "Positive half waves of a sine, offset in between"
   import Modelica.Constants.pi;
   parameter Real amplitude=1 "Amplitude of sine wave";
   parameter SI.Frequency f(start=1) "Frequency of sine wave";
-  parameter SI.Angle phase=0 "Phase of sine wave";
+  parameter SI.Angle phase=0 "Phase of sine wave at startTime";
   extends Modelica.Blocks.Interfaces.SignalSource;
 
 equation
 
-  if Modelica.Math.sin(2*pi*f*(time - startTime)) < 0 then
+  if Modelica.Math.sin(2*pi*f*(time - startTime) + phase) < 0 then
     y = offset;
   else
     y = offset + (if time < startTime then 0 else amplitude*Modelica.Math.sin(2*pi*f*(time -
-      startTime)));
-    // + phase));
+      startTime) + phase));
   end if;
   annotation (Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}),
         graphics={

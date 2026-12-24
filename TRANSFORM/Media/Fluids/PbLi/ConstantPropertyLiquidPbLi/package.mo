@@ -9,7 +9,7 @@ Properties have been calculated at 470C (743K)
     each structureFormula="PbLi",
     each casRegistryNumber="9999-99-9",
     each iupacName="pbli",
-    each molarMass=0.17316);
+    each molarMass=0.17576);
 
   extends Modelica.Media.Interfaces.PartialSimpleMedium(
     mediumName="SimpleLiquidPbLi",
@@ -22,7 +22,7 @@ Properties have been calculated at 470C (743K)
     T_min=508,
     T_max=1000,
     T0=298.15,
-    MM_const=0.17316,
+    MM_const=0.17576,
     fluidConstants=simplePbLiConstants);
 
   annotation (Documentation(info="<html>

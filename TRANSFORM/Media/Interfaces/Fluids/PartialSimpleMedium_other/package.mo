@@ -66,8 +66,9 @@ required from medium model \"" + mediumName + "\".
     //       p,
     //       T,
     //       Region);
-    // The enthalpy leaves out (p - reference_p)/d, so u = h - p/d becomes
-    u = h - reference_p/d;
+    // Without - p/d: the volumes leave out the work p*der(V) for media with singleState = true,
+    // so filling at equal temperature keeps the temperature only if u = h.
+    u = h;
     annotation (Documentation(info="<html>
 <p>
 A simple incompressible liquid. Density, heat capacity, viscosity, conductivity and velocity of sound are straight lines in
@@ -77,11 +78,11 @@ heat capacity cp and depend on the temperature only:
 <blockquote><pre>
 h = integral of cp dT from T0
 s = integral of cp/T dT from T0
-u = h - reference_p/d
+u = h
 </pre></blockquote>
 <p>
 The temperature from the enthalpy or from the entropy is the inverse of these. The (small) influence of the pressure on the
-enthalpy, (p - reference_p)/d, is neglected.
+enthalpy and the term p/d of the internal energy are neglected.
 </p>
 </html>"));
   end BaseProperties;
@@ -274,7 +275,7 @@ enthalpy, (p - reference_p)/d, is neglected.
     extends Modelica.Icons.Function;
   algorithm
     // As in BaseProperties
-    u := specificEnthalpy(state) - reference_p/density(state);
+    u := specificEnthalpy(state);
     annotation (Inline=true);
   end specificInternalEnergy;
 

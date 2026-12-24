@@ -26,6 +26,6 @@ Properties have been calculated based on a weighted average basis between T_min 
     fluidConstants=simpleFLiBeConstants);
 
   annotation (Documentation(info="<html>
-
+<p>Liquid mixture of LiF and BeF2 with constant properties. The molar mass is that of a mixture of two moles of LiF and one mole of BeF2, per mole of the mixture.</p>
 </html>"));
 end ConstantPropertyLiquidFLiBe;

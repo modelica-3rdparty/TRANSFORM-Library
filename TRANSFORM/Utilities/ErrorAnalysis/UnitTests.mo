@@ -12,8 +12,8 @@ block UnitTests
   parameter Real errorExpected=1e-6
     "Error_rms below which the test passes" annotation (Dialog(group="Parameters: Error Calculation",
         enable=errorCalcs));
-  parameter SI.Time t_check=0
-    "Time from which Error_rms counts for allPassed, later than a start transient" annotation (Dialog(
+  parameter SI.Time t_check=-Modelica.Constants.inf
+    "Time from which Error_rms counts for allPassed, by default the whole run" annotation (Dialog(
         group="Parameters: Error Calculation", enable=errorCalcs));
   parameter Real tolerance=100*Modelica.Constants.eps
     "Magnitude up to which a value counts as zero" annotation (Dialog(

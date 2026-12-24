@@ -15,6 +15,7 @@ function ccubicRoots
 protected
   Real eps = Modelica.Constants.eps;
   Real f, e, s, theta, r;
+  Real w_2 "Other solution for w, if it is the larger one";
   Real D "polynomial discriminant";
   Complex w;
   Complex[3] z;
@@ -37,9 +38,13 @@ algorithm
   // Positive portion of w solution.
   // Negative and positive return identical solutions so only one is needed.
   w :=(-Complex(f,0) + csqrt(f^2 + 4*e^3/27))/2;
-  if w.re == 0 and w.im == 0 then
-    // The other root of w. It is zero as well only if all three roots are equal.
-    w :=Complex(-f, 0);
+  if f > 0 and w.im == 0 then
+    // The sum above nearly cancels. The other solution does not, and the product of both is s^3.
+    w_2 :=-(f + sqrt(f^2 + 4*e^3/27))/2;
+    w :=Complex(s^3/w_2, 0);
+    if w.re == 0 then
+      w :=Complex(w_2, 0);
+    end if;
   end if;
   theta :=atan2(w.im, w.re);
   r :='abs'(w);

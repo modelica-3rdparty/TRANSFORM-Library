@@ -1,6 +1,6 @@
 within TRANSFORM.Electrical.PowerConverters;
 model Generator "Synchronous generator driven by a shaft"
-  parameter SI.Efficiency eta=1.0 "Power given per power taken, in both directions";
+  parameter SI.Efficiency eta=1.0 "Power given out per power taken in, in both directions";
   parameter SI.MomentOfInertia J=0 "Moment of inertia, 0 to neglect it";
   parameter Integer nPoles=2 "# of pole pairs, half the # of poles";
   parameter SI.Frequency f_start=60 "Start frequency, which gives the start speed of the shaft"
@@ -40,7 +40,7 @@ equation
   else
     Q_loss = 0;
   end if;
-  // Energy balance: the losses are always on the side that takes the power
+  // Energy balance: the power taken is larger than the power given by the factor 1/eta
   Q_elec = smooth(0, noEvent(if Q_mech - Q_loss >= 0 then eta*(Q_mech - Q_loss) else (Q_mech - Q_loss)/eta));
   // Boundary Conditions
   f =port.f;

@@ -15,9 +15,9 @@ model PID_Control2 "PID controller from blocks, without output limits"
   parameter Modelica.Blocks.Types.Init initType=Modelica.Blocks.Types.Init.NoInit
     "Type of initialization (1: no init, 2: steady state, 3: initial state, 4: initial output)"
     annotation (Evaluate=true, Dialog(group="Initialization"));
-  parameter Real xi_start=0 "Start or guess value of integral(e)/Ti"
+  parameter Real xi_start=0 "Start or guess value of integral(e)/Ti, not used with initType = InitialOutput"
     annotation (Dialog(group="Initialization"));
-  parameter Real xd_start=0 "Start or guess value of the state of the derivative part"
+  parameter Real xd_start=0 "Start or guess value of the state of the derivative part, not used with initType = InitialOutput"
     annotation (Dialog(group="Initialization"));
   parameter Real y_start=0 "Start value of the output with initType = InitialOutput" annotation (Dialog(enable=
           initType == Init.SteadyState or initType == Init.InitialOutput, group=
@@ -95,5 +95,6 @@ equation
 on user selection")}),
     Documentation(info="<html>
 <p>PID controller built from blocks, without limits on the output and without anti-windup compensation; <a href=\"modelica://TRANSFORM.Controls.LimPID\">LimPID</a> has both.</p>
+<p>With <code>initType = InitialOutput</code> the output starts at <code>y_start</code>, 0 by default, the derivative part starts at 0 and the integral part follows from both: <code>xi_start</code> and <code>xd_start</code> are not used.</p>
 </html>"));
 end PID_Control2;

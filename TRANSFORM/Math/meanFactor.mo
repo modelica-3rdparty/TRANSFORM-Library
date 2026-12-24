@@ -1,11 +1,11 @@
 within TRANSFORM.Math;
 function meanFactor
-  "Calcutes a matrix fA and f that returns the calculates a mean value based on a ratio of variable to fixed values using variableFactor"
+  "Share of each variable area that lies in each fixed area, to average over the fixed areas"
   extends TRANSFORM.Icons.Function;
-  input Real[:] variable "Array with variable values";
-  input Real[:] fixed "Array with fixed values";
-  output Real[size(variable,1), size(fixed,1)] fA "Ratio factor matrix";
-  output Real[size(variable,1), size(fixed,1)] f "Ratio factor matrix";
+  input Real[:] variable "Variable areas in order, same total as fixed";
+  input Real[:] fixed "Fixed areas in order, same total as variable";
+  output Real[size(variable,1), size(fixed,1)] fA "fA[i,j] = part of variable[i] that lies in fixed[j], 0 to 1";
+  output Real[size(variable,1), size(fixed,1)] f "f[i,j] = part of fixed[j] that lies in variable[i], 0 to 1";
 protected
   Integer nVar=size(variable,1) "Size of variable array";
   Integer nFixed=size(fixed,1) "Size of fixed array";
@@ -27,11 +27,8 @@ algorithm
   end for;
   f :=f_int;
   annotation (Documentation(info="<html>
-<p>For example,</p>
-<p><br>It is desired to model the heat transfer to the wall of a container with liquid and gas, each phase modeled with one node while the wall has some number of nodes with fixed areas. The level of the liquid height varies so the area involved in the heat transfer changes. To capture this ratios of the areas of the wall associated with the heat transfer are needed to create the balance equations for Q_flows and T. This function will return the factor matrix (fA) such that</p>
-<p>for i in 1:nPhases loop</p>
-<p>Q_flows_phase[i] + f[i,:]*Q_flows_wall[:] = 0; // where f is from function variableFactor</p>
-<p>T_phase[i] = fA[i,:]*T_wall[:];</p>
-<p>end for;</p>
+<p>Compares two divisions of the same area, as <a href=\"modelica://TRANSFORM.Math.variableFactor\">variableFactor</a> does, which also gives <code>f</code>. <code>fA[i,j]</code> is the overlap of <code>variable[i]</code> and <code>fixed[j]</code>, divided by <code>variable[i]</code>. Each row adds up to 1, so it gives the mean temperature of a variable area:</p>
+<p><code>T_variable[i] = fA[i,:]*T_fixed</code></p>
+<p>The same factors share the heat of the variable areas out to the fixed ones: <code>Q_flows_fixed[j] = -fA[:,j]*Q_flows_variable</code>. The row of a variable area of size 0 is 0.</p>
 </html>"));
 end meanFactor;

@@ -1,54 +1,34 @@
 within TRANSFORM.Math;
 function variableFactor
-  "Calcutes a matrix f from 0 to 1 that relates a ratio of variable to fixed values"
+  "Share of each fixed area that lies in each variable area"
   extends TRANSFORM.Icons.Function;
-  input Real[:] variable "Array with variable values";
-  input Real[:] fixed "Array with fixed values";
-  output Real[size(variable,1), size(fixed,1)] f "Ratio factor matrix";
+  input Real[:] variable "Variable areas in order, same total as fixed";
+  input Real[:] fixed "Fixed areas in order, same total as variable";
+  output Real[size(variable,1), size(fixed,1)] f "f[i,j] = part of fixed[j] that lies in variable[i], 0 to 1";
 protected
-  Integer nVar=size(variable,1) "Size of variable array";
-  Integer nFixed=size(fixed,1) "Size of fixed array";
-  Integer nB = if nVar <= nFixed then nVar else nFixed;
-  Integer nX = if nVar <= nFixed then nFixed else nVar;
-  Real[nB] B = if nVar <= nFixed then variable else fixed;
-  Real[nX] X = if nVar <= nFixed then fixed else variable;
-  Real[nB,nX] f_int = zeros(nB, nX);
-  Real Rmdr "Remainder value";
-  Integer j = 0 "index";
-  Real dA "Change factor";
+  Real var_a "Start of variable area i";
+  Real var_b "End of variable area i";
+  Real fix_a "Start of fixed area j";
+  Real fix_b "End of fixed area j";
 algorithm
-for i in 1:nB-1 loop
-  Rmdr :=B[i];
-  if j > 0 then
-  Rmdr :=Rmdr - f_int[i, j]*X[j];
-  end if;
-  while Rmdr > 0 loop
-    j :=j + 1;
-    dA :=Rmdr - X[j];
-    if dA > 0 then
-      f_int[i,j] :=1.0;
-      Rmdr :=Rmdr - X[j];
-    else
-      f_int[i,j] := if abs(1.0 - Rmdr/X[j]) <= 10*Modelica.Constants.eps then 1.0 else Rmdr/X[j];
-      f_int[i+1,j] := 1.0 - f_int[i, j];
-      Rmdr :=0;
-    end if;
-  end while;
-end for;
-for i in j+1:nX loop
-  f_int[nB,i] := 1.0;
-end for;
-if nVar <= nFixed then
-  f:=f_int;
-else
-  f:=transpose(f_int);
-end if;
+  var_b := 0;
+  for i in 1:size(variable,1) loop
+    var_a := var_b;
+    var_b := var_a + variable[i];
+    fix_b := 0;
+    for j in 1:size(fixed,1) loop
+      fix_a := fix_b;
+      fix_b := fix_a + fixed[j];
+      if min(var_b, fix_b) > max(var_a, fix_a) then
+        f[i,j] := (min(var_b, fix_b) - max(var_a, fix_a))/fixed[j];
+      else
+        f[i,j] := 0;
+      end if;
+    end for;
+  end for;
   annotation (Documentation(info="<html>
-<p>For example,</p>
-<p><br>It is desired to model the heat transfer to the wall of a container with liquid and gas, each phase modeled with one node while the wall has some number of nodes with fixed areas. The level of the liquid height varies so the area involved in the heat transfer changes. To capture this ratios of the areas of the wall associated with the heat transfer are needed to create the balance equations for Q_flows and T. This function will return the factor matrix (f) such that</p>
-<p>for i in 1:nPhases loop</p>
-<p>Q_flows_phase[i] + f[i,:]*Q_flows_wall[:] = 0;</p>
-<p>T_phase[i] = fA[i,:]*T_wall[:]; // where fA is calculated from the function meanFactor</p>
-<p>end for;</p>
+<p>Compares two divisions of the same area, for example the two fluid zones of a vessel, whose areas change with the level, and the nodes of its wall, whose areas are fixed. Both start at the same end. <code>f[i,j]</code> is the overlap of <code>variable[i]</code> and <code>fixed[j]</code>, divided by <code>fixed[j]</code>, so each column adds up to 1 and the heat of the fixed areas is shared out completely:</p>
+<p><code>Q_flows_variable[i] = -f[i,:]*Q_flows_fixed</code>, for a heat flux that is uniform over each fixed area.</p>
+<p><a href=\"modelica://TRANSFORM.Math.meanFactor\">meanFactor</a> gives the shares of the variable areas, for the mean temperature of each.</p>
 </html>"));
 end variableFactor;

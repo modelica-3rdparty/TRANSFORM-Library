@@ -5,6 +5,13 @@ package Lambda_fT_d_7763_cp_fT "Custom: lambda = f(T) | d = 7763 | cp = f(T)"
     T_min=0,
     T_max=1e6);
 
+  redeclare model extends BaseProperties
+    "Base properties of T dependent medium"
+  equation
+    assert(T < 76.813/0.0469, "The thermal conductivity of Lambda_fT_d_7763_cp_fT is zero or negative above 1638 K: heat would flow from cold to hot. Choose another material.",
+      AssertionLevel.warning);
+  end BaseProperties;
+
   redeclare function extends specificEnthalpy
     "Specific enthalpy"
   algorithm
@@ -38,6 +45,6 @@ package Lambda_fT_d_7763_cp_fT "Custom: lambda = f(T) | d = 7763 | cp = f(T)"
 <li><code>cp = 341.74 + 0.3986*T</code> J/(kg.K)</li>
 <li><code>lambda = 76.813 - 0.0469*T</code> W/(m.K)</li>
 </ul>
-<p>The material and the range are not known. The conductivity reaches zero at 1638 K, so use it well below that temperature.</p>
+<p>The material and the range are not known. The conductivity reaches zero at 1638 K and is negative above, which a warning says: use the material well below that temperature.</p>
 </html>"));
 end Lambda_fT_d_7763_cp_fT;

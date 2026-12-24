@@ -85,7 +85,7 @@ partial model PartialPump_nom "Base model for centrifugal pumps with flow from h
     annotation (Dialog(group="Nominal Conditions: Single pump basis"));
   parameter SI.MassFlowRate m_flow_nominal=m_flow_start/nParallel "Mass flow rate"
     annotation (Dialog(group="Nominal Conditions: Single pump basis"));
-  parameter SI.Density d_nominal=d_start "Density"
+  parameter SI.Density d_nominal=d_start "Density at the nominal point; by default that of the start values, so set it"
     annotation (Dialog(group="Nominal Conditions: Single pump basis"));
 
   final parameter SI.VolumeFlowRate V_flow_nominal=m_flow_nominal/d_nominal "Nominal volume flow rate";

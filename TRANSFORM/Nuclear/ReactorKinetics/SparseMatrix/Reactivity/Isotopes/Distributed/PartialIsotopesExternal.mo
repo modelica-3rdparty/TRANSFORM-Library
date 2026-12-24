@@ -41,7 +41,7 @@ annotation (Dialog(tab="Internal Interface", group="Inputs"));
 
 equation
   for i in 1:nV loop
-    phis_Q[i] = SF_Q_fission[i]/(sum(data.w_f[k]*data.sigmasF[k]*mCs[i,
+    phis_Q[i] = SF_Q_fission[i]/TRANSFORM.Nuclear.ReactorKinetics.SparseMatrix.Functions.fissileAmount(sum(data.w_f[k]*data.sigmasF[k]*mCs[i,
       data.actinideIndex[k]] for k in 1:data.nA)+sum(data.w_c[k]*data.sigmasA[k]*mCs[i,k] for k in 1:data.nC));
     phi[i] = Q_fission*phis_Q[i];
   end for;

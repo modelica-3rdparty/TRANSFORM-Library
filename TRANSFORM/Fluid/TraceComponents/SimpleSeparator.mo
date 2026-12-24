@@ -32,7 +32,8 @@ equation
 //   end for;
   mC_flows_notSep + mC_flows_sep = mC_flows;
   mC_flows_sep = eta .* mC_flows;
-  Cs_notSep.*port_a.m_flow = mC_flows_notSep;
+  // From the concentration, not from the flow rates: with these it would be 0/0 without flow.
+  Cs_notSep = (fill(1, Medium.nC) - eta) .* inStream(port_a.C_outflow);
 
   port_a.p = port_b.p;
   port_a.m_flow + port_b.m_flow = 0;
@@ -83,7 +84,7 @@ equation
 <p>Removes the fraction <code>eta</code> of each trace substance from the fluid that passes; the fluid's flow, enthalpy and pressure do not change. The removed substances leave the model: <code>mC_flows_sep</code> gives their flow rates. <a href=\"modelica://TRANSFORM.Fluid.TraceComponents.TraceSeparator\">TraceSeparator</a> passes them to a second fluid.</p>
 <h4>Assumptions and limits</h4>
 <ul>
-<li>The flow must go from <code>port_a</code> to <code>port_b</code> and stay above zero.</li>
+<li>The flow must go from <code>port_a</code> to <code>port_b</code>. It may be zero: then nothing is removed.</li>
 </ul>
 </html>"));
 end SimpleSeparator;

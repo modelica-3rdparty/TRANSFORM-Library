@@ -59,9 +59,9 @@ model LimPID_HysteresisTimer
     "Minimum time off before the controller can turn on"
       annotation (Dialog(group="Hysteresis"));
   parameter Real eOn = 1
-    "Control error u_s - u_m above which the controller turns on"
+    "Control error above which the controller turns on: u_s - u_m, or u_m - u_s if k is negative"
     annotation (Dialog(group="Hysteresis"));
-  parameter Real eOff = -eOn "Control error u_s - u_m below which the controller turns off"
+  parameter Real eOff = -eOn "Control error below which the controller turns off: u_s - u_m, or u_m - u_s if k is negative"
     annotation (Dialog(group="Hysteresis"));
   parameter Boolean pre_y_start=false
     "Start value of the hysteresis, true for on"
@@ -108,6 +108,9 @@ model LimPID_HysteresisTimer
     final uHigh=eOn) "Switches the controller on and off"
     annotation (Placement(transformation(extent={{-60,-10},{-40,10}})));
 protected
+  Modelica.Blocks.Math.Gain sigErr(final k=if k >= 0 then 1 else -1)
+    "Control error, with its sign turned if k is negative"
+    annotation (Placement(transformation(extent={{-69,-3},{-63,3}})));
   Modelica.Blocks.Sources.Constant zer(final k=0) "Zero signal"
     annotation (Placement(transformation(extent={{20,-80},{40,-60}})));
   Modelica.Blocks.Logical.Switch switch2
@@ -186,9 +189,11 @@ equation
   connect(u_m, feeBac.u2) annotation (Line(
       points={{-1.11022e-15,-120},{-1.11022e-15,-90},{-80,-90},{-80,-8}},
       color={0,0,127}));
-  connect(feeBac.y, hys.u) annotation (Line(
-      points={{-71,6.10623e-16},{-68.75,6.10623e-16},{-68.75,1.27676e-15},{
-          -66.5,1.27676e-15},{-66.5,6.66134e-16},{-62,6.66134e-16}},
+  connect(feeBac.y, sigErr.u) annotation (Line(
+      points={{-71,0},{-69.6,0}},
+      color={0,0,127}));
+  connect(sigErr.y, hys.u) annotation (Line(
+      points={{-62.7,0},{-62,0}},
       color={0,0,127}));
   connect(hys.y, offHys.u) annotation (Line(
       points={{-39,6.10623e-16},{-30,6.10623e-16},{-30,10},{-22,10}},

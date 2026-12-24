@@ -68,7 +68,7 @@ P = sum(phi[i]*nu*sum(sigmasF*N_fuel))</pre>
 <h4>Use</h4>
 <ul>
 <li>Add <code>mC_gens</code> to the volumes, and no other decay there: it contains decay and absorption.</li>
-<li>Every volume with a share of the power needs fissile atoms: without them the neutron flux is undefined.</li>
+<li>Every volume needs fissile atoms, also one without a share of the power. Without them, and without isotopes that release the energy <code>w_c</code> when they absorb neutrons, the neutron flux is undefined and the run stops with a message.</li>
 <li>With <code>use_noGen = true</code> the isotopes in <code>i_noGen</code> have no source and no loss. Use it to keep the fuel constant.</li>
 </ul>
 </html>"));

@@ -29,6 +29,8 @@ model SimpleWall_noMedia "Lumped plane wall model with properties as inputs"
         transformation(extent={{90,-10},{110,10}}), iconTransformation(extent={
             {90,-10},{110,10}})));
 equation
+  assert(R > 0, "The thermal resistance R of the wall is not positive: heat would flow from cold to hot. The default lambda is negative above 1638 K: give lambda for the material of the wall.",
+    AssertionLevel.warning);
   Ub = port_a.Q_flow + port_b.Q_flow + Q_gen;
   if exposeState_a and exposeState_b then
     port_a.T = T;
@@ -72,6 +74,7 @@ equation
 <h4>Use</h4>
 <ul>
 <li><code>cp</code> and <code>lambda</code> are inputs, so they can be expressions of the wall temperature <code>T</code>. Give <code>d</code> as the density at the size that <code>th</code> and <code>surfaceArea</code> give. The stored energy is <code>m*cp*(T - T_reference)</code>, so where <code>cp</code> depends on <code>T</code>, as the default does, the heat capacity of the wall is not <code>m*cp</code>.</li>
+<li>Give <code>lambda</code> for the material of the wall. The default falls with <code>T</code> and is negative above 1638 K, which a warning says.</li>
 <li><code>R</code> is split between the ports as in <code>SimpleWall</code>.</li>
 </ul>
 </html>"));

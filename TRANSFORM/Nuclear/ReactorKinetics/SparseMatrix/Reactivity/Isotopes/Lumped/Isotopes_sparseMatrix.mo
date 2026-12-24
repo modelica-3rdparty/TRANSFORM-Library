@@ -4,7 +4,7 @@ import Modelica.Fluid.Types.Dynamics;
 
 extends PartialIsotopes(
   final isConstant={use_noGen and TRANSFORM.Math.exists(j, i_noGen) for j in 1:nC},
-  rhos_start = {-data.sigmasA[j]*mCs_start[j]/sum(data.nus[1]*data.sigmasF[k]*mCs_start[data.actinideIndex[k]] for k in 1:data.nA) for j in 1:nC});
+  rhos_start = {-data.sigmasA[j]*mCs_start[j]/SigmaA_start for j in 1:nC});
 
     //todo: steady-state calculation for start?
   //    parameter SIadd.ExtraPropertyExtrinsic mCs_start2[nC]=
@@ -32,6 +32,8 @@ protected
   final parameter Integer f_sigmasA_count_sum[nC]={sum(data.f_sigmasA_count[1:j - 1])
       for j in 1:nC} annotation (Evaluate=true);
 
+  final parameter Real SigmaA_start=TRANSFORM.Nuclear.ReactorKinetics.SparseMatrix.Functions.fissileAmount(
+    sum(data.nus[1]*data.sigmasF[k]*mCs_start[data.actinideIndex[k]] for k in 1:data.nA)) "SigmaA at the start; the function stops the run if it is zero";
   Real SigmaA = sum({data.nus[1]*data.sigmasF[k]*mCs[data.actinideIndex[k]] for k in 1:data.nA});
 
 equation
@@ -87,7 +89,7 @@ rhos = -sigmasA*N/(nu*sum(sigmasF*N_fuel))</pre>
 </ul>
 <h4>Use</h4>
 <ul>
-<li>Give the atoms of the fissile isotopes in <code>mCs_start</code>: without them the neutron flux is undefined.</li>
+<li>Give the atoms of the fissile isotopes in <code>mCs_start</code>: without them the neutron flux is undefined, and the run stops with a message.</li>
 <li>With <code>use_noGen = true</code> the isotopes in <code>i_noGen</code> keep their amounts. A steady balance needs this for the fuel, which otherwise is only used up.</li>
 </ul>
 </html>"));

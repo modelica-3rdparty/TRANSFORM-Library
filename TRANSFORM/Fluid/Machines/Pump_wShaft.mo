@@ -26,6 +26,7 @@ equation
 <p>A centrifugal pump driven through the flange <code>shaft</code>; the speed follows the shaft. With <code>nParallel</code> pumps, the shaft drives one of them. Its characteristics, volume and behavior at zero flow are described in <code>BaseClasses.PartialPump</code>.</p>
 <h4>Use</h4>
 <ul>
+<li>Set <code>d_nominal</code>: by default it is the density of the start values, so a new start value would change the pump.</li>
 <li>Start the shaft with a speed above zero: the torque is the shaft power over the speed. For a start from rest use <code>Pump_FourQuadrant</code>.</li>
 </ul>
 </html>"));

@@ -36,6 +36,9 @@ place with these connections, which is usually not the intention
 of the modeller. Increase nPorts_b to add an additional port.
 ");
   end for;
+  // One relation that changes only where flows begin to oppose each other, so that it adds no event to a run without them
+  assert(min(max(ports_b.m_flow), -min(ports_b.m_flow)) < 1e-4, "MultiPort: fluid enters through some of ports_b and leaves through others. The leaving fluid has the state of the volume at port_a, so the energy, species and trace substances of the entering flow are lost or made up. Use a volume with several ports, such as TRANSFORM.Fluid.Volumes.MixingVolume, in its place.",
+    AssertionLevel.warning);
   // mass and momentum balance
   0 = port_a.m_flow + sum(ports_b.m_flow);
   ports_b.p = fill(port_a.p, nPorts_b);
@@ -86,7 +89,7 @@ of the modeller. Increase nPorts_b to add an additional port.
 <p>Joins several components to one port that exposes a state, such as that of a pipe with <code>exposeState_b = true</code>, at one common pressure. While all of them feed the volume, their flows mix inside it. If they were connected directly to the volume's port, they would mix outside the volume, in the connection, which is normally not intended.</p>
 <h4>Assumptions and limits</h4>
 <ul>
-<li>All <code>ports_b</code> must flow in the same direction. While fluid enters through some of them and leaves through others, energy, species and trace substances are not conserved: <code>port_a</code> carries only the net flow, and the leaving fluid has the state of the volume. For such flows use a volume with several ports, such as <a href=\"modelica://TRANSFORM.Fluid.Volumes.MixingVolume\">MixingVolume</a>.</li>
+<li>All <code>ports_b</code> must flow in the same direction. While fluid enters through some of them and leaves through others, energy, species and trace substances are not conserved: <code>port_a</code> carries only the net flow, and the leaving fluid has the state of the volume. A warning says so when more than 1e-4 kg/s flow against each other. For such flows use a volume with several ports, such as <a href=\"modelica://TRANSFORM.Fluid.Volumes.MixingVolume\">MixingVolume</a>.</li>
 </ul>
 </html>"),
     Diagram(coordinateSystem(extent={{-60,-60},{60,60}})));

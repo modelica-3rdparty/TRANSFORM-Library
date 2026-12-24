@@ -77,6 +77,7 @@ equation
 <p>A centrifugal pump, or a group of <code>nParallel</code> identical pumps, run by one set point chosen with <code>controlType</code>: speed, mass flow rate, pressure at either port, or pressure rise. <code>Pump_Mechanical</code> is the same pump driven by a shaft. The nominal values, the volume, the optional ports and the behavior at zero flow are described in <code>BaseClasses.PartialPump_Simple</code>.</p>
 <h4>Use</h4>
 <ul>
+<li>Set <code>dp_nominal</code>, <code>m_flow_nominal</code> and <code>d_nominal</code>: by default they follow the start values, so a new start value would change the pump.</li>
 <li>Each characteristic describes one pump at <code>N_nominal</code> and <code>diameter_nominal</code>; the affinity laws scale it to other speeds and impeller diameters (the two choices of <code>impellerScaling</code> are described in <code>BaseClasses.PartialPump</code>).</li>
 <li>With <code>use_powerCharacteristic = true</code>, choose a <code>PowerChar</code> too: the default draws no power.</li>
 <li>When the flow can stop or reverse, use a power characteristic, or an efficiency that stays above zero: by default the quadratic efficiency curves give zero at zero flow, which stops the run.</li>

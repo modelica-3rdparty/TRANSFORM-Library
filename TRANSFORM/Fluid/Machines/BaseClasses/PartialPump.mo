@@ -156,7 +156,7 @@ partial model PartialPump "Base model for centrifugal pumps"
   parameter SI.Density d_nominal=Medium.density_phX(
       p_b_start,
       h_start,
-      X_start) "Density"
+      X_start) "Density at the nominal point; by default that of the start values, so set it"
     annotation (Dialog(group="Nominal Conditions: Single pump basis"));
   final parameter SI.VolumeFlowRate V_flow_nominal=m_flow_nominal/d_nominal "Nominal volume flow rate";
   final parameter SI.Power W_nominal=dp_nominal*V_flow_nominal "Nominal hydraulic power";
@@ -290,6 +290,7 @@ equation
 <h4>Use</h4>
 <ul>
 <li>With <code>use_powerCharacteristic = true</code>, choose a <code>PowerChar</code> too: the default draws no power.</li>
+<li>Set <code>d_nominal</code>, the density at the nominal point. By default it is that of the start values, so a new start value would change the nominal volume flow rate and head, and with them the pump.</li>
 </ul>
 <h4>References</h4>
 <p>Adapted from <code>Modelica.Fluid.Machines.BaseClasses.PartialPump</code> in the Modelica Standard Library.</p>

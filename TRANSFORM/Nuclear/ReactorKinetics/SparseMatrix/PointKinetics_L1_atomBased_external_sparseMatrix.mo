@@ -151,8 +151,8 @@ equation
   for i in 1:nV loop
     ws_f_nu_bar[i] = (sum(reactivity.data.w_f[k]*reactivity.data.sigmasF[k]*reactivity.mCs[i, reactivity.data.actinideIndex[k]]
       for k in 1:reactivity.data.nA) + sum(reactivity.data.w_c[k]*reactivity.data.sigmasA[k]*reactivity.mCs[i, k] for k in 1:
-      reactivity.data.nC))/sum(reactivity.data.nus[1]*reactivity.data.sigmasF[k]*reactivity.mCs[i, reactivity.data.actinideIndex[
-      k]] for k in 1:reactivity.data.nA);
+      reactivity.data.nC))/TRANSFORM.Nuclear.ReactorKinetics.SparseMatrix.Functions.fissileAmount(sum(reactivity.data.nus[1]*reactivity.data.sigmasF[k]*reactivity.mCs[i, reactivity.data.actinideIndex[
+      k]] for k in 1:reactivity.data.nA));
   end for;
   w_f_nu_bar = 1/sum(SF_Q_fission[i]/ws_f_nu_bar[i] for i in 1:nV);
 
@@ -389,7 +389,7 @@ mC_gens[i,j] = betas[j]*Q_fission*SF_Q_fission[i]/ws_f_nu_bar[i] - lambdas[j]*mC
 <h4>Use</h4>
 <ul>
 <li><code>mCs_all</code> and <code>mC_gens_all</code> hold the precursors first, then the isotopes in the order of the data; give the medium the same order.</li>
-<li>The atoms of the fissile isotopes come from the fluid, so set them in its start values; <code>mCs_start</code> here is only a guess value.</li>
+<li>The atoms of the fissile isotopes come from the fluid, so set them in its start values; <code>mCs_start</code> here is only a guess value. Without fissile atoms in every volume the run stops with a message.</li>
 <li>Decay heat needs both <code>includeDH</code> and the <code>Reactivity</code> model with decay heat.</li>
 </ul>
 </html>"));

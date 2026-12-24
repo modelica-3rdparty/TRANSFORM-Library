@@ -66,7 +66,8 @@ equation
   mC_flows = port_a.m_flow*actualStream(port_a.C_outflow);
   mC_flows_sep = eta_sep .* mC_flows;
   mC_flows_notSep = eta_notSep .* mC_flows;
-  Cs_notSep = mC_flows_notSep ./ port_a.m_flow;
+  // From the concentration, not from the flow rates: with these it would be 0/0 without flow.
+  Cs_notSep = eta_notSep .* inStream(port_a.C_outflow);
   port_a.p = port_b.p;
   port_a_carrier.p = port_b_carrier.p;
   port_a.m_flow + port_b.m_flow + port_sepFluid.m_flow = 0;
@@ -141,7 +142,7 @@ equation
 <h4>Assumptions and limits</h4>
 <ul>
 <li><code>m_flow_sepFluid</code> is fluid that leaves through <code>port_sepFluid</code>, not into the carrier, with the composition of the fluid after the separation.</li>
-<li>Both fluids must flow in the design direction, and neither flow may reach zero.</li>
+<li>Both fluids must flow in the design direction. The flow of the first may be zero: then nothing goes over. The flow of the carrier may not: without it nothing takes the substances away, and the run stops with a division by zero, also when both flows are zero.</li>
 </ul>
 </html>"));
 end TraceSeparator;

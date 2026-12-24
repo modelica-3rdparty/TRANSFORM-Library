@@ -149,6 +149,8 @@ model FissionProducts_externalBalance_withTritium
       tab="Outputs",
       enable=false));
 equation
+  assert(nTR == 0 or iH3 > 0, "The tritium made from the contributors of Data_TR (mC_gens_H3) is lost: Data has no fission product named 1-H-3 to take it. Choose fission product data with 1-H-3, such as fissionProducts_H3TeIXe_U235, or tritium_0 as Data_TR if tritium does not matter.",
+    AssertionLevel.warning);
   for i in 1:nV loop
     phi[i] =Q_fission*SF_Q_fission[i]/(w_f*SigmaF)/Vs[i];
     for j in 1:nC loop
@@ -180,7 +182,7 @@ equation
     Documentation(info="<html>
 <p>Sources and reactivity of fission products and tritium contributors whose amounts the surrounding fluid volumes balance. Add <code>mC_gens</code> and <code>mC_gens_TR</code> to those volumes; they already contain decay and absorption.</p>
 <ul>
-<li>The tritium from the contributors goes to the fission product named <code>1-H-3</code>, so the data need a product of this name.</li>
+<li>The tritium from the contributors goes to the fission product named <code>1-H-3</code>, so <code>Data</code> needs a product of this name, as in <code>fissionProducts_H3TeIXe_U235</code>. Without one this tritium is lost, and a warning says so.</li>
 </ul>
 </html>"));
 end FissionProducts_externalBalance_withTritium;

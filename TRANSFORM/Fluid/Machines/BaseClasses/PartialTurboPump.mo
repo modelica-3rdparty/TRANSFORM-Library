@@ -16,7 +16,7 @@ partial model PartialTurboPump "Base model for shaft-driven four-quadrant pumps"
     annotation (Dialog(group="Nominal Conditions: Single pump basis"));
   parameter SI.MassFlowRate m_flow_nominal=m_flow_start/nParallel "Mass flow rate"
     annotation (Dialog(group="Nominal Conditions: Single pump basis"));
-  parameter SI.Density d_nominal=d_start "Density"
+  parameter SI.Density d_nominal=d_start "Density at the nominal point; by default that of the start values, so set it"
     annotation (Dialog(group="Nominal Conditions: Single pump basis"));
 
   final parameter SI.VolumeFlowRate V_flow_nominal=m_flow_nominal/d_nominal "Nominal volume flow rate";
@@ -94,6 +94,7 @@ W = omega*tau</pre>
 <ul>
 <li>An extending model adds two equations, one for <code>head</code> and one for <code>tau</code>, that hold for either sign of the flow and the speed.</li>
 <li>Set <code>omega_nominal</code>. It is in rad/s; the default is 1500 rpm, 157.08 rad/s.</li>
+<li>Set <code>dp_nominal</code>, <code>m_flow_nominal</code> and <code>d_nominal</code>: by default they follow the start values, so a new start value would change the pump.</li>
 <li>The model has no inertia: connect one to <code>shaft</code>. The shaft carries the torque of one pump, not of all <code>nParallel</code>.</li>
 </ul>
 </html>"));

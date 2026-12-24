@@ -22,7 +22,7 @@ model Pump_FourQuadrant
   parameter SI.AngularVelocity omega_nominal(displayUnit="rpm") "Rated speed"
     annotation (Dialog(group="Rated point (single pump)"));
   parameter SI.Density d_nominal=Medium.density_phX(p_b_start, h_a_start, X_start)
-    "Density at the rated point (as d: inlet enthalpy at the discharge pressure)"
+    "Density at the rated point (as d: inlet enthalpy at the discharge pressure); by default that of the start values, so set it"
     annotation (Dialog(group="Rated point (single pump)"));
   parameter SI.Efficiency eta_nominal=if use_curve then (if use_powerCurve then
       dp_nominal*V_flow_nominal/max(W_curve_nominal, Modelica.Constants.eps) else
@@ -579,7 +579,8 @@ or <code>pressure_b</code>) must be one the closed valve allows, with no reverse
 solve fails.</p>
 <h4>Density</h4>
 <p>The flow, the head-to-pressure conversion and gamma use the density at the discharge pressure with the enthalpy and composition arriving at <code>port_a</code>, also in reverse flow. For a liquid this differs from the
-inlet density only by the compressibility times the pump's rise. The class is meant for liquids; for
+inlet density only by the compressibility times the pump's rise. Set <code>d_nominal</code>: by default it is the
+density of the start values, so a new start value would change the pump. The class is meant for liquids; for
 gases use a compressor model.</p>
 <h4>Slots</h4>
 <p><code>Degradation</code> changes the map's head and torque, for example for cavitation or a

@@ -56,9 +56,9 @@ model LimPID_Hysteresis
   parameter Boolean strict=false "= true, if strict limits with noEvent(..)"
     annotation (Evaluate=true, choices(checkBox=true), Dialog(tab="Advanced"));
   parameter Real eOn = 1
-    "Control error u_s - u_m above which the controller turns on"
+    "Control error above which the controller turns on: u_s - u_m, or u_m - u_s if k is negative"
     annotation (Dialog(group="Hysteresis"));
-  parameter Real eOff = -eOn "Control error u_s - u_m below which the controller turns off"
+  parameter Real eOff = -eOn "Control error below which the controller turns off: u_s - u_m, or u_m - u_s if k is negative"
     annotation (Dialog(group="Hysteresis"));
   parameter Boolean pre_y_start=false
     "Start value of the hysteresis, true for on"
@@ -92,6 +92,9 @@ model LimPID_Hysteresis
   Modelica.Blocks.Math.Feedback feeBac "Control error u_s - u_m"
     annotation (Placement(transformation(extent={{-70,50},{-50,70}})));
 protected
+  Modelica.Blocks.Math.Gain sigErr(final k=if k >= 0 then 1 else -1)
+    "Control error, with its sign turned if k is negative"
+    annotation (Placement(transformation(extent={{-46,54},{-34,66}})));
   Modelica.Blocks.Logical.Switch swi "Output of the controller or zero"
     annotation (Placement(transformation(extent={{60,-10},{80,10}})));
   Modelica.Blocks.Sources.Constant zer(final k=0) "Zero signal"
@@ -122,8 +125,11 @@ equation
   connect(u_m, feeBac.u2) annotation (Line(
       points={{-1.11022e-15,-120},{-1.11022e-15,-80},{-60,-80},{-60,52}},
       color={0,0,127}));
-  connect(feeBac.y, hys.u) annotation (Line(
-      points={{-51,60},{-32,60}},
+  connect(feeBac.y, sigErr.u) annotation (Line(
+      points={{-51,60},{-47.2,60}},
+      color={0,0,127}));
+  connect(sigErr.y, hys.u) annotation (Line(
+      points={{-33.4,60},{-32,60}},
       color={0,0,127}));
   connect(u_s, swi1.u1) annotation (Line(
       points={{-120,1.11022e-15},{-80,1.11022e-15},{-80,80},{20,80},{20,68},{38,
@@ -165,10 +171,9 @@ equation
         Line(points={{-60,34},{12,34}})}),
 defaultComponentName="PID",
 Documentation(info="<html>
-<p><a href=\"modelica://TRANSFORM.Controls.LimPID\">LimPID</a> that switches itself on and off: on when <code>u_s - u_m</code> rises above <code>eOn</code>, off when it falls below <code>eOff</code>. While it is off the output is zero, also when <code>yMin</code> is larger, as for a device that runs between 0.3 and 1 or not at all.</p>
+<p><a href=\"modelica://TRANSFORM.Controls.LimPID\">LimPID</a> that switches itself on and off: on when the control error rises above <code>eOn</code>, off when it falls below <code>eOff</code>. The control error is <code>u_s - u_m</code>, or <code>u_m - u_s</code> with a negative gain <code>k</code>, for a device whose output lowers the measurement, such as a cooler. While it is off the output is zero, also when <code>yMin</code> is larger, as for a device that runs between 0.3 and 1 or not at all.</p>
 <h4>Use</h4>
 <ul>
-<li>The switching does not depend on the sign of <code>k</code>: also with a negative gain the controller switches on only when the measurement is below the set point by <code>eOn</code>.</li>
 <li>Switching off does not reset the integrator, so the output at the next start depends on the integral left from before.</li>
 </ul>
 </html>", revisions="<html>

@@ -67,11 +67,11 @@ equation
 <p>Plane wall with one temperature, between two heat ports, whose density, specific heat capacity and thermal conductivity are inputs. <code>SimpleWall</code> takes the properties from a material package instead.</p>
 <h4>Assumptions and limits</h4>
 <ul>
-<li>The energy balance has no term for the mass that a change of <code>th</code>, <code>surfaceArea</code> or <code>d</code> adds or removes during a run.</li>
+<li>The mass of the wall is fixed: its size at the start of the run times <code>d</code> at the start. A <code>th</code>, <code>surfaceArea</code> or <code>d</code> that changes during the run neither adds nor removes material.</li>
 </ul>
 <h4>Use</h4>
 <ul>
-<li><code>d</code>, <code>cp</code> and <code>lambda</code> are inputs, so they can be expressions of the wall temperature <code>T</code>. The stored energy is <code>m*cp*(T - T_reference)</code>, so where <code>cp</code> depends on <code>T</code>, as the default does, the heat capacity of the wall is not <code>m*cp</code>.</li>
+<li><code>cp</code> and <code>lambda</code> are inputs, so they can be expressions of the wall temperature <code>T</code>. Give <code>d</code> as the density at the size that <code>th</code> and <code>surfaceArea</code> give. The stored energy is <code>m*cp*(T - T_reference)</code>, so where <code>cp</code> depends on <code>T</code>, as the default does, the heat capacity of the wall is not <code>m*cp</code>.</li>
 <li><code>R</code> is split between the ports as in <code>SimpleWall</code>.</li>
 </ul>
 </html>"));

@@ -33,7 +33,7 @@ model Conduction_1D "1-D conduction model built from connected volumes and resis
   Volumes.UnitVolume                      unitCell[nVs[1]](
     T_start=Ts_start,
     each energyDynamics=energyDynamics,
-    d=if use_Density then fill(d, nVs[1]) else Material.density_T(unitCell.T),
+    d=if use_Density then fill(d, nVs[1]) else fill(Material.density_T(Material.T_reference), nVs[1]),
     cp=if use_HeatCapacity then fill(cp, nVs[1]) else
         Material.specificHeatCapacityCp_T(unitCell.T),
     V=geometry.Vs,

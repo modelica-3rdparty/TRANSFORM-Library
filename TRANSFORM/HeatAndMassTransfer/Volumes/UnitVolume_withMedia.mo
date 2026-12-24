@@ -11,19 +11,21 @@ model UnitVolume_withMedia "Lumped solid volume model"
     annotation (Dialog(tab="Initialization", group="Dynamics"));
   parameter SI.Temperature T_start = 298.15 "Start temperature"
     annotation(Dialog(tab = "Initialization",group="Start Value: Temperature"));
-  parameter SI.Density d_reference=Material.density(Material.setState_T(T_start))
-    "Reference density that sets the volume mass m"
+  // The mass must not depend on a start value: the density is that of Material.T_reference.
+  parameter SI.Density d_reference=Material.density(Material.setState_T(Material.T_reference))
+    "Density of the solid at the size V gives, which sets the mass m"
     annotation (Dialog(tab="Advanced"));
   input SI.Volume V "Volume of one parallel component" annotation(Dialog(group="Inputs"));
   input SI.HeatFlowRate Q_gen = 0 "Heat generation rate in one parallel component" annotation(Dialog(group="Inputs"));
   SI.InternalEnergy U "Internal energy";
-  SI.Mass m "Mass";
-  SI.Mass delta_m "Mass at reference density minus mass at current density";
+  final parameter SI.Mass m(fixed=false) "Mass, that of V at the start";
+  SI.Mass delta_m "Mass m minus mass of the current volume at the current density";
   Material.BaseProperties material(T(stateSelect=(if energyDynamics == Dynamics.SteadyState then StateSelect.default else StateSelect.prefer),
         start=T_start)) "Material properties of the volume";
   Interfaces.HeatPort_State port "Heat port of the volume"
     annotation (Placement(transformation(extent={{-10,-110},{10,-90}})));
 initial equation
+  m = V*d_reference;
   if energyDynamics == Dynamics.SteadyStateInitial then
     der(U) = 0;
   elseif energyDynamics == Dynamics.FixedInitial then
@@ -31,9 +33,8 @@ initial equation
   end if;
 equation
   // Total Quantities
-  m = V*d_reference;
   delta_m = m - V*material.d;
-  U = V*material.d*material.u;
+  U = m*material.u;
   // Energy Balance
   if energyDynamics == Dynamics.SteadyState then
     0 =port.Q_flow/nParallel + Q_gen;
@@ -75,7 +76,7 @@ equation
 <p>Solid volume with one temperature and one heat port, with the properties of a material package. As in <code>UnitVolume</code>, the port is at the temperature of the volume; <code>SimpleWall</code> includes the conduction resistance.</p>
 <h4>Assumptions and limits</h4>
 <ul>
-<li>The stored energy uses the current density, not <code>d_reference</code>, and the balance has no term for the mass that a change of density adds or removes; <code>delta_m</code> reports that mass.</li>
+<li>The mass is fixed: <code>V</code> at the start of the run times <code>d_reference</code>, by default the density at the reference temperature of <code>Material</code>. A density that changes with temperature, or a <code>V</code> that changes in time, neither adds nor removes material.</li>
 </ul>
 </html>"));
 end UnitVolume_withMedia;

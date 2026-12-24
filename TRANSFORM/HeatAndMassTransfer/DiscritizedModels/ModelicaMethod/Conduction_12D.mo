@@ -45,7 +45,7 @@ model Conduction_12D "2-D conduction model built from connected volumes and resi
     d=if use_Density then fill(
         d,
         nVs[1],
-        nVs[2]) else Material.density_T(unitCell.T),
+        nVs[2]) else fill(Material.density_T(Material.T_reference), nVs[1], nVs[2]),
     cp=if use_HeatCapacity then fill(
         cp,
         nVs[1],

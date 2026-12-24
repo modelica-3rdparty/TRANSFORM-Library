@@ -53,7 +53,7 @@ model Conduction_123D "3-D conduction model built from connected volumes and res
         d,
         nVs[1],
         nVs[2],
-        nVs[3]) else Material.density_T(unitCell.T),
+        nVs[3]) else fill(Material.density_T(Material.T_reference), nVs[1], nVs[2], nVs[3]),
     cp=if use_HeatCapacity then fill(
         cp,
         nVs[1],

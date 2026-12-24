@@ -27,7 +27,7 @@ partial model Partial_FDCond_Cylinder "Base class for finite difference conducti
   SI.Area[nR] A_bottom "Area of each bottom face node";
   SI.Area[nR] A_top "Area of each top face node";
   SI.Density d_effective "Volume averaged effective density";
-  SI.Density d[nR,nZ] "Density";
+  SI.Density d[nR,nZ] "Density at the reference temperature of Material, which sets the mass of each node";
   SI.ThermalConductivity lambda_effective
     "Volume averaged effective thermal conductivity";
   SI.ThermalConductivity[nR,nZ] lambda "Thermal conductivity";
@@ -77,10 +77,11 @@ Q_flow_bottomTotal = sum(heatPorts_bottom.Q_flow);
   T_max = max(Ts);
   for i in 1:nR loop
     for j in 1:nZ loop
-      d[i, j] = Material.density_T(T=Ts[i, j]);
+      // The nodes store the heat of a fixed mass, so d does not follow the temperature.
+      d[i, j] = Material.density_T(T=Material.T_reference);
     lambda[i,j] =Material.thermalConductivity_T(T=Ts[i, j]);
     cp[i,j] =Material.specificHeatCapacityCp_T(T=Ts[i, j]);
-      d_volavg[i, j] = d[i, j]*Vs[i, j]/V_total;
+      d_volavg[i, j] = Material.density_T(T=Ts[i, j])*Vs[i, j]/V_total;
     lambda_volavg[i,j] =lambda[i, j]*Vs[i, j]/V_total;
     cp_volavg[i,j] =cp[i, j]*Vs[i, j]/V_total;
   end for;

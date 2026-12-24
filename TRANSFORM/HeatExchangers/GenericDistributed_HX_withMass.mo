@@ -661,9 +661,11 @@ model GenericDistributed_HX_withMass
   Real dynColor_tube[3] = TRANSFORM.Utilities.Visualizers.Functions.scalarToColor(val_tube, val_min, val_max, colorMapData_)
     "Color of the tube side, computed as dynColor";
 
-  parameter SI.Density ds_reference[geometry.nR,geometry.nV]=Material_wall.density(
-      Material_wall.setState_T(Ts_start_wall))
-    "Reference density of mass reference for constant volumes"
+  parameter SI.Density ds_reference[geometry.nR,geometry.nV]=fill(
+      Material_wall.density(Material_wall.setState_T(Material_wall.T_reference)),
+      geometry.nR,
+      geometry.nV)
+    "Density of the wall at the size its geometry gives, which sets the mass of its volumes"
     annotation (Dialog(tab="Advanced", group="Wall"));
   parameter Boolean use_nCs_scaled=false
     "= true to scale the concentration states of the wall by C_nominal_wall"

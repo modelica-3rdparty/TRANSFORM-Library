@@ -14,11 +14,12 @@ model UnitVolume "Lumped solid volume model with properties as inputs"
   input SI.SpecificHeatCapacity cp "Specific heat capacity" annotation(Dialog(group="Inputs"));
   input SI.HeatFlowRate Q_gen = 0 "Heat generation rate in one parallel component" annotation(Dialog(group="Inputs"));
   SI.InternalEnergy U "Internal energy";
-  SI.Mass m "Mass";
+  final parameter SI.Mass m(fixed=false) "Mass, that of d and V at the start";
   SI.Temperature T(stateSelect=(if energyDynamics == Dynamics.SteadyState then StateSelect.default else StateSelect.prefer),start=T_start) "Temperature";
   Interfaces.HeatPort_State port "Heat port of the volume"
     annotation (Placement(transformation(extent={{-10,-110},{10,-90}})));
 initial equation
+  m = d*V;
   if energyDynamics == Dynamics.SteadyStateInitial then
     der(U) = 0;
   elseif energyDynamics == Dynamics.FixedInitial then
@@ -26,7 +27,6 @@ initial equation
   end if;
 equation
   // Total Quantities
-  m = d*V;
   U = m*cp*(T-T_reference);
   // Energy Balance
   if energyDynamics == Dynamics.SteadyState then
@@ -69,6 +69,7 @@ equation
 <p>Solid volume with one temperature and one heat port. The port is at the temperature of the volume, without the conduction resistance between its center and its surface; <code>SimpleWall_noMedia</code> includes that resistance, and <code>UnitVolume_withMedia</code> takes the properties from a material package.</p>
 <h4>Use</h4>
 <ul>
+<li>The mass is fixed: <code>d*V</code> at the start of the run. Give <code>d</code> as the density at the size that <code>V</code> gives, not as an expression of the temperature. A <code>d</code> or <code>V</code> that changes during the run neither adds nor removes material.</li>
 <li>The stored energy is <code>m*cp*(T - T_reference)</code>, so if <code>cp</code> is an expression of <code>T</code>, the heat capacity of the volume is not <code>m*cp</code>.</li>
 </ul>
 </html>"));

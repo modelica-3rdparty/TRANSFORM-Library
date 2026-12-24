@@ -537,7 +537,7 @@ equation
 <ul>
 <li>Reactivity is an absolute fraction, not pcm or dollars: 1 pcm is 1e-5. A feedback adds <code>alphas_feedback*(vals_feedback - vals_feedback_reference)</code>, so with a negative coefficient a rising value lowers the reactivity.</li>
 <li>Fission products count with the change of their reactivity from that of <code>mCs_start</code>, additional substances (<code>mCs_add</code>) in full. A steady start without a neutron source needs <code>rho</code> = 0; otherwise zero power is the only steady state.</li>
-<li>The additional substances get the same neutron flux as the fuel, so only their number of atoms counts, not the volume that holds them.</li>
+<li>The model gives the additional substances the neutron flux of the fuel, so only their number of atoms counts, not the volume that holds them.</li>
 <li>Unless given, the start values of precursors, decay heat and fission products are those of long operation at <code>Q_fission_start</code>. Products that neither decay nor absorb neutrons have no such equilibrium and start from 0: to count those of earlier operation, give <code>mCs_start</code>.</li>
 <li><code>use_history</code> sets only precursors and decay heat: set <code>Q_fission_start</code> to the last fission power of the history yourself. A history begins without precursors or decay heat, so let it cover the operation before the event.</li>
 <li>Decay heat comes only from <code>Data_DH</code>; the decay energies in <code>Data_FP</code> are not added.</li>

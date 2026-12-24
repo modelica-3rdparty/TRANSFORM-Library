@@ -534,7 +534,7 @@ record fissionProducts_91_U235_Pu239 "91 fission products of U-235 and Pu-239 | 
 <p>Fission product data with thermal and fast fission and with U-235 and Pu-239 as fissile sources. Set <code>fissionSources_start</code> and <code>fissionTypes_start</code> of the kinetics model to the fuel and spectrum; otherwise the fissions are split evenly. The absorption cross-sections are the thermal ones; for a fast spectrum, extend the record with <code>sigmasA=sigmasA_f</code>.</p>
 <h4>Assumptions and limits</h4>
 <ul>
-<li>The yields are cumulative: they contain what arrives by the decay of other products. <code>parents</code> links only a few products with branched decay, and I-135 is not a source of Xe-135. So use the record for steady power: it does not reproduce the change of xenon after a change of power. For that, use <a href=\"modelica://TRANSFORM.Nuclear.ReactorKinetics.Data.FissionProducts.fissionProducts_TeIXe_U235\">fissionProducts_TeIXe_U235</a>.</li>
+<li>The yields are cumulative: they contain what arrives by the decay of other products. <code>parents</code> repeats only a few of those decays, so its products count them twice, Kr-85 for example, and it has no entry from I-135 to Xe-135, so the model does not show the change of xenon after a change of power. Some end products have neither a yield nor a parent. For xenon, use <a href=\"modelica://TRANSFORM.Nuclear.ReactorKinetics.Data.FissionProducts.fissionProducts_TeIXe_U235\">fissionProducts_TeIXe_U235</a>.</li>
 </ul>
 </html>"));
 end fissionProducts_91_U235_Pu239;

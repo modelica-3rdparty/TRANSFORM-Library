@@ -188,6 +188,6 @@ equation
 <p>Balance and reactivity of fission products that stay in the fuel, all in one volume <code>V</code> at one neutron flux. When fluid volumes hold the products, use <a href=\"modelica://TRANSFORM.Nuclear.ReactorKinetics.Reactivity.FissionProducts_externalBalance_withTritium\">FissionProducts_externalBalance_withTritium</a>; for substances that only absorb neutrons, such as boron, use <a href=\"modelica://TRANSFORM.Nuclear.ReactorKinetics.Reactivity.TraceSubstances\">TraceSubstances</a>.</p>
 <h4>Equations</h4>
 <p>The reactivity of a product is <code>-sigmasA*mCs/(nu_bar*SigmaF*V)</code>: its absorption relative to the neutrons from fission, for small amounts of absorber.</p>
-<p>The additional substances, such as boron in the coolant beside the fuel, get the same neutron flux as the fuel. Their reactivity is <code>-sigmasA_add*mCs_add/(nu_bar*SigmaF*V)</code>, with the same fuel volume <code>V</code>: it depends on the number of atoms, not on the volume that holds them.</p>
+<p>The model gives the additional substances, such as boron in the coolant beside the fuel, the neutron flux of the fuel. Their reactivity is <code>-sigmasA_add*mCs_add/(nu_bar*SigmaF*V)</code>, with the same fuel volume <code>V</code>: it depends on the number of atoms, not on the volume that holds them.</p>
 </html>"));
 end FissionProducts;

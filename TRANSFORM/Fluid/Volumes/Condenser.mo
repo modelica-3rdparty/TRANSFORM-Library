@@ -161,18 +161,18 @@ equation
   V = (1 - mediaProps.x_abs)*m/mediaProps.rho_lsat;
   // Boundary Conditions
   portSteamFeed.p = medium.p;
-  // steamSpaceOutflow (opt-in, Entergy_BOP P24 2026-09-02): reverse flow out of the steam
+  // steamSpaceOutflow (opt-in): reverse flow out of the steam
   // port leaves from the STEAM SPACE: saturated vapour
   // while any liquid is present, the bulk state once superheated (x_abs -> 1). The bulk
   // mixture h (mostly liquid in a condenser) used to be handed to whatever drew from
-  // this port, which filled a dead turbine train with liquid enthalpy after a trip
-  // (Entergy_BOP P24, 2026-09-01). Inflow (the design case) is unaffected.
+  // this port, which filled a dead turbine train with liquid enthalpy after a trip.
+  // Inflow (the design case) is unaffected.
   // Known limit: a shell whose bulk state is SUBCOOLED (x_abs clamps to 0) also delivers
   // h_vsat. That is deliberate — a condenser's hotwell is subcooled by its cooling water
   // while its steam space persists (x_th ~ -1e-4 at design), so x_abs = 0 cannot be read
   // as "no steam space" here; a draw from a genuinely liquid-full vessel is then
-  // energy-conserving but unphysical (a refinement on x_th was tried 2026-09-02 and
-  // re-created the liquid-enthalpy artifact on the main condenser).
+  // energy-conserving but unphysical (a refinement on x_th was tried and brought the
+  // liquid enthalpy back).
   portSteamFeed.h_outflow = if steamSpaceOutflow then TRANSFORM.Math.spliceTanh(
     medium.h,
     mediaProps.h_vsat,
@@ -282,6 +282,7 @@ equation
 <ul>
 <li>Always set <code>alphaInt_WExt</code>. No correlation computes it, and its default is only a placeholder that lets almost nothing condense.</li>
 <li>Set <code>steamSpaceOutflow=true</code> if the flow at <code>portSteamFeed</code> can reverse, as after a turbine trip. Otherwise the fluid drawn there has the enthalpy of saturated liquid.</li>
+<li>Give the coolant outlet a realistic flow resistance, with <code>R_b_coolant</code> or in the pipe that follows. The default is next to none: the coolant pressure then follows every change at once, and OpenModelica can take thousands of extra steps.</li>
 <li><code>BaseClasses.PartialVolume_wlevel</code> says what the start options fix.</li>
 </ul>
 </html>"),

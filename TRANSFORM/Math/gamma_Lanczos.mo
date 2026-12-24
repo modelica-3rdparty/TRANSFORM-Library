@@ -32,7 +32,7 @@ algorithm
 <h4>Assumptions and limits</h4>
 <ul>
 <li>At 0 and at negative whole numbers the gamma function has no value; do not call it there.</li>
-<li>The largest <code>z</code> is about 171.6: beyond it the gamma function is larger than the largest number of a computer. Below about -170 the result is 0.</li>
+<li>The largest <code>z</code> is about 171.6: beyond it the gamma function is larger than the largest number of a computer. Below about -170 the result is 0, and below about -250 the run stops.</li>
 </ul>
 <h4>Implementation</h4>
 <p>Below 0.5 the function uses the reflection <code>gamma(z)*gamma(1 - z) = pi/sin(pi*z)</code>.</p>

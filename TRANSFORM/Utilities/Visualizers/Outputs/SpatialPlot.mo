@@ -1,7 +1,7 @@
 within TRANSFORM.Utilities.Visualizers.Outputs;
 model SpatialPlot "Curve in a frame, such as a profile along a pipe"
-  input Real x[:]={1} "Horizontal values of the points";
-  input Real y[size(x, 1)]={1} "Vertical values of the points";
+  input Real x[:]={1} "Horizontal values of the points" annotation (Dialog);
+  input Real y[size(x, 1)]={1} "Vertical values of the points" annotation (Dialog);
   parameter Real minX=0 "Value at the left edge";
   parameter Real maxX=1 "Value at the right edge";
   parameter Real minY=0 "Value at the lower edge";
@@ -57,6 +57,8 @@ model SpatialPlot "Curve in a frame, such as a profile along a pipe"
 <li>A single point gives no visible line.</li>
 <li>The low end of an axis may be the larger value: the picture is then mirrored.</li>
 <li>If both ends of an axis are equal, all points are drawn at its low end.</li>
+<li>The ends of the axes are written with four digits: 273.15 appears as 273.1 or 273.2.</li>
+<li>Before a run an example curve is shown in the default color; the values and <code>color</code> appear with a result.</li>
 <li>The numbers have no unit. Convert them before, if they should be shown in another unit.</li>
 </ul>
 </html>"));

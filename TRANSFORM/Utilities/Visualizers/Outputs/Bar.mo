@@ -46,6 +46,7 @@ equation
 <li>The bar is empty at and below <code>min</code> and full at and above <code>max</code>; it does not show that a number is outside. <code>unScaled</code> does.</li>
 <li><code>min</code> may be larger than <code>max</code>: the bar then fills as the number falls.</li>
 <li>If both ends are equal, the bar stays empty.</li>
+<li>The ends of the scale are written with four digits: 273.15 appears as 273.1 or 273.2.</li>
 <li>The number has no unit. Convert it before, if it should be shown in another unit.</li>
 </ul>
 <h4>Use</h4>

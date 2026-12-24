@@ -1,9 +1,9 @@
 within TRANSFORM.Utilities.Visualizers.Outputs;
 model SpatialPlot2 "Two curves in a frame, each with its own axes"
-  input Real x1[:]={1} "Horizontal values of curve 1";
-  input Real y1[size(x1, 1)]={1} "Vertical values of curve 1";
-  input Real x2[:]=x1 "Horizontal values of curve 2";
-  input Real y2[size(x2, 1)]=y1 "Vertical values of curve 2";
+  input Real x1[:]={1} "Horizontal values of curve 1" annotation (Dialog);
+  input Real y1[size(x1, 1)]={1} "Vertical values of curve 1" annotation (Dialog);
+  input Real x2[:]=x1 "Horizontal values of curve 2" annotation (Dialog);
+  input Real y2[size(x2, 1)]=y1 "Vertical values of curve 2" annotation (Dialog);
   parameter Real minX1=0 "Value at the left end of the horizontal axis of curve 1";
   parameter Real maxX1=1 "Value at the right end of the horizontal axis of curve 1";
   parameter Real minY1=0 "Value at the lower end of the vertical axis of curve 1";
@@ -96,6 +96,8 @@ model SpatialPlot2 "Two curves in a frame, each with its own axes"
 <li>A single point gives no visible line.</li>
 <li>The low end of an axis may be the larger value: the picture is then mirrored.</li>
 <li>If both ends of an axis are equal, all points are drawn at its low end.</li>
+<li>The ends of the axes are written with four digits: 273.15 appears as 273.1 or 273.2.</li>
+<li>Before a run example curves are shown in the default colors; the values, <code>color1</code> and <code>color2</code> appear with a result.</li>
 <li>The numbers have no unit. Convert them before, if they should be shown in another unit.</li>
 </ul>
 <h4>Use</h4>

@@ -4,7 +4,7 @@ model NumericInputIO "Field in the diagram to type a number during a run"
   parameter Integer precision(min=0) = 3 "# of decimals displayed";
   parameter Real max=0 "Largest number, no limits if not above min";
   parameter Real min=0 "Smallest number, no limits if not below max";
-  // __Dymola_DDE lets Dymola accept Value without an equation and keep its start value; Dymola then takes a binding, but no outside equation.
+  // __Dymola_DDE lets Dymola accept Value without an equation and keep its start value; Dymola then ignores a binding without a message and refuses an outside equation.
   // No equation here: any would exclude a binding or an outside equation for Value. Limits of zero length would exclude every number but one
   Modelica.Blocks.Interfaces.RealOutput Value(
     min=if max > min then min else -Modelica.Constants.inf,
@@ -41,7 +41,7 @@ model NumericInputIO "Field in the diagram to type a number during a run"
 <h4>Use</h4>
 <ul>
 <li>Set <code>Value(start = ...)</code> for the number at the start of an interactive run.</li>
-<li>For a run in any tool, give <code>Value</code> a binding, <code>Value = ...</code>. It can then not be changed in the field.</li>
+<li>Dymola ignores a binding, <code>Value = ...</code>, without a message and keeps the start value. OpenModelica needs a binding or an outside equation. For the same number in both, write <code>Value(start = 5) = 5</code>.</li>
 <li><code>min</code> and <code>max</code> limit the number only if <code>max</code> is the larger one.</li>
 </ul>
 </html>"));

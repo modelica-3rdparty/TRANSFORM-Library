@@ -28,10 +28,10 @@ model Alphas_TwoPhase_3Region_CHFtransition
     "Coefficient of heat transfer in the boiling region"
     annotation (Dialog(group="Inputs"));
   input SI.CoefficientOfHeatTransfer[nHT,nSurfaces] alpha_SinglePhaseVapor={{
-      mediaProps[i].lambda/dimensions[i]*
+      lambdas_vapor[i]/dimensions[i]*
       TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.SinglePhase.InternalFlow.Nu_DittusBoelter(
-      Res[i],
-      Prs[i]) for j in 1:nSurfaces} for i in 1:nHT}
+      Res_vapor[i],
+      Prs_vapor[i]) for j in 1:nSurfaces} for i in 1:nHT}
     "Coefficient of heat transfer in the vapor region"
     annotation (Dialog(group="Inputs"));
   input SI.Length[nHT,nSurfaces] L_char=transpose({dimensions for i in 1:
@@ -109,6 +109,7 @@ equation
 <ul>
 <li>The table is for water in a vertical tube of 8 mm diameter [Groeneveld2007]. No correction for another diameter or channel shape is applied.</li>
 <li>The heat flux of surface 1 decides for all surfaces of a segment.</li>
+<li>The vapor coefficient past the critical heat flux is that of <code>Alphas_TwoPhase_3Region</code> after dryout, with the same limit.</li>
 <li>For heated walls only: a wall that cools vapor gets the boiling coefficient.</li>
 </ul>
 <h4>References</h4>

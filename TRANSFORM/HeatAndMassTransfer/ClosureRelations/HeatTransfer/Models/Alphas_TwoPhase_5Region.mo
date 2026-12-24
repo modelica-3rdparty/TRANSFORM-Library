@@ -1,6 +1,7 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Models;
 model Alphas_TwoPhase_5Region "User specified alpha | Two phase | 5 regions: laminar and turbulent liquid, boiling, laminar and turbulent vapor"
-  extends TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Models.PartialTwoPhase;
+  extends TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Models.PartialTwoPhase(
+    x_film={x_dry[i] - dx_CHF for i in 1:nHT});
   input SI.CoefficientOfHeatTransfer[nHT] alpha_SinglePhaseLiquid_lam=
       mediums_film.lambda ./ dimensions .*
       Functions.SinglePhase.InternalFlow.Nu_Laminar_Local_Developed_Circular(
@@ -39,7 +40,7 @@ model Alphas_TwoPhase_5Region "User specified alpha | Two phase | 5 regions: lam
   input SI.CoefficientOfHeatTransfer[nHT] alpha_SinglePhaseVapor_lam=
       mediums_film.lambda ./ dimensions .*
       Functions.SinglePhase.InternalFlow.Nu_Laminar_Local_Developed_Circular(
-      Res_film,
+      Res_vapor,
       Prs_film,
       xs,
       dimensions,
@@ -48,7 +49,7 @@ model Alphas_TwoPhase_5Region "User specified alpha | Two phase | 5 regions: lam
   input SI.CoefficientOfHeatTransfer[nHT] alpha_SinglePhaseVapor_turb=
       mediums_film.lambda ./ dimensions .*
       Functions.SinglePhase.InternalFlow.Nu_Turbulent_Local_Developed(
-      Res_film,
+      Res_vapor,
       Prs_film,
       xs,
       dimensions,
@@ -60,20 +61,35 @@ model Alphas_TwoPhase_5Region "User specified alpha | Two phase | 5 regions: lam
   input SI.ThermalConductivity[nHT] lambda=mediums_film.lambda
     "Thermal conductivity for calculation of Nu"
     annotation (Dialog(group="Inputs"));
-  parameter SItf.NonDim x_CHF=0.9
-    "Thermodynamic quality at the change from boiling to vapor"
-    annotation (Dialog(group="Heat Transfer Model:"));
+  input SI.HeatFlux q_CHF=5e5 "Heat flux used for the default of x_CHF"
+    annotation (Dialog(group="Inputs"));
+  input SItf.NonDim x_CHF=noEvent(min(0.9, min(xs_CHF)))
+    "Steam quality at dryout, where boiling ends, the lowest of the segments; a cooled wall stays wet up to 0.9"
+    annotation (Dialog(group="Inputs"));
+  parameter SItf.NonDim dx_CHF=0.1 "Half width of the change at x_CHF, in steam quality"
+    annotation (Dialog(tab="Advanced",group="Inputs"));
+  SI.ReynoldsNumber Res_vapor[nHT]={Res_film[i]*noEvent(if mediums[i].x_abs < 1 then mediums[i].x_abs + (1 - mediums[i].x_abs)*
+      mediums[i].rho_vsat/mediums[i].rho_lsat else 1) for i in 1:nHT}
+    "Reynolds number of the vapor film, below saturated vapor at the velocity of the mixture";
 protected
-  final parameter SItf.NonDim x_join=min(0.5, 0.5*x_CHF)
-    "Quality within the boiling region where the curves from liquid to boiling and from boiling to vapor are joined";
+  SItf.NonDim xs_CHF[nHT]={Functions.TwoPhase.CHF.Konkov_quality(
+      mediums[i].p,
+      m_flows[i]/crossAreas[i],
+      dimensions[i],
+      q_CHF) for i in 1:nHT} "Quality at dryout of each segment, for the default of x_CHF";
+  SItf.NonDim x_dry[nHT] "Quality at the end of boiling, with the effect of a cooled wall";
   SI.CoefficientOfHeatTransfer[nHT] alpha_SinglePhase_Liquid;
   SI.CoefficientOfHeatTransfer[nHT] alpha_SinglePhase_Vapor;
   SI.CoefficientOfHeatTransfer[nHT]
     alpha_SinglePhase_Liquid_To_TwoPhaseSaturated;
-  SI.CoefficientOfHeatTransfer[nHT]
-    alpha_SinglePhase_TwoPhaseSaturated_To_Vapor;
 equation
   for i in 1:nHT loop
+    // Vapor that condenses on a colder wall keeps it wet: no dryout
+    x_dry[i] = noEvent(max(dx_CHF + 0.02, TRANSFORM.Math.spliceTanh(
+      max(0.9, x_CHF),
+      x_CHF,
+      Ts_fluid[i] - Ts_wall[i] - 1,
+      deltax=1)));
     alpha_SinglePhase_Liquid[i] = TRANSFORM.Math.spliceTanh(
       alpha_SinglePhaseLiquid_turb[i],
       alpha_SinglePhaseLiquid_lam[i],
@@ -82,7 +98,7 @@ equation
     alpha_SinglePhase_Vapor[i] = TRANSFORM.Math.spliceTanh(
       alpha_SinglePhaseVapor_turb[i],
       alpha_SinglePhaseVapor_lam[i],
-      Res_film[i] - Re_center,
+      Res_vapor[i] - Re_center,
       Re_width);
     alpha_SinglePhase_Liquid_To_TwoPhaseSaturated[i] =
       TRANSFORM.Math.spliceTanh(
@@ -90,20 +106,29 @@ equation
       alpha_SinglePhase_Liquid[i],
       mediums[i].x_th,
       deltax=0.02);
-    alpha_SinglePhase_TwoPhaseSaturated_To_Vapor[i] = TRANSFORM.Math.spliceTanh(
-      alpha_SinglePhase_Vapor[i],
-      alpha_TwoPhaseSaturated[i],
-      mediums[i].x_th - x_CHF,
-      deltax=0.02);
     alphas[i] = TRANSFORM.Math.spliceTanh(
-      alpha_SinglePhase_TwoPhaseSaturated_To_Vapor[i],
+      alpha_SinglePhase_Vapor[i],
       alpha_SinglePhase_Liquid_To_TwoPhaseSaturated[i],
-      mediums[i].x_th - x_join,
-      deltax=0.02);
+      mediums[i].x_th - x_dry[i],
+      deltax=dx_CHF);
   end for;
   Nus = alphas .* L_char ./ lambda;
   annotation (
     defaultComponentName="heatTransfer",
     Icon(coordinateSystem(preserveAspectRatio=false)),
-    Diagram(coordinateSystem(preserveAspectRatio=false)));
+    Diagram(coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Heat transfer to a fluid that boils along a wall, with a laminar and a turbulent coefficient for liquid and for vapor and Chen's coefficient for boiling. The thermodynamic quality decides, with a smooth change from one to the next.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>Boiling ends at the steam quality <code>x_CHF</code>, where the film on the wall dries out. The default is <a href=\"modelica://TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.TwoPhase.CHF.Konkov_quality\">Konkov_quality</a> for a heat flux <code>q_CHF</code> of 500 kW/m2, at most 0.9. It is made for water in tubes: for a rod bundle or another fluid set <code>x_CHF</code>, for example with <code>EPRI_quality</code>.</li>
+<li>The heat flux of the segment does not act on <code>x_CHF</code>, and departure from nucleate boiling at low quality is not covered.</li>
+<li>A wall colder than the fluid stays wet, because vapor condenses on it: it does not dry out before a quality of 0.9. The change to this value takes place while the wall is 0 to 2 K colder.</li>
+<li>After dryout the vapor coefficient uses vapor at the film temperature and at the velocity of the mixture. As the real vapor is hotter than saturation, the coefficient is too high, about as in the pipe models of the same name.</li>
+</ul>
+<h4>Use</h4>
+<ul>
+<li><code>x_CHF</code> is one value for all segments, by default the lowest of them. <code>dx_CHF</code> is the half width of the change there.</li>
+</ul>
+</html>"));
 end Alphas_TwoPhase_5Region;

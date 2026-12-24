@@ -45,6 +45,65 @@ partial model PartialHeatTransfer
   SI.CoefficientOfHeatTransfer alphas[nHT] "Coefficient of heat transfer";
   SI.NusseltNumber Nus[nHT] "Nusselt number";
 protected
+  function filmTemperature "Film temperature, kept on the fluid's side of a change of phase"
+    extends TRANSFORM.Icons.Function;
+    input Medium.ThermodynamicState state "State of the fluid";
+    input SI.Temperature T_fluid "Fluid temperature";
+    input SI.Temperature T_mean "Mean of wall and fluid temperature";
+    input SI.MassFraction X[:] "Composition";
+    input Real x_film "Quality from which a mixture of liquid and vapor counts as vapor";
+    output SI.Temperature T_film "Film temperature";
+  protected
+    constant SI.TemperatureDifference dT=0.1 "Distance kept from saturation: closer to it, media may not find a state for a pressure and a temperature";
+    SI.Pressure p=Medium.pressure(state);
+    SI.Temperature T_a=Medium.temperature(state) "Temperature on the fluid's side";
+    SI.Temperature T_b=T_mean + (if T_mean >= T_fluid then dT else -dT) "Temperature on the wall's side";
+    SI.Temperature T_m;
+    SI.SpecificEnthalpy h=Medium.specificEnthalpy(state);
+    SI.SpecificEnthalpy h_a=h;
+    SI.SpecificEnthalpy h_b;
+    SI.SpecificEnthalpy h_m;
+    Real r "Density on the wall's side over density of the fluid";
+    Medium.ThermodynamicState state_a;
+    Medium.ThermodynamicState state_b;
+    Real w "Weight of the limit: 1 for a density ratio of liquid to vapor of 2.5 or more, 0 for 1.5 or less";
+    Integer n=0;
+  algorithm
+    T_film := T_mean;
+    r := Medium.density(Medium.setState_pTX(p, T_b, X))/Medium.density(state);
+    // Without a change of phase the density itself (liquids) or density times temperature (gases) changes little
+    if (r < 0.7 or r > 1.4) and (r*T_b/T_fluid < 0.7 or r*T_b/T_fluid > 1.4) then
+      // Look for enthalpies between fluid and wall with nearly the same temperature: a mixture at saturation. Without it, there is no change of phase
+      h_b := Medium.specificEnthalpy(Medium.setState_pTX(p, T_b, X));
+      while abs(T_b - T_a) > 1e-7*abs(h_b - h_a) and n < 15 loop
+        n := n + 1;
+        h_m := 0.5*(h_a + h_b);
+        T_m := Medium.temperature(Medium.setState_phX(p, h_m, X));
+        if abs(T_m - T_a) < abs(T_b - T_m) then
+          h_b := h_m;
+          T_b := T_m;
+        else
+          h_a := h_m;
+          T_a := T_m;
+        end if;
+      end while;
+      if abs(T_b - T_a) <= 1e-7*abs(h_b - h_a) then
+        state_a := Medium.setState_pTX(p, T_a - dT, X);
+        state_b := Medium.setState_pTX(p, T_a + dT, X);
+        h_a := Medium.specificEnthalpy(state_a);
+        h_b := Medium.specificEnthalpy(state_b);
+        // The media give slightly different temperatures over the mixture: take the middle, whatever the enthalpy found
+        T_a := Medium.temperature(Medium.setState_phX(p, 0.5*(h_a + h_b), X));
+        T_film := if h - h_a < x_film*(h_b - h_a) then min(T_mean, T_a - dT) else max(T_mean, T_a + dT);
+        // Towards the critical pressure liquid and vapor become alike and the mixture is hard to find: the limit fades out
+        w := max(0, min(1, Medium.density(state_a)/Medium.density(state_b) - 1.5));
+        T_film := T_mean + w^2*(3 - 2*w)*(T_film - T_mean);
+      end if;
+    end if;
+    annotation (Inline=false, LateInline=false);
+  end filmTemperature;
+  Real x_film[nHT]=fill(0.5, nHT)
+    "Quality from which a mixture of liquid and vapor has a film of vapor";
   Medium.ThermodynamicState states_film_default[nHT]
     "State at the film temperature, with the pressure and composition of the fluid";
   final parameter SI.ReynoldsNumber Re_center=0.5*(Re_lam + Re_turb)
@@ -57,12 +116,22 @@ equation
     if Medium.nXi == 0 then
       states_film_default[i] = Medium.setState_pTX(
         Medium.pressure(states[i]),
-        Ts_film[i],
+        filmTemperature(
+          states[i],
+          Ts_fluid[i],
+          Ts_film[i],
+          Medium.X_default,
+          x_film[i]),
         Medium.X_default);
     else
       states_film_default[i] = Medium.setState_pTX(
         Medium.pressure(states[i]),
-        Ts_film[i],
+        filmTemperature(
+          states[i],
+          Ts_fluid[i],
+          Ts_film[i],
+          Medium.massFraction(states[i]),
+          x_film[i]),
         Medium.massFraction(states[i]));
     end if;
   end for;
@@ -82,6 +151,8 @@ equation
 <h4>Assumptions and limits</h4>
 <ul>
 <li>The single phase correlations of this package use properties at the film temperature, the mean of wall and fluid temperature: <code>Res_film</code>, <code>Prs_film</code> and <code>mediums_film</code>. For a correlation made for properties of the bulk fluid, pass <code>Res</code>, <code>Prs</code> and <code>mediums</code> instead.</li>
+<li>If the wall is on the other side of the saturation temperature than the fluid, the film stays liquid or vapor, like the fluid: its temperature stops 0.1 K before saturation. A mixture of liquid and vapor counts as vapor from a quality of 0.5.</li>
+<li>Near the critical pressure this limit fades out, for water between about 206 and 219 bar. From there to the critical pressure the film takes the mean temperature, and its properties, and so the coefficient, jump when that passes saturation. This also holds for a start-up to supercritical pressure while it passes this range.</li>
 </ul>
 </html>"));
 end PartialHeatTransfer;

@@ -49,7 +49,7 @@ alpha = Nu*lambda/L
 <h4>Assumptions and limits</h4>
 <ul>
 <li>The Nusselt number does not change with the flow. A constant value fits developed laminar flow, where it depends on the shape of the channel.</li>
-<li>With a two-phase medium, <code>lambda</code> becomes that of steam as soon as the film temperature, the mean of wall and fluid, passes saturation, even while the fluid itself is liquid; <code>alpha</code> then drops in one step.</li>
+<li>With a two-phase medium, <code>lambda</code> stays that of the phase of the fluid when the film temperature, the mean of wall and fluid, passes saturation. The limits near the critical pressure are on the page of <code>PartialHeatTransfer</code>.</li>
 </ul>
 <h4>Use</h4>
 <ul>

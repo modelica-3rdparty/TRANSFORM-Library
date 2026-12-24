@@ -388,6 +388,11 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 - `Nuclear.ReactorKinetics.Data.FissionProducts.fissionProducts_91_U235_Pu239`: Sb-125 had a half-life of 12.35 days instead of 2.76 years. The other 49 half-lives agree with ENDF/B-VIII.0 within 0.5 %. Test: `TRANSFORMTest.Nuclear.ReactorKinetics.DataRecords_Sources`. Upgrade: nothing to change; 80 times more Sb-125 builds up in long operation, and it stays after shutdown.
 
+- `Media.Solids.Helium`, the gas in fuel gaps: density and conductivity were fitted in degrees Celsius but given kelvins.
+  - The conductivity was 0.249 instead of 0.179 W/(m.K) at 100 degC (39 % too high), 0.335 instead of 0.302 at 500 degC (11 %) and 1 to 3 % too high from 800 degC on; the density was 36 to 63 % too low. Both are now fits in kelvins, within 0.5 % of IAEA-THPH, Table 3.2, from 100 to 1100 degC. `use_constantDensity = true`, which did nothing, now holds the density.
+  - Test: `TRANSFORMTest.Media.Solids.Helium_GapGas`.
+  - Upgrade: nothing to change in models, but fuel behind a helium gap gets hotter. In the examples the center of the fuel rises by 98 K in `Nuclear.FuelModels.Examples.Regions_3_FD2DCyl_Test` and by 41 K in `HeatAndMassTransfer.DiscritizedModels.ClassicalMethod.Examples.FuelTest`; in `Nuclear.CoreSubchannels.Examples.Regions_3_Test` the power falls by 4 %. The plant examples `GenericModular_PWR`, `LightWaterReactor_PWR_Westinghouse.NSSS`, both `IRIS` and `SFR` use this helium too. If you made up for the old conductivity with another gap width or a factor, take that back.
+
 ## [1.3.0] - 2026-11-18
 
 ### Added

@@ -76,5 +76,10 @@ record fissionProducts_cut6_U235_Pu239
     Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
 <p>A short list of the fission products of U-235 and Pu-239: tritium, I-135, Xe-135 and Xe-135m by themselves, and all others lumped into gases, noble metals and the rest. The groups with <code>-R-</code> decay, from <code>XS</code>, the shortest-lived, to <code>XXL</code>; those without are stable. The lumped groups have yields for thermal fission only, so set <code>fissionTypes_start</code> to all thermal. Set the fissile sources as for <a href=\"modelica://TRANSFORM.Nuclear.ReactorKinetics.Data.FissionProducts.fissionProducts_91_U235_Pu239\">fissionProducts_91_U235_Pu239</a>.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>The decay energies are too large: near and far together are the whole energy of a decay, with the neutrino, which leaves the reactor. For Xe-135 that is 1165 keV instead of 568.</li>
+<li>Xe-135 is counted twice: its yield contains what comes from I-135, and <code>parents</code> adds that again.</li>
+</ul>
 </html>"));
 end fissionProducts_cut6_U235_Pu239;

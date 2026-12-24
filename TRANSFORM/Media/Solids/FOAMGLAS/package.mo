@@ -8,7 +8,7 @@ package FOAMGLAS "FOAMGLAS One"
   redeclare function extends specificEnthalpy
     "Specific enthalpy"
   algorithm
-    h := h_reference + 840.0*(state.T - T_reference);
+    h := h_reference + 770.0*(state.T - T_reference);
   end specificEnthalpy;
 
   redeclare function extends density
@@ -29,6 +29,18 @@ package FOAMGLAS "FOAMGLAS One"
     cp := 770.0;
   end specificHeatCapacityCp;
 annotation (Documentation(info="<html>
-<p>FOAMGLAS ONE. https://www.foamglas.com/en-us/products/blocks/one-standard-us</p>
+<p>Cellular glass insulation, from the data sheet of the supplier [Owens]. <code>t</code> in &deg;C:</p>
+<ul>
+<li><code>d = 117</code> kg/m3</li>
+<li><code>cp = 770</code> J/(kg.K)</li>
+<li><code>lambda = 0.03846 + 1.40496e-4*t + 2.59916e-7*t^2</code> W/(m.K), fitted to the values of the data sheet from 10 to 204 &deg;C</li>
+</ul>
+<h4>Assumptions and limits</h4>
+<ul>
+<li><code>T_max</code> is 1500 &deg;C, but the supplier allows the material up to 482 &deg;C only.</li>
+<li>Enthalpy: integral of the heat capacity, zero at <code>T_reference</code>, 25 &deg;C.</li>
+</ul>
+<h4>References</h4>
+<p>[Owens] Owens Corning. <i>FOAMGLAS ONE insulation</i>, data sheet. https://www.foamglas.com/en-us/products/blocks/one-standard-us</p>
 </html>"));
 end FOAMGLAS;

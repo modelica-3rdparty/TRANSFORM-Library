@@ -369,6 +369,25 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
   - Test: `TRANSFORMTest.HeatAndMassTransfer.HeatTransfer.CriticalHeatFlux_DownwardFlow`. The example `Groeneveld2006LUT_withKs`, which turns all factors on, changes by up to 2.6 % of its range.
   - Upgrade: nothing to change with `use_Ks[7]` and `use_Ks[8]` at `false`: the results are the same. With `use_Ks[7]` on, the critical heat flux without steam is higher. With `use_Ks[8]` on, it is higher at most qualities, but lower close to a quality of 0: at 7 MPa and -100 kg/(m2.s) 3.70 instead of 4.85 MW/m2 at a quality of 0, and higher above about 0.036. `Ks[8]` is now the factor on the pool boiling value, not on the output: to see the critical heat flux before the factors 1 to 7, read `q_lowFlow`. A model that calls `K_8` itself must apply it to the critical heat flux of the table at no flow and a quality of 0, and interpolate as the page of `Groeneveld2006LUT` shows.
 
+- `Media.Solids`: the enthalpy of five solids was not the integral of their heat capacity. A wall stores energy as mass times enthalpy, so it warmed up at the wrong speed; steady temperatures were right. No model in the library uses these solids in a wall.
+  - `Beryllium`: the factor from kJ to J was missing, 1523 J/kg instead of 1.523e6 J/kg from 25 degC to 900 K. The wall stored almost nothing.
+  - `UN`: the enthalpy was in J/mol, 38.9 instead of 154.4 kJ/kg from 25 degC to 1000 K; the wall warmed up 4 times too fast. `UN.h0` is now the value at `T_reference`.
+  - `UC`: the integral held powers of the temperature difference, 1.6 % too low at 1000 K and 5 % at 3000 K.
+  - `Alumina`: a constant 577.8 J/(kg.K) of another material was used, 47 % too low at 1000 K.
+  - `FOAMGLAS`: 840 instead of 770 J/(kg.K), 9 % too high.
+  - Test: `TRANSFORMTest.Media.Solids.Enthalpies_FromHeatCapacity`. Upgrade: nothing to change in models. Transients of walls of these solids change: they now warm up and cool down more slowly, with `FOAMGLAS` 9 % faster. A start value given as an enthalpy means another temperature now.
+
+- `Media.Solids.HT9`: the conductivity used the formula for ferrite above its limit of 1027 K, 22.3 instead of 26.6 W/(m.K) at 1200 K and 15.9 instead of 30.3 at 1500 K. Above 1050 K the formula for austenite from the same source is used now, joined smoothly. Test: `TRANSFORMTest.Media.Solids.Metals_Sources`. Upgrade: nothing to change; below 1027 K the values are the same.
+
+- Molar masses: `PeriodicTable.SimpleTable` and `PeriodicTable.Elements.W` gave 0.138841 instead of 0.18384 kg/mol for tungsten (two digits swapped), and `Media.Solids.YSZ` 0.0931 instead of 0.1232 kg/mol, that of zirconium hydride instead of zirconia. Tests: `TRANSFORMTest.PeriodicTable.Elements_AtomicWeights`, `TRANSFORMTest.Media.Solids.Nonmetals_Sources`. Upgrade: nothing to change; mole fractions and masses you calculated from these two values change.
+
+- `Nuclear.ReactorKinetics.Data.FissionProducts.fissionProducts_TeIXe_U235` and `fissionProducts_H3TeIXe_U235` and `SparseMatrix.Data.Isotopes.Isotopes_TeIXeU`: the energy per decay was too large. `w_near_decay` held the highest beta energy instead of the mean and `w_far_decay` only the strongest gamma line; for H-3 it was the energy of the neutrino.
+  - Te-135, I-135 and Xe-135 now give 2408, 339 and 320 keV near and 384, 1578 and 248 keV far (before 6000, 1300, 910 and 603.5, 1260.4, 249.8), H-3 gives none far. The decay heat of the chain in equilibrium is 324 instead of 633 keV per fission, 0.16 instead of 0.32 % of the fission power. Atoms, xenon and its reactivity do not change.
+  - Test: `TRANSFORMTest.Nuclear.ReactorKinetics.DataRecords_Sources`. The decay heat in `SparseMatrix.Examples.ReactivityMethodComparison` and in the tests `SparseMatrix_DecayChain` and `SparseMatrix_AtomBased` changes.
+  - Upgrade: nothing to change; the decay heat of models with these records falls. If you corrected the energies yourself (`w_near_decay`, `dw_near_decay` and the same for `far`), remove your correction.
+
+- `Nuclear.ReactorKinetics.Data.FissionProducts.fissionProducts_91_U235_Pu239`: Sb-125 had a half-life of 12.35 days instead of 2.76 years. The other 49 half-lives agree with ENDF/B-VIII.0 within 0.5 %. Test: `TRANSFORMTest.Nuclear.ReactorKinetics.DataRecords_Sources`. Upgrade: nothing to change; 80 times more Sb-125 builds up in long operation, and it stays after shutdown.
+
 ## [1.3.0] - 2026-11-18
 
 ### Added

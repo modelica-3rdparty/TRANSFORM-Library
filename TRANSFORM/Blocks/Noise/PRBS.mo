@@ -52,8 +52,8 @@ initial algorithm
   count := max(integer((time - startTime)*freqHz + 1e-9), -1);
   dy := amplitude*mls[mod(max(count, 0), size(mls, 1)) + 1];
 algorithm
-  // Not sample(startTime, ...), which does not work for a run that begins after startTime. As in
-  // Modelica.Blocks.Sources.Pulse a state event: Dymola stops at two time events with only rounding between them
+  // Not sample(startTime, ...), which does not work for a run that begins after startTime. With
+  // integer() and not time >= ... the step is a state event: Dymola stops at two time events with only rounding between them
   when integer((time - startTime)*freqHz) > pre(count) then
     count := pre(count) + 1;
     dy := amplitude*mls[mod(count, size(mls, 1)) + 1];

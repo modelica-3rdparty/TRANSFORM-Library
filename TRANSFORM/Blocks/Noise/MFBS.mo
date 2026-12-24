@@ -16,19 +16,20 @@ protected
   final parameter Integer nS=size(mls_t, 1) - 2 "Number of changes in a period";
   Integer count "Number of the current period, -1 before startTime";
   Integer i "Number of changes so far in the current period";
-  Real n_time "Time since startTime in periods";
+  Real n_time "Time since the start of the current period, in periods";
   Real n_next "Value of n_time at the next change or period";
 initial algorithm
+  // The loop compares the same expression as n_time, so that a run that begins with a change has it behind it
   // 1e-9: a period that begins with the run is not taken for the end of the one before
   count := max(integer((time - startTime)/period + 1e-9), -1);
   i := if count < 0 then nS else 0;
   for k in 1:nS loop
-    if count >= 0 and (time - startTime - count*period)/period >= mls_t[k] then
+    if count >= 0 and (time - startTime)/period - count >= mls_t[k] then
       i := k;
     end if;
   end for;
   dy := amplitude*(if mod(i, 2) == 0 then mls0 else bias);
-  n_next := count + mls_t[i+1];
+  n_next := mls_t[i+1];
 algorithm
   // One list of times, in which the end of a period (mls_t[nS+1] = 1) is also the start of the next one. Not
   // sample(startTime, period), which does not work for a run that begins after startTime. n_time and not time, so that
@@ -41,10 +42,10 @@ algorithm
       count := pre(count) + 1;
     end if;
     dy := amplitude*(if mod(i, 2) == 0 then mls0 else bias);
-    n_next := count + mls_t[i+1];
+    n_next := mls_t[i+1];
   end when;
 equation
-  n_time = (time - startTime)/period;
+  n_time = (time - startTime)/period - pre(count);
   assert(sum(weights) > 0 and sum(harmonics) > 0, "Unsupported weights and/or harmonics sequences specified");
   y = offset + (if time < startTime then 0 else dy);
   annotation (

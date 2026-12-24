@@ -113,7 +113,7 @@ equation
 </ul>
 <h4>Use</h4>
 <ul>
-<li>Set <code>energyDynamics=FixedInitial</code> to start at <code>level_start</code>. The default leaves the start free: the vessel starts at <code>h_start</code>, with the default value full of saturated liquid, and the run stops when more liquid flows in.</li>
+<li>Set <code>energyDynamics=FixedInitial</code> to start at <code>level_start</code>. The default leaves the start free: the vessel starts at <code>h_start</code>, with the default value full of saturated liquid. If more liquid then flows in, the run stops or gives a level outside the vessel.</li>
 <li>Set <code>rint</code> and <code>L</code>; their defaults of zero give no volume. <code>rext</code> is not used.</li>
 <li><code>level</code> and <code>level_start</code> count from the centerline, up to <code>rint</code> or, standing, <code>L/2</code> to both sides.</li>
 </ul>

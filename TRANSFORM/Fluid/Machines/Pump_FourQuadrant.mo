@@ -75,7 +75,7 @@ model Pump_FourQuadrant
   parameter SI.VolumeFlowRate V_flow_curve[:]={0,1,1.5}*V_flow_nominal
     "User curve: volume flow rates at rated speed, increasing"
     annotation (Dialog(group="Map data", enable=use_curve));
-  parameter SI.Height head_curve[size(V_flow_curve, 1)]={2,1,0}*head_nominal
+  parameter SI.Length head_curve[size(V_flow_curve, 1)]={2,1,0}*head_nominal
     "User curve: head at V_flow_curve"
     annotation (Dialog(group="Map data", enable=use_curve));
   parameter Boolean use_powerCurve=false

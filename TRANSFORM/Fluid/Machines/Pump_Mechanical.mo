@@ -1,6 +1,8 @@
 within TRANSFORM.Fluid.Machines;
 model Pump_Mechanical "Shaft-driven centrifugal pump model"
-  extends BaseClasses.PartialPump_nom;
+  // The curves divide by the speed: at rest they are read at 1e-3 rpm, as in the other simple pumps
+  extends BaseClasses.PartialPump_nom(N_curves=noEvent(if abs(N) < 1e-3 then 1e-3 else N),
+      final torqueFromEfficiency=not use_powerCharacteristic);
 
   Modelica.Mechanics.Rotational.Interfaces.Flange_a shaft "Shaft driving one pump" annotation (Placement(
         transformation(extent={{-10,50},{10,70}}, rotation=0),
@@ -12,11 +14,17 @@ model Pump_Mechanical "Shaft-driven centrifugal pump model"
   SI.AngularVelocity omega=N*2*Modelica.Constants.pi/60
     "Shaft angular velocity";
 
+protected
+  final parameter SI.AngularVelocity omega_small=Modelica.Units.Conversions.from_rpm(1e-3)
+    "Shaft speed below which the torque falls to 0; the lowest speed of the curves";
+
 equation
 
   // Mechanical shaft power
   W = Q_mech;
-  Q_mech = omega*tau;
+  // Q_mech = omega*tau, with the torque falling to 0 below omega_small, so that a shaft at rest does
+  // not divide by zero
+  tau = noEvent(if abs(omega) > omega_small then Q_mech/omega else Q_mech*omega/omega_small^2);
 
   // Mechanical boundary conditions
   tau = shaft.tau;
@@ -32,7 +40,7 @@ equation
 <h4>Use</h4>
 <ul>
 <li>Set <code>dp_nominal</code>, <code>m_flow_nominal</code> and <code>d_nominal</code>: by default they follow the start values, so a new start value would change the pump.</li>
-<li>Start the shaft with a speed above zero: the torque is the shaft power over the speed. For a start from rest use <code>Pump_FourQuadrant</code>.</li>
+<li>The pump is for normal running, see the page of <a href=\"modelica://TRANSFORM.Fluid.Machines\">Fluid.Machines</a>. For a start from rest or a trip use <code>Pump_FourQuadrant</code>.</li>
 </ul>
 </html>"));
 end Pump_Mechanical;

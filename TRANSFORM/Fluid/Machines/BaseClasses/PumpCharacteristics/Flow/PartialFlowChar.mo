@@ -16,7 +16,7 @@ partial model PartialFlowChar
     annotation (Dialog(tab="Internal Interface", group="Inputs"));
 
   parameter SI.VolumeFlowRate V_flow_start "Start volume flow rate" annotation (Dialog(tab="Internal Interface", group="Initialization"));
-  parameter SI.Height head_start "Start head" annotation (Dialog(tab="Internal Interface", group="Initialization"));
+  parameter SI.Length head_start "Start head" annotation (Dialog(tab="Internal Interface", group="Initialization"));
 
   parameter Modelica.Units.NonSI.AngularVelocity_rpm N_nominal
     "Pump speed" annotation (Dialog(tab="Internal Interface", group=
@@ -29,7 +29,7 @@ partial model PartialFlowChar
 
   parameter Boolean checkValve = false "= true to prevent reverse flow" annotation(Dialog(tab="Advanced"));
 
-  SI.Height head "Pump head";
+  SI.Length head "Pump head (SI.Length, not SI.Height: Height has min = 0 and the head is negative in reverse flow through a stopped or slow pump)";
   SI.VolumeFlowRate V_flow(start=V_flow_start) "Volume flow rate of one pump";
   parameter TRANSFORM.Fluid.Types.ImpellerScaling impellerScaling=
     TRANSFORM.Fluid.Types.ImpellerScaling.Similar

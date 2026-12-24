@@ -2,7 +2,7 @@ within TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.Flow;
 model PerformanceCurve
   "Spline | V_flow from head | User specified points"
   extends PartialFlowChar;
-  parameter SI.Height head_curve[:]={0,head_nominal,2*head_nominal} "Head at each point, increasing";
+  parameter SI.Length head_curve[:]={0,head_nominal,2*head_nominal} "Head at each point, increasing";
   parameter SI.VolumeFlowRate V_flow_curve[size(head_curve, 1)]={1.5*V_flow_nominal,V_flow_nominal,0}
     "Volume flow rate at each point (single pump)";
   final parameter Real d_curve[size(head_curve, 1)]=

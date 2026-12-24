@@ -2,7 +2,7 @@ within TRANSFORM.Obsolete.Fluid.ClosureRelations.PumpCharacteristics.Models.Head
 model PerformanceCurvenew
   "Cubic spline of a characteristic curve of head vs. volume flow rate"
   extends TRANSFORM.Obsolete.Fluid.ClosureRelations.PumpCharacteristics.Models.Head.PartialFlowChar2;
-  parameter SI.Height head_curve[:]={2*head_nominal,
+  parameter SI.Length head_curve[:]={2*head_nominal,
       head_nominal,0} "Pump head nominal operating points";
   parameter SI.VolumeFlowRate V_flow_curve[size(head_curve, 1)]={0,V_flow_nominal,1.5*
       V_flow_nominal}

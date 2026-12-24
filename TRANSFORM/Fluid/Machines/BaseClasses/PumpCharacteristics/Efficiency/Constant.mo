@@ -6,6 +6,8 @@ model Constant "Constant | eta_constant at any flow and speed"
     annotation (Dialog);
 
 equation
+  assert(eta_constant <= 1, "The efficiency eta_constant = " + String(eta_constant) + " is above 1.",
+    AssertionLevel.warning);
   eta =  eta_constant;
 
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(

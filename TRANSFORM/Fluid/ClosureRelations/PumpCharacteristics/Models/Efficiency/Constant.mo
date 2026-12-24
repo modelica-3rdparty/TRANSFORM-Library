@@ -2,6 +2,9 @@ within TRANSFORM.Fluid.ClosureRelations.PumpCharacteristics.Models.Efficiency;
 model Constant "Constant | eta_constant at any flow and speed"
   extends TRANSFORM.Fluid.ClosureRelations.PumpCharacteristics.Models.Efficiency.PartialEfficiencyChar;
    parameter SI.Efficiency eta_constant = 1.0 "Constant efficiency" annotation(Dialog);
+equation
+  assert(eta_constant <= 1, "The efficiency eta_constant = " + String(eta_constant) + " is above 1.",
+    AssertionLevel.warning);
 algorithm
   eta := eta_constant;
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(

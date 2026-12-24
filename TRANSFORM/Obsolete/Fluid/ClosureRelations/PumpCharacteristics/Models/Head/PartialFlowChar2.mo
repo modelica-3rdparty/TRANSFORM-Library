@@ -21,10 +21,10 @@ partial model PartialFlowChar2
     annotation (Dialog(tab="Internal Interface", group="Nominal Operating Parameters"));
   parameter SI.VolumeFlowRate V_flow_start
     annotation (Dialog(tab="Internal Interface", group="Initialization"));
-  parameter SI.Height head_start;
+  parameter SI.Length head_start;
   parameter Boolean checkValve "=true then no reverse flow" annotation (Dialog(tab="Internal Interface",group="Inputs"));
   parameter SI.Height head_nominal "Nominal head" annotation (Dialog(tab="Internal Interface",group="Nominal Operating Parameters"));
-  input SI.Height head(start=head_start) "Pump pressure head" annotation (Dialog(tab="Internal Interface", group="Inputs"));
+  input SI.Length head(start=head_start) "Pump pressure head" annotation (Dialog(tab="Internal Interface", group="Inputs"));
   parameter TRANSFORM.Fluid.Types.ImpellerScaling impellerScaling=
     TRANSFORM.Fluid.Types.ImpellerScaling.Similar
     "Affinity law for a diameter other than diameter_nominal" annotation (Evaluate=true,

@@ -5,8 +5,8 @@ function head_quadraticCurve
   import getCoeffs = TRANSFORM.Math.quadraticCoefficients;
   input SI.VolumeFlowRate V_flow "Volumetric flow rate";
   input SI.VolumeFlowRate[3] V_flow_curve "Volume flow rate for three operating points (single pump)";
-  input SI.Height[3] head_curve "Pump head for three operating points";
-  output SI.Height head "Pump pressure head";
+  input SI.Length[3] head_curve "Pump head for three operating points";
+  output SI.Length head "Pump pressure head";
 protected
   Real[3] c = getCoeffs(V_flow_curve,head_curve) "Coefficients of quadratic head curve";
   SI.VolumeFlowRate V_flow_min = min(V_flow_curve);

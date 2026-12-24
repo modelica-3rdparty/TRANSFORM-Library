@@ -29,7 +29,7 @@ partial model PartialTurboPump "Base model for shaft-driven four-quadrant pumps"
   final parameter SI.Power W_nominal = V_flow_nominal*dp_nominal "Nominal hydraulic power";
 
   final parameter SI.VolumeFlowRate V_flow_start=m_flow_start/nParallel/d_start "Start volume flow rate of one pump";
-  final parameter SI.Height head_start=(p_b_start - p_a_start)/Modelica.Constants.g_n
+  final parameter SI.Length head_start=(p_b_start - p_a_start)/Modelica.Constants.g_n
       /d_start "Start head";
 
   SI.AngularVelocity omega(start=omega_nominal) "Shaft rotational speed";

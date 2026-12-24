@@ -4,7 +4,9 @@ model QuadraticCurve
   extends TRANSFORM.Fluid.Pipes_Obsolete.ClosureModels.PumpCharacteristics.Models.Power.PartialPowerChar;
   parameter SI.VolumeFlowRate[3] V_flow_curve = {0,V_flow_nominal,1.5*V_flow_nominal}
       "Volume flow rate for three operating points (single pump)";
-  parameter SI.Power[3] W_curve = {0,W_nominal,2*W_nominal} "Pump head for three operating points";
+  // The default touches the hydraulic power of the default head curve at the nominal point and lies above it
+  // elsewhere, so the efficiency is 1 at the nominal point and below 1 at every other flow
+  parameter SI.Power[3] W_curve = {7/6,1,13/24}*W_nominal "Shaft power for three operating points";
 equation
   W = TRANSFORM.Math.spliceTanh(
         affinityLaw*Functions.Power.power_quadraticCurve(V_flow, V_flow_curve, W_curve),

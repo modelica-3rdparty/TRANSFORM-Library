@@ -8,7 +8,7 @@ model head_quadraticCurve_Test
   constant SI.VolumeFlowRate[3] V_flow_curve = {0,V_flow_nominal,1.5*V_flow_nominal}
       "Volume flow rate for three operating points (single pump)";
   constant SI.Height[3] head_curve = {2*head_nominal,head_nominal,0} "Pump head for three operating points";
-  SI.Height head "Pump pressure head";
+  SI.Length head "Pump pressure head";
   Modelica.Blocks.Sources.Sine V_flow(
     amplitude=2,
     f=1/10,

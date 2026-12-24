@@ -74,6 +74,7 @@ equation
 <p>A centrifugal pump, or a group of <code>nParallel</code> identical pumps, run by one set point chosen with <code>controlType</code>: speed, mass flow rate, pressure or pressure rise. Its characteristics, volume and behavior at zero flow are described in <code>BaseClasses.PartialPump</code>; <code>Pump_wShaft</code> is the same pump driven by a mechanical shaft.</p>
 <h4>Use</h4>
 <ul>
+<li>The pump is for normal running, see the page of <a href=\"modelica://TRANSFORM.Fluid.Machines\">Fluid.Machines</a>.</li>
 <li>Set <code>d_nominal</code>: by default it is the density of the start values, so a new start value would change the pump.</li>
 <li><code>controlType = \"pressure\"</code> sets the pressure at the port whose state the pump exposes: the outlet with <code>exposeState_b = true</code>, the inlet with <code>exposeState_a = true</code>.</li>
 </ul>

@@ -32,6 +32,7 @@ regExponent_cinterp
 regExponent_cinterp_der
 quadraticCoefficients
 quadraticCurve
+quadraticCurveMaximum
 variableFactor
 meanFactor
 interpolate_wLimit

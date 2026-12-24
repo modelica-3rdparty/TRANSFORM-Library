@@ -1,7 +1,7 @@
 within TRANSFORM.Units.Conversions.Functions.SpecificHeatAndEntropy_J_kgK;
 function from_cal_gK
   "Specific Heat Capacity: [cal(IT)/(g*K)] -> [J/(kg*K)]"
-  extends BaseClasses.to;
+  extends BaseClasses.from;
 algorithm
   y := u*4186.798188;
   annotation (Documentation(info="<html>

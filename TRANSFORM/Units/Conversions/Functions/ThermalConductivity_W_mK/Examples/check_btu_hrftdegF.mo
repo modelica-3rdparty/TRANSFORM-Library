@@ -2,7 +2,7 @@ within TRANSFORM.Units.Conversions.Functions.ThermalConductivity_W_mK.Examples;
 model check_btu_hrftdegF
   extends TRANSFORM.Icons.Example;
   parameter SI.Length u=1;
-  final parameter Real x_reference[unitTests.n]={0.58,1/0.58};
+  final parameter Real x_reference[unitTests.n]={1/1.730734666,1.730734666};
   Real x[unitTests.n];
   Utilities.ErrorAnalysis.UnitTests unitTests(n=2,x=x, x_reference=x_reference)
     annotation (Placement(transformation(extent={{80,80},{100,100}})));

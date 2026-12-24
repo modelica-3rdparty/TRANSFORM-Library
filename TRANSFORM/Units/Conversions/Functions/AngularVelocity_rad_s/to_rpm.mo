@@ -1,6 +1,6 @@
 within TRANSFORM.Units.Conversions.Functions.AngularVelocity_rad_s;
 function to_rpm "Angular Velocity: [rad/s] -> [rpm]"
-  extends BaseClasses.from;
+  extends BaseClasses.to;
 algorithm
   y := u/(2*Modelica.Constants.pi/60);
   annotation (Documentation(info="<html>

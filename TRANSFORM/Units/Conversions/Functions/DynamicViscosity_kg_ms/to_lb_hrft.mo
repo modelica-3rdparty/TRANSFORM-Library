@@ -1,7 +1,7 @@
 within TRANSFORM.Units.Conversions.Functions.DynamicViscosity_kg_ms;
 function to_lb_hrft
   "Dynamic Viscosity: [kg/(m*s)] -> [lb/(ft*hr)]"
-  extends BaseClasses.from;
+  extends BaseClasses.to;
 algorithm
   y := u/0.453592*(12*0.0254*60^2);
   annotation (Documentation(info="<html>

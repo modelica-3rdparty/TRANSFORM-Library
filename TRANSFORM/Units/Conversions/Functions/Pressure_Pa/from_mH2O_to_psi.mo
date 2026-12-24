@@ -1,7 +1,7 @@
 within TRANSFORM.Units.Conversions.Functions.Pressure_Pa;
 function from_mH2O_to_psi
   "Pressure: [m] -> [psi] | of water at 20 degC and 101325 Pa"
-  extends BaseClasses.to;
+  extends SItf.Conversions.Functions.BaseClasses.PartialConversion;
   import Modelica.Constants.g_n;
 algorithm
   y := to_psi(u)*(g_n*998.2071);

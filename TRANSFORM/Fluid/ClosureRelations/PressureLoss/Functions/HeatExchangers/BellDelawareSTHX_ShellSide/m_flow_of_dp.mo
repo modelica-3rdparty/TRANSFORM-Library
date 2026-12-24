@@ -18,7 +18,7 @@ algorithm
   if dp == 0 then
     m_flow := 0;
   else
-    // Newton steps in the logarithms of loss and flow: up to mu_w/mu of 30 the slope there stays between about 0.3 and 2
+    // Newton steps in the logarithms of loss and flow: up to mu_w/mu of 30 the slope there stays between about 0.2 and 3
     m := 1e3*mu*shell.S*shell.D_i/(4*shell.d_o);
     ratio := 2;
     i := 0;
@@ -35,7 +35,7 @@ algorithm
 <p>Inverse of <code>dp_of_m_flow</code>: the mass flow rate for which the friction loss of the shell side is <code>dp</code>.</p>
 <h4>Assumptions and limits</h4>
 <ul>
-<li>For a viscosity ratio <code>mu_w/mu</code> of up to about 30. Above it, for a Reynolds number of about 100 and below, there can be several flows with the same loss: the function then returns one of them, or stops with a message.</li>
+<li>For a viscosity ratio <code>mu_w/mu</code> of up to about 30, if the tube pitches are at least 1.2 tube diameters. Outside this range, for a Reynolds number of about 100 and below, there can be several flows with the same loss: the function then returns one of them, or stops with a message.</li>
 </ul>
 </html>"));
 end m_flow_of_dp;

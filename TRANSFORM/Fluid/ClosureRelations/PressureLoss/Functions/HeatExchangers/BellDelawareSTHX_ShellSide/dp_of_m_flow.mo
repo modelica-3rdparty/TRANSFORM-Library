@@ -15,7 +15,7 @@ algorithm
 <p><code>dp = (nBaffles - 1)*dp_CentralCross + dp_EndCross_a + dp_EndCross_b + nBaffles*dp_Window + dp_Nozzle_a + dp_Nozzle_b</code> [Gaddis2010, pp. 1092-1105]</p>
 <h4>Assumptions and limits</h4>
 <ul>
-<li>The loss rises steadily with the flow for a viscosity ratio <code>mu_w/mu</code> of up to about 50. With a wall much more viscous than that it can fall between Reynolds numbers of 80 and 120.</li>
+<li>The loss rises steadily with the flow for a viscosity ratio <code>mu_w/mu</code> of up to about 50, if the tube pitches are at least 1.2 tube diameters. With a wall much more viscous than that it can fall between Reynolds numbers of 80 and 120.</li>
 <li>It is odd in the flow, except that the nozzle the flow enters by has the larger coefficient.</li>
 <li>Two factors of the method jump at a Reynolds number of 100. They are joined smoothly between 80 and 120.</li>
 </ul>

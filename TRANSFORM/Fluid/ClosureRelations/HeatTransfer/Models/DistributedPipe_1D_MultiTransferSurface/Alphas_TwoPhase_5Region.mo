@@ -56,7 +56,7 @@ model Alphas_TwoPhase_5Region
       dimensions[i],
       q_CHF))) for i in 1:nHT} "Steam quality at dryout, where boiling ends; a cooled wall stays wet up to 0.9"
     annotation (Dialog(group="Inputs"));
-  parameter SItf.NonDim dx_CHF=0.1 "Half width of the change at x_CHF, in steam quality"
+  parameter SItf.NonDim dx_CHF(min=0.001, max=0.5)=0.1 "Half width of the change at x_CHF, in steam quality"
     annotation (Dialog(tab="Advanced",group="Inputs"));
   input Real HT_width[2]={0.02,0.02}
    "Half width of the change to boiling, in units of Var_smooth; only [1] has an effect"
@@ -82,7 +82,7 @@ equation
     for j in 1:nSurfaces loop
       // Vapor that condenses on a colder wall keeps it wet: no dryout
       // Boiling has ended at a quality of 1, whatever x_CHF and dx_CHF are (a kink in x_dry, like the limit 0.9 of the default)
-      x_dry[i, j] = noEvent(max(dx_CHF, min(1 - dx_CHF, TRANSFORM.Math.spliceTanh(
+      x_dry[i, j] = noEvent(min(1 - dx_CHF, max(dx_CHF, TRANSFORM.Math.spliceTanh(
         max(0.9, x_CHF[i]),
         x_CHF[i],
         Ts_fluid[i] - Ts_wall[i, j] - 1,

@@ -66,7 +66,7 @@ model Alphas_TwoPhase_5Region "User specified alpha | Two phase | 5 regions: lam
   input SItf.NonDim x_CHF=noEvent(min(0.9, min(xs_CHF)))
     "Steam quality at dryout, where boiling ends, the lowest of the segments; a cooled wall stays wet up to 0.9"
     annotation (Dialog(group="Inputs"));
-  parameter SItf.NonDim dx_CHF=0.1 "Half width of the change at x_CHF, in steam quality"
+  parameter SItf.NonDim dx_CHF(min=0.001, max=0.5)=0.1 "Half width of the change at x_CHF, in steam quality"
     annotation (Dialog(tab="Advanced",group="Inputs"));
   SI.ReynoldsNumber Res_vapor[nHT]={Res_film[i]*noEvent(if mediums[i].x_abs < 1 then mediums[i].x_abs + (1 - mediums[i].x_abs)*
       mediums[i].rho_vsat/mediums[i].rho_lsat else 1) for i in 1:nHT}
@@ -86,7 +86,7 @@ equation
   for i in 1:nHT loop
     // Vapor that condenses on a colder wall keeps it wet: no dryout
     // Boiling has ended at a quality of 1, whatever x_CHF and dx_CHF are (a kink in x_dry, like the limit 0.9 of the default)
-    x_dry[i] = noEvent(max(dx_CHF + 0.02, min(1 - dx_CHF, TRANSFORM.Math.spliceTanh(
+    x_dry[i] = noEvent(min(1 - dx_CHF, max(dx_CHF + 0.02, TRANSFORM.Math.spliceTanh(
       max(0.9, x_CHF),
       x_CHF,
       Ts_fluid[i] - Ts_wall[i] - 1,
@@ -129,7 +129,7 @@ equation
 </ul>
 <h4>Use</h4>
 <ul>
-<li><code>x_CHF</code> is one value for all segments, by default the lowest of them. <code>dx_CHF</code> is the half width of the change there, and <code>x_CHF</code> acts as at most <code>1 - dx_CHF</code>, so that dry steam has the vapor coefficient.</li>
+<li><code>x_CHF</code> is one value for all segments, by default the lowest of them. <code>dx_CHF</code> is the half width of the change there, above 0 and at most 0.5, and <code>x_CHF</code> acts as at most <code>1 - dx_CHF</code>, so that dry steam has the vapor coefficient.</li>
 </ul>
 </html>"));
 end Alphas_TwoPhase_5Region;

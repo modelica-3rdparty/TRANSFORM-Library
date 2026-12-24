@@ -66,7 +66,7 @@ model Alphas_TwoPhase_4Region
       dimensions[i],
       q_CHF))) for i in 1:nHT} "Steam quality at dryout, where boiling ends; a cooled wall stays wet up to 0.9"
     annotation (Dialog(group="Inputs"));
-  parameter SItf.NonDim dx_CHF=0.1 "Half width of the change at x_CHF, in steam quality"
+  parameter SItf.NonDim dx_CHF(min=0.001, max=0.5)=0.1 "Half width of the change at x_CHF, in steam quality"
     annotation (Dialog(tab="Advanced",group="Inputs"));
   input Real HT_width[3]={0.02,0.02,0.02}
    "Half width of the change to boiling, in units of Var_smooth; only [1] has an effect"

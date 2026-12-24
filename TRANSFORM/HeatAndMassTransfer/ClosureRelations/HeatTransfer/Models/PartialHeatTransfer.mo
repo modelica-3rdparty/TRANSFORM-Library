@@ -54,6 +54,8 @@ protected
     input Real x_film "Quality from which a mixture of liquid and vapor counts as vapor";
     output SI.Temperature T_film "Film temperature";
   protected
+    // A state from the enthalpy could come closer, but its integer phase then becomes an unknown in the loop of a wall temperature, which OpenModelica
+    // does not compile for Alphas_TwoPhase_5Region
     constant SI.TemperatureDifference dT=1.05 "Largest distance of the film to saturation past it. Some media give no state for a pressure and a temperature within 1 K of it";
     SI.Pressure p=Medium.pressure(state);
     SI.Temperature T_a=Medium.temperature(state) "Temperature on the fluid's side";
@@ -156,7 +158,7 @@ equation
 <h4>Assumptions and limits</h4>
 <ul>
 <li>The single phase correlations of this package use properties at the film temperature, the mean of wall and fluid temperature: <code>Res_film</code>, <code>Prs_film</code> and <code>mediums_film</code>. For a correlation made for properties of the bulk fluid, pass <code>Res</code>, <code>Prs</code> and <code>mediums</code> instead.</li>
-<li>If the wall is on the other side of the saturation temperature than the fluid, the film stays liquid or vapor, like the fluid: its temperature is then up to 1.05 K on the fluid's side of saturation. A mixture of liquid and vapor counts as vapor from a quality of 0.5.</li>
+<li>If the wall is on the other side of the saturation temperature than the fluid, the film stays liquid or vapor, like the fluid: its temperature is then up to 1.05 K on the fluid's side of saturation. Against a film at saturation the coefficient is too low, for water by up to 2 % at 70 bar, 5 % at 150 bar and 20 % at 200 bar. A mixture of liquid and vapor counts as vapor from a quality of 0.5.</li>
 <li>Near the critical pressure this limit fades out, for water between about 215 and 219 bar. While it fades out the properties of the film, and so the coefficient, still jump, at a wall temperature that rises or falls with the pressure. From there to the critical pressure the film takes the mean temperature, and the jump is where that passes saturation. This also holds for a start-up to supercritical pressure while it passes this range.</li>
 <li>Some media, such as R134a, give no state for a pressure and a temperature within 1 K of saturation. With them the mean of wall and fluid temperature must stay out of this range.</li>
 </ul>

@@ -13,8 +13,8 @@ protected
   Medium.SaturationProperties sat[nHT] "Properties of saturated fluid";
   Medium.ThermodynamicState bubble[nHT] "Bubble point state";
   Medium.ThermodynamicState dew[nHT] "Dew point state";
-  Medium.SpecificEnthalpy h_fsat[nHT] "Saturated liquid temperature";
-  Medium.SpecificEnthalpy h_gsat[nHT] "Saturated vapour temperature";
+  Medium.SpecificEnthalpy h_fsat[nHT] "Saturated liquid specific enthalpy";
+  Medium.SpecificEnthalpy h_gsat[nHT] "Saturated vapour specific enthalpy";
   SI.Density rho_fsat[nHT] "Saturated liquid density";
   Medium.DynamicViscosity mu_fsat[nHT] "Dynamic viscosity at bubble point";
   Medium.ThermalConductivity lambda_fsat[nHT] "Thermal conductivity at bubble point";

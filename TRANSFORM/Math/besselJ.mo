@@ -2,17 +2,15 @@ within TRANSFORM.Math;
 function besselJ
   extends TRANSFORM.Icons.Function;
   import gamma = TRANSFORM.Math.gamma_Lanczos;
-  import TRANSFORM.Math.factorial;
   input Real k "Bessel order";
   input Real x "Value in Jk(x)";
-  input Real tolerance = 1e-6 "tolerance for infinite sum termination";
+  input Real tolerance = 1e-6 "Not used, kept so that calls with three inputs still work";
   output Real Jk "Bessel function Jk(x) (order k) value";
 protected
-  Real eps = Modelica.Constants.eps*tolerance;
-  Real sum_new, sum_old;
-  Real nu = if k < 0 then -k else k;
-  Integer n "Number of values inluded in infinite sum";
-  Real err;
+  constant Real x_tiny = 1e-150 "Below it a step of the recurrence could overflow; J of an order above 2 is then below 1e-300";
+  Integer n "Index in the normalising sum";
+  Real a "Fraction of the order, k - floor(k)";
+  Real w "gamma(a + n)/n!";
   constant Real bigNo = 1e10 "Rescaling threshold of the downward recurrence";
   Integer m "Integer order |k|";
   Integer mStart "Start order of the downward recurrence";
@@ -26,11 +24,12 @@ protected
   Real J_n "Unnormalised J of order m (downward)";
   Real J_sum "Unnormalised sum of J of even order (downward)";
 algorithm
+  assert(abs(k) <= 1e6, "besselJ: the order must be between -1e6 and 1e6");
   if k == floor(k) then
     // Integer order
     m := integer(abs(k));
     ax := abs(x);
-    if ax == 0 then
+    if ax == 0 or m >= 2 and ax < x_tiny then
       Jk := if m == 0 then 1.0 else 0.0;
     elseif m <= 1 or ax > m then
       if ax <= 3 then
@@ -78,10 +77,11 @@ algorithm
         J_m := J_j;
         J_j := J_p;
         if abs(J_j) > bigNo then
-          J_j := J_j/bigNo;
-          J_m := J_m/bigNo;
-          J_n := J_n/bigNo;
-          J_sum := J_sum/bigNo;
+          f := abs(J_j);
+          J_j := J_j/f;
+          J_m := J_m/f;
+          J_n := J_n/f;
+          J_sum := J_sum/f;
         end if;
         if mod(j, 2) == 1 then
           J_sum := J_sum + J_j;
@@ -97,35 +97,61 @@ algorithm
       Jk := -Jk;
     end if;
   else
-    // Non-integer order: power series
-    sum_old := 0;
-    n :=0;
-    err :=100;
-    while err >= tolerance and n <=1e3 loop
-      sum_new :=sum_old + (-0.25*x^2)^n/(factorial(n)*gamma(nu + n + 1));
-      err :=abs(sum_new - sum_old);
-      n := n + 1;
-      sum_old :=sum_new;
-    end while;
-    assert(n<=1e3, "Maximum number of iterations reached in BesselJ. Relax tolerance or check input values");
-    if k < 0 then
-      Jk := (-1)^nu*(0.5*x)^nu*sum_new;
-    elseif k == 0 and x == 0 then
-      Jk := 1.0;
+    // Order k = m + a with 0 < a < 1: the same downward recurrence, normalised by 9.1.87,
+    // (x/2)^a = sum((a + 2*n)*gamma(a + n)/n!*J_(a+2n) for n = 0, 1, ...). Below order 0 it goes on, stable, to negative orders.
+    assert(x > 0 or x == 0 and k > 0, "besselJ: x must be > 0 where the order is not a whole number (0 is allowed for a positive order)");
+    assert(x <= 1e6, "besselJ: x must be <= 1e6 where the order is not a whole number");
+    assert(x >= x_tiny or k > 0, "besselJ: x is too small for a negative order that is not a whole number");
+    m := integer(floor(k));
+    a := k - m;
+    if x < x_tiny then
+      Jk := if k > 3 or x == 0 then 0 else (0.5*x)^k/gamma(k + 1);
     else
-      Jk :=(0.5*x)^nu*sum_new;
+      mStart := max(abs(m), integer(ceil(x)));
+      mStart := 2*div(mStart + integer(sqrt(160*mStart)), 2) + 2;
+      w := gamma(a);
+      for j in 1:div(mStart, 2) loop
+        w := w*(a + (j - 1))/j;
+      end for;
+      J_m := 0;
+      J_j := 1;
+      J_n := 0;
+      J_sum := (a + mStart)*w;
+      for j in mStart:-1:min(m, 0) + 1 loop
+        J_p := 2*(a + j)/x*J_j - J_m;
+        J_m := J_j;
+        J_j := J_p;
+        if abs(J_j) > bigNo then
+          f := abs(J_j);
+          J_j := J_j/f;
+          J_m := J_m/f;
+          J_n := J_n/f;
+          J_sum := J_sum/f;
+        end if;
+        if j > 0 and mod(j, 2) == 1 then
+          n := div(j, 2);
+          w := w*(n + 1)/(a + n);
+          J_sum := J_sum + (a + 2*n)*w*J_j;
+        end if;
+        if j - 1 == m then
+          J_n := J_j;
+        end if;
+      end for;
+      assert(abs(J_sum) > 1e-280, "besselJ: the result is larger than about 1e280");
+      Jk := (0.5*x)^a*J_n/J_sum;
     end if;
   end if;
   annotation (Documentation(info="<html>
-<p>Bessel function of the first kind, J_k(x).</p>
+<p>Bessel function of the first kind, J_k(x), for any order.</p>
 <h4>Assumptions and limits</h4>
 <ul>
-<li>An order that is a whole number, also a negative one, may be used with any <code>x</code>.</li>
-<li>Other orders come from a power series that is reliable only for small positive orders and small <code>x</code>. It ends at the first term, without the factor (x/2)^k, below <code>tolerance</code>: this can be the very first one where <code>k</code> is large. For large <code>x</code> the terms cancel and digits are lost.</li>
-<li>Negative orders that are not whole numbers fail, and so does a negative <code>x</code> with an order that is not a whole number.</li>
+<li>With an order that is a whole number, also a negative one, <code>x</code> may have any sign. The error is below 1e-6.</li>
+<li>With another order <code>x</code> must be positive, because the function is not real for a negative <code>x</code>, and at most 1e6; 0 is allowed for a positive order. The relative error is about 1e-12, near the upper limit of <code>x</code> 1e-11, and larger only near a zero of the function.</li>
+<li>Outside these limits, and where the result of a negative order is larger than about 1e280, the run stops with a message.</li>
+<li>The time for a call grows with the larger one of <code>x</code> and <code>|k|</code>.</li>
 </ul>
 <h4>Implementation</h4>
-<p>For whole orders J_0 and J_1 are the polynomial approximations 9.4.1 and 9.4.4 (|x| &le; 3) and 9.4.3 and 9.4.6 (|x| &gt; 3) of [Abramowitz1964]. Higher orders come from the upward recurrence 9.1.27 where |x| &gt; k and otherwise from the downward recurrence of Miller, normalized by 9.1.46, with J_k(-x) = J_(-k)(x) = (-1)^k J_k(x). Other orders sum the series 9.1.10.</p>
+<p>For whole orders J_0 and J_1 are the polynomial approximations 9.4.1 and 9.4.4 (|x| &le; 3) and 9.4.3 and 9.4.6 (|x| &gt; 3) of [Abramowitz1964]. Higher orders come from the upward recurrence 9.1.27 where |x| &gt; k and otherwise from the downward recurrence of Miller, normalized by 9.1.46, with J_k(-x) = J_(-k)(x) = (-1)^k J_k(x). Other orders come from the same downward recurrence, normalized by 9.1.87. For a negative one the recurrence goes on below order 0, which is stable, because the function grows there.</p>
 <h4>References</h4>
 <p>[Abramowitz1964] Abramowitz, M. and Stegun, I. A. <i>Handbook of Mathematical Functions</i>. National Bureau of Standards, 1964, chapter 9.</p>
 </html>"));

@@ -9,9 +9,9 @@ model PowerLawTemperature "Mass diffusion | Power law | D_ab0*T^n"
     annotation (Dialog(enable=not use_RecordData));
   parameter SI.DiffusionCoefficient D_abs0[nC]=fill(D_ab0, nC)
     "Factor on T^n for each substance" annotation (Dialog(enable=not use_RecordData));
-  parameter SI.MolarEnergy n=0 "Exponent of the temperature"
+  parameter Real n=0 "Exponent of the temperature"
     annotation (Dialog(enable=not use_RecordData));
-  parameter SI.MolarEnergy ns[nC]=fill(n, nC) "Exponent of the temperature for each substance"
+  parameter Real ns[nC]=fill(n, nC) "Exponent of the temperature for each substance"
     annotation (Dialog(enable=not use_RecordData));
   TRANSFORM.Blocks.DataTable data(table=[6.4854e-26,5.7227])
     "Coefficients, column 1 = D_ab0, column 2 = n"

@@ -32,8 +32,8 @@ model BaseProperties2Phase
   Medium.SaturationProperties sat "Properties of saturated fluid";
   Medium.ThermodynamicState bubble "Bubble point state";
   Medium.ThermodynamicState dew "Dew point state";
-  Medium.SpecificEnthalpy h_lsat "Saturated liquid temperature";
-  Medium.SpecificEnthalpy h_vsat "Saturated vapour temperature";
+  Medium.SpecificEnthalpy h_lsat "Saturated liquid specific enthalpy";
+  Medium.SpecificEnthalpy h_vsat "Saturated vapour specific enthalpy";
   Medium.SpecificEnthalpy h_lv "Latent heat of vaporization";
   SI.Density rho_lsat "Saturated liquid density";
   Medium.DynamicViscosity mu_lsat "Dynamic viscosity at bubble point";

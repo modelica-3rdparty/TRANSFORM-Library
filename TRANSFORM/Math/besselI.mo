@@ -9,9 +9,9 @@ protected
   Integer k "Index of the current term";
 algorithm
   assert(n >= 0, "besselI: the order n must be >= 0");
-  term := if n == 0 then 1 else (abs(x)/2)^n;
+  term := 1;
   for j in 1:n loop
-    term := term/j;
+    term := term*(abs(x)/2)/j;
   end for;
   y := term;
   k := 0;

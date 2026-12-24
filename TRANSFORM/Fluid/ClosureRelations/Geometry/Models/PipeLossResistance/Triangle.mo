@@ -32,6 +32,7 @@ equation
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
+<p>Pipe whose section is a triangle with two equal sides. The factors on the friction factor of a round pipe with the same hydraulic diameter are interpolated in a table over <code>beta</code>, the angle between the height and one of the equal sides.</p>
 <p><img src=\"modelica://TRANSFORM/Resources/Images/Information/Resistences_ Geometry_PipeLoss_Triangle.jpg\"/></p>
 </html>"));
 end Triangle;

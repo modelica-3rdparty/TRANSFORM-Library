@@ -31,6 +31,11 @@ equation
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
+<p>Pipe whose section is a sector of a circle. The factors on the friction factor of a round pipe with the same hydraulic diameter are interpolated in a table over the half-angle <code>beta</code>.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>The table ends at <code>beta</code> = 90 deg, a half circle. A larger sector takes the factors of the half circle.</li>
+</ul>
 <p><img src=\"modelica://TRANSFORM/Resources/Images/Information/Resistences_ Geometry_PipeLoss_CircleSector.jpg\"/></p>
 </html>"));
 end CircleSector;

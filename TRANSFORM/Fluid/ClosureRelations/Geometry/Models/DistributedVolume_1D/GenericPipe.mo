@@ -47,5 +47,18 @@ equation
   end for;
   annotation (Icon(coordinateSystem(preserveAspectRatio=false), graphics={
           Bitmap(extent={{-100,-100},{100,100}}, fileName="modelica://TRANSFORM/Resources/Images/Icons/Geometry_genericVolume.jpg")}),
-      Diagram(coordinateSystem(preserveAspectRatio=false)));
+      Diagram(coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Shape of a flow path whose volumes may all differ: cross section, length, wall areas and height change of each volume. The other geometries of this package are built on it.</p>
+<h4>Equations</h4>
+<pre>dimensions = 4*crossAreas/perimeters
+Vs = crossAreas*dlengths
+surfaceAreas[:,1] = perimeters*dlengths</pre>
+<h4>Use</h4>
+<ul>
+<li>All values are those of one pipe. The number of parallel pipes is <code>nParallel</code> of the pipe model.</li>
+<li>For round volumes give <code>dimensions</code> alone. For another section give <code>crossAreas</code> together with <code>perimeters</code> or <code>dimensions</code>. Do not give <code>dimensions</code> and <code>perimeters</code> alone: the area is then that of a circle.</li>
+<li>By default transfer surface 1 is the whole wetted wall and the others have no area. Set <code>surfaceAreas</code> when the wall is divided or only a part of it transfers heat.</li>
+</ul>
+</html>"));
 end GenericPipe;

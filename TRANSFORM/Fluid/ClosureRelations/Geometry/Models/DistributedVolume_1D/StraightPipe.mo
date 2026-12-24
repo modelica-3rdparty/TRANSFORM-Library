@@ -31,5 +31,13 @@ model StraightPipe "Straight pipe | Constant cross section"
     final angles=fill(angle,nV),
     final dheights=fill(dheight/nV, nV));
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Straight pipe with one cross section, divided into <code>nV</code> volumes of equal length.</p>
+<h4>Use</h4>
+<ul>
+<li>For a round pipe give <code>dimension</code>, the diameter. For another section give <code>crossArea</code> together with <code>perimeter</code> or <code>dimension</code>, the hydraulic diameter. Do not give <code>dimension</code> and <code>perimeter</code> alone: the area is then that of a circle.</li>
+<li><code>surfaceArea</code> and <code>dheight</code> are those of the whole pipe; each volume gets an equal share.</li>
+</ul>
+</html>"));
 end StraightPipe;

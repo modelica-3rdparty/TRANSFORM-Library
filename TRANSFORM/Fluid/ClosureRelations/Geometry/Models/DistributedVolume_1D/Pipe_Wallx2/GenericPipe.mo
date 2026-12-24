@@ -12,5 +12,12 @@ model GenericPipe "Generic with two walls | Values for each volume"
     dzs=fillArray_1D(dlengths, nR),
     dzs_2=fillArray_1D(dlengths, nR_2));
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>As <code>Pipe_Wall.GenericPipe</code>, with a second wall around the first, for example insulation. The outer wall has its own thickness <code>ths_wall_2</code> and number of radial nodes <code>nR_2</code>.</p>
+<h4>Use</h4>
+<ul>
+<li>The outer wall is as thick as the inner one unless <code>ths_wall_2</code> is set.</li>
+</ul>
+</html>"));
 end GenericPipe;

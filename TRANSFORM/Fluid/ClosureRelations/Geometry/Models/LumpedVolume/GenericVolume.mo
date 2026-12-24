@@ -15,5 +15,12 @@ model GenericVolume "Generic | Volume given directly"
   annotation (Icon(coordinateSystem(preserveAspectRatio=false), graphics={
           Bitmap(extent={{-100,-100},{100,100}}, fileName="modelica://TRANSFORM/Resources/Images/Icons/Geometry_genericVolume.jpg")}),
                                                                  Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Size of a well-mixed volume and the height between its two ports, for a volume of any shape.</p>
+<h4>Use</h4>
+<ul>
+<li>Set <code>dheight</code> for a height change between the ports. <code>angle</code> alone has no effect here, because no length is known; it acts in the shapes built on this one.</li>
+</ul>
+</html>"));
 end GenericVolume;

@@ -7,5 +7,15 @@ model Cylinder_specifyDiameter "Cylinder | From its diameter"
   extends TRANSFORM.Fluid.ClosureRelations.Geometry.Models.LumpedVolume.GenericVolume(
      final V=crossArea*length, dheight=length*sin(angle));
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Size of a well-mixed cylindrical volume.</p>
+<h4>Equations</h4>
+<pre>V = pi/4*dimension^2*length
+dheight = length*sin(angle)</pre>
+<h4>Use</h4>
+<ul>
+<li>Set <code>dimension</code>: the volume is zero with the default.</li>
+</ul>
+</html>"));
 end Cylinder_specifyDiameter;

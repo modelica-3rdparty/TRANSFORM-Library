@@ -7,5 +7,15 @@ model Annulus "Annulus | From its inner and outer areas"
   extends TRANSFORM.Fluid.ClosureRelations.Geometry.Models.LumpedVolume.GenericVolume(
      final V=crossArea*length, dheight=length*sin(angle));
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Size of a well-mixed volume between two walls, for example a downcomer.</p>
+<h4>Equations</h4>
+<pre>V = (crossArea_outer - crossArea_inner)*length
+dheight = length*sin(angle)</pre>
+<h4>Use</h4>
+<ul>
+<li>Set <code>crossArea_outer</code>: the volume is zero with the default.</li>
+</ul>
+</html>"));
 end Annulus;

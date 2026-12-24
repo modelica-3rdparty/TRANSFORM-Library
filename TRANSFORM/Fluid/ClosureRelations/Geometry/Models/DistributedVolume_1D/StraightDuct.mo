@@ -37,5 +37,15 @@ model StraightDuct "Rectangular duct | Constant cross section"
     final angles=fill(angle,nV),
     final dheights=fill(dheight/nV, nV));
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Straight duct between an outer and an inner rectangle, with one cross section, divided into <code>nV</code> volumes of equal length. Without an inner rectangle it is a rectangular duct.</p>
+<h4>Equations</h4>
+<pre>crossAreas = width_outer*height_outer - width_inner*height_inner
+perimeters = 2*(width_outer + height_outer + width_inner + height_inner)</pre>
+<h4>Use</h4>
+<ul>
+<li>The area of transfer surface 1 is that of all inner and outer walls together. Set <code>surfaceArea</code> when only some of them transfer heat, or to give each wall its own surface.</li>
+</ul>
+</html>"));
 end StraightDuct;

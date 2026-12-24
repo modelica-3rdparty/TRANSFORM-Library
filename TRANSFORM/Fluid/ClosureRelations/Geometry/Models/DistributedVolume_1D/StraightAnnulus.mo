@@ -30,5 +30,16 @@ model StraightAnnulus "Annulus | Constant cross section"
     final angles=fill(angle,nV),
     final dheights=fill(dheight/nV, nV));
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Straight annular channel between two round walls, with one cross section, divided into <code>nV</code> volumes of equal length.</p>
+<h4>Equations</h4>
+<pre>crossAreas = pi*(r_outer^2 - r_inner^2)
+perimeters = 2*pi*(r_outer + r_inner)
+dimensions = 2*(r_outer - r_inner)</pre>
+<h4>Use</h4>
+<ul>
+<li>The area of transfer surface 1 is that of both walls together. Set <code>surfaceArea</code> when only one of them transfers heat, or to give each wall its own surface.</li>
+</ul>
+</html>"));
 end StraightAnnulus;

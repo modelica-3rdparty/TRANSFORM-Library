@@ -291,6 +291,7 @@ import TRANSFORM.Math.linspaceRepeat_1D;
     annotation (Dialog(tab="Advanced", group="Dynamics"));
   input SI.ThermalResistance R_val[nV]={1/(UA/nV*CFs[i]) for i in 1:nV} "Thermal resistance between each pair of volumes"
     annotation (Dialog(group="Inputs"));
+  parameter Boolean showName=true "= true to show the component name on the icon" annotation (Dialog(tab="Visualization"));
 equation
 
   connect(heatTransfer.port_a, volume_1.heatPort);

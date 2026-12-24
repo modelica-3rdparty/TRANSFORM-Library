@@ -74,6 +74,7 @@ replaceable package Medium =
     h_start=data.h_start_IHTS_cold,
     redeclare package Medium = Medium)
     annotation (Placement(transformation(extent={{12,-16},{32,4}})));
+  parameter Boolean showName=true "= true to show the component name on the icon" annotation (Dialog(tab="Visualization"));
 equation
   connect(pump.port_b, pipe_toIHX.port_a)
     annotation (Line(points={{-40,-60},{-50,-60}}, color={0,127,255}));

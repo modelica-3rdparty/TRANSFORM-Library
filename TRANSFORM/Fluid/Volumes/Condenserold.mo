@@ -120,6 +120,7 @@ model Condenserold "Condenser model with a hotwell and built-in dimensions"
   Media.BaseProperties2Phase mediaProps(redeclare package Medium = Medium,
       state=medium.state) "Two-phase properties of the shell fluid"
     annotation (Placement(transformation(extent={{-100,-100},{-80,-80}})));
+  parameter Boolean showName=true "= true to show the component name on the icon" annotation (Dialog(tab="Visualization"));
 equation
   assert(medium.p > 1000, "Condenser pressure is too low, check liquid level.");
   assert(level < 0.99*level_max, "Condenser is full of liquid, invalid condition.");

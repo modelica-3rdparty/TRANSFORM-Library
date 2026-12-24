@@ -74,6 +74,7 @@ extends TRANSFORM.Icons.UnderConstruction;
   SI.EnthalpyFlowRate H_flows[nV + 1]
     "Enthalpy flow rate across volumes due to fluid flow";
   SI.Pressure ps[nV] "Pressure of volumes";
+  parameter Boolean showDesignFlowDirection=true "= false to hide the flow direction arrow" annotation (Dialog(tab="Visualization"));
   parameter Boolean showName = true "= true to show the component name on the icon" annotation(Dialog(tab="Visualization"));
   parameter Boolean use_HeatPort = false "= true to add a heat port" annotation(Dialog(tab="Advanced"),Evaluate=true);
   HeatAndMassTransfer.Interfaces.HeatPort_State[nV] heatPorts(T=Ts_adsorber, Q_flow=

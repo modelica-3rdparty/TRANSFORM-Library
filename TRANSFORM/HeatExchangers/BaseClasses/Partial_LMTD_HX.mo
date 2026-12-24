@@ -105,6 +105,7 @@ partial model Partial_LMTD_HX "Base model of the log mean heat exchangers"
   input SItf.HydraulicResistance R_2=1 "Side 2 hydraulic resistance"
     annotation (Dialog(group="Inputs"));
 
+  parameter Boolean showName=true "= true to show the component name on the icon" annotation (Dialog(tab="Visualization"));
 equation
 
   Q_flow = UA*dT_LM;

@@ -118,6 +118,7 @@ model Condenser2 "Condenser model with a log mean coolant temperature"
   Media.BaseProperties2Phase mediaProps(redeclare package Medium = Medium,
       state=medium.state) "Two-phase properties of the shell fluid"
     annotation (Placement(transformation(extent={{-100,-100},{-80,-80}})));
+  parameter Boolean showName=true "= true to show the component name on the icon" annotation (Dialog(tab="Visualization"));
 equation
   mb =portSteamFeed.m_flow + portFluidDrain.m_flow;
   Ub =portSteamFeed.m_flow*actualStream(portSteamFeed.h_outflow) +

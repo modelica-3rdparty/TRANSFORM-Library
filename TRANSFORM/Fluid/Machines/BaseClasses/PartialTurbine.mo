@@ -103,6 +103,7 @@ partial model PartialTurbine "Base model for turbines"
   SI.Power Ub "Energy balance";
   //    SI.Energy U "Energy";
 
+  parameter Boolean showName=true "= true to show the component name on the icon" annotation (Dialog(tab="Visualization"));
 equation
   // Port states
   state_a = Medium.setState_phX(

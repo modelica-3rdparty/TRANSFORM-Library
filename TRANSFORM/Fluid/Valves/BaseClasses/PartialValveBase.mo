@@ -19,7 +19,7 @@ model PartialValveBase "Flow coefficient parameters of a valve, for control func
   parameter SI.MassFlowRate m_flow_nom=0 "Nominal mass flowrate" annotation (
       Dialog(group="Nominal operating point"));
   parameter SI.Density d_nom=998.56  "Nominal inlet density" annotation (Dialog(group="Nominal operating point"));
-  parameter Boolean CheckValve=false "= true to prevent reverse flow"
+  parameter Boolean CheckValve=false "Not used: this model has no flow"
     annotation (Dialog(tab="Advanced"));
   parameter Real b=0.01 "Regularization factor"
     annotation (Dialog(tab="Advanced"));
@@ -46,5 +46,19 @@ initial equation
     Av_internal = m_flow_nom/sqrt(d_nom*dp_nom);
   end if;
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>The flow coefficient of a valve as an area <code>Av_internal</code>, for control blocks that calculate an opening, such as <code>Controls.FeedForward.getOpening_ValveIncompressible</code>. The valves themselves are built on <code>PartialValve</code>.</p>
+<h4>Equations</h4>
+<p><code>CvData</code> chooses one of:</p>
+<pre>Av_internal = Av
+Av_internal = Kv2Av*Kv
+Av_internal = Cv2Av*Cv
+Av_internal = m_flow_nom/sqrt(d_nom*dp_nom)</pre>
+<h4>Use</h4>
+<ul>
+<li>Set the value that belongs to <code>CvData</code>. The defaults of <code>Av</code>, <code>Kv</code>, <code>Cv</code> and <code>m_flow_nom</code> are 0, a valve that passes nothing.</li>
+<li>With <code>OpPoint</code> the nominal flow is that of the fully open valve.</li>
+</ul>
+</html>"));
 end PartialValveBase;

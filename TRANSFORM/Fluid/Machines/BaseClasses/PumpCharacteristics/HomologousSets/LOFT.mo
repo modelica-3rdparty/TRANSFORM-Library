@@ -21,5 +21,12 @@ model LOFT "LOFT | LOFT system description"
   tCCF = table_BAN[end,2],
   hCCF = table_HAN[end,2]);
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>The set <code>NondimensionalCurves.LOFT</code> as homologous curves, for <code>TurboPump_homologouscurves</code>: the primary coolant pump of LOFT, from the homologous curves in its system description. The source is given there.</p>
+<h4>Use</h4>
+<ul>
+<li>The tables are coarse: between their points the head and torque of this form and of the Suter form can differ by more than a tenth of the rated values.</li>
+</ul>
+</html>"));
 end LOFT;

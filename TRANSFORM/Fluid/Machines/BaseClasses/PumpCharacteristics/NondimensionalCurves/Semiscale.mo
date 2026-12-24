@@ -28,8 +28,9 @@ model Semiscale "Semiscale | RELAP4 manual"
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Head of the Semiscale MOD-1 pump [ANC1976, Fig. 27]. The source of the torque table is not recorded.</p>
+<p>Head and torque of the pump of the Semiscale MOD-1 loop, as in the curves built into TRAC [LASL1978, Figs. 11 and 14]. The torque at <code>alpha/v</code> = 0.2 in normal pumping is the exception: <code>beta/v^2</code> is 0.02 in the table and -0.02 in the figure. The head curves printed for RELAP4 [ANC1976, Fig. 27] have a shallower dip in reverse flow and are close elsewhere.</p>
 <h4>References</h4>
+<p>[LASL1978] Los Alamos Scientific Laboratory. <i>TRAC-P1: An Advanced Best Estimate Computer Program for PWR LOCA Analysis. I. Methods, Models, User Information, and Programming Details</i>. LA-7279-MS, NUREG/CR-0063, 1978. https://www.osti.gov/servlets/purl/6714009</p>
 <p>[ANC1976] Aerojet Nuclear Company. <i>RELAP4/MOD5: A Computer Program for Transient Thermal-Hydraulic Analysis of Nuclear Reactors and Related Systems. User's Manual, Volume I</i>. ANCR-NUREG-1335, 1976. doi:10.2172/7349779</p>
 </html>"));
 end Semiscale;

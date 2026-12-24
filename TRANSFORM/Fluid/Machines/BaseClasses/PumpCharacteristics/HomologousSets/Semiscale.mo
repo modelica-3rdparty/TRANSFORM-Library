@@ -22,5 +22,12 @@ model Semiscale "Semiscale | RELAP4 manual"
   tCCF = table_BAN[end,2],
   hCCF = table_HAN[end,2]);
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>The set <code>NondimensionalCurves.Semiscale</code> as homologous curves, for <code>TurboPump_homologouscurves</code>: the pump of the Semiscale MOD-1 loop. The source is given there.</p>
+<h4>Use</h4>
+<ul>
+<li>The torque table gives 0.87 at the rated point. <code>tCCF</code> divides it out, so the pump takes its rated torque there.</li>
+</ul>
+</html>"));
 end Semiscale;

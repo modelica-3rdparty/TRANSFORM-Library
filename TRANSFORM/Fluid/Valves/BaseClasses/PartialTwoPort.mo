@@ -43,5 +43,12 @@ partial model PartialTwoPort "Partial component with two ports"
           extent={{-149,-68},{151,-108}},
           textColor={0,0,255},
           textString="%name",
-          visible=DynamicSelect(true, showName))}));
+          visible=DynamicSelect(true, showName))}),
+    Documentation(info="<html>
+<p>Base of <code>CheckValve</code>, <code>StopValve</code> and <code>PartialTwoPortTransport</code>: two fluid ports and the icon, without equations. The extending model gives the balances of mass, energy, species and trace substances and the relation between flow and pressure.</p>
+<h4>Use</h4>
+<ul>
+<li>Set <code>allowFlowReversal = false</code> only if the flow never reverses: it tells the tool so, and does not hold the flow back.</li>
+</ul>
+</html>"));
 end PartialTwoPort;

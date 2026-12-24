@@ -22,7 +22,7 @@ model LOFT "LOFT | LOFT system description"
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Head and torque of the LOFT pump [Reeder1978, Fig. 97].</p>
+<p>Head and torque of a primary coolant pump of LOFT [Reeder1978, Fig. 97]. The rated point there, 3530 rpm, 315 l/s and 96 m, is a specific speed of 65 in rpm, m<sup>3</sup>/s and m.</p>
 <h4>References</h4>
 <p>[Reeder1978] Reeder, D. L. <i>LOFT System and Test Description (5.5-ft Nuclear Core 1 LOCEs)</i>. NUREG/CR-0247, TREE-1208, 1978. https://www.nrc.gov/docs/ML0702/ML070250396.pdf</p>
 </html>"));

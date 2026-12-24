@@ -197,5 +197,8 @@ model Radial
   tCCF = table_BAN[end,2],
   hCCF = table_HAN[end,2]);
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>The set <code>NondimensionalCurves.Radial</code> as homologous curves, for <code>TurboPump_homologouscurves</code>: a radial pump of specific speed 35 in rpm, m<sup>3</sup>/s and m, or 1800 in rpm, US gpm and ft. The two forms agree at every point of the tables; between the points they differ slightly, because each interpolates its own tables. The source is given there.</p>
+</html>"));
 end Radial;

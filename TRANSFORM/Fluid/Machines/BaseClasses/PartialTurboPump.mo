@@ -81,4 +81,18 @@ equation
   // Efficiency, an output only
   eta_is = noEvent(if abs(dh) > dh_small then dh_ideal/dh else 0);
 
+  annotation (Documentation(info="<html>
+<p>Base of <code>TurboPump</code>, <code>TurboPump_homologouscurves</code> and <code>Pump_FourQuadrant</code>: a pump driven through a shaft, whose head and torque come from the extending model. The ports, the volume and the behavior at zero flow are described in <code>PartialPump_Simple</code>.</p>
+<h4>Equations</h4>
+<pre>m_flow = d_a*V_flow_a
+dp = d_a*g_n*head
+W = omega*tau</pre>
+<p><code>d_a</code> is the density of the fluid arriving at <code>port_a</code>. Flow, head, power and torque are those of one pump.</p>
+<h4>Use</h4>
+<ul>
+<li>An extending model adds two equations, one for <code>head</code> and one for <code>tau</code>, that hold for either sign of the flow and the speed.</li>
+<li>Set <code>omega_nominal</code>. It is in rad/s, and its default is far above the speed of most pumps.</li>
+<li>The model has no inertia: connect one to <code>shaft</code>. The shaft carries the torque of one pump, not of all <code>nParallel</code>.</li>
+</ul>
+</html>"));
 end PartialTurboPump;

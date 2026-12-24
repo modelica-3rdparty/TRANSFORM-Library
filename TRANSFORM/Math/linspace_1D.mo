@@ -15,4 +15,7 @@ algorithm
       x2,
       n);
   end if;
+  annotation (Documentation(info="<html>
+<p>Evenly spaced values from <code>x1</code> to <code>x2</code>, both included. Unlike <code>linspace</code> of the Modelica language it accepts <code>n = 1</code> and then returns the mean, for example for the start temperature of a pipe with one volume.</p>
+</html>"));
 end linspace_1D;

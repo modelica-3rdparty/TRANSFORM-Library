@@ -11,4 +11,12 @@ partial model ScalingXYVectors "Base model that scales a curve to the range 0 to
 equation
   scaledX = unScaledX*(maxX - minX) + fill(minX, size(scaledX, 1));
   scaledY = unScaledY*(maxY - minY) + fill(minY, size(scaledY, 1));
+  annotation (Documentation(info="<html>
+<p>Base of displays of a curve. It gives the position of each point (<code>scaledX</code>, <code>scaledY</code>) in the frame as fractions: <code>unScaledX</code> is 0 at <code>minX</code> and 1 at <code>maxX</code>, <code>unScaledY</code> 0 at <code>minY</code> and 1 at <code>maxY</code>.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>The two ends of an axis must differ.</li>
+<li>A point outside the frame has a fraction below 0 or above 1. A tool may report this, and the run goes on.</li>
+</ul>
+</html>"));
 end ScalingXYVectors;

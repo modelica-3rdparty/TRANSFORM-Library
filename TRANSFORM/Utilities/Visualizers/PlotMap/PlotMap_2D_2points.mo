@@ -64,5 +64,12 @@ equation
           lineColor={0,0,0},
           fillColor=dotColor_2,
           fillPattern=FillPattern.Sphere)}),
-    Diagram(coordinateSystem(extent={{0,0},{100,100}}, grid={1,1})));
+    Diagram(coordinateSystem(extent={{0,0},{100,100}}, grid={1,1})),
+    Documentation(info="<html>
+<p>As <a href=\"modelica://TRANSFORM.Utilities.Visualizers.PlotMap.PlotMap_2D\">PlotMap_2D</a> with a second dot, for example the states at the inlet and at the outlet of a pipe.</p>
+<h4>Use</h4>
+<ul>
+<li>The second dot can have its own axes, <code>x_scale_2</code> and <code>y_scale_2</code>, on the same place in the image. <code>log_scale</code> holds for both dots.</li>
+</ul>
+</html>"));
 end PlotMap_2D_2points;

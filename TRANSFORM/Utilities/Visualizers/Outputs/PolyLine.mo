@@ -16,5 +16,13 @@ model PolyLine "Curve through points, without axes"
         grid={0.01,0.01}), graphics={Line(
           points=DynamicSelect({{0,0},{0.4,0.7},{0.6,0.4},{1,1}}, points),
           color=color,
-          pattern=LinePattern.Solid)}));
+          pattern=LinePattern.Solid)}),
+    Documentation(info="<html>
+<p>Curve through points (<code>x[i]</code>, <code>y[i]</code>) at the present time, such as the temperatures along a pipe, without frame or numbers. It is the part of <a href=\"modelica://TRANSFORM.Utilities.Visualizers.Outputs.SpatialPlot\">SpatialPlot</a> that draws the curve. No result of the model depends on it.</p>
+<h4>Use</h4>
+<ul>
+<li>The points are joined in their order.</li>
+<li>A point outside the range is drawn outside the frame. A tool may also report it, and the run goes on.</li>
+</ul>
+</html>"));
 end PolyLine;

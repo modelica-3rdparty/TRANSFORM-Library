@@ -51,5 +51,13 @@ equation
         Text(
           extent={{-100,-130},{0,-70}},
           textColor={0,0,255},
-          textString="%min")}));
+          textString="%min")}),
+    Documentation(info="<html>
+<p>Bar in the diagram that is filled from the bottom as a value goes from <code>min</code> to <code>max</code>. It only shows a value: no result of the model depends on it.</p>
+<h4>Use</h4>
+<ul>
+<li>Connect <code>Value</code>, or set <code>hideConnector = true</code> and give <code>input_Value</code>.</li>
+<li>A value outside the range shows an empty or a full bar. A tool may also report it, and the run goes on.</li>
+</ul>
+</html>"));
 end Bar;

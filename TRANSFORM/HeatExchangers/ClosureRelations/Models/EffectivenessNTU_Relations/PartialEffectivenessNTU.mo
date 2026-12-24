@@ -33,5 +33,14 @@ equation
     Icon(coordinateSystem(preserveAspectRatio=false)),
     Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
+<p>Base of the effectiveness-NTU relations of a heat exchanger. It holds the two heat capacity rates, their ratio, and which of the effectiveness and the number of transfer units is given; a model for one flow arrangement adds the relation between the two.</p>
+<h4>Equations</h4>
+<pre>epsilon = Q_flow/(C_min*(T_hot_in - T_cold_in))
+NTU = UA/C_min</pre>
+<h4>Use</h4>
+<ul>
+<li>With <code>inputNTU = true</code> give <code>NTU</code> as <code>u</code> and read <code>epsilon</code>; with <code>false</code> the other way round.</li>
+<li>A heat capacity rate is the magnitude of the mass flow rate times the specific heat capacity. The two rates must be greater than zero.</li>
+</ul>
 </html>"));
 end PartialEffectivenessNTU;

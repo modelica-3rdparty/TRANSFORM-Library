@@ -1,5 +1,5 @@
 within TRANSFORM.Math;
-function cubicHermiteSpline
+function cubicHermiteSpline "Cubic through two points with given slopes"
   extends TRANSFORM.Icons.Function;
  input Real x "Abscissa value";
   input Real x1 "Lower abscissa value";
@@ -34,5 +34,13 @@ algorithm
     // Degenerate case, x1 and x2 are identical, return step function
     y := (y1 + y2)/2;
   end if;
-  annotation(smoothOrder=3);
+  annotation(smoothOrder=3, Documentation(info="<html>
+<p>Cubic through two points with given values and slopes.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>Outside the two points the cubic goes on and soon leaves the range of the values. <a href=\"modelica://TRANSFORM.Math.cubicHermiteSplineLinearExtrapolation\">cubicHermiteSplineLinearExtrapolation</a> continues with a straight line.</li>
+<li>The curve can go beyond the two values between the points, if the slopes are steep against the line that joins them.</li>
+<li>With <code>x1 = x2</code> the result is the mean of <code>y1</code> and <code>y2</code>.</li>
+</ul>
+</html>"));
 end cubicHermiteSpline;

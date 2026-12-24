@@ -34,5 +34,13 @@ model SpatialPlot "Curve through points, with axes"
         Text(
           extent={{66,-94},{96,-86}},
           textColor={0,0,255},
-          textString="%maxX")}));
+          textString="%maxX")}),
+    Documentation(info="<html>
+<p>Curve through points (<code>x[i]</code>, <code>y[i]</code>) in a frame in the diagram, for example the temperatures over the length of a pipe. It shows the present time and changes during the run. No result of the model depends on it.</p>
+<h4>Use</h4>
+<ul>
+<li>Set the four ends of the axes. They do not follow the values, and a point outside is drawn outside the frame.</li>
+<li><a href=\"modelica://TRANSFORM.Utilities.Visualizers.Outputs.SpatialPlot2\">SpatialPlot2</a> shows two curves.</li>
+</ul>
+</html>"));
 end SpatialPlot;

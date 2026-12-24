@@ -60,4 +60,7 @@ algorithm
       dlmTd := 0.5*(dx + dy);
     end if;
   end if;
+  annotation (Documentation(info="<html>
+<p>Time derivative of <a href=\"modelica://TRANSFORM.HeatExchangers.Utilities.Functions.logMean\">logMean</a> for a constant <code>small_dT</code> and <code>tol</code>. A tool uses it by itself where it needs the derivative.</p>
+</html>"));
 end logMean_der;

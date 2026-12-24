@@ -69,6 +69,14 @@ model SpatialPlot2 "Two curves through points, each with its own axes"
           textColor={0,0,255},
           textString="%maxY2"),
         Line(points={{-80,-80},{-80,80}}, color={0,0,255}),
-        Line(points={{80,-80},{80,80}}, color={0,0,255})}));
+        Line(points={{80,-80},{80,80}}, color={0,0,255})}),
+    Documentation(info="<html>
+<p>As <a href=\"modelica://TRANSFORM.Utilities.Visualizers.Outputs.SpatialPlot\">SpatialPlot</a> with a second curve, for example the two fluids of a heat exchanger. No result of the model depends on it.</p>
+<h4>Use</h4>
+<ul>
+<li>The second curve has its own axes, whose values stand on the right and in the second line below. They are those of the first curve until they are set.</li>
+<li>Give <code>x2</code> if the second curve has another number of points than the first.</li>
+</ul>
+</html>"));
 
 end SpatialPlot2;

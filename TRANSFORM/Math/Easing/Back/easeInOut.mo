@@ -19,5 +19,13 @@ algorithm
   end if;
   y := pos*y_int + (1 - y_int)*neg;
 
-  annotation (smoothOrder=1);
+  annotation (smoothOrder=1, Documentation(info="<html>
+<p>Smooth step from <code>neg</code> to <code>pos</code> in the shape of a cubic that runs past both ends, which starts and ends gently: <code>f(s) = 4*s^3 - 3*s^2</code>. <a href=\"modelica://TRANSFORM.Math.Easing.PartialEasing\">PartialEasing</a> gives the meaning of <code>s</code> and how <code>easeInOut</code> uses <code>f(s)</code>.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>Goes beyond <code>neg</code> and <code>pos</code> by 12.5 % of the step, at <code>x = -deltax/2</code> and <code>x = deltax/2</code>. The published curve goes beyond them by 10 %.</li>
+</ul>
+<h4>References</h4>
+<p>[Easings] A. Sitnik and I. Solovev, <i>Easing Functions Cheat Sheet</i>, https://easings.net.</p>
+</html>"));
 end easeInOut;

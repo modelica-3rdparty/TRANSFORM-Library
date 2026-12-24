@@ -12,6 +12,9 @@ block UnitTests
   parameter Real errorExpected=1e-6
     "Error_rms below which the test passes" annotation (Dialog(group="Parameters: Error Calculation",
         enable=errorCalcs));
+  parameter SI.Time t_check=0
+    "Time from which Error_rms counts for allPassed, later than a start transient" annotation (Dialog(
+        group="Parameters: Error Calculation", enable=errorCalcs));
   parameter Real tolerance=100*Modelica.Constants.eps
     "Magnitude up to which a value counts as zero" annotation (Dialog(
         group="Parameters: Error Calculation", enable=errorCalcs));
@@ -26,7 +29,7 @@ block UnitTests
   Real[n] Error_abs "Absolute error (x - x_reference)";
   SItf.NonDim[n] Error_rel "Relative error (x - x_reference)/x_reference";
   Boolean allPassed(start=true)
-    "= false once Error_rms has risen to errorExpected during the run";
+    "= false once Error_rms is not below errorExpected at a time from t_check on";
 protected
   Real passedTest(start=0) "1 if Error_rms < errorExpected, 0 if not, 2 if not checked";
 equation
@@ -44,8 +47,9 @@ equation
     Error_rel = fill(Modelica.Constants.inf, n);
     passedTest = 2;
   end if;
-  when passedTest < 1 then
-    allPassed = false;
+  // initial() also catches an error that is there from the start and never changes
+  when {initial(), errorCalcs and passedTest < 1 and time >= t_check} then
+    allPassed = not (errorCalcs and passedTest < 1 and time >= t_check);
   end when;
   if printResult then
     when terminal() then
@@ -134,6 +138,7 @@ equation
 <p>Holds the variables <code>x</code> that a regression test of the model tracks, and can compare them with reference values.</p>
 <ul>
 <li>Nothing is compared unless <code>errorCalcs = true</code>; until then all errors are infinite. The errors are those of <a href=\"modelica://TRANSFORM.Utilities.ErrorAnalysis.AbsRelRMS\">AbsRelRMS</a>, with <code>x_reference</code> as the reference.</li>
+<li><code>allPassed</code> judges the whole run from <code>t_check</code> on, the first moment included: once false, it stays false.</li>
 </ul>
 </html>"));
 end UnitTests;

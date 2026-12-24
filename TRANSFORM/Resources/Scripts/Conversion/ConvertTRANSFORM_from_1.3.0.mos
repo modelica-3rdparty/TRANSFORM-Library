@@ -33,5 +33,8 @@ convertClass("TRANSFORM.Fluid.Machines.BaseClasses.TurbineCharacteristics.Effici
              "TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.Efficiency.Examples.Constant_Test");
 convertClass("TRANSFORM.Fluid.Machines.BaseClasses.TurbineCharacteristics.Efficiency.Examples.QuadraticCurve_Test",
              "TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.Efficiency.Examples.QuadraticCurve_Test");
+// GrashofNumber returned the Jakob number; it goes in 1.5.0. Use JakobNumber or GrashofNumber_buoyancy.
+convertClass("TRANSFORM.Utilities.CharacteristicNumbers.GrashofNumber",
+             "TRANSFORM.Obsolete.Utilities.CharacteristicNumbers.GrashofNumber");
 // Fluid.SystemTF.g is now g_n_start; the old name goes in 1.5.0.
 convertElement({"TRANSFORM.Fluid.SystemTF"}, "g", "g_n_start");

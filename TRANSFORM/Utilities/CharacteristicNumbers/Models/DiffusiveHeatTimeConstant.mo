@@ -27,5 +27,14 @@ algorithm
           extent={{20,26},{100,-24}},
           textColor={0,0,0},
           textString="tau")}),                       Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Approximate time for a change in temperature to penetrate the distance <code>L</code> by conduction, <code>tau = L^2/(4*alpha_d)</code>. In a much shorter time a body of this thickness is not affected at the far side.</p>
+<h4>Equations</h4>
+<pre>alpha_d = lambda/(d*cp)</pre>
+<h4>Use</h4>
+<ul>
+<li>With <code>use_alpha_d = true</code> set <code>alpha_d</code>. The inputs <code>d</code>, <code>cp</code> and <code>lambda</code> still need a value, which is not used.</li>
+</ul>
+</html>"));
 end DiffusiveHeatTimeConstant;

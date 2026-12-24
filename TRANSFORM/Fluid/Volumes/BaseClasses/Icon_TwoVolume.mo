@@ -41,5 +41,8 @@ model Icon_TwoVolume "Icon of a vessel with a liquid and a vapor region"
           textColor={0,0,255},
           textString="%name",
           visible=DynamicSelect(true,showName))}),                                      Diagram(coordinateSystem(
-          preserveAspectRatio=false)));
+          preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Look of a vessel with liquid below and vapor above. It has no ports, balances or states: extend it together with the equations of the vessel.</p>
+</html>"));
 end Icon_TwoVolume;

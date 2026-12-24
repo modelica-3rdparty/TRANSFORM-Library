@@ -26,7 +26,7 @@ annotation (
         Line(points={{-100,0},{-70,0}}, color={191,0,0})}),
   Documentation(info="<html>
 <p>
-This component monitors the mass flow rate flowing from port_a to port_b.
+Heat flow rate from <code>port_a</code> to <code>port_b</code>, negative when heat flows the other way.
 The sensor is ideal, i.e., it does not influence the flow.
 </p>
 </html>"));

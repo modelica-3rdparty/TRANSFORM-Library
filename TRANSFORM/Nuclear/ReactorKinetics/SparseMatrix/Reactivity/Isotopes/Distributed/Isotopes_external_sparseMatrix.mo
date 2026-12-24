@@ -50,5 +50,24 @@ equation
   end for;
 
   annotation (defaultComponentName="reactivity", Icon(coordinateSystem(
-          preserveAspectRatio=false, extent={{-100,-100},{100,100}})));
+          preserveAspectRatio=false, extent={{-100,-100},{100,100}})),
+    Documentation(info="<html>
+<p>Sources and reactivity of isotopes, fissile ones included, whose amounts the surrounding fluid volumes balance. The data name only the parents that each isotope has, not a full matrix of parents and products.</p>
+<h4>Equations</h4>
+<pre>phi[i] = Q_fission*SF_Q_fission[i]/(sum(w_f*sigmasF*N_fuel) + sum(w_c*sigmasA*N))
+mC_gens = decay of parents + phi[i]*reactions of parents - (lambdas + sigmasA*phi[i])*N
+rhos = -sigmasA*N/(nu*sum(sigmasF*N_fuel))*SF_Q_fission[i]</pre>
+<p>with the atoms <code>N</code> of each isotope in the volume <code>i</code> and <code>N_fuel</code> of the fissile ones.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>The isotopes in <code>actinideIndex</code> of the data add no reactivity.</li>
+<li>The first value of <code>nus</code> holds for all fissile isotopes.</li>
+</ul>
+<h4>Use</h4>
+<ul>
+<li>Add <code>mC_gens</code> to the volumes, and no other decay there: it contains decay and absorption.</li>
+<li>Every volume with a share of the power needs fissile atoms: without them the neutron flux is undefined.</li>
+<li>With <code>use_noGen = true</code> the isotopes in <code>i_noGen</code> have no source and no loss. Use it to keep the fuel constant.</li>
+</ul>
+</html>"));
 end Isotopes_external_sparseMatrix;

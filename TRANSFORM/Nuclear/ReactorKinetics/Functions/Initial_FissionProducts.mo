@@ -69,4 +69,18 @@ algorithm
  mCs_start := mCs;
       it :=it + 1;
  end while;
+  annotation (Documentation(info="<html>
+<p>Amounts of fission products after long operation at constant power, when each product is lost as fast as it is made. The kinetics models use it for their default start values.</p>
+<h4>Equations</h4>
+<pre>F = Qs_fission_start/w_f_start
+phi = F/(SigmaF_start*Vs_start)
+mCs[j] = (F*yield[j] + sum(lambda[i]*parents[j,i]*mCs[i]))/(lambda[j] + sigmaA[j]*phi)</pre>
+<p>with the fission rate <code>F</code>, the neutron flux <code>phi</code>, the atoms <code>yield</code> made per fission over all fissile sources and types, the decay constant <code>lambda</code> and the absorption cross-section <code>sigmaA</code>.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>A product that neither decays nor absorbs neutrons has no equilibrium: the result is 0.</li>
+<li>Atoms lost by absorption do not become another product.</li>
+<li>A chain may have at most ten products in a row.</li>
+</ul>
+</html>"));
 end Initial_FissionProducts;

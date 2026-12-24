@@ -70,5 +70,23 @@ equation
   end for;
 
   annotation (defaultComponentName="reactivity", Icon(coordinateSystem(
-          preserveAspectRatio=false, extent={{-100,-100},{100,100}})));
+          preserveAspectRatio=false, extent={{-100,-100},{100,100}})),
+    Documentation(info="<html>
+<p>Balance and reactivity of isotopes, fissile ones included, that stay in the fuel, all at one neutron flux. The data name only the parents that each isotope has, not a full matrix of parents and products.</p>
+<h4>Equations</h4>
+<pre>phi = Q_fission/(sum(w_f*sigmasF*N_fuel) + sum(w_c*sigmasA*N))
+mC_gens = decay of parents + phi*reactions of parents - (lambdas + sigmasA*phi)*N
+rhos = -sigmasA*N/(nu*sum(sigmasF*N_fuel))</pre>
+<p>with the atoms <code>N</code> of each isotope and <code>N_fuel</code> of the fissile ones.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>The isotopes in <code>actinideIndex</code> of the data add no reactivity.</li>
+<li>The first value of <code>nus</code> holds for all fissile isotopes.</li>
+</ul>
+<h4>Use</h4>
+<ul>
+<li>Give the atoms of the fissile isotopes in <code>mCs_start</code>: without them the neutron flux is undefined.</li>
+<li>With <code>use_noGen = true</code> the isotopes in <code>i_noGen</code> keep their amounts. A steady balance needs this for the fuel, which otherwise is only used up.</li>
+</ul>
+</html>"));
 end Isotopes_sparseMatrix;

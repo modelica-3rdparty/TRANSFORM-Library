@@ -24,5 +24,13 @@ algorithm
           extent={{-80,92},{200,52}},
           textString="%name",
           textColor={0,0,255})}),                                Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Resistance to heat conduction inside a body over the resistance to heat transfer at its surface, <code>Bi = alpha*L/lambda</code>. A small number means that the body has nearly one temperature.</p>
+<h4>Use</h4>
+<ul>
+<li>The result is proportional to <code>L</code>: take the length that the limit you compare it with is defined for, for example the volume of the body over its surface.</li>
+<li><code>lambda</code> is the conductivity of the solid. With that of the fluid the same expression is the Nusselt number.</li>
+</ul>
+</html>"));
 end BiotNumber;

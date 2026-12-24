@@ -32,5 +32,12 @@ equation
               {46,44},{74,44},{78,-70}},
           color={0,0,0},
           smooth=Smooth.Bezier),
-        Text(extent={{-147,-152},{153,-112}}, textString="period=%period")}));
+        Text(extent={{-147,-152},{153,-112}}, textString="period=%period")}),
+    Documentation(info="<html>
+<p>Row of pulses, each the positive half wave of a sine: <code>offset + amplitude*sin(2*pi*f*(time - startTime) + phase)</code> while the sine is positive, and <code>offset</code> in between and before <code>startTime</code>. A pulse lasts <code>1/(2*f)</code>.</p>
+<h4>Use</h4>
+<ul>
+<li>A <code>phase</code> between 0 and pi starts within a pulse, so the output jumps at <code>startTime</code>.</li>
+</ul>
+</html>"));
 end PulseSine;

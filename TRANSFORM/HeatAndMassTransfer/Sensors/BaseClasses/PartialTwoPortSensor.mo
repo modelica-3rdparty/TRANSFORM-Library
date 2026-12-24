@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.Sensors.BaseClasses;
-partial model PartialTwoPortSensor
+partial model PartialTwoPortSensor "Base model of a sensor in the path of a heat flow"
   parameter Boolean showName=true "= true to show the component name on the icon"
     annotation (Dialog(tab="Visualization"));
   TRANSFORM.HeatAndMassTransfer.Interfaces.HeatPort_Flow port_a
@@ -21,5 +21,8 @@ equation
           textColor={0,0,255},
           textString="%name",
           visible=DynamicSelect(true, showName))}), Diagram(coordinateSystem(
-          preserveAspectRatio=false)));
+          preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Base of a sensor that sits in the path of a heat flow. The heat flow passes unchanged and both ports have the same temperature. An extending model adds the measured signal.</p>
+</html>"));
 end PartialTwoPortSensor;

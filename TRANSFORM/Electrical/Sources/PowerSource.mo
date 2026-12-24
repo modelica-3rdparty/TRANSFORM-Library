@@ -28,5 +28,8 @@ equation
           fillPattern=FillPattern.Solid),
         Bitmap(extent={{-100,-100},{100,100}}, fileName="modelica://TRANSFORM/Resources/Images/Icons/PowerSource.jpg")}),
                                                                   Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Boundary that delivers a given active power at any frequency; a negative power makes it a load. The frequency at the port comes from the component it is connected to.</p>
+</html>"));
 end PowerSource;

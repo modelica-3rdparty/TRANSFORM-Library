@@ -39,5 +39,8 @@ equation
     annotation (Line(points={{-19,0},{-2,0}}, color={0,0,127}));
   connect(add.y, y) annotation (Line(points={{81,0},{110,0}}, color={0,0,127}));
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Proportional controller without limits on the output, built from blocks. <a href=\"modelica://TRANSFORM.Controls.P_Control\">P_Control</a> gives the same output from equations; <a href=\"modelica://TRANSFORM.Controls.LimPID\">LimPID</a> limits it.</p>
+</html>"));
 end P_Control2;

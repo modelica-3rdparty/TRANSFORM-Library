@@ -28,5 +28,12 @@ algorithm
         Line(
           points={{0,-100},{0,100}},
           color={0,0,0},
-          pattern=LinePattern.Dash)}));
+          pattern=LinePattern.Dash)}),
+    Documentation(info="<html>
+<p>Upright cylinder with flat ends.</p>
+<h4>Equations</h4>
+<pre>level = V_liquid/(pi*r_1^2)
+A_surfaceWL = 2*pi*r_1*level
+A_surfaceVL = pi*r_1^2</pre>
+</html>"));
 end SimpleCylinder;

@@ -44,5 +44,17 @@ equation
   Qs_far = {sum(Qs_far_i[i, :]) for i in 1:nV};
   annotation (defaultComponentName="fissionProducts",
   Icon(coordinateSystem(preserveAspectRatio=false, extent={{-100,-100},
-            {100,100}})));
+            {100,100}})),
+    Documentation(info="<html>
+<p><a href=\"modelica://TRANSFORM.Nuclear.ReactorKinetics.Reactivity.FissionProducts_externalBalance_withTritium\">FissionProducts_externalBalance_withTritium</a> with the decay heat of the fission products in each volume. The near-field part, such as that of beta rays, stays in the volume; the far-field part, such as that of gamma rays, may be absorbed elsewhere.</p>
+<h4>Equations</h4>
+<pre>Qs_near[i] = sum(w_near_decay*lambdas*mCs[i,:])
+Qs_far[i] = sum(w_far_decay*lambdas*mCs[i,:])</pre>
+<h4>Use</h4>
+<ul>
+<li>The model only calculates the heat: add <code>Qs_near</code> and <code>Qs_far</code> to the energy balances where they are absorbed.</li>
+<li>Leave the decay energy of the products out of <code>w_f_start</code>, or it counts twice.</li>
+<li>The decay of the tritium contributors gives no heat.</li>
+</ul>
+</html>"));
 end FissionProducts_externalBalance_withTritium_withDecayHeat;

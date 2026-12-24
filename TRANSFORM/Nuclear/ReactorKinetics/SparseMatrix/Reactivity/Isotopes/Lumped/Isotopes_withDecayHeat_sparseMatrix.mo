@@ -30,5 +30,16 @@ equation
 
   annotation (defaultComponentName="reactivity",
 Icon(coordinateSystem(preserveAspectRatio=false, extent={{-100,-100},
-            {100,100}})));
+            {100,100}})),
+    Documentation(info="<html>
+<p><a href=\"modelica://TRANSFORM.Nuclear.ReactorKinetics.SparseMatrix.Reactivity.Isotopes.Lumped.Isotopes_sparseMatrix\">Isotopes_sparseMatrix</a> with the decay heat of the isotopes. The near-field part, such as that of beta rays, stays in the fuel; the far-field part, such as that of gamma rays, may be absorbed elsewhere.</p>
+<h4>Equations</h4>
+<pre>Q_near = sum(w_near_decay*lambdas*mCs)
+Q_far = sum(w_far_decay*lambdas*mCs)</pre>
+<h4>Use</h4>
+<ul>
+<li>The kinetics model does not add this heat to its power: add <code>Q_near</code> and <code>Q_far</code> to the energy balances where they are absorbed.</li>
+<li>Leave the decay energy of the isotopes out of <code>w_f</code> of the data, or it counts twice.</li>
+</ul>
+</html>"));
 end Isotopes_withDecayHeat_sparseMatrix;

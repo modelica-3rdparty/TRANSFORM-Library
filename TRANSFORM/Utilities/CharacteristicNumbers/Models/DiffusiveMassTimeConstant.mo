@@ -23,5 +23,8 @@ algorithm
           extent={{20,26},{100,-24}},
           textColor={0,0,0},
           textString="tau")}),                       Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Approximate time for a change in concentration to penetrate the distance <code>L</code> by diffusion, <code>tau = L^2/(4*D_ab)</code>.</p>
+</html>"));
 end DiffusiveMassTimeConstant;

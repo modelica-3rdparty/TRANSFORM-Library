@@ -42,5 +42,16 @@ equation
   Qs_far = sum(Qs_far_i[:]);
   annotation (defaultComponentName="fissionProducts",
 Icon(coordinateSystem(preserveAspectRatio=false, extent={{-100,-100},
-            {100,100}})));
+            {100,100}})),
+    Documentation(info="<html>
+<p><a href=\"modelica://TRANSFORM.Nuclear.ReactorKinetics.Reactivity.FissionProducts\">FissionProducts</a> with the decay heat of the products. The near-field part, such as that of beta rays, stays in the fuel; the far-field part, such as that of gamma rays, may be absorbed elsewhere.</p>
+<h4>Equations</h4>
+<pre>Qs_near = sum(w_near_decay*lambdas*mCs)
+Qs_far = sum(w_far_decay*lambdas*mCs)</pre>
+<h4>Use</h4>
+<ul>
+<li>The model only calculates the heat: add <code>Qs_near</code> and <code>Qs_far</code> to the energy balances where they are absorbed.</li>
+<li>Leave the decay energy of the products out of <code>w_f_start</code>, or it counts twice.</li>
+</ul>
+</html>"));
 end FissionProducts_withDecayHeat;

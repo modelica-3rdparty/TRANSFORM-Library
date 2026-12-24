@@ -33,20 +33,27 @@ model PlotMap_2D_withTrace "Dot with its trace on an image of a diagram"
   Real y_trace[nPoints] "Vertical positions of the trace in the image";
 
 protected
-  final parameter Integer nPoints=if plotControl == "Frequency" then integer((
-      t_end - t_start)*f + 1) else integer((t_end - t_start)/dt + 1)
+  final parameter Integer nPoints=max(2, if plotControl == "Frequency" then integer((
+      t_end - t_start)*f + 1 + 1e-6) else integer((t_end - t_start)/dt + 1 + 1e-6))
     "Number of points";
   final parameter SI.Time dt_int=(t_end - t_start)/(nPoints - 1)
     "Internal time stepping based on user input";
+  Integer iPoint(start=0, fixed=true) "Number of the present point";
+initial equation
+  for i in 1:nPoints loop
+    pre(y_trace[i]) = y_pixel;
+    pre(x_trace[i]) = x_pixel;
+  end for;
 
 equation
-  for i in 1:nPoints loop
-    when time < (i)*dt_int + t_start and time >= (i - 1)*dt_int + t_start and
-        sample(t_start, dt_int) then
-      y_trace[i] = y_pixel;
-      x_trace[i] = x_pixel;
-    end when;
-  end for;
+  when sample(t_start, dt_int) then
+    iPoint = integer((time - t_start)/dt_int + 0.5) + 1;
+    // Points to come hold the present position, so that the trace ends there.
+    for i in 1:nPoints loop
+      y_trace[i] = if i < iPoint then pre(y_trace[i]) else y_pixel;
+      x_trace[i] = if i < iPoint then pre(x_trace[i]) else x_pixel;
+    end for;
+  end when;
 
   annotation (
     defaultComponentName="map",
@@ -56,5 +63,13 @@ equation
           color=DynamicSelect({0,0,0}, lineColor),
           pattern=pattern,
           thickness=0.5)}),
-    Diagram(coordinateSystem(preserveAspectRatio=false)));
+    Diagram(coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p><a href=\"modelica://TRANSFORM.Utilities.Visualizers.PlotMap.PlotMap_2D\">PlotMap_2D</a> with a line that shows where the dot has been.</p>
+<h4>Use</h4>
+<ul>
+<li>The trace has points at even intervals from <code>t_start</code> to <code>t_end</code>: <code>f</code> points per second, or one every <code>dt</code>. If <code>t_end - t_start</code> is not a multiple of the interval, the interval becomes longer. There are always points at the start and the end.</li>
+<li>The solver stops at every point, so it takes more steps than without the trace, and results of the model change slightly, within its tolerance.</li>
+</ul>
+</html>"));
 end PlotMap_2D_withTrace;

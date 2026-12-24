@@ -4,7 +4,7 @@ model check_quadratic "Quadratic curve through three points, evaluated for tabul
   Real y;
   Real[3] c;
   parameter Real x_curve[3] = {0,0.001,0.0015};
-  parameter Real y_curve[3] = {0,0.001,0.0015};
+  parameter Real y_curve[3] = {60,30,0};
   Modelica.Blocks.Sources.CombiTimeTable x_input(table=[0,5.88e-09; 0.02,5.88e-09;
         0.04,5.88e-09; 0.06,5.88e-09; 0.08,5.88e-09; 0.1,5.88e-09; 0.12,5.88e-09;
         0.14,5.88e-09; 0.16,5.88e-09; 0.18,5.88e-09; 0.2,5.88e-09; 0.22,5.88e-09;

@@ -45,7 +45,7 @@ block LimPIDold
     "Type of initialization (1: no init, 2: steady state, 3: initial state, 4: initial output)"
     annotation (Evaluate=true, Dialog(tab="Initialization"));
   parameter Boolean limitsAtInit = true
-    "= false to ignore the limits during initialization"
+    "Not used; the limits also act during initialization"
     annotation(Evaluate=true, Dialog(tab="Initialization"));
   parameter Real xi_start=0
     "Start or guess value of the integrator output (= state)"

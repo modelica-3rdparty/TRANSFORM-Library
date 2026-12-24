@@ -1,9 +1,9 @@
 within TRANSFORM.Fluid.FittingsAndResistances.Examples;
-model NominalLoss "Reversing air flow through a linear resistance that doubles"
+model NominalLoss "Reversing air flow through a quadratic loss set by a nominal point"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
-  TRANSFORM.Fluid.FittingsAndResistances.SpecifiedResistance from_dp(redeclare package Medium =
-                       Modelica.Media.Air.DryAirNasa, R=R.y)
+  TRANSFORM.Fluid.FittingsAndResistances.NominalLoss from_dp(redeclare package Medium =
+                       Modelica.Media.Air.DryAirNasa, dp_nominal=150, m_flow_nominal=1e-3)
     annotation (Placement(transformation(extent={{-10,10},{10,30}})));
   Modelica.Fluid.Sources.FixedBoundary OUT_dp(
     p=system.p_ambient,
@@ -49,15 +49,9 @@ model NominalLoss "Reversing air flow through a linear resistance that doubles"
             -50},{-80,-30}})));
   inner Modelica.Fluid.System system(p_ambient(displayUnit="Pa") = 100000,
       m_flow_small=0.01) annotation (Placement(transformation(extent={{80, -100}, {100, -80}})));
-  TRANSFORM.Fluid.FittingsAndResistances.SpecifiedResistance from_mflow(
-      redeclare package Medium = Modelica.Media.Air.DryAirNasa, R=R.y)
+  TRANSFORM.Fluid.FittingsAndResistances.NominalLoss from_mflow(
+      redeclare package Medium = Modelica.Media.Air.DryAirNasa, from_dp=false, dp_nominal=150, m_flow_nominal=1e-3)
     annotation (Placement(transformation(extent={{-10,-50},{10,-30}})));
-  Modelica.Blocks.Sources.Ramp R(
-    startTime=0,
-    duration=0.5,
-    height=1e5,
-    offset=1e5)
-    annotation (Placement(transformation(extent={{-60,60},{-40,80}})));
 equation
   connect(IN_p.ports[1], from_dp.port_a)
     annotation (Line(points={{-40,20},{-7,20}},           color={0,127,255}));

@@ -1,18 +1,17 @@
 within TRANSFORM.Nuclear.ReactorKinetics.Examples;
-model PointKinetics_Test "Reactor power after a constant reactivity insertion"
+model PointKinetics_Test "Reactor power after a constant reactivity insertion, then with oscillating temperatures"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
   Modelica.Blocks.Sources.Sine Teff_Fuel(
     amplitude=5,
-    f=0.002,
-    startTime=1e4,
+    f=0.2,
+    startTime=5,
     offset=1000) annotation (Placement(transformation(extent={{-100,-10},
             {-80,10}})));
   Modelica.Blocks.Sources.Sine Teff_Coolant(
     amplitude=10,
-    f=0.01,
-    startTime=1e4,
-    phase=0.5235987755983,
+    f=0.2,
+    startTime=5,
     offset=500) annotation (Placement(transformation(extent={{-100,-50},
             {-80,-30}})));
   Modelica.Blocks.Sources.Constant ControlRod_Reactivity(k=0.0025)

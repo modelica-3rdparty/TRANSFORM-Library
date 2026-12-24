@@ -13,7 +13,7 @@ model getRPM_centrifugalPump
     "Rotational speed of the head curve"
     annotation (Dialog(group="Nominal operating point"));
   parameter Modelica.Units.SI.MassFlowRate m_flow_nom=1
-    "Mass flowrate start value (single pump)"
+    "Not used; the flow is m_flow_ref"
     annotation (Dialog(tab="Initialization"));
   parameter SI.Density d_nom=1000 "Nominal density"
     annotation (Dialog(group="Nominal operating point"));

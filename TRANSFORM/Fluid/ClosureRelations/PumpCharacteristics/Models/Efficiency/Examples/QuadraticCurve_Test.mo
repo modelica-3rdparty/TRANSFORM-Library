@@ -1,5 +1,5 @@
 within TRANSFORM.Fluid.ClosureRelations.PumpCharacteristics.Models.Efficiency.Examples;
-model QuadraticCurve_Test "Constant efficiency over flow, speed and diameter"
+model QuadraticCurve_Test "Quadratic efficiency curve over flow and impeller diameter"
   import TRANSFORM;
   extends Icons.Example;
 import         Modelica.Units.NonSI;
@@ -17,8 +17,9 @@ import         Modelica.Units.NonSI;
   constant SI.MassFlowRate m_flow_nominal = 1 "Nominal mass flow rate";
   constant SI.Density rho_nominal = 1000 "Nominal density";
   constant SI.Pressure dp_nominal = 1e5 "Nominal pressure loss";
-  TRANSFORM.Fluid.ClosureRelations.PumpCharacteristics.Models.Efficiency.Constant
+  TRANSFORM.Fluid.ClosureRelations.PumpCharacteristics.Models.Efficiency.QuadraticCurve
     efficiencyChar(
+    eta_curve={0,0.8,0.4},
     redeclare package Medium = Medium,
     state=state,
     V_flow=m_flow.y/rho_nominal,

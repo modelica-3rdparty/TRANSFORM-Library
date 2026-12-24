@@ -1,7 +1,7 @@
 within TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.Efficiency;
 model QuadraticCurve_table
   "Quadratic | Points in one table | End values held outside the data"
-  extends PartialEfficiencyChar;
+  extends TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.Efficiency.PartialEfficiencyChar;
 
   parameter Real table[3,2] = [0,0.0; V_flow_nominal,1.0;1.5*V_flow_nominal,0.5] "Volume flow rate [m3/s] in column 1, efficiency in column 2";
 

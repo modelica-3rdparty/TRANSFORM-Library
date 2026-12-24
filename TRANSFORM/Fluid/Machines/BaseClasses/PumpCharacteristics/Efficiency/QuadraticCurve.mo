@@ -1,7 +1,7 @@
 within TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.Efficiency;
 model QuadraticCurve
   "Quadratic | Three points | End values held outside the data"
-  extends PartialEfficiencyChar;
+  extends TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.Efficiency.PartialEfficiencyChar;
 
   parameter SI.VolumeFlowRate[3] V_flow_curve={0,V_flow_nominal,1.5*
       V_flow_nominal}

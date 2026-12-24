@@ -1,6 +1,6 @@
 within TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.Efficiency;
 model Constant "Constant | eta_constant at any flow and speed"
-  extends PartialEfficiencyChar;
+  extends TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.Efficiency.PartialEfficiencyChar;
 
   parameter SI.Efficiency eta_constant=1.0 "Constant efficiency"
     annotation (Dialog);

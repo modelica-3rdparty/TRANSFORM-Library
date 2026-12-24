@@ -1,6 +1,6 @@
 within TRANSFORM.Fluid.Pipes.Examples.SpeciesTransportProgressionProblems;
 model Problem_10 "Core | Decay | Multi-species | Decay Chain of the Uranium Isotopes"
-  extends BaseClasses.PartialProgressionProblemCore(
+  extends TRANSFORM.Fluid.Pipes.Examples.SpeciesTransportProgressionProblems.BaseClasses.PartialProgressionProblemCore(
     nC=9,
     nV=1,
     lambda_i={1.3797E-13,8.947E-14,3.1209E-17,9.3787E-16,1.1885E-06,4.9161E-18,0.00049262,9.1103E-13,

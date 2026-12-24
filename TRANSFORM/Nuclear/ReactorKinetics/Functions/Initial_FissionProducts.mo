@@ -48,12 +48,24 @@ algorithm
   while it<itmax and error > error_min loop
  for j in 1:nC loop
  loss :=lambdas_start[j] + sigmasA_start[j]*Qs_fission_start/(w_f_start*SigmaF_start)/Vs_start;
- mCs[j] :=if loss > 0 then (Qs_fission_start/w_f_start*sum({fissionSources_start[k]*sum({
+ // Statements, not one expression: Dymola cannot translate an if-expression around these sums
+ if loss > 0 then
+ mCs[j] :=(Qs_fission_start/w_f_start*sum({fissionSources_start[k]*sum({
       fissionTypes_start[k, m]*fissionYields_start[j, k, m] for m in 1:nT})
       for k in 1:nFS}) + sum({if i == j then 0 else lambdas_start[i]*mCs_start[
-      i]*parents[j, i] for i in 1:nC}))/loss else 0;
+      i]*parents[j, i] for i in 1:nC}))/loss;
+ else
+ mCs[j] :=0;
+ end if;
       end for;
- error :=sum({if mCs[j] > 0 then abs(mCs_start[j] - mCs[j])/mCs[j] else abs(mCs_start[j]) for j in 1:nC});
+ error :=0;
+ for j in 1:nC loop
+ if mCs[j] > 0 then
+ error :=error + abs(mCs_start[j] - mCs[j])/mCs[j];
+ else
+ error :=error + abs(mCs_start[j]);
+ end if;
+ end for;
  mCs_start := mCs;
       it :=it + 1;
  end while;

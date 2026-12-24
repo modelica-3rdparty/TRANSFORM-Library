@@ -41,14 +41,25 @@ algorithm
         mCs[j] := mCs_start[j];
       else
         loss := lambdas[j] + sigmasA[j]*phi;
-        mCs[j] := if loss > 0 then (sum({l_lambdas[sum(l_lambdas_count[1:j - 1]) + k]*mCs[
+        if loss > 0 then
+          mCs[j] := (sum({l_lambdas[sum(l_lambdas_count[1:j - 1]) + k]*mCs[
           l_lambdas_col[sum(l_lambdas_count[1:j - 1]) + k]] for k in 1:
           l_lambdas_count[j]}) + sum({f_sigmasA[sum(f_sigmasA_count[1:j - 1]) +
           k]*mCs[f_sigmasA_col[sum(f_sigmasA_count[1:j - 1]) + k]] for k in 1:
-          f_sigmasA_count[j]})*phi)/loss else 0;
+          f_sigmasA_count[j]})*phi)/loss;
+        else
+          mCs[j] := 0;
+        end if;
       end if;
     end for;
-    error := sum({if mCs[j] > 0 then abs(mCs_start[j] - mCs[j])/mCs[j] else abs(mCs_start[j]) for j in 1:nC});
+    error := 0;
+    for j in 1:nC loop
+      if mCs[j] > 0 then
+        error := error + abs(mCs_start[j] - mCs[j])/mCs[j];
+      else
+        error := error + abs(mCs_start[j]);
+      end if;
+    end for;
     mCs_start := mCs;
     it := it + 1;
   end while;

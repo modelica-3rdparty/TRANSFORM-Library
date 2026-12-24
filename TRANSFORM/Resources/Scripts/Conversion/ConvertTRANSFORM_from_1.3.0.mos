@@ -39,6 +39,49 @@ convertClass("TRANSFORM.Fluid.Machines.BaseClasses.TurbineCharacteristics.Effici
              "TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.Efficiency.Examples.Constant_Test");
 convertClass("TRANSFORM.Fluid.Machines.BaseClasses.TurbineCharacteristics.Efficiency.Examples.QuadraticCurve_Test",
              "TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.Efficiency.Examples.QuadraticCurve_Test");
+// Old, wrong or unfinished classes with a better one; they go in 1.5.0. CHANGELOG.md names what to use instead.
+convertClass("TRANSFORM.Blocks.Noise.MFBS_old",
+             "TRANSFORM.Obsolete.Blocks.Noise.MFBS_old");
+convertClass("TRANSFORM.Controls.LimPIDold",
+             "TRANSFORM.Obsolete.Controls.LimPIDold");
+convertClass("TRANSFORM.Fluid.Machines.Turbine_SinglePhase",
+             "TRANSFORM.Obsolete.Fluid.Machines.Turbine_SinglePhase");
+convertClass("TRANSFORM.Fluid.Machines.Turbine_SinglePhase_Mechanical",
+             "TRANSFORM.Obsolete.Fluid.Machines.Turbine_SinglePhase_Mechanical");
+convertClass("TRANSFORM.Fluid.Machines.Examples.Turbine_SinglePhase_Test",
+             "TRANSFORM.Obsolete.Fluid.Machines.Examples.Turbine_SinglePhase_Test");
+convertClass("TRANSFORM.Fluid.Machines.Examples.Turbine_SinglePhase_Test3",
+             "TRANSFORM.Obsolete.Fluid.Machines.Examples.Turbine_SinglePhase_Test3");
+convertClass("TRANSFORM.Fluid.Machines.BaseClasses.SteamTurbineBaseold",
+             "TRANSFORM.Obsolete.Fluid.Machines.BaseClasses.SteamTurbineBaseold");
+convertClass("TRANSFORM.Fluid.Machines.BaseClasses.TurbineCharacteristics.Flow",
+             "TRANSFORM.Obsolete.Fluid.Machines.BaseClasses.TurbineCharacteristics.Flow");
+convertClass("TRANSFORM.Fluid.Machines.BaseClasses.TurbineCharacteristics.NondimensionalCurves",
+             "TRANSFORM.Obsolete.Fluid.Machines.BaseClasses.TurbineCharacteristics.NondimensionalCurves");
+convertClass("TRANSFORM.Fluid.Valves.ValveCompressible2",
+             "TRANSFORM.Obsolete.Fluid.Valves.ValveCompressible2");
+convertClass("TRANSFORM.Fluid.Valves.Examples.CompressibleValve2_Test",
+             "TRANSFORM.Obsolete.Fluid.Valves.Examples.CompressibleValve2_Test");
+convertClass("TRANSFORM.Fluid.Valves.Examples.CompressibleValve2_Test2",
+             "TRANSFORM.Obsolete.Fluid.Valves.Examples.CompressibleValve2_Test2");
+convertClass("TRANSFORM.Fluid.Volumes.InProgress",
+             "TRANSFORM.Obsolete.Fluid.Volumes.InProgress");
+convertClass("TRANSFORM.Fluid.Volumes.Condenseroldnew",
+             "TRANSFORM.Obsolete.Fluid.Volumes.Condenseroldnew");
+convertClass("TRANSFORM.Fluid.Volumes.BaseClasses.PartialTwoVolume_wlevelnew",
+             "TRANSFORM.Obsolete.Fluid.Volumes.BaseClasses.PartialTwoVolume_wlevelnew");
+convertClass("TRANSFORM.Fluid.TraceComponents.DecayBed_Simple",
+             "TRANSFORM.Obsolete.Fluid.TraceComponents.DecayBed_Simple");
+convertClass("TRANSFORM.Fluid.Pipes.BaseClasses.PartialDistributedVolumeold",
+             "TRANSFORM.Obsolete.Fluid.Pipes.BaseClasses.PartialDistributedVolumeold");
+convertClass("TRANSFORM.HeatAndMassTransfer.Interfaces.Records.InitialConditions.BaseClasses.Ts3Dold",
+             "TRANSFORM.Obsolete.HeatAndMassTransfer.Interfaces.Records.InitialConditions.BaseClasses.Ts3Dold");
+convertClass("TRANSFORM.Media.Fluids.Sodium.LinearSodium_pTold",
+             "TRANSFORM.Obsolete.Media.Fluids.Sodium.LinearSodium_pTold");
+convertClass("TRANSFORM.Examples.LightWaterReactor_PWR_Westinghouse.NSSS_old",
+             "TRANSFORM.Obsolete.Examples.LightWaterReactor_PWR_Westinghouse.NSSS_old");
+convertClass("TRANSFORM.Examples.LightWaterReactor_PWR_Westinghouse.Components.dataold",
+             "TRANSFORM.Obsolete.Examples.LightWaterReactor_PWR_Westinghouse.Components.dataold");
 // GrashofNumber returned the Jakob number; it goes in 1.5.0. Use JakobNumber or GrashofNumber_buoyancy.
 convertClass("TRANSFORM.Utilities.CharacteristicNumbers.GrashofNumber",
              "TRANSFORM.Obsolete.Utilities.CharacteristicNumbers.GrashofNumber");

@@ -6,7 +6,8 @@ partial model PartialTurboPump "Base model for shaft-driven four-quadrant pumps"
         transformation(extent={{-10,50},{10,70}}, rotation=0),
         iconTransformation(extent={{-10,50},{10,70}})));
 
-  parameter SI.AngularVelocity omega_nominal=1500 "Pump speed"
+  parameter SI.AngularVelocity omega_nominal=Modelica.Units.Conversions.from_rpm(1500)
+    "Pump speed"
     annotation (Dialog(group="Nominal Conditions: Single pump basis"));
   parameter SI.Length diameter_nominal=0.1524 "Impeller diameter"
     annotation (Dialog(group="Nominal Conditions: Single pump basis"));
@@ -92,7 +93,7 @@ W = omega*tau</pre>
 <h4>Use</h4>
 <ul>
 <li>An extending model adds two equations, one for <code>head</code> and one for <code>tau</code>, that hold for either sign of the flow and the speed.</li>
-<li>Set <code>omega_nominal</code>. It is in rad/s, and its default is far above the speed of most pumps.</li>
+<li>Set <code>omega_nominal</code>. It is in rad/s; the default is 1500 rpm, 157.08 rad/s.</li>
 <li>The model has no inertia: connect one to <code>shaft</code>. The shaft carries the torque of one pump, not of all <code>nParallel</code>.</li>
 </ul>
 </html>"));

@@ -115,8 +115,8 @@ record fissionProducts_cut6_U235_Pu239
 <p>A fission makes two atoms and the tritium, and every decay turns one atom into one other. An atom of a lumped group becomes a stable one of the same kind in a single decay. It releases 5.5 MeV (gases), 7 MeV (noble metals) or 8 MeV (others), as much as the several decays in a row of a real product.</p>
 <h4>Assumptions and limits</h4>
 <ul>
-<li>From 1 s to 1e6 s after the end of the fissions the decay heat is within about 8 % of the standard, for any time of operation. Later it is too low, by 15 to 28 % at 1e7 s after a pulse or a very long operation.</li>
-<li>The heat of each kind of element is less sure than the sum: within 10 % of [ENDF] in long operation, but at single times after it 40 % or more off.</li>
+<li>The decay heat is within 9 % of the standard from 1 s to 1e5 s after the end of the fissions and within about 15 % up to 1e6 s, for any time of operation. The largest deviations, on the high side, follow one to four months or three to twenty years of operation. Do not use the record for later times: at 1e7 s it is up to 41 % too low or 21 % too high, depending on the time of operation, and at 1e8 s it can be three times too high.</li>
+<li>The heat of each kind of element is less sure than the sum: within 13 % of [ENDF] in long operation, but at single times after it or after a pulse it can be 40 % off and more, for the gases up to a factor of 3.</li>
 <li>The lumped groups do not absorb neutrons, and the heat of the actinides, such as U-239 and Np-239, is not included.</li>
 </ul>
 <h4>References</h4>

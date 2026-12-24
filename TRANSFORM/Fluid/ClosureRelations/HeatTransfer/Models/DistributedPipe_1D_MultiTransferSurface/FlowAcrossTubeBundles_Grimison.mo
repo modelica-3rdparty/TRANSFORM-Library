@@ -51,7 +51,7 @@ protected
   SI.ReynoldsNumber[nHT] Res_Dmax "Reynolds number at the maximum velocity, based on tube diameter";
 equation
   // Where the pitches are wrong, A is 1 so that the run reaches this message
-  assert(S_T > D and (tubesAligned or S_D > D), "The tubes of the bank touch or overlap: set S_T and S_L so that the pitches are larger than the tube diameter D.");
+  assert(S_T > D and ((tubesAligned and S_L > D) or (not tubesAligned and S_D > D)), "The tubes of the bank touch or overlap: set S_T and S_L so that the pitches are larger than the tube diameter D.");
   if tubesAligned or S_D >= 0.5*(S_T+D) then
     A = noEvent(if S_T > D then S_T/(S_T - D) else 1);
   else
@@ -108,7 +108,7 @@ equation
 </ul>
 <h4>Use</h4>
 <ul>
-<li>Set <code>S_T</code>: with the default, the tubes touch and the run stops with a message.</li>
+<li>Set <code>S_T</code>, and for aligned tubes <code>S_L</code>: with the defaults, the tubes touch and the run stops with a message.</li>
 </ul>
 <h4>References</h4>
 <p>[Grimison1937] Grimison, E. D. <i>Correlation and Utilization of New Data on Flow Resistance and Heat Transfer for Cross Flow of Gases over Tube Banks</i>. Transactions of the ASME 59, 583-594, 1937. https://doi.org/10.1115/1.4020557</p>

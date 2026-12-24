@@ -116,7 +116,7 @@ protected
   SI.HeatFlowRate Q_flow_internal;
   SItf.ExtraPropertyFlowRate mC_flow_internal[Medium.nC];
   constant SI.MassFlowRate m_flow_unit=1 "Unit conversion";
-  Boolean isDetermined=energyDynamics <> Dynamics.SteadyState or massDynamics == Dynamics.SteadyState or use_HeatPort or min(port_a.m_flow, port_b.m_flow) < 0
+  Boolean isDetermined=energyDynamics <> Dynamics.SteadyState or massDynamics == Dynamics.SteadyState or use_HeatPort or max(port_a.m_flow, port_b.m_flow) > 0
     "= true if a steady energy balance gives the temperature";
 initial equation
   // Mass Balance
@@ -165,9 +165,10 @@ equation
   end if;
   // Energy Balance
   if energyDynamics == Dynamics.SteadyState then
-    // Without outflow h is h_start, only so that the run reaches this message
-    0 = if isDetermined then Ub else m_flow_unit*(h_start - h);
-    assert(isDetermined, "With energyDynamics = SteadyState some fluid has to leave the tank: without outflow its temperature is not determined.");
+    // At constant surface pressure m*der(h) = Ub - h*mb: only what flows in counts, not the change of the mass.
+    // Without inflow h is h_start, only so that the run reaches the message.
+    0 = if isDetermined then Ub - h*mb else m_flow_unit*(h_start - h);
+    assert(isDetermined, "With energyDynamics = SteadyState some fluid has to enter the tank: without inflow its temperature is not determined.");
   else
     // Work of the liquid surface. A medium with singleState leaves p/d out of its energies.
     der(U) = Ub - (if Medium.singleState then 0 else p_surface*der(V));
@@ -227,6 +228,7 @@ equation
 <h4>Use</h4>
 <ul>
 <li>When <code>port_b</code> connects directly to a component that holds a pressure, start the tank as the page of <code>ExpansionTank</code> says, but with <code>energyDynamics=FixedInitial</code>: here <code>massDynamics</code> alone fixes the level and not the temperature.</li>
+<li>With <code>energyDynamics=SteadyState</code> the temperature follows from the inflow and the heat. Without inflow only a heat port can fix it.</li>
 </ul>
 </html>"));
 end DumpTank;

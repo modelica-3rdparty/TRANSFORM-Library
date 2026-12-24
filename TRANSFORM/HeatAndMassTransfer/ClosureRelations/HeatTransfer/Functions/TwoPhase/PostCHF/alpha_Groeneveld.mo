@@ -30,8 +30,8 @@ algorithm
   status := status_p + status_G;
   Re := D_hyd*abs(m_flow)/(crossArea*mu_vsat);
   epsilon_hom := x_abs/(x_abs + (rho_vsat/rho_lsat)*(1 - x_abs));
-  // Above 0.5 in the range of the correlation; at low pressure it falls below 0, where the power has no meaning: held at 0.1
+  // Above 0.5 in the range of the correlation; at low pressure it falls below 0, where the power has no meaning: held at 0.25
   Y := 1 - 0.1*((rho_lsat/rho_vsat - 1)*(1 - x_abs))^0.4;
-  Nu := A*(Re*x_abs/max(epsilon_hom, Modelica.Constants.eps))^B*Pr_vw^C*max(0.1,Y)^D;
+  Nu := A*(Re*x_abs/max(epsilon_hom, Modelica.Constants.eps))^B*Pr_vw^C*max(0.25,Y)^D;
   alpha := Nu*lambda_vsat/D_hyd;
 end alpha_Groeneveld;

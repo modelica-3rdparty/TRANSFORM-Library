@@ -27,13 +27,13 @@ model ValveVaporizing
     "= true, if turbulent region is defined by Re, otherwise by m_flow_small"
     annotation(Dialog(tab="Advanced"), Evaluate=true);
   //SI.Diameter diameter = Utilities.regRoot(4/pi*valveCharacteristic(opening_actual)*Av, 0.04/pi*valveCharacteristic(opening_nominal)*Av);
-  SI.AbsolutePressure dp_turbulent = if not use_Re then dp_small else
+  SI.AbsolutePressure dp_turbulent = if not use_Re or noEvent(abs(Av) <= Modelica.Constants.small) then dp_small else
     max(dp_small, (Medium.dynamicViscosity(state_a) + Medium.dynamicViscosity(state_b))^2*pi/8*Re_turbulent^2
-                  /(valveCharacteristic(opening_actual)*max(Av, Modelica.Constants.small)*(Medium.density(state_a) + Medium.density(state_b)))) "Pressure drop below which the flow curve is regularized";
+                  /(valveCharacteristic(opening_actual)*Av*(Medium.density(state_a) + Medium.density(state_b)))) "Pressure drop below which the flow curve is regularized";
 initial equation
+  // An Av that is not given takes its start value, 0. Negative values pass: they occur while an Av is solved for at the start
+  assert(abs(Av) > Modelica.Constants.small, "The flow coefficient of the vaporizing valve is not given: set Av, or Kv or Cv with CvData set to it");
   assert(not CvData == CvTypes.OpPoint, "OpPoint option not supported for vaporizing valve");
-  // An Av that is not given takes its start value, 0
-  assert(Av > 0, "The flow coefficient of the vaporizing valve is not given: set Av, or Kv or Cv with CvData set to it");
 equation
   p_in = port_a.p;
   p_out = port_b.p;

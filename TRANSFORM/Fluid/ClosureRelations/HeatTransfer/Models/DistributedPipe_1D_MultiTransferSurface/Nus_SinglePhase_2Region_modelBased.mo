@@ -60,7 +60,7 @@ equation
 <p>As <code>Nus_SinglePhase_2Region</code>, but the laminar and the turbulent Nusselt number are each picked from a list of correlations, which can use fluid properties at the wall temperature.</p>
 <h4>Use</h4>
 <ul>
-<li>Both correlations are computed at every Reynolds number, also outside their own region. Do not pick <code>Nu_Gnielinski</code> if the flow can stop: it takes the logarithm of the Reynolds number, which ends the run at zero flow.</li>
+<li>Both correlations are computed at every Reynolds number, also outside their own region.</li>
 </ul>
 </html>"));
 end Nus_SinglePhase_2Region_modelBased;

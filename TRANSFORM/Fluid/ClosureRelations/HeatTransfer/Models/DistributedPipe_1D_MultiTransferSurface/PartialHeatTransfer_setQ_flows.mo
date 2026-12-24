@@ -36,13 +36,8 @@ equation
   end if;
   for i in 1:nHT loop
     for j in 1:nSurfaces loop
-      //Below is rearranged to avoid division by zero
-      // if use_fins then:
-      // else
-      //   UA[i,j] = 1/(Rs_add[i,j] + 1/(alphas[i, j]*surfaceAreas[i, j]));
-      // end if;
-      UA[i,j] = 1/(Rs_add[i,j] + 1/(alphas[i, j]*surfaceAreas[i, j]));
-      //UA[i,j] = (alphas[i, j]*surfaceAreas[i, j])/(1 + alphas[i, j]*surfaceAreas[i, j]*Rs_add[i,j]);
+      // This is 1/(Rs_add + 1/(alphas*surfaceAreas)), rearranged to avoid division by zero
+      UA[i,j] = (alphas[i, j]*surfaceAreas[i, j])/(1 + alphas[i, j]*surfaceAreas[i, j]*Rs_add[i,j]);
       Q_flows[i, j] = CFs[i, j]*UA[i, j]*(Ts_wall[i, j]
          - Ts_fluid[i]) + Qs_add[i, j] + Q_flows_radHT[i, j];
     end for;

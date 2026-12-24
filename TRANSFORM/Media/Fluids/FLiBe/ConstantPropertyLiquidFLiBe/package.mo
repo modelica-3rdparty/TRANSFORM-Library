@@ -9,7 +9,7 @@ Properties have been calculated based on a weighted average basis between T_min 
     each structureFormula="LiFBeF2",
     each casRegistryNumber="9999-99-9",
     each iupacName="flibe",
-    each molarMass=0.072948);
+    each molarMass=0.033);
 
   extends Modelica.Media.Interfaces.PartialSimpleMedium(
     mediumName="SimpleLiquidFLiBe",
@@ -22,7 +22,7 @@ Properties have been calculated based on a weighted average basis between T_min 
     T_min=850,
     T_max=1050,
     T0=298.15,
-    MM_const=0.072948,
+    MM_const=0.033,
     fluidConstants=simpleFLiBeConstants);
 
   annotation (Documentation(info="<html>

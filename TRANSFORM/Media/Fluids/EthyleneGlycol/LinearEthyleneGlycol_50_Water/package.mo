@@ -14,7 +14,7 @@ extends TRANSFORM.Media.Interfaces.Fluids.PartialLinearFluid(
   beta_const=3.53e-4,
   kappa_const=2.89e-10,
   cp_const=Utilities_EthyleneGlycol_50_Water.cp_T(reference_T),
-  MM_const=0.4,
+  MM_const=0.0279,
   T_default=20 + 273.15);
     //Note: Kappa is useless
 redeclare function extends dynamicViscosity "Dynamic viscosity"

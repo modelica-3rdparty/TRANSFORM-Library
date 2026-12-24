@@ -15,7 +15,7 @@ package LinearNaK_22_78_pT "NaK | NaK 22%-78% | Linear compressibility"
     beta_const=3.0286e-4,
     kappa_const=2.89e-10,
     cp_const=TRANSFORM.Media.Fluids.NaK.Utilities_22_78.cp_T(reference_T),
-    MM_const=0.033,
+    MM_const=0.0339,
     T_default=800);
 
   redeclare function extends dynamicViscosity "Dynamic viscosity"

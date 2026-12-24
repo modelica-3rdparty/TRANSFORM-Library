@@ -19,7 +19,7 @@ extends TRANSFORM.Media.Interfaces.Fluids.PartialLinearFluid(
   kappa_const=2.89e-10,
   cp_const=NaNO3KNO3.Utilities_NaNO3KNO3_6040mass.cp_T(
                                 reference_T),
-  MM_const=0.09143,
+  MM_const=0.0908,
   T_default=450+273.15);
 
 redeclare function extends dynamicViscosity "Dynamic viscosity"

@@ -61,3 +61,5 @@ dynamicViscosity_T
 dynamicViscosity_T_der
 velocityOfSound_T
 velocityOfSound_T_der
+temperature_s
+temperature_s_der

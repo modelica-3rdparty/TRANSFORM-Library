@@ -15,7 +15,7 @@ package LinearFLiBe_12Th_05U_pT "FLiBe Fueled | LiF-BeF2-ThF4-UF4 71.5%-16%-12%-
     beta_const=1.964787e-4,
     kappa_const=2.89e-10,
     cp_const=Utilities_12Th_05U.cp_T(reference_T),
-    MM_const=0.033,
+    MM_const=0.0647,
     T_default = 800);
 
 redeclare function extends dynamicViscosity "Dynamic viscosity"

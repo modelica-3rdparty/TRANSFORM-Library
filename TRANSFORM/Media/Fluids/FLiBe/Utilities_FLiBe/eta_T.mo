@@ -11,7 +11,7 @@ algorithm
 <p><code>eta = 1.16e-4*exp(3755/T)</code></p>
 <h4>Assumptions and limits</h4>
 <ul>
-<li>From [Williams2006a, Fig. 10].</li>
+<li>The source prints 0.0116 cP as the first factor [Williams2006a, Fig. 10]. That gives a tenth of the 5.6 cP that the same report lists for 700 &deg;C, so 0.116 cP is used here.</li>
 <li>Only for the liquid, above 460 &deg;C.</li>
 </ul>
 <h4>References</h4>

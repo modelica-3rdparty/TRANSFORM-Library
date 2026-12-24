@@ -15,7 +15,7 @@ extends TRANSFORM.Media.Interfaces.Fluids.PartialLinearFluid(
   beta_const=2.22586e-4,
   kappa_const=5.5072154e-11,
   cp_const=Utilities_64LiF_30BeF2_5ZrF4_1UF4_CrFeNi.cp_T(reference_T),
-  MM_const=0.033,
+  MM_const=0.0422,
   T_default=800);
 
 redeclare function extends dynamicViscosity "Dynamic viscosity"

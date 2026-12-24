@@ -44,6 +44,7 @@ specificHeatCapacityCp
 dynamicViscosity
 thermalConductivity
 s_T
+s_T_der
 specificEntropy
 h_T
 h_T_der

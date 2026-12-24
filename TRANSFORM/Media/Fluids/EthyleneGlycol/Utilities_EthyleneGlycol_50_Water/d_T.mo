@@ -11,7 +11,7 @@ algorithm
 <ul>
 <li><code>t</code> is the temperature in degrees Celsius.</li>
 <li>Fit of the table for a fluid with inhibitors and 50 % glycol by volume from -30 to 120 &deg;C, within 0.1 % [Dow2008].</li>
-<li>The heat capacity and the conductivity in this package are for 50 % glycol by mass.</li>
+<li>By volume, not by mass: the heat capacity, the viscosity and the conductivity in this package are for 50 % glycol by mass.</li>
 </ul>
 <h4>References</h4>
 <p>[Dow2008] Dow Chemical Company. <i>Engineering and Operating Guide for DOWTHERM SR-1 and DOWTHERM 4000 Inhibited Ethylene Glycol-based Heat Transfer Fluids</i>. Form 180-01190, 2008.</p>

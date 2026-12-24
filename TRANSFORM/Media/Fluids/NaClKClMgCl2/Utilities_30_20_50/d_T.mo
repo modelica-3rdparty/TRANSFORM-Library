@@ -9,7 +9,7 @@ algorithm
   elseif option == 2 then
   d:= 1974-0.5878*(T-273.15);
   else
-    assert(true,"d error");
+    assert(false, "d_T: option must be 1 or 2");
   end if;
   annotation (Documentation(info="<html>
 <p>Density of the salt NaCl-KCl-MgCl2 (30-20-50 mol %), from two sources, in kg/m3:</p>
@@ -20,7 +20,7 @@ option 2: d = 1974 - 0.5878*t</pre>
 <li><code>t</code> is the temperature in degrees Celsius.</li>
 <li>Option 1 is for 420 to 610 &deg;C [Raseman1960], option 2 for 450 to 700 &deg;C [Zhao2020, Table 12].</li>
 <li>Option 2 was measured with 21.6-40.9-37.5 mol %, which is not the composition of option 1 [Zhao2020, Table 9].</li>
-<li><code>option</code> selects the source, 1 or 2. There is no message for another number, and the result is then undefined.</li>
+<li><code>option</code> selects the source, 1 or 2. Another number stops the run.</li>
 </ul>
 <h4>References</h4>
 <p>[Raseman1960] Raseman, C. J. et al. <i>Engineering Experience at Brookhaven National Laboratory in Handling Fused Chloride Salts</i>. BNL-627, 1960.</p>

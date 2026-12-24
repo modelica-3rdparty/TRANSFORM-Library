@@ -114,8 +114,10 @@ initial equation
     if Medium.ThermoStates == IndependentVariables.ph or Medium.ThermoStates
          == IndependentVariables.phX then
       mediums.h = hs_start;
-    else
+    elseif use_Ts_start then
       mediums.T = Ts_start;
+    else
+      mediums.h = hs_start;
     end if;
   elseif energyDynamics == Dynamics.SteadyStateInitial then
     /*

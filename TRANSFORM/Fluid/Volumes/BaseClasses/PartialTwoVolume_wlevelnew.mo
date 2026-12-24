@@ -161,9 +161,12 @@ initial equation
          == IndependentVariables.phX then
       medium_liquid.h = h_liquid_start;
       medium_vapor.h = h_vapor_start;
-    else
+    elseif use_T_start then
       medium_liquid.T = T_liquid_start;
       medium_vapor.T = T_vapor_start;
+    else
+      medium_liquid.h = h_liquid_start;
+      medium_vapor.h = h_vapor_start;
     end if;
   elseif energyDynamics == Dynamics.SteadyStateInitial then
     /*

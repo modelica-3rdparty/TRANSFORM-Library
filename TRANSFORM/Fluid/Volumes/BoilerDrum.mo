@@ -21,7 +21,7 @@ model BoilerDrum "Boiler drum model with separate liquid and vapor states"
     T_liquid_start=Medium.saturationTemperature(p_liquid_start),
     T_vapor_start=Medium.saturationTemperature(p_vapor_start),
     h_liquid_start=Medium.bubbleEnthalpy(Medium.setSat_p(p_liquid_start)),
-    h_vapor_start=Medium.bubbleEnthalpy(Medium.setSat_p(p_vapor_start)),
+    h_vapor_start=Medium.dewEnthalpy(Medium.setSat_p(p_vapor_start)),
     medium_liquid(phase(start=if (h_liquid_start < Medium.bubbleEnthalpy(
             Medium.setSat_p(p_liquid_start)) or h_liquid_start >
             Medium.dewEnthalpy(Medium.setSat_p(p_liquid_start)) or

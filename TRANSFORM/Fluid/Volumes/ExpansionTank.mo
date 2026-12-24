@@ -50,7 +50,7 @@ model ExpansionTank "Expansion tank model with cover gas and two ports"
   Medium.AbsolutePressure p(start=p_start) "Bottom pressure";
   SI.Mass mXi[Medium.nXi] "Species mass";
   SItf.ExtraPropertyExtrinsic mC[Medium.nC] "Trace substance extrinsic value";
-  SI.MassFraction Xi[Medium.nXi](start=Medium.reference_X[1:Medium.nXi])
+  SI.MassFraction Xi[Medium.nXi](each stateSelect=StateSelect.prefer, start=Medium.reference_X[1:Medium.nXi])
     "Structurally independent mass fractions";
   SItf.ExtraProperty C[Medium.nC](nominal={min(1, Medium.C_nominal[j]) for j in 1:Medium.nC}, each stateSelect=if traceDynamics == Dynamics.SteadyState then StateSelect.default else StateSelect.prefer, start=C_start)
     "Trace substance mass-specific value";
@@ -125,19 +125,21 @@ equation
     mC_flow_internal = zeros(Medium.nC);
   end if;
   // Set liquid properties
-  state_liquid = Medium.setState_phX(p_surface, h);
+  state_liquid = Medium.setState_phX(p_surface, h, Xi);
   V = V0 + A*level;
   m = V*Medium.density(state_liquid);
   U = m*Medium.specificInternalEnergy(state_liquid);
   p - p_surface = Medium.density(state_liquid)*g_n*level;
+  mXi = m*Xi;
   mC = m*C;
   if massDynamics == Dynamics.SteadyState then
     der(m) = 0;
     der(U) = 0;
   else
     der(m) = port_a.m_flow + port_b.m_flow;
+    // Work of the liquid surface. A medium with singleState leaves p/d out of its energies.
     der(U) = port_a.m_flow*actualStream(port_a.h_outflow) + port_b.m_flow*
-      actualStream(port_b.h_outflow)+Q_flow_internal+Q_gen;
+      actualStream(port_b.h_outflow)+Q_flow_internal+Q_gen - (if Medium.singleState then 0 else p_surface*der(V));
   end if;
   // Species Balance
   if massDynamics == Dynamics.SteadyState then

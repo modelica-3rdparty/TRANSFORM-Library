@@ -121,8 +121,10 @@ initial equation
     if Medium.ThermoStates == IndependentVariables.ph or Medium.ThermoStates
          == IndependentVariables.phX then
       medium.h = h_start;
-    else
+    elseif use_T_start then
       medium.T = T_start;
+    else
+      medium.h = h_start;
     end if;
   elseif energyDynamics == Dynamics.SteadyStateInitial then
     /*
@@ -170,7 +172,8 @@ equation
   if energyDynamics == Dynamics.SteadyState then
     0 = Ub;
   else
-    der(U) = Ub;
+    // Work of a volume that changes. A medium with singleState leaves p/d out of its energies.
+    der(U) = Ub - (if Medium.singleState then 0 else medium.p*der(V));
   end if;
   // Species Balance
   if substanceDynamics == Dynamics.SteadyState then
@@ -200,7 +203,7 @@ equation
 <p>Base of the lumped fluid volumes: one well-mixed fluid state in the volume <code>V</code>, with storage of mass, energy, species and trace substances. An extending class sets <code>V</code>, the port equations and the net flow rates <code>mb</code>, <code>Ub</code>, <code>mXib</code> and <code>mCb</code>; one that it leaves out is zero.</p>
 <h4>Assumptions and limits</h4>
 <ul>
-<li>The energy balance has no work term for a <code>V</code> that changes during a run.</li>
+<li>A <code>V</code> that changes during a run exchanges the work <code>p*der(V)</code> with its surroundings, except with a medium that has <code>singleState=true</code>.</li>
 </ul>
 </html>"));
 end PartialVolume;

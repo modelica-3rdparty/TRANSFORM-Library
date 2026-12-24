@@ -66,7 +66,7 @@ model DumpTank "Tank model with cover gas, filled at the liquid surface"
   Medium.Density d=Medium.density(state) "Density";
   Medium.Temperature T = Medium.temperature(state) "Temperature";
   SI.Mass mXi[Medium.nXi] "Species mass";
-  SI.MassFraction Xi[Medium.nXi](start=Medium.reference_X[1:Medium.nXi])
+  SI.MassFraction Xi[Medium.nXi](each stateSelect=StateSelect.prefer, start=Medium.reference_X[1:Medium.nXi])
     "Structurally independent mass fractions";
   SItf.ExtraPropertyExtrinsic mC[Medium.nC] "Trace substance extrinsic value";
   SItf.ExtraProperty C[Medium.nC](nominal={min(1, Medium.C_nominal[j]) for j in 1:Medium.nC}, each stateSelect=if traceDynamics == Dynamics.SteadyState then StateSelect.default else StateSelect.prefer, start=
@@ -115,6 +115,9 @@ model DumpTank "Tank model with cover gas, filled at the liquid surface"
 protected
   SI.HeatFlowRate Q_flow_internal;
   SItf.ExtraPropertyFlowRate mC_flow_internal[Medium.nC];
+  constant SI.MassFlowRate m_flow_unit=1 "Unit conversion";
+  Boolean isDetermined=energyDynamics <> Dynamics.SteadyState or massDynamics == Dynamics.SteadyState or use_HeatPort or min(port_a.m_flow, port_b.m_flow) < 0
+    "= true if a steady energy balance gives the temperature";
 initial equation
   // Mass Balance
   if massDynamics == Dynamics.FixedInitial then
@@ -152,6 +155,7 @@ equation
   m = V*d;
   U = m*Medium.specificInternalEnergy(state);
   p = p_surface + d*g_n*0.5*level;
+  mXi = m*Xi;
   mC = m*C;
   // Mass Balance
   if massDynamics == Dynamics.SteadyState then
@@ -160,13 +164,16 @@ equation
     der(m) = mb;
   end if;
   // Energy Balance
-  if massDynamics == Dynamics.SteadyState then
-    0 = Ub;
+  if energyDynamics == Dynamics.SteadyState then
+    // Without outflow h is h_start, only so that the run reaches this message
+    0 = if isDetermined then Ub else m_flow_unit*(h_start - h);
+    assert(isDetermined, "With energyDynamics = SteadyState some fluid has to leave the tank: without outflow its temperature is not determined.");
   else
-    der(U) = Ub;
+    // Work of the liquid surface. A medium with singleState leaves p/d out of its energies.
+    der(U) = Ub - (if Medium.singleState then 0 else p_surface*der(V));
   end if;
   // Species Balance
-  if massDynamics == Dynamics.SteadyState then
+  if substanceDynamics == Dynamics.SteadyState then
     zeros(Medium.nXi) = mXib;
   else
     der(mXi) = mXib;

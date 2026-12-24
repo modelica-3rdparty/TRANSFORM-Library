@@ -19,6 +19,7 @@ protected
   Real t_b "Place after the change";
   Boolean up "= true where the sum was positive last";
 algorithm
+  assert(max(abs(harmonics)) > 0, "cosineSum_signChanges: at least one harmonic must not be zero");
   t := zeros(size(t, 1));
   n := 0;
   x := 0;
@@ -29,7 +30,7 @@ algorithm
   end for;
   assert(abs(x) > 1e-12*wMax, "cosineSum_signChanges: the weights must not add up to zero");
   up := x > 0;
-  dt_min := 2e-5/max(size(t, 1), 1);
+  dt_min := 2e-5/size(t, 1);
 
   // The sum cannot reach zero within abs(x)/slope of a place where it is x, so a step of this length misses no change. The
   // second half of the period is the mirror image of the first.
@@ -69,6 +70,7 @@ algorithm
 <p>Places in one period at which <code>sum(weights[j]*cos(2*pi*harmonics[j]*t))</code> changes its sign, for <code>t</code> from 0 to 1. <a href=\"modelica://TRANSFORM.Math.max_len_seq__sine_time\">max_len_seq__sine_time</a> makes a sequence of two levels of them.</p>
 <h4>Assumptions and limits</h4>
 <ul>
+<li>At least one harmonic must not be zero.</li>
 <li>The weights must not add up to zero, because the sum is then zero at the start and has no sign there.</li>
 <li>A place where the sum only touches zero is not a change.</li>
 <li>Two changes that are closer than about <code>1e-5/max(harmonics)</code> can be missed. The level between them would last no longer than that.</li>

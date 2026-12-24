@@ -13,27 +13,33 @@ model MFBS "Multi-frequency binary sequence"
   final parameter Real mls0 = mls_t[end] "First level with bias";
 protected
   Real dy;
-  Integer i(start=0);
-  Integer j(start=0);
-  SI.Time tseq(start=0);
-initial equation
-  dy = amplitude*mls0;
+  Integer count "Number of the current period, -1 before startTime";
+  Integer i "Number of changes so far in the current period";
+  SI.Time tseq "Time since the start of the current period";
+initial algorithm
+  // 1e-9: a period that begins with the run is not taken for the end of the one before
+  count := max(integer((time - startTime)/period + 1e-9), -1);
+  i := 0;
+  for k in 1:size(mls_t, 1) - 2 loop
+    if count >= 0 and (time - startTime - count*period)/period >= mls_t[k] then
+      i := k;
+    end if;
+  end for;
+  dy := amplitude*(if mod(i, 2) == 0 then mls0 else bias);
 algorithm
-  when sample(startTime, period) then
-    j :=j + 1;
+  // Not sample(startTime, period), which does not work for a run that begins after startTime
+  when time >= startTime + (pre(count) + 1)*period then
+    count := pre(count) + 1;
     i := 0;
   end when;
-  when tseq/period >= mls_t[i+1] then
+  // The end of the period in mls_t is not a change
+  when i < size(mls_t, 1) - 2 and tseq/period >= mls_t[i+1] then
     i := i + 1;
     dy := amplitude*(mls0 + (if mod(i, 2) == 0 then 0 else bias-mls0));
   end when;
 equation
   assert(sum(weights) > 0 and sum(harmonics) > 0, "Unsupported weights and/or harmonics sequences specified");
-  if time < startTime then
-    tseq = 0;
-  else
-    tseq = time - startTime - (j - 1)*period;
-  end if;
+  tseq = if count < 0 then 0 else time - startTime - count*period;
   y = offset + (if time < startTime then 0 else dy);
   annotation (
     defaultComponentName="sequencer",
@@ -55,7 +61,7 @@ equation
             color={0,0,0})}),
     Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Multi-frequency binary sequence: a signal with two levels that switches where a sum of cosines changes its sign. The cosines have the frequencies <code>harmonics/period</code> and the amplitudes <code>weights</code>. The levels follow from <code>offset</code>, <code>amplitude</code> and <code>bias</code> as in <a href=\"modelica://TRANSFORM.Blocks.Noise.PRBS\">PRBS</a>.</p>
+<p>Multi-frequency binary sequence: a signal with two levels that switches where a sum of cosines changes its sign. The cosines have the frequencies <code>harmonics/period</code> and the amplitudes <code>weights</code>. The levels follow from <code>offset</code>, <code>amplitude</code> and <code>bias</code> as in <a href=\"modelica://TRANSFORM.Blocks.Noise.PRBS\">PRBS</a>. <code>startTime</code> may lie before the start of the run, which then begins within a period.</p>
 <h4>Assumptions and limits</h4>
 <ul>
 <li>The weights must add up to more than zero: the sequence begins with the upper level.</li>

@@ -58,8 +58,8 @@ equation
 <p>Multi-frequency binary sequence: a signal with two levels that switches where a sum of cosines changes its sign. The cosines have the frequencies <code>harmonics/period</code> and the amplitudes <code>weights</code>. The levels follow from <code>offset</code>, <code>amplitude</code> and <code>bias</code> as in <a href=\"modelica://TRANSFORM.Blocks.Noise.PRBS\">PRBS</a>.</p>
 <h4>Assumptions and limits</h4>
 <ul>
-<li>The level changes only at multiples of <code>period/max(harmonics)^2</code>, and comes up to two such steps before the change of sign. There are at most <code>2*max(harmonics)</code> changes in a period. So the level is wrong during a part of the period: 1 to 2 % with the default harmonics, a third with <code>{1,3}</code>.</li>
-<li>For a wrong level during at most the fraction <code>e</code> of the period, choose the largest harmonic at least <code>2/e</code>, and never less than 2. Where the signal shall not contain such a harmonic, add it with the weight 0. The sequence has <code>max(harmonics)^2</code> points, so do not make it larger than needed.</li>
+<li>The weights must add up to more than zero: the sequence begins with the upper level.</li>
+<li>Every change is an event, and there are at most <code>2*max(harmonics)</code> of them in a period.</li>
 </ul>
 </html>"));
 end MFBS;

@@ -66,6 +66,7 @@ constant Modelica.Media.Interfaces.Types.TwoPhase.FluidConstants[1]
     T_default=673.15,
     npol=1,
       mediumName="Lithium: Incompressible",
+      MM_const=0.006941,
       T_min=455,
       T_max=1600,
       TinK=true,
@@ -130,6 +131,19 @@ constant Modelica.Media.Interfaces.Types.TwoPhase.FluidConstants[1]
                           1300,6791.655454;
                           1400,18475.27214;
                           1500,43876.74877]);
+
+    redeclare function extends molarMass "Return the molar mass of the medium"
+    algorithm
+      MM := MM_const;
+    end molarMass;
+
+    redeclare replaceable function massFraction "Return independent mass fractions (if any)"
+      extends Modelica.Icons.Function;
+      input ThermodynamicState state "Thermodynamic state record";
+      output MassFraction Xi[nXi] "Independent mass fractions";
+    algorithm
+      Xi := fill(0,0);
+    end massFraction;
 
       annotation (Documentation(info="<html>
 <p>Table units:</p>

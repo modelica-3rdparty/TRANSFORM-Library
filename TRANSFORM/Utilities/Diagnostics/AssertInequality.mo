@@ -1,6 +1,6 @@
 within TRANSFORM.Utilities.Diagnostics;
 block AssertInequality "Stops the run when u1 is not larger than u2"
-  extends BaseClasses.PartialInputCheck(message = "Inputs differ by more than threshold",
+  extends BaseClasses.PartialInputCheck(message = "u1 is not larger than u2 - threshold",
      threshold = 0);
 equation
   if noEvent(time > t0) then

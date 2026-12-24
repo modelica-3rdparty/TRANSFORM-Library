@@ -4,13 +4,13 @@ partial model PartialPump_Simple "Base model for pumps with a flow connector at 
   import Modelica.Media.Interfaces.Choices.IndependentVariables;
   Interfaces.FluidPort_Flow  port_a(
     redeclare package Medium = Medium,
-    m_flow(min=if allowFlowReversal then -Modelica.Constants.inf else -m_flow_start),
+    m_flow(min=if allowFlowReversal then -Modelica.Constants.inf else 0),
     h_outflow(start=h_a_start)) "Inlet (suction) port" annotation (Placement(
         transformation(extent={{-120,-20},{-80,20}},rotation=0),
         iconTransformation(extent={{-110,-10},{-90,10}})));
   Interfaces.FluidPort_Flow port_b(
     redeclare package Medium = Medium,
-    m_flow(max=if allowFlowReversal then +Modelica.Constants.inf else m_flow_start),
+    m_flow(max=if allowFlowReversal then +Modelica.Constants.inf else 0),
     p(start=p_b_start)) "Outlet (discharge) port" annotation (Placement(
         transformation(extent={{80,-20},{120,20}},rotation=0),
         iconTransformation(extent={{90,-10},{110,10}})));
@@ -434,10 +434,10 @@ equation
 </html>", revisions="<html>
 <ul>
 <li><i>20 Apr 2005</i>
-    by <a href=\"mailto:francesco.casella@polimi.it\">Francesco Casella</a>:<br>
+    by Francesco Casella:<br>
        First release.</li>
 <li><i>5 Oct 2011</i>
-    by <a href=\"mailto:francesco.casella@polimi.it\">Francesco Casella</a>:<br>
+    by Francesco Casella:<br>
        Small changes in alias variables.</li>
 </ul>
 </html>"));

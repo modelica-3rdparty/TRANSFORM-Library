@@ -242,12 +242,12 @@ equation
       revisions="<html>
 <ul>
 <li><i>Sept. 5, 2010</i>
-    by <a href=\"mailto:martin.otter@dlr.de\">Martin Otter</a>:<br>
+    by Martin Otter:<br>
     Optional filtering of opening introduced, based on a proposal
     from Mike Barth (Universitaet der Bundeswehr Hamburg) +
     Documentation improved.</li>
 <li><i>2 Nov 2005</i>
-    by <a href=\"mailto:francesco.casella@polimi.it\">Francesco Casella</a>:<br>
+    by Francesco Casella:<br>
        Adapted from the ThermoPower library.</li>
 </ul>
 </html>"));

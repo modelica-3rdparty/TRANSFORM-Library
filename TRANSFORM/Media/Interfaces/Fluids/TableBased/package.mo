@@ -270,6 +270,11 @@ which is only exactly true for a fluid with constant density d=d0.
   algorithm
     Xi := fill(0,0);
   end massFraction;
+
+  redeclare function extends molarMass "Return the molar mass of the medium"
+  algorithm
+    MM := MM_const;
+  end molarMass;
 protected
 
   function specificEnthalpyOfT

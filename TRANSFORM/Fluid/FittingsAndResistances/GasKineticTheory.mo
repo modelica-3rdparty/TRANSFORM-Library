@@ -23,7 +23,7 @@ equation
     Documentation(info="<html>
 <p>Mass flow of vapor to or from a liquid surface, driven by the difference of the two port pressures.</p>
 <h4>Equations</h4>
-<p><code>m_flow = f*surfaceArea*sqrt(M/(2*pi*R*T_a))*(p_a - p_b)</code>, with the temperature at <code>port_a</code>, the molar mass <code>M</code> and the gas constant <code>R</code>.</p>
+<p><code>m_flow = f*surfaceArea*sqrt(M/(2*pi*R*T))*(p_a - p_b)</code>, with the temperature <code>T</code> of the fluid that passes (in reverse flow the one that enters at <code>port_b</code>), the molar mass <code>M</code> and the gas constant <code>R</code>.</p>
 <h4>Assumptions and limits</h4>
 <ul>
 <li>The saturation pressure of the liquid is not calculated: the component on the liquid side must be at that pressure.</li>

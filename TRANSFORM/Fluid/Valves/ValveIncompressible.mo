@@ -64,7 +64,7 @@ Documentation(info="<html>
   revisions="<html>
 <ul>
 <li><i>2 Nov 2005</i>
-    by <a href=\"mailto:francesco.casella@polimi.it\">Francesco Casella</a>:<br>
+    by Francesco Casella:<br>
        Adapted from the ThermoPower library.</li>
 </ul>
 </html>"));

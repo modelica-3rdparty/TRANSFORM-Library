@@ -318,13 +318,11 @@ to the above list of assumptions</li>
     Politecnico di Milano<br>
     Via Ponzio 34/5<br>
     I-20133 Milano, Italy<br>
-    email: <A HREF=\"mailto:casella@elet.polimi.it\">casella@elet.polimi.it</A><br>
     and <br>
     Hubertus Tummescheit<br>
     Modelon AB<br>
     Ideon Science Park<br>
-    SE-22730 Lund, Sweden<br>
-    email: <A HREF=\"mailto:Hubertus.Tummescheit@Modelon.se\">Hubertus.Tummescheit@Modelon.se</A>
+    SE-22730 Lund, Sweden
 </dd>
 </dl>
 </html>"));

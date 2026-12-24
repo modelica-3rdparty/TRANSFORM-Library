@@ -42,7 +42,7 @@ model Condenser2 "Condenser model with a log mean coolant temperature"
     "Heat transfer coefficient at the outside of the tubes"
     annotation (Dialog(group="Inputs Heat Transfer"));
   input SI.CoefficientOfHeatTransfer alphaInt_WInt=16912
-    "Heat transfer coefficient at the inside of the tubes"
+    "Not used: the coefficient inside the tubes comes from a correlation"
     annotation (Dialog(group="Inputs Heat Transfer"));
   input SI.Acceleration g_n=systemTF.g_n "Gravitational acceleration"
     annotation (Dialog(tab="Advanced", group="Inputs"));
@@ -53,7 +53,7 @@ model Condenser2 "Condenser model with a log mean coolant temperature"
   parameter SI.Temperature T_start_coolant=T_start_wall - 5
     "Coolant start temperature"
     annotation (Dialog(tab="Initialization", group="Coolant"));
-  parameter SI.Temperature X_start_coolant[Medium_coolant.nX] = Medium_coolant.X_default "Coolant start mass fractions" annotation(Dialog(tab="Initialization",group="Coolant"));
+  parameter SI.MassFraction X_start_coolant[Medium_coolant.nX] = Medium_coolant.X_default "Coolant start mass fractions" annotation(Dialog(tab="Initialization",group="Coolant"));
   Medium_coolant.ThermodynamicState state_coolant(h(start=
           Medium_coolant.specificEnthalpy(Medium_coolant.setState_pTX(
           p_start_coolant,
@@ -203,6 +203,7 @@ equation
 <h4>Use</h4>
 <ul>
 <li>Always set <code>alphaInt_WExt</code>, as in <code>Condenser</code>.</li>
+<li><code>alphaInt_WInt</code> has no effect. The coefficient inside the tubes comes from a correlation for single-phase flow.</li>
 </ul>
 </html>"),
     Diagram(coordinateSystem(preserveAspectRatio=false, extent={{-100,-100},{100,

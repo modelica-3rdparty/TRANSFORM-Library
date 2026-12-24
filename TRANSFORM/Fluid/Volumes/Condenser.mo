@@ -54,7 +54,7 @@ model Condenser "Shell-and-tube condenser model with a liquid level"
   parameter SI.Temperature T_start_coolant=T_start_wall - 5
     "Coolant start temperature"
     annotation (Dialog(tab="Initialization", group="Coolant"));
-  parameter SI.Temperature X_start_coolant[Medium_coolant.nX] = Medium_coolant.X_default "Coolant start mass fractions" annotation(Dialog(tab="Initialization",group="Coolant"));
+  parameter SI.MassFraction X_start_coolant[Medium_coolant.nX] = Medium_coolant.X_default "Coolant start mass fractions" annotation(Dialog(tab="Initialization",group="Coolant"));
   parameter SItf.ExtraProperty C_start_coolant[Medium_coolant.nC]=fill(0, Medium_coolant.nC)
     "Mass-specific value" annotation (Dialog(
       tab="Initialization",

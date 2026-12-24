@@ -53,6 +53,9 @@ partial model PartialIsotopes "Base class for isotope models with their own bala
     annotation (Dialog(tab="Internal Interface"), enable=false);
 
 protected
+  parameter Boolean isConstant[nC]=fill(false, nC)
+    "= true for an isotope without balance, which starts at mCs_start with SteadyStateInitial too"
+    annotation (Evaluate=true);
   SItf.ExtraPropertyExtrinsic mCs_scaled[nC]
     "mCs scaled by the C_nominal of the data";
 
@@ -60,7 +63,13 @@ initial equation
   if traceDynamics == Dynamics.FixedInitial then
     mCs = mCs_start;
   elseif traceDynamics == Dynamics.SteadyStateInitial then
-    der(mCs) = zeros(nC);
+    for j in 1:nC loop
+      if isConstant[j] then
+        mCs[j] = mCs_start[j];
+      else
+        der(mCs[j]) = 0;
+      end if;
+    end for;
   end if;
 equation
 

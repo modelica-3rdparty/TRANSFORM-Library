@@ -20,7 +20,7 @@ model PID_Control2 "PID controller from blocks, without output limits"
   parameter Real xd_start=0 "Start or guess value of the state of the derivative part, not used with initType = InitialOutput"
     annotation (Dialog(group="Initialization"));
   parameter Real y_start=0 "Start value of the output with initType = InitialOutput" annotation (Dialog(enable=
-          initType == Init.SteadyState or initType == Init.InitialOutput, group=
+          initType == Init.InitialOutput, group=
          "Initialization"));
   parameter Boolean derMeas = true "= true for the derivative of the measurement, false of the error" annotation(Evaluate=true);
   parameter Real Nd(min=Modelica.Constants.small) = 10

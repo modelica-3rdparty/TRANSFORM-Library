@@ -64,7 +64,5 @@ equation
 <ul>
 <li>Let the steam enter at <code>port_a</code> and leave at <code>port_b</code>: fluid that flows out of <code>port_a</code> is not dried.</li>
 </ul>
-</html>", revisions="<html>
-<p>2020-04 | Daniel Mikkelson (dmmikkel@ncsu.edu, daniel.mikkelson@inl.gov)</p>
 </html>"));
 end MoistureSeparator;

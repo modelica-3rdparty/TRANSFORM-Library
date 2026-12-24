@@ -132,7 +132,7 @@ equation
           textColor={0,0,0},
           textString="X"),
         Text(
-          visible=use_X_in,
+          visible=use_C_in,
           extent={{-155,-98},{-35,-126}},
           textColor={0,0,0},
           textString="C")}),

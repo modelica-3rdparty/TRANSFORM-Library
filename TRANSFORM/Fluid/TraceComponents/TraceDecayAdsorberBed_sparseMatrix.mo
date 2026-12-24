@@ -37,7 +37,7 @@ extends TRANSFORM.Icons.UnderConstruction;
 //   input SI.PressureDifference dp=1
 //     "Pressure drop across adsorber bed (dp = port_a.p - port_b.p)"
 //     annotation (Dialog(group="Inputs"));
-  input SI.Density d_adsorber=500 "Density of adsorber bed"
+  input SI.Density d_adsorber=500 "Density of adsorber bed, not used"
     annotation (Dialog(group="Inputs"));
   input SI.SpecificHeatCapacity cp_adsorber=1000
     "Specific heat capacity of adsorber bed"
@@ -201,6 +201,7 @@ equation
 The daughters that form in a volume leave it with the flow and decay in the volumes after it. Use several volumes where
 the decay of daughters matters: with <code>nV = 1</code> the daughters that form in the bed do not decay there.</p>
 <p>The bed stores no trace substances: a change at the inlet reaches the outlet at once.</p>
+<p><code>d_adsorber</code> has no effect: <code>taus</code> follows from the mass of the bed.</p>
 </html>"), 
     defaultComponentName="adsorberBed",
     Icon(coordinateSystem(preserveAspectRatio=false), graphics={

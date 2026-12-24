@@ -61,7 +61,7 @@ equation
     __Dymola_experimentSetupOutput,
     Documentation(info="<html>
 <p>Comparison of the Cylindrical node centered 2O solution to the exact 1-D radial conduction solution.</p>
-<p><img src=\"modelica://TRANSFORM/Resources/Images/equations/equation-vVDvxiHp.png\" alt=\"T(r) = q_ppp*r_o^2/(4*lambda)*(1-r^2/r_o^2) + T_surface\"/></p>
+<p><code>T(r) = q_ppp*r_o^2/(4*lambda)*(1 - r^2/r_o^2) + T_surface</code></p>
 <p>The conductivity <code>lambda</code> depends on temperature. The formula is exact with its mean between the temperature at <code>r</code> and that of the surface.</p>
 </html>"));
 end Cylinder_NodeCentered_2O_vs_Analytic_2Dradial;

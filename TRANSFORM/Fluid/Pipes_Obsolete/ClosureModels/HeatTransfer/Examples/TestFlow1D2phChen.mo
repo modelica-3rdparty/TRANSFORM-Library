@@ -134,7 +134,7 @@ Algorithm Tolerance = 1e-8
 </HTML>",
       revisions="<html>
 <ul>
-    <li><i>4 Feb 2004</i> by <a href=\"mailto:francesco.casella@polimi.it\">Francesco Casella</a>:<br>
+    <li><i>4 Feb 2004</i> by Francesco Casella:<br>
     First release.</li>
 </ul>
 </html>"),

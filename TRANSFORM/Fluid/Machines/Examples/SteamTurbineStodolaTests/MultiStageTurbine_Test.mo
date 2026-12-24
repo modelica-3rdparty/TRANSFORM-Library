@@ -71,9 +71,8 @@ model MultiStageTurbine_Test
   // emergent — they depend on both adjacent stages' Kt and on the flow split
   // being mutually consistent. They must land back on the ladder.
   //
-  // This is the property mind.md Rule 11 protects and the one ADR-0003 / #74
-  // broke twice: sizing a stage to the throttle TOTAL instead of its own flow,
-  // or on the liquid side of saturation, leaves the ladder low. A single stage
+  // Sizing a stage to the throttle TOTAL instead of its own flow, or on the
+  // liquid side of saturation, leaves the ladder low. A single stage
   // in isolation would make this circular; a chain does not.
   // NORMALISED so the threshold is a fraction, not a Pa value fitted to this one
   // ladder: every entry is (actual / design) and every reference is 1.

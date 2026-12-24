@@ -19,7 +19,7 @@ equation
     elseif not C_max_mixed and C_min_mixed then
       method = 1 - exp(-1/C_r_lim*(1 - exp(-C_r_lim*NTU)));
     else
-      assert(false, "Unsupported mixed specification");
+      assert(false, "Both streams mixed is not supported: set C_max_mixed or C_min_mixed to false.");
       method = 0;
     end if;
   else
@@ -28,7 +28,8 @@ equation
     elseif not C_max_mixed and C_min_mixed then
       method = -1/C_r_lim*log(C_r_lim*log(1 - epsilon) + 1);
     else
-      assert(false, "Unsupported mixed specification");
+      assert(C_max_mixed or C_min_mixed, "Both streams unmixed has no formula for NTU: set epsilonMethod = true.");
+      assert(not (C_max_mixed and C_min_mixed), "Both streams mixed is not supported: set C_max_mixed or C_min_mixed to false.");
       method = 0;
     end if;
   end if;

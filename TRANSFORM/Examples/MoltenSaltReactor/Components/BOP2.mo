@@ -4,7 +4,7 @@ model BOP2 "Steam cycle heated by coolant salt, with a makeup connection"
   extraPropertiesNames={"Tritium"},
   C_nominal={1e6}) "Primary coolant loop medium";
 package Medium_BOP = Modelica.Media.Water.StandardWater;
-  parameter Integer toggleStaticHead = 0 "=1 to turn on, =0 to turn off";
+  parameter Integer toggleStaticHead = 0 "Not used: this model has no static head";
   HeatExchangers.GenericDistributed_HX    SHX(
     redeclare package Medium_shell = Medium_PCL,
     redeclare package Material_tubeWall = Media.Solids.AlloyN,

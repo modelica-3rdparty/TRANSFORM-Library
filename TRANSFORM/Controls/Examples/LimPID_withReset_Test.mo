@@ -97,8 +97,6 @@ equation
   connect(limPID.y, check.u2) annotation (Line(points={{41,30},{48,30},{48,44},
           {58,44}}, color={0,0,127}));
  annotation (experiment(Tolerance=1e-6, StopTime=1.0),
-__Dymola_Commands(file="modelica://IBPSA/Resources/Scripts/Dymola/Controls/Continuous/Validation/LimPIDReset.mos"
-        "Simulate and plot"),
     Documentation(revisions="<html>
 </html>", info="<html>
 <p>Each time the boolean pulse becomes true, <code>limPID_parameter</code> is reset with its parameter <code>y_reset</code>, and <code>limPID_input</code> with the signal of <code>conRes</code>.</p>

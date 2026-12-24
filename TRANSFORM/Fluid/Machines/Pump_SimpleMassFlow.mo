@@ -71,7 +71,7 @@ equation
         revisions="<html>
 <ul>
 <li><i>18 Mar 2005</i>
-    by <a href=\"mailto:francesco.casella@polimi.it\">Francesco Casella</a>:<br>
+    by Francesco Casella:<br>
        First release.</li>
 </ul>
 </html>"));

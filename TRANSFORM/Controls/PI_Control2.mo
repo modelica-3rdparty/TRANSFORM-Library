@@ -15,7 +15,7 @@ model PI_Control2 "PI controller from blocks: y = yb + Kc*(e + integral(e)/Ti)"
   parameter Real xi_start=0 "Start or guess value of integral(e)/Ti, not used with initType = InitialOutput"
     annotation (Dialog(group="Initialization"));
   parameter Real y_start=0 "Start value of the output with initType = InitialOutput" annotation (Dialog(enable=
-          initType == Modelica.Blocks.Types.Init.SteadyState or initType == Modelica.Blocks.Types.Init.InitialOutput, group=
+          initType == Modelica.Blocks.Types.Init.InitialOutput, group=
          "Initialization"));
   constant SI.Time unitTime=1 "Unit of time that keeps the gains without a unit"  annotation(HideResult=true);
   final parameter Real Kc = k*(if directActing then +1 else -1) "Controller gain with its sign";

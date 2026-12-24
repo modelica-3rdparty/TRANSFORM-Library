@@ -4,6 +4,7 @@ package Sodium_Incompressible "Sodium | Incompressible"
   T_default=673.15,
   npol=1,
     mediumName="Sodium: Incompressible",
+    MM_const=0.02298976928,
     T_min=273.15,
     T_max=1600,
     TinK=true,
@@ -28,6 +29,19 @@ package Sodium_Incompressible "Sodium | Incompressible"
         620,10.8142179680651; 730,215.952980163263; 840,1950.44032194506; 950,10507.1195722124;
         1060,39682.7097921993; 1170,116203.15925603; 1280,281833.767938015; 1390,
         592225.167743765; 1500,1113019.69603523]);
+
+  redeclare function extends molarMass "Return the molar mass of the medium"
+  algorithm
+    MM := MM_const;
+  end molarMass;
+
+  redeclare replaceable function massFraction "Return independent mass fractions (if any)"
+    extends Modelica.Icons.Function;
+    input ThermodynamicState state "Thermodynamic state record";
+    output MassFraction Xi[nXi] "Independent mass fractions";
+  algorithm
+    Xi := fill(0,0);
+  end massFraction;
 
     annotation (Documentation(info="<html>
 <p>Table units:</p>

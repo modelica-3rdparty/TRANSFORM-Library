@@ -247,19 +247,19 @@ equation
         revisions="<htm_liquid>
 <ul>
 <li><i>30 May 2005</i>
-    by <a href=\"mailto:francesco.casella@polimi.it\">Francesco Casella</a>:<br>
+    by Francesco Casella:<br>
        Initialisation support added.</li>
 <li><i>16 Dec 2004</i>
-    by <a href=\"mailto:francesco.casella@polimi.it\">Francesco Casella</a>:<br>
+    by Francesco Casella:<br>
        Standard medium definition added.</li>
 <li><i>5 Jul 2004</i>
-    by <a href=\"mailto:francesco.casella@polimi.it\">Francesco Casella</a>:<br>
+    by Francesco Casella:<br>
        Adapted to Modelica.Media.</li>
 <li><i>1 Feb 2004</i>
-    by <a href=\"mailto:francesco.casella@polimi.it\">Francesco Casella</a>:<br>
+    by Francesco Casella:<br>
        Improved equations for drum geometry.</li>
 <li><i>1 Oct 2003</i>
-    by <a href=\"mailto:francesco.casella@polimi.it\">Francesco Casella</a>:<br>
+    by Francesco Casella:<br>
        First release.</li>
 </ul>
 "), Diagram(coordinateSystem(preserveAspectRatio=false, extent={{-100,-100},{100,

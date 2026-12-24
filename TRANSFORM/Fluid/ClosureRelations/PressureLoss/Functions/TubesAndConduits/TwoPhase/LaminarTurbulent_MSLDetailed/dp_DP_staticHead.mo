@@ -98,7 +98,7 @@ algorithm
 <p>The static head is <code>g_times_height_ab*rho</code> with the density at the port the fluid comes from. It is positive when <code>port_b</code> is the higher one.</p>
 <h4>Assumptions and limits</h4>
 <ul>
-<li>For flows up to <code>m_flow_small</code> in either direction a smooth curve replaces the law, also with equal densities and no height. The two agree if the loss there is proportional to the flow, as in laminar flow; if not, the curve gives a larger loss near zero flow. Keep <code>m_flow_small</code> well below the flows that matter. At zero flow the result is the mean of the static heads of the two directions. With the denser fluid at the upper port the curve reaches further: <code>m_flow_small</code> beyond the flow whose friction equals the difference of the two heads.</li>
+<li>For flows up to <code>m_flow_small</code> in either direction a smooth curve replaces the law, also with equal densities and no height. The two agree if the static heads of the two directions are equal and the loss there is proportional to the flow, as in laminar flow; if the loss rises faster than the flow, the curve gives a larger loss near zero flow. Keep <code>m_flow_small</code> well below the flows that matter. At zero flow the result is the mean of the static heads of the two directions. With the denser fluid at the upper port the curve reaches further: <code>m_flow_small</code> beyond the flow whose friction equals the difference of the two heads.</li>
 <li>There it is in general not the inverse of <code>dp_MFLOW_staticHead</code>.</li>
 </ul>
 </html>"));

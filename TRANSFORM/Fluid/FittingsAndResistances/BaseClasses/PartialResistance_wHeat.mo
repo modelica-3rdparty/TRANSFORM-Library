@@ -2,7 +2,7 @@ within TRANSFORM.Fluid.FittingsAndResistances.BaseClasses;
 partial model PartialResistance_wHeat "Base class for flow resistances with heat input"
   extends PartialResistanceInterface;
 
-  Medium.ThermodynamicState state "Fluid state used for the properties";
+  Medium.ThermodynamicState state "State of the fluid at port_a, used for the properties";
   SI.PressureDifference dp "Pressure drop, port_a.p - port_b.p";
   SI.MassFlowRate m_flow "Mass flow rate from port_a to port_b";
   SI.SpecificEnthalpy dh "Enthalpy rise of the fluid by the heat input, in the direction of the flow";
@@ -15,8 +15,10 @@ partial model PartialResistance_wHeat "Base class for flow resistances with heat
   parameter SI.MassFlowRate m_flow_small=1e-6 "Below this flow the fluid takes up only a part of the heat; keep it well below the working flow"
     annotation (Dialog(tab="Advanced", group="Heat Transfer"));
 
-  HeatAndMassTransfer.Interfaces.HeatPort_State heatPort(T=Medium.temperature(
-        state), Q_flow=Q_flow_internal)
+  HeatAndMassTransfer.Interfaces.HeatPort_State heatPort(T=if m_flow >= 0 then
+        Medium.temperature(state) else Medium.temperature(Medium.setState_phX(
+        port_b.p, inStream(port_b.h_outflow), inStream(port_b.Xi_outflow))),
+        Q_flow=Q_flow_internal)
                             if use_HeatPort "Heat into the fluid" annotation (Placement(
         transformation(extent={{-10,50},{10,70}}), iconTransformation(extent={{-10,
             50},{10,70}})));
@@ -64,7 +66,8 @@ outlet enthalpy = inlet enthalpy + dh        in both flow directions</pre>
 <h4>Assumptions and limits</h4>
 <ul>
 <li>Fluid at rest can not take up heat here. Below <code>m_flow_small</code>, <code>dh</code> stays at its value for <code>m_flow_small</code>: the fluid takes up the fraction <code>abs(m_flow)/m_flow_small</code> of the heat, and none at rest. The rest of the heat is lost from the balance. If the flow stops while heat is supplied, use a volume, which stores it. <code>m_flow_small</code> should lie well below the working flow. With much heat the enthalpy there can leave the range of the medium: raise <code>m_flow_small</code> then.</li>
-<li>The fluid state, and with it the temperature of <code>heatPort</code>, is that of the fluid arriving at <code>port_a</code>, also when the flow goes from <code>port_b</code> to <code>port_a</code>.</li>
+<li>The temperature of <code>heatPort</code> is that of the arriving fluid, from <code>port_a</code> or from <code>port_b</code> as the flow goes. It jumps where the flow reverses between fluids of different temperature.</li>
+<li><code>state</code>, for the properties in the pressure loss relation, is that of the fluid on the side of <code>port_a</code> in both directions.</li>
 </ul>
 <h4>Use</h4>
 <ul>

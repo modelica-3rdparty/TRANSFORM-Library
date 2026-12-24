@@ -134,13 +134,10 @@ model PointKinetics_L1_atomBased_external_sparseMatrix "Point kinetics model wit
     annotation (Dialog(group="Shape Factors"));
 
   //   Real w_f_nu_bar=200e6*1.6e-19/2.4;
-  SI.Energy w_f_nu_bar "Fission energy per neutron released"; // need to update nus[1] to nus[i]
+  SI.Energy ws_f_nu_bar[nV] "Energy of fissions and absorptions per fission neutron, in each volume"; // need to update nus[1] to nus[i]
+  SI.Energy w_f_nu_bar "Energy of fissions and absorptions per fission neutron, all volumes together";
 
 initial equation
-  w_f_nu_bar=sum({reactivity.data.w_f[i]*reactivity.data.sigmasF[i]*
-      sum(reactivity.mCs[:, reactivity.data.actinideIndex[i]]) for i in 1:reactivity.data.nA})/sum({reactivity.data.nus[
-      1]*reactivity.data.sigmasF[i]*sum(reactivity.mCs[:, reactivity.data.actinideIndex[i]]) for i in 1:
-      reactivity.data.nA});
 
   if not specifyPower then
     if energyDynamics == Dynamics.FixedInitial then
@@ -150,10 +147,14 @@ initial equation
     end if;
   end if;
 equation
-  w_f_nu_bar=sum({reactivity.data.w_f[i]*reactivity.data.sigmasF[i]*
-      sum(reactivity.mCs[:, reactivity.data.actinideIndex[i]]) for i in 1:reactivity.data.nA})/sum({reactivity.data.nus[
-      1]*reactivity.data.sigmasF[i]*sum(reactivity.mCs[:, reactivity.data.actinideIndex[i]]) for i in 1:
-      reactivity.data.nA});
+  // Energy over neutrons per volume, as phi of the isotope model counts them: n/Lambda = sum(Q_fission*SF_Q_fission./ws_f_nu_bar)
+  for i in 1:nV loop
+    ws_f_nu_bar[i] = (sum(reactivity.data.w_f[k]*reactivity.data.sigmasF[k]*reactivity.mCs[i, reactivity.data.actinideIndex[k]]
+      for k in 1:reactivity.data.nA) + sum(reactivity.data.w_c[k]*reactivity.data.sigmasA[k]*reactivity.mCs[i, k] for k in 1:
+      reactivity.data.nC))/sum(reactivity.data.nus[1]*reactivity.data.sigmasF[k]*reactivity.mCs[i, reactivity.data.actinideIndex[
+      k]] for k in 1:reactivity.data.nA);
+  end for;
+  w_f_nu_bar = 1/sum(SF_Q_fission[i]/ws_f_nu_bar[i] for i in 1:nV);
 
   rhos_feedback = {alphas_feedback[j]*(vals_feedback[j] -
     vals_feedback_reference[j]) for j in 1:nFeedback};
@@ -170,7 +171,7 @@ equation
         sum(lambdas .* mCs[i, :]) for i in 1:nV}) + w_f_nu_bar/Lambda*N_external;
     end if;
   end if;
-  mC_gens = {{betas[j]*1/w_f_nu_bar*Q_fission*SF_Q_fission[i] - lambdas[j]*mCs[i,
+  mC_gens = {{betas[j]*1/ws_f_nu_bar[i]*Q_fission*SF_Q_fission[i] - lambdas[j]*mCs[i,
     j] for j in 1:nC} for i in 1:nV};
   for i in 1:nV loop
     Qs[i] = Q_fission*SF_Q_fission[i] + (if includeDH then reactivity.Qs_near[i]
@@ -375,6 +376,16 @@ equation
     Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
 <p>The kinetics of <a href=\"modelica://TRANSFORM.Nuclear.ReactorKinetics.PointKinetics_L1_atomBased_external\">PointKinetics_L1_atomBased_external</a>, but with one list of isotopes that contains the fissile ones, and without tritium contributors. For what the isotope data must contain and how they count, see <a href=\"modelica://TRANSFORM.Nuclear.ReactorKinetics.SparseMatrix.PointKinetics_L1_powerBased_sparseMatrix\">PointKinetics_L1_powerBased_sparseMatrix</a>.</p>
+<h4>Equations</h4>
+<pre>ws_f_nu_bar[i] = (sum(w_f*sigmasF*N_fuel) + sum(w_c*sigmasA*N))/(nu*sum(sigmasF*N_fuel))
+w_f_nu_bar = 1/sum(SF_Q_fission[i]/ws_f_nu_bar[i])
+der(Q_fission) = (rho - Beta)/Lambda*Q_fission + w_f_nu_bar/Lambda*(sum(lambdas*mCs) + N_external)
+mC_gens[i,j] = betas[j]*Q_fission*SF_Q_fission[i]/ws_f_nu_bar[i] - lambdas[j]*mCs[i,j]</pre>
+<p>with the atoms <code>N</code> of each isotope in the volume <code>i</code> and <code>N_fuel</code> of the fissile ones. <code>ws_f_nu_bar[i]</code> is the energy that a volume releases per fission neutron. <code>Q_fission</code> contains the energy <code>w_c</code> of the absorbed neutrons, so with more of it the same power has fewer neutrons and precursors. <code>w_c</code> counts for every neutron that an isotope absorbs, also for one that causes a fission.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>The energy per fission neutron changes slowly, with the amounts of the isotopes: its rate of change is left out of the power balance.</li>
+</ul>
 <h4>Use</h4>
 <ul>
 <li><code>mCs_all</code> and <code>mC_gens_all</code> hold the precursors first, then the isotopes in the order of the data; give the medium the same order.</li>

@@ -6,7 +6,7 @@ model RelativeTemperature "Ideal relative temperature sensor"
         SItf.Conversions.Functions.TemperatureDifference_dK.to_degCorK_diff
       constrainedby SItf.Conversions.Functions.TemperatureDifference_dK.BaseClasses.to);
   Modelica.Blocks.Interfaces.RealOutput T_rel(final quantity="ThermodynamicTemperature",
-                                              final unit = "K", displayUnit = "degC", min=0)
+                                              final unit = "K", displayUnit = "K")
     "Relative temperature signal"                                                                               annotation (Placement(
         transformation(
         origin={0,-90},

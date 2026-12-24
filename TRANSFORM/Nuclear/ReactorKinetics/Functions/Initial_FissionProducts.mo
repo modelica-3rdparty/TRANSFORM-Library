@@ -41,7 +41,7 @@ protected
   SItf.ExtraPropertyExtrinsic mCs_start[nC] = mCs_guess;
   Real loss "Decay and absorption per atom";
   Real it = 0;
-  Real itmax = 10;
+  Real itmax = max(10, nC + 1) "One pass per product of a chain, and one that confirms";
   Real error = 100;
   Real error_min = 0.001;
 algorithm
@@ -80,7 +80,6 @@ mCs[j] = (F*yield[j] + sum(lambda[i]*parents[j,i]*mCs[i]))/(lambda[j] + sigmaA[j
 <ul>
 <li>A product that neither decays nor absorbs neutrons has no equilibrium: the result is 0.</li>
 <li>Atoms lost by absorption do not become another product.</li>
-<li>A chain may have at most ten products in a row.</li>
 </ul>
 </html>"));
 end Initial_FissionProducts;

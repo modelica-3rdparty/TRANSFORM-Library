@@ -52,7 +52,7 @@ equation
 Qs_far[i] = sum(w_far_decay*lambdas*mCs[i,:])</pre>
 <h4>Use</h4>
 <ul>
-<li>The model only calculates the heat: add <code>Qs_near</code> and <code>Qs_far</code> to the energy balances where they are absorbed.</li>
+<li>In <a href=\"modelica://TRANSFORM.Nuclear.ReactorKinetics.PointKinetics_L1_atomBased_external\">PointKinetics_L1_atomBased_external</a> the power <code>Qs</code> already contains <code>Qs_near</code>: add only <code>Qs_far</code>, where the gamma rays are absorbed. Used alone, the model only calculates the heat: add both.</li>
 <li>Leave the decay energy of the products out of <code>w_f_start</code>, or it counts twice.</li>
 <li>The decay of the tritium contributors gives no heat.</li>
 </ul>

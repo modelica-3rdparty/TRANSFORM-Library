@@ -30,7 +30,7 @@ protected
   SItf.ExtraPropertyExtrinsic mCs_start[nC]=mCs_guess;
   Real loss "Decay and absorption per atom";
   Real it=0;
-  Real itmax=10;
+  Real itmax=max(10, nC + 1) "One pass per isotope of a chain, and one that confirms";
   Real error=100;
   Real error_min=0.001;
 

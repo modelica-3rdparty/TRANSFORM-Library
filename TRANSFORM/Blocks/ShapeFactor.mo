@@ -9,7 +9,7 @@ model ShapeFactor "Splits a scalar signal over an array with a shape function"
   Modelica.Blocks.Interfaces.RealOutput y[n] "Part of u in each element"
     annotation (Placement(transformation(extent={{100,-10},{120,10}})));
 equation
-  assert(abs(1-sum(SF)) < Modelica.Constants.eps, "sum(SF) is not equal to 1");
+  assert(abs(1-sum(SF)) < 1e-10, "sum(SF) is not equal to 1");
   y = u*SF;
   annotation (Icon(coordinateSystem(preserveAspectRatio=false), graphics={
         Rectangle(
@@ -46,5 +46,12 @@ equation
         Text(
           extent={{46,46},{72,20}},
           textColor={238,46,47},
-          textString="y")}), Diagram(coordinateSystem(preserveAspectRatio=false)));
+          textString="y")}), Diagram(coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Splits a signal over an array, for example a power over the volumes of a fuel pin: <code>y = u*(SF_start + dSF)</code>. <code>SF_start</code> is the shape at the start and <code>dSF</code> its change during the run.</p>
+<h4>Use</h4>
+<ul>
+<li>The elements of <code>SF_start</code> must add up to 1 and those of <code>dSF</code> to 0, or the run stops with a message. Only rounding errors are allowed, so divide a shape of rounded numbers by its sum.</li>
+</ul>
+</html>"));
 end ShapeFactor;

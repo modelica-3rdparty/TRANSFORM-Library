@@ -17,11 +17,13 @@ protected
   final parameter Real radius=if h > duration then curvature*0.5*duration elseif h > 0 then curvature*((0.5*duration)^2/h +
       0.25*h) else 0 "Radius of the arcs";
   final parameter Boolean rounded=radius >= Modelica.Constants.eps "= false for the ramp of Modelica.Blocks.Sources.Ramp";
+  final parameter Boolean valid=not rounded or use_RampSlope or curvature < 1 or curvature <= 1 and h < duration
+    "= false if the straight part would have to be vertical";
   // Slope of the line through the middle of the ramp that touches the circle with its center at (0, radius): the root of
   // (duration^2/4 - radius^2)*m^2 + duration*(radius - h/2)*m + h*(h/4 - radius) = 0, written without a difference of
   // nearly equal numbers. With use_RampSlope the circle moves instead of the line.
   final parameter Real root=if rounded and not use_RampSlope then sqrt(max(0, duration^2 + h^2 - 4*radius*h)) else 0;
-  final parameter Real m=if not rounded then 0 elseif use_RampSlope then h/duration elseif radius <= 0.5*h then (
+  final parameter Real m=if not rounded or not valid then 0 elseif use_RampSlope then h/duration elseif radius <= 0.5*h then (
       duration*(0.5*h - radius) + radius*root)/(2*(0.25*duration^2 - radius^2)) else h*(2*radius - 0.5*h)/(duration*(
       radius - 0.5*h) + radius*root) "Slope of the straight part";
   final parameter Real q=sqrt(1 + m^2) "Length of the straight part per time";
@@ -32,7 +34,7 @@ protected
   Real x2=startTime - s + duration - time "Time to the end of the last arc";
 
 equation
-  assert(not rounded or use_RampSlope or curvature < 1 or curvature <= 1 and h < duration,
+  assert(valid,
     "EasingRamp: curvature must be below 1, or the straight part would have to be vertical");
 
   if not rounded then

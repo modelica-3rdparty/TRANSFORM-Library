@@ -15,7 +15,7 @@ protected
   Real fix_b "End of fixed area j";
 algorithm
   assert(abs(total_variable - total_fixed) <= 1e-6*max(abs(total_variable), abs(total_fixed)),
-    "The variable and the fixed areas must have the same total, but it is " + String(total_variable) + " and " + String(total_fixed));
+    "The variable and the fixed areas must have the same total, but it is " + String(total_variable, significantDigits=10) + " and " + String(total_fixed, significantDigits=10));
   scale := if total_variable > 0 then total_fixed/total_variable else 1;
   var_b := 0;
   for i in 1:size(variable,1) loop

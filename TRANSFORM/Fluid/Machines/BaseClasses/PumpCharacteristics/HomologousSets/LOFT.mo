@@ -1,6 +1,7 @@
 within TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.HomologousSets;
 model LOFT "LOFT | LOFT system description"
   //https://www.nrc.gov/docs/ML0702/ML070250396.pdf Fig 97 pg 161
+  //https://www.nrc.gov/docs/ML0717/ML071720510.pdf figures 2-56 and 2-59
   extends PartialHomoSet(
   table_BAN=[ 0.00, 0.60; 0.10, 0.61; 0.20, 0.63; 0.60, 0.83; 1.00, 1.00],
   table_BAD=[-1.00, 2.00;-0.80, 1.40;-0.70, 1.20;-0.60, 1.03;-0.40, 0.80;-0.20, 0.66;-0.10, 0.61; 0.00, 0.60],
@@ -12,7 +13,7 @@ model LOFT "LOFT | LOFT system description"
   table_BVT=[ 0.00, 1.26; 0.50, 0.83; 1.00, 0.34],
   table_HAN=[ 0.00, 1.40; 0.40, 1.30; 1.00, 1.00],
   table_HAD=[-1.00, 2.44;-0.80, 2.03;-0.40, 1.60;-0.20, 1.47; 0.00, 1.40],
-  table_HAR=[-1.00,-1.00;-0.80,-0.60;-0.60,-0.30;-0.44,-0.10;-0.23, 0.10; 0.00, 0.24],
+  table_HAR=[-1.00,-1.00;-0.80,-0.60;-0.60,-0.30;-0.44,-0.10;-0.23, 0.10;-0.05, 0.23; 0.00, 0.24],
   table_HAT=[ 0.00, 0.24; 0.39, 0.33; 0.40, 0.27; 0.62, 0.48; 0.90, 0.83; 1.00, 1.00],
   table_HVN=[ 0.00,-0.68; 0.20,-0.51; 0.40,-0.28; 0.60, 0.00; 0.70, 0.18; 0.80, 0.40; 1.00, 1.00],
   table_HVD=[-1.00, 2.44;-0.83, 2.00;-0.70, 1.70;-0.65, 1.60;-0.45, 1.32;-0.17, 1.10; 0.00, 0.93],
@@ -23,10 +24,10 @@ model LOFT "LOFT | LOFT system description"
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>The set <code>NondimensionalCurves.LOFT</code> as homologous curves, for <code>TurboPump_homologouscurves</code>: the primary coolant pump of LOFT, from the homologous curves in its system description. The source is given there.</p>
+<p>The set <code>NondimensionalCurves.LOFT</code> as homologous curves, for <code>TurboPump_homologouscurves</code>: the primary coolant pump of LOFT in the TRACE manual, which gives the curves as figures. The source is given there.</p>
 <h4>Use</h4>
 <ul>
-<li>The tables are coarse: between their points the head and torque of this form and of the Suter form can differ by more than a tenth of the rated values.</li>
+<li>The tables are coarse: between their points the torque of this form and of the Suter form can differ by more than a tenth of the rated value, the head by up to 0.06 of it.</li>
 </ul>
 </html>"));
 end LOFT;

@@ -26,7 +26,8 @@ model Bingham "Bingham | TRACE manual"
 <p>The set <code>NondimensionalCurves.Bingham</code> as homologous curves, for <code>TurboPump_homologouscurves</code>: the Bingham pump of the TRACE manual, which gives the curves as figures. The source is given there.</p>
 <h4>Use</h4>
 <ul>
-<li>The tables are coarse: between their points the head and torque of this form and of the Suter form can differ by more than a tenth of the rated values.</li>
+<li>The tables are coarse: between their points the torque of this form and of the Suter form can differ by more than a tenth of the rated value, the head by up to 0.06 of it.</li>
+<li>The head at <code>v/alpha</code> = 0 in reverse rotation is -0.1 in the tables of both forms, and 0 in the figure.</li>
 </ul>
 </html>"));
 end Bingham;

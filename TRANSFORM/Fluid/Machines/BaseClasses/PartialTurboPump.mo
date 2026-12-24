@@ -42,7 +42,8 @@ partial model PartialTurboPump "Base model for shaft-driven four-quadrant pumps"
 
   SI.VolumeFlowRate V_flow_a "Volume flow rate of one pump at d_a";
   //SI.VolumeFlowRate V_flow_b;
-  SI.Height head "Pump head";
+  SI.Length head
+    "Pump head (SI.Length, not SI.Height: Height has min = 0 and the head is negative where the pump acts as a resistance or a turbine)";
 
   SI.Power Q_mech "Shaft power of one pump";
   SI.Angle phi(start=0) "Shaft rotation angle";
@@ -82,7 +83,7 @@ equation
   eta_is = noEvent(if abs(dh) > dh_small then dh_ideal/dh else 0);
 
   annotation (Documentation(info="<html>
-<p>Base of <code>TurboPump</code>, <code>TurboPump_homologouscurves</code> and <code>Pump_FourQuadrant</code>: a pump driven through a shaft, whose head and torque come from the extending model. The ports, the volume and the behavior at zero flow are described in <code>PartialPump_Simple</code>.</p>
+<p>Base of <code>TurboPump</code> and <code>TurboPump_homologouscurves</code>: a pump driven through a shaft, whose head and torque come from the extending model. The ports, the volume and the behavior at zero flow are described in <code>PartialPump_Simple</code>.</p>
 <h4>Equations</h4>
 <pre>m_flow = d_a*V_flow_a
 dp = d_a*g_n*head

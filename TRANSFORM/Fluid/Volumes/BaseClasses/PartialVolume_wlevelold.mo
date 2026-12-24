@@ -143,9 +143,10 @@ equation
     der(m) = mb;
   end if;
   // Energy Balance
-  if energyDynamics == Dynamics.SteadyState then
+  if energyDynamics == Dynamics.SteadyState and massDynamics == Dynamics.SteadyState then
     0 = Ub;
   else
+    // Also with a steady energy balance: see PartialVolume
     der(U) = Ub;
   end if;
   // Species Balance

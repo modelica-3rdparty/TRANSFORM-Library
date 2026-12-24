@@ -343,9 +343,10 @@ equation
     actualStream(port_b.h_outflow) + W*nParallel + Q_flow_internal - Q_lost +
     H_flow_fluidPorts;
   if V > 0 then
-    if energyDynamics == Dynamics.SteadyState then
+    if energyDynamics == Dynamics.SteadyState and massDynamics == Dynamics.SteadyState then
       0 = Ub;
     else
+      // Also with a steady energy balance: see TRANSFORM.Fluid.Volumes.BaseClasses.PartialVolume
       der(U) = Ub;
     end if;
     W_lost = 0;
@@ -426,6 +427,7 @@ equation
 <ul>
 <li>Set <code>V</code> to the pump's fluid volume when the flow can stop or reverse and the temperature matters.</li>
 <li>With a volume, the <code>port_b</code> pressure becomes a state: connect <code>port_b</code> to a flow element, not directly to a volume.</li>
+<li>With a volume, the energy balance is steady only when both <code>energyDynamics</code> and <code>massDynamics</code> are <code>SteadyState</code>.</li>
 <li>Connect each of the extra fluid ports to one component only.</li>
 <li>Set <code>dp_nominal</code>, <code>m_flow_nominal</code> and <code>d_nominal</code>. Their defaults follow the start values (in <code>Pump_FourQuadrant</code> only that of <code>d_nominal</code>), so a new start value would change the pump.</li>
 </ul>

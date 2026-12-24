@@ -172,9 +172,10 @@ equation
     der(m) = mb;
   end if;
   // Energy Balance
-  if energyDynamics == Dynamics.SteadyState then
+  if energyDynamics == Dynamics.SteadyState and massDynamics == Dynamics.SteadyState then
     0 = Ub;
   else
+    // Also with a steady energy balance: a volume whose mass changes stores energy.
     // Work of a volume that changes. A medium with singleState leaves p/d out of its energies.
     der(U) = Ub - (if Medium.singleState then 0 else medium.p*der(V));
   end if;
@@ -207,6 +208,10 @@ equation
 <h4>Assumptions and limits</h4>
 <ul>
 <li>A <code>V</code> that changes during a run exchanges the work <code>p*der(V)</code> with its surroundings, except with a medium that has <code>singleState=true</code>.</li>
+</ul>
+<h4>Use</h4>
+<ul>
+<li>The energy balance is steady only when both <code>energyDynamics</code> and <code>massDynamics</code> are <code>SteadyState</code>. A volume whose mass can change stores energy also with <code>energyDynamics=SteadyState</code>, which then only leaves the start temperature free.</li>
 </ul>
 </html>"));
 end PartialVolume;

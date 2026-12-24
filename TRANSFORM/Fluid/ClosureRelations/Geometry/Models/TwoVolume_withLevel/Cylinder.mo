@@ -5,12 +5,16 @@ model Cylinder "Cylinder | Vertical or horizontal"
       V_vapor(start=pi*r_inner^2*length/2),
       level_0 = if orientation == "Vertical" then length/2 else r_inner,
       level_meas_min = -level_0,
-      level_meas_max = level_0);
+      level_meas_max = level_0,
+      V_liquid_start = if orientation == "Vertical" then pi*r_inner^2*level_in else length*(r_inner^2*acos((r_inner-level_in)/r_inner) - (r_inner-level_in)*sqrt(level_in*(2*r_inner-level_in))),
+      V_vapor_start = pi*r_inner^2*length - V_liquid_start);
   parameter String orientation="Vertical" "Orientation of volume" annotation(choices(choice="Vertical",choice="Horizontal"));
   parameter SI.Length length=0 "Length";
   parameter SI.Length r_inner=1 "Internal radius";
   parameter SI.Length th_wall=0 "Wall thickness";
   final parameter SI.Length r_outer = r_inner + th_wall "Outer radius of cylinder";
+protected
+  final parameter SI.Length level_in = max(0, min(level_start, if orientation == "Vertical" then length else 2*r_inner)) "Start level inside the vessel";
 equation
    assert(level_meas > level_meas_min, "Empty cylinder: liquid measured level is too low.");
    assert(V_vapor > 0, "Full cylinder: liquid measured level is too high");

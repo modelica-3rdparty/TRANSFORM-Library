@@ -9,13 +9,19 @@ model Deaerator "Deaerator vessel model with a liquid level"
       TRANSFORM.Fluid.ClosureRelations.Geometry.Models.TwoVolume_withLevel.Cylinder
     constrainedby TRANSFORM.Fluid.ClosureRelations.Geometry.Models.TwoVolume_withLevel.GenericVolume
     "Shape and dimensions" annotation (Dialog(group="Geometry"), choicesAllMatching=true);
-  Geometry geometry(V_liquid=V) "Shape and dimensions"
+  Geometry geometry(V_liquid=V, level_start=level_start) "Shape and dimensions"
     annotation (Placement(transformation(extent={{-78,82},{-62,98}})));
   extends TRANSFORM.Fluid.Volumes.BaseClasses.PartialVolume_wlevel(
   redeclare replaceable package Medium =
         Modelica.Media.Water.StandardWater
     constrainedby Modelica.Media.Interfaces.PartialTwoPhaseMedium,
     final level=geometry.level,
+    V_total=geometry.V,
+    m(start=geometry.V_liquid_start*Medium.bubbleDensity(Medium.setSat_p(p_start)) + (if use_VaporMass then geometry.V_vapor_start*
+          Medium.dewDensity(Medium.setSat_p(p_start)) else 0)),
+    U(start=geometry.V_liquid_start*(Medium.bubbleDensity(Medium.setSat_p(p_start))*Medium.bubbleEnthalpy(Medium.setSat_p(p_start)) - p_start)
+           + (if use_VaporMass then geometry.V_vapor_start*(Medium.dewDensity(Medium.setSat_p(p_start))*Medium.dewEnthalpy(
+          Medium.setSat_p(p_start)) - p_start) else 0)),
     level_start=geometry.level_0,
     T_start=Medium.saturationTemperature(p_start),
     h_start=Medium.bubbleEnthalpy(Medium.setSat_p(p_start)),
@@ -131,11 +137,13 @@ equation
 <p>Deaerator vessel with a liquid level and one fluid temperature. The feed streams mix in it, saturated liquid leaves at <code>drain</code> and saturated vapor at <code>steam</code>.</p>
 <h4>Assumptions and limits</h4>
 <ul>
+<li>The vapor above the liquid holds no mass or energy unless <code>use_VaporMass=true</code>. Without it, steady states are right, but with little liquid the pressure changes too fast.</li>
 <li>The wall has one temperature. It exchanges heat with the fluid through its inner area and with the outside through its outer area.</li>
 <li>Dissolved gases are not stripped: a trace substance has the same concentration at <code>drain</code> and at <code>steam</code>.</li>
 </ul>
 <h4>Use</h4>
 <ul>
+<li>Give the wall a heat capacity with <code>d_wall</code>, <code>cp_wall</code> and the wall thickness of the geometry. The defaults give none, and the start then fails.</li>
 <li>A wall with mass (<code>d_wall</code>, <code>cp_wall</code>) starts at <code>Twall_start</code>, 293.15 K unless given, with <code>energyDynamics = FixedInitial</code>, and then takes heat from a hotter fluid until it is warm.</li>
 <li><code>BaseClasses.PartialVolume_wlevel</code> says what the start options fix.</li>
 </ul>

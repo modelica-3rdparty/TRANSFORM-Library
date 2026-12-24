@@ -171,11 +171,12 @@ equation
     end for;
   end if;
   // Energy Balance
-  if energyDynamics == Dynamics.SteadyState then
+  if energyDynamics == Dynamics.SteadyState and massDynamics == Dynamics.SteadyState then
     for i in 1:nV loop
       0 = Ubs[i];
     end for;
   else
+    // Also with a steady energy balance: see TRANSFORM.Fluid.Volumes.BaseClasses.PartialVolume
     for i in 1:nV loop
       der(Us[i]) = Ubs[i];
     end for;
@@ -219,5 +220,6 @@ equation
 <ul>
 <li>Vs[nVs], distributed volumes</li>
 </ul>
+<p>The energy balance is steady only when both <code>energyDynamics</code> and <code>massDynamics</code> are <code>SteadyState</code>. A pipe whose mass can change stores energy also with <code>energyDynamics=SteadyState</code>, which then only leaves the start temperature free.</p>
 </html>"));
 end PartialDistributedVolume;

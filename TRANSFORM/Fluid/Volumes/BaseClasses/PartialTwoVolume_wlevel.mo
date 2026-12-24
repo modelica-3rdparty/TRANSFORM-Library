@@ -266,10 +266,11 @@ equation
     der(m_vapor) = mb_vapor;
   end if;
   // Energy Balance
-  if energyDynamics == Dynamics.SteadyState then
+  if energyDynamics == Dynamics.SteadyState and massDynamics == Dynamics.SteadyState then
     0 = Ub_liquid;
     0 = Ub_vapor;
   else
+    // Also with a steady energy balance: see PartialVolume
     der(U_liquid) = Ub_liquid;
     der(U_vapor) = Ub_vapor;
   end if;

@@ -8,13 +8,19 @@ model Condenser2 "Condenser model with a log mean coolant temperature"
       TRANSFORM.Fluid.ClosureRelations.Geometry.Models.TwoVolume_withLevel.withInternals.Cylinder_wInternalPipe
     constrainedby TRANSFORM.Fluid.ClosureRelations.Geometry.Models.TwoVolume_withLevel.withInternals.PartialInternal
     "Shape and dimensions" annotation (Dialog(group="Geometry"), choicesAllMatching=true);
-  Geometry geometry(V_liquid=V) "Shape and dimensions"
+  Geometry geometry(V_liquid=V, level_start=level_start) "Shape and dimensions"
     annotation (Placement(transformation(extent={{-78,82},{-62,98}})));
   extends TRANSFORM.Fluid.Volumes.BaseClasses.PartialVolume_wlevel(
     redeclare replaceable package Medium =
         Modelica.Media.Water.StandardWater
       constrainedby Modelica.Media.Interfaces.PartialTwoPhaseMedium,
     final level=geometry.level,
+    V_total=geometry.V - geometry.V_internals,
+    m(start=geometry.V_liquid_start*Medium.bubbleDensity(Medium.setSat_p(p_start)) + (if use_VaporMass then geometry.V_vapor_start*
+          Medium.dewDensity(Medium.setSat_p(p_start)) else 0)),
+    U(start=geometry.V_liquid_start*(Medium.bubbleDensity(Medium.setSat_p(p_start))*Medium.bubbleEnthalpy(Medium.setSat_p(p_start)) - p_start)
+           + (if use_VaporMass then geometry.V_vapor_start*(Medium.dewDensity(Medium.setSat_p(p_start))*Medium.dewEnthalpy(
+          Medium.setSat_p(p_start)) - p_start) else 0)),
     level_start=geometry.level_0,
     T_start=Medium.saturationTemperature(p_start),
     h_start=Medium.bubbleEnthalpy(Medium.setSat_p(p_start)),
@@ -191,6 +197,7 @@ equation
 <p><code>Condenser</code> with the coolant side as a log mean temperature difference between the tube wall and the coolant, and no mass or energy stored in the coolant. The start options are those of <code>BaseClasses.PartialVolume_wlevel</code>.</p>
 <h4>Assumptions and limits</h4>
 <ul>
+<li>The vapor above the liquid holds no mass or energy unless <code>use_VaporMass=true</code>, as in <code>Condenser</code>.</li>
 <li>The coolant flow has to stay above zero: the coolant's enthalpy rise is the heat flow rate divided by that flow.</li>
 </ul>
 <h4>Use</h4>

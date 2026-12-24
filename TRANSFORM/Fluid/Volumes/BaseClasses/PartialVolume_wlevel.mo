@@ -7,6 +7,9 @@ partial model PartialVolume_wlevel "Base fluid volume model with a liquid level"
     annotation (choicesAllMatching=true);
   // Inputs provided to the volume model
   SI.Volume V(min=0) "Liquid volume";// annotation (Dialog(group="Inputs"));
+  SI.Volume V_total=V "Volume of liquid and vapor, used with use_VaporMass";
+  parameter Boolean use_VaporMass=false "= true to store the mass and energy of the vapor above the liquid"
+    annotation (Dialog(tab="Advanced", group="Dynamics"));
   // Initialization
   parameter Dynamics energyDynamics=Dynamics.DynamicFreeInitial
     "Formulation of energy balances"
@@ -150,7 +153,7 @@ equation
     Dynamics.SteadyState) or Medium.singleState,
     "Bad combination of dynamics options and Medium not conserving mass if fluidVolumes are fixed.");
   // Total Quantities
-  m = V*medium.d;
+  m = (if use_VaporMass then V_total else V)*medium.d;
   U = m*medium.u;
   mXi = m*medium.Xi;
   mC = m*C;
@@ -161,9 +164,10 @@ equation
     der(m) = mb;
   end if;
   // Energy Balance
-  if energyDynamics == Dynamics.SteadyState then
+  if energyDynamics == Dynamics.SteadyState and massDynamics == Dynamics.SteadyState then
     0 = Ub;
   else
+    // Also with a steady energy balance: see PartialVolume
     der(U) = Ub;
   end if;
   // Species Balance
@@ -190,10 +194,12 @@ equation
 <p>Base of the volumes that have a liquid level and one fluid state, such as <code>Condenser</code> and <code>Deaerator</code>. <code>PartialTwoVolume_wlevel</code>, the base of <code>BoilerDrum</code>, gives the liquid and the vapor a state each.</p>
 <h4>Assumptions and limits</h4>
 <ul>
-<li>In <code>Condenser</code>, <code>Condenser2</code> and <code>Deaerator</code>, only the liquid is counted: the vapor above it holds no mass or energy.</li>
+<li>In <code>Condenser</code>, <code>Condenser2</code> and <code>Deaerator</code>, only the liquid is counted unless <code>use_VaporMass=true</code>: the vapor above it holds no mass or energy. Steady states are right, but with little liquid the pressure changes too fast.</li>
 </ul>
 <h4>Use</h4>
 <ul>
+<li>Set <code>use_VaporMass=true</code> when the pressure during a transient matters. An extending class has to set <code>V_total</code>, the volume of liquid and vapor together; without it the switch has no effect.</li>
+<li>The energy balance is steady only when both <code>energyDynamics</code> and <code>massDynamics</code> are <code>SteadyState</code>. A vessel whose mass can change stores energy also with <code>energyDynamics=SteadyState</code>, which then only leaves the start temperature free.</li>
 <li><code>energyDynamics=FixedInitial</code> fixes the level at <code>level_start</code>, and <code>massDynamics=FixedInitial</code> the pressure at <code>p_start</code>. No option fixes a temperature: <code>T_start</code> and <code>h_start</code> are only guesses for the solver.</li>
 <li>In <code>Condenser</code> and <code>Deaerator</code>, <code>level_start</code> counts from the bottom of the vessel, while <code>geometry.level_meas</code> counts from <code>geometry.level_0</code>.</li>
 </ul>

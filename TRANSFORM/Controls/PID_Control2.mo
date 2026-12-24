@@ -45,13 +45,13 @@ model PID_Control2 "PID controller from blocks, without output limits"
   Modelica.Blocks.Continuous.Integrator I(
     k=unitTime/Ti,
     y_start=xi_start,
-    initType=initType)
+    initType=if initType == Init.InitialOutput then Init.NoInit else initType)
     "Integral part before the gain"
     annotation (Placement(transformation(extent={{0,-10},{20,10}})));
   Modelica.Blocks.Continuous.Derivative D(
     T=max([Td/Nd,100*Modelica.Constants.eps]),
     x_start=xd_start,
-    initType=initType,
+    initType=if initType == Init.InitialOutput then Init.SteadyState else initType,
     k=if derMeas then -Td/unitTime else Td/unitTime)
                                             "Derivative part before the gain"
     annotation (Placement(transformation(extent={{0,-40},{20,-20}})));

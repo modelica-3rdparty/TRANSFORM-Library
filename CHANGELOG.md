@@ -238,6 +238,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - `Blocks.ArrayToMatrix` with more columns than rows, or fewer: the rows did not follow each other. The numbers 1 to 6 as 2 x 3 gave 3, 4, 5 as second row instead of 4, 5, 6, and 3 x 2 did not translate. Square matrices do not change. Test: `TRANSFORMTest.Blocks.ArrayToMatrix_Sources`. Upgrade: remove a reordering of the vector that made up for this.
 - `Blocks.Sources.EasingRamp`: a ramp that goes down (`height` below 0) had sharp corners, and a `height` or `duration` of 0 stopped with a division by zero. A falling ramp is now the mirror image of a rising one, height 0 gives a constant and duration 0 a step. Ramps that go up do not change. Test: `TRANSFORMTest.Blocks.ArrayToMatrix_Sources`. Upgrade: nothing to change in models.
 - `Blocks.Sources.PulseSine`: `phase` had no effect. Models with the default of 0 do not change. Test: `TRANSFORMTest.Blocks.ArrayToMatrix_Sources`. Upgrade: a model that sets `phase` now gets it; remove it to keep the old signal.
+- `Controls.PI_Control2` and `PID_Control2` with `initType = InitialOutput`: `PI_Control2` ignored `y_start` and `PID_Control2` did not start, unless `y_start` was the value it had anyway. Both now start at `y_start`, like `LimPID`. Other start options do not change. Test: `TRANSFORMTest.Controls.PI_PID_InitialOutput`. Upgrade: nothing to change in models.
 
 ## [1.3.0] - 2026-11-18
 

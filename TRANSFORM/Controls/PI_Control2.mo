@@ -37,11 +37,15 @@ model PI_Control2 "PI controller from blocks: y = yb + Kc*(e + integral(e)/Ti)"
   Modelica.Blocks.Continuous.Integrator I(
     k=unitTime/Ti,
     y_start=xi_start,
-    initType=initType)
+    initType=if initType == Modelica.Blocks.Types.Init.InitialOutput then Modelica.Blocks.Types.Init.NoInit else initType)
     "Integral part before the gain"
     annotation (Placement(transformation(extent={{0,-20},{20,0}})));
   Modelica.Blocks.Math.Gain gain_I(k=Kc) "Gain of the integral part"
     annotation (Placement(transformation(extent={{28,-20},{48,0}})));
+initial equation
+  if initType == Modelica.Blocks.Types.Init.InitialOutput then
+    y = y_start;
+  end if;
 equation
   connect(u_s, gain_u_s.u)
     annotation (Line(points={{-120,0},{-92,0}}, color={0,0,127}));

@@ -1,8 +1,8 @@
 ﻿within TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.Orifices;
-function K_suddenContraction_LaminarAndTransition "Orifice | Sudden Contraction | Laminar and Transition | 10 < Re < 1e4"
+function K_suddenContraction_LaminarAndTransition "Orifice | Sudden Contraction | Laminar and Transition | Re < 1e4"
   extends TRANSFORM.Icons.Function;
   // Source: Idelčik, I. E. & Ginevskiĭ, A. S. Handbook of hydraulic resistance. (Begell House, 2007).
-  // Diagram 4.10 - Sudden Contraction - Transition and laminar regions (10 < Re < 1e4)
+  // Diagram 4.10 - Sudden Contraction - Transition and laminar regions (Re < 1e4)
   input SI.Area crossAreas[2] = {0.5,1.0} "Cross-sectional areas (order does not matter)";
   input SI.ReynoldsNumber Re "Reynolds number";
   input SItf.NonDim CF=1.0 "Correction factor";

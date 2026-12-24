@@ -6,7 +6,7 @@ model StraightPipe "Straight pipe with wall | Constant cross section"
   extends PartialPipeWithWall(
     final nZ=nV,
     r_inner = surfaceArea[1]/(length*2*Modelica.Constants.pi),
-    final ths_wall=fill(th_wall, nZ),
+    final ths_wall=fill(sum(dr), nZ),
     final drs=transpose(fillArray_1D(dr, nZ)),
     final dzs=fillArray_1D(dlengths, nR));
   input SI.Length th_wall = 0.01 "Wall thickness; or give dr"

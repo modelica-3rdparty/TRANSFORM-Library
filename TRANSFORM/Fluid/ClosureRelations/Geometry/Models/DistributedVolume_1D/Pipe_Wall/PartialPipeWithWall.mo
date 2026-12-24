@@ -2,7 +2,7 @@ within TRANSFORM.Fluid.ClosureRelations.Geometry.Models.DistributedVolume_1D.Pip
 partial model PartialPipeWithWall "Base pipe wall geometry model"
   parameter Integer nR(min=1) = 1 "# of radial nodes in the wall";
   parameter Integer nZ(min=1) = 1 "# of axial nodes in a wall";
-  input SI.Length r_inner "Wall inner radius, from the first transfer surface unless given"
+  input SI.Length r_inner "Wall inner radius, from the shape of the pipe unless given"
     annotation (Dialog(group="Inputs: Wall"));
   input SI.Length ths_wall[nZ] "Wall thickness at each axial node; or give drs"
     annotation (Dialog(group="Inputs: Wall"));

@@ -6,8 +6,8 @@ model StraightPipe "Straight pipe with two walls | Constant cross section"
   extends PartialPipeWithWall(
     final nZ=nV,
     r_inner = surfaceArea[1]/(length*2*Modelica.Constants.pi),
-    final ths_wall=fill(th_wall, nZ),
-    final ths_wall_2=fill(th_wall_2, nZ),
+    final ths_wall=fill(sum(dr), nZ),
+    final ths_wall_2=fill(sum(dr_2), nZ),
     final drs=transpose(fillArray_1D(dr, nZ)),
     final drs_2=transpose(fillArray_1D(dr_2, nZ)),
     final dzs=fillArray_1D(dlengths, nR),

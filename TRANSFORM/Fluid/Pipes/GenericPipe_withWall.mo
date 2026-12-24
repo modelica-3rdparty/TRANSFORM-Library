@@ -121,7 +121,7 @@ model GenericPipe_withWall "Pipe model with one cylindrical wall, 2-D conduction
         HeatAndMassTransfer.ClosureRelations.Geometry.Models.Cylinder_2D_r_z (
         nR=geometry.nR,
         nZ=geometry.nZ,
-        r_outer=wall.geometry.r_inner + sum(geometry.drs)/geometry.nZ,
+        r_outer=wall.geometry.r_inner + sum(geometry.ths_wall)/geometry.nV,
         length_z=sum(geometry.dlengths),
         drs=geometry.drs,
         dzs=geometry.dzs,

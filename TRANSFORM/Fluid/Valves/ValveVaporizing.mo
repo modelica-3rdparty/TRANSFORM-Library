@@ -5,6 +5,7 @@ model ValveVaporizing
   import Modelica.Constants.pi;
   extends BaseClasses.PartialValve(
     CvData=Modelica.Fluid.Types.CvTypes.Av,
+    Av(start=0),
     redeclare replaceable package Medium =
         Modelica.Media.Water.WaterIF97_ph                                    constrainedby
       Modelica.Media.Interfaces.PartialTwoPhaseMedium);
@@ -28,9 +29,11 @@ model ValveVaporizing
   //SI.Diameter diameter = Utilities.regRoot(4/pi*valveCharacteristic(opening_actual)*Av, 0.04/pi*valveCharacteristic(opening_nominal)*Av);
   SI.AbsolutePressure dp_turbulent = if not use_Re then dp_small else
     max(dp_small, (Medium.dynamicViscosity(state_a) + Medium.dynamicViscosity(state_b))^2*pi/8*Re_turbulent^2
-                  /(valveCharacteristic(opening_actual)*Av*(Medium.density(state_a) + Medium.density(state_b)))) "Pressure drop below which the flow curve is regularized";
+                  /(valveCharacteristic(opening_actual)*max(Av, Modelica.Constants.small)*(Medium.density(state_a) + Medium.density(state_b)))) "Pressure drop below which the flow curve is regularized";
 initial equation
   assert(not CvData == CvTypes.OpPoint, "OpPoint option not supported for vaporizing valve");
+  // An Av that is not given takes its start value, 0
+  assert(Av > 0, "The flow coefficient of the vaporizing valve is not given: set Av, or Kv or Cv with CvData set to it");
 equation
   p_in = port_a.p;
   p_out = port_b.p;
@@ -85,7 +88,7 @@ equation
 </ul>
 <h4>Use</h4>
 <ul>
-<li>Give the flow coefficient: <code>Av</code>, or <code>Kv</code> or <code>Cv</code> with <code>CvData</code> set to it. It cannot be calculated from the operating point.</li>
+<li>Give the flow coefficient: <code>Av</code>, or <code>Kv</code> or <code>Cv</code> with <code>CvData</code> set to it. It cannot be calculated from the operating point, so the simulation stops if it is missing.</li>
 </ul>
 </html>",
       revisions="<html>

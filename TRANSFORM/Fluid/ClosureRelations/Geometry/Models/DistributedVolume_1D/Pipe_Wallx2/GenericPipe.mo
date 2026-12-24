@@ -5,7 +5,7 @@ model GenericPipe "Generic with two walls | Values for each volume"
   extends TRANSFORM.Fluid.ClosureRelations.Geometry.Models.DistributedVolume_1D.GenericPipe;
   extends PartialPipeWithWall(
     final nZ=nV,
-    r_inner=sum(surfaceAreas[:,1])/(sum(dlengths)*2*Modelica.Constants.pi),
+    r_inner=sum(perimeters .* dlengths)/(sum(dlengths)*2*Modelica.Constants.pi),
     ths_wall=fill(0.01, nZ),
     drs=fillArray_1D(ths_wall/nR, nR),
     drs_2=fillArray_1D(ths_wall_2/nR_2, nR_2),

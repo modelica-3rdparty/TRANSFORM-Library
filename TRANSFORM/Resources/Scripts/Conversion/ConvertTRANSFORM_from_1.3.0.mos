@@ -38,3 +38,7 @@ convertClass("TRANSFORM.Utilities.CharacteristicNumbers.GrashofNumber",
              "TRANSFORM.Obsolete.Utilities.CharacteristicNumbers.GrashofNumber");
 // Fluid.SystemTF.g is now g_n_start; the old name goes in 1.5.0.
 convertElement({"TRANSFORM.Fluid.SystemTF"}, "g", "g_n_start");
+// The droplets fall without a delay now; the component delay is gone. Use m_flow instead of delay.y.
+convertModifiers({"TRANSFORM.Fluid.Volumes.ClosureModels.MassTransfer.Condensation.PhaseSeparation_TerminalVelocity",
+                  "TRANSFORM.Fluid.ClosureRelations.MassTransfer.Models.Lumped.Condensation_PhaseSeparation_TerminalVelocity"},
+                 {"delay"}, fill("", 0), true);

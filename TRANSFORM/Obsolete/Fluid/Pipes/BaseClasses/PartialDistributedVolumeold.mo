@@ -67,7 +67,7 @@ partial model PartialDistributedVolumeold
   SItf.ExtraPropertyExtrinsic mCs[nV,Medium.nC] "Trace substance extrinsic value";
   // C has the additional parameter because it is not included in the medium
   // i.e.,Xi has medium[:].Xi but there is no variable medium[:].C
-  SItf.ExtraProperty Cs[nV,Medium.nC](nominal=fill({min(1, Medium.C_nominal[j]) for j in 1:Medium.nC}, nV), each stateSelect=if traceDynamics == Dynamics.SteadyState then StateSelect.default else StateSelect.prefer, start=Cs_start)
+  SItf.ExtraProperty Cs[nV,Medium.nC](nominal=fill({min(1, Medium.C_nominal[j]) for j in 1:Medium.nC}, nV), each stateSelect=if traceDynamics == Dynamics.SteadyState and massDynamics == Dynamics.SteadyState then StateSelect.default else StateSelect.prefer, start=Cs_start)
     "Trace substance mass-specific value";
   // Mass Balance
   SI.MassFlowRate mb_flows[nV]
@@ -166,11 +166,12 @@ equation
     end for;
   end if;
   // Energy Balance
-  if energyDynamics == Dynamics.SteadyState then
+  if energyDynamics == Dynamics.SteadyState and massDynamics == Dynamics.SteadyState then
     for i in 1:nV loop
       0 = Ub_flows[i] + Ub_volumes[i];
     end for;
   else
+    // Also with a steady energy balance: see TRANSFORM.Fluid.Volumes.BaseClasses.PartialVolume
     for i in 1:nV loop
       der(Us[i]) = Ub_flows[i] + Ub_volumes[i];
     end for;
@@ -185,8 +186,8 @@ equation
       der(mXis[i, :]) =mXib_flows [i, :] +mXib_volumes [i, :];
     end for;
   end if;
-  // Trace Balance
-  if traceDynamics == Dynamics.SteadyState then
+  // Trace Balance. Steady only with a steady mass: see TRANSFORM.Fluid.Volumes.BaseClasses.PartialVolume
+  if traceDynamics == Dynamics.SteadyState and massDynamics == Dynamics.SteadyState then
     for i in 1:nV loop
       zeros(Medium.nC) =mCb_flows [i, :] +mCb_volumes [i, :];
     end for;

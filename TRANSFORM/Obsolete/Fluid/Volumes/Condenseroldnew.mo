@@ -13,6 +13,7 @@ model Condenseroldnew "Condenser model with a hotwell and a geometry model"
         Modelica.Media.Water.StandardWater
       constrainedby Modelica.Media.Interfaces.PartialTwoPhaseMedium,
     final level=geometry.level,
+    final use_VaporMass=false,
     level_start=geometry.level_0,
     T_start=Medium.saturationTemperature(p_start),
     h_start=Medium.bubbleEnthalpy(Medium.setSat_p(p_start)),

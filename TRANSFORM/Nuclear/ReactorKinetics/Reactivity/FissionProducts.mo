@@ -122,7 +122,8 @@ model FissionProducts "Fission product balance and reactivity model"
     "Net generation rate of each fission product";
   SItf.ExtraPropertyExtrinsic mCs[nC](each stateSelect=StateSelect.prefer,
       start=mCs_start) "# of atoms of each fission product in the fuel volume";
-  SItf.ExtraPropertyExtrinsic mCs_scaled[nC]
+  // Either mCs or mCs_scaled can become the state, so both have the start value
+  SItf.ExtraPropertyExtrinsic mCs_scaled[nC](start=mCs_start ./ mC_nominal)
     "mCs scaled by mC_nominal";
   input SItf.ExtraPropertyExtrinsic mCs_add[nC_add]=fill(0, nC_add)
     "# of atoms of each additional substance" annotation (Dialog(group="Inputs: Additional Reactivity"));

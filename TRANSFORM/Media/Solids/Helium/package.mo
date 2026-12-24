@@ -54,7 +54,7 @@ cp => pg 56
 <h4>Assumptions and limits</h4>
 <ul>
 <li>Fitted to [IAEA2008, Table 3.2] from 100 to 1100 &deg;C. Outside this range the conductivity is an extrapolation; at 1500 &deg;C it is about 6 % below other data for helium.</li>
-<li>At other pressures the density changes in proportion; the conductivity rises by less than 4 % up to 10 MPa.</li>
+<li>At other pressures the density changes in proportion; the conductivity rises by up to 4.5 % at 10 MPa and 0 &deg;C, 3.2 % at 100 &deg;C and less above.</li>
 <li>Heat goes through the gap by conduction only, without radiation, contact or a jump of temperature at the walls. Fission gases in the helium lower the conductivity and are not included.</li>
 <li><code>use_constantDensity = true</code> holds the density at its value for <code>T_density</code>, by default the middle of the range, 750 &deg;C.</li>
 <li>Enthalpy: integral of the heat capacity, zero at <code>T_reference</code>, 25 &deg;C.</li>

@@ -90,7 +90,8 @@ model HMTransfer_2D "Discretized 2-D heat conduction and trace substance diffusi
   parameter SItf.NonDim C_nominal[nC] = fill(1e-6,nC) "Nominal concentration that scales nCs_scaled [mol/m3]" annotation(Dialog(tab="Advanced",enable=use_nCs_scaled));
   // Total quantities
   SItf.Mole nCs[nVs[1],nVs[2],nC] "Trace substance moles";
-  SItf.Mole[nVs[1],nVs[2],nC] nCs_scaled "Trace substance moles divided by C_nominal, if used";
+  // Either Cs or nCs_scaled can become the state, so both have the start value
+  SItf.Mole[nVs[1],nVs[2],nC] nCs_scaled(start={{{Cs_start[i, j, ic]*Vs_start[i, j]/C_nominal[ic] for ic in 1:nC} for j in 1:nVs[2]} for i in 1:nVs[1]}) "Trace substance moles divided by C_nominal, if used";
   SI.Concentration Cs[nVs[1],nVs[2],nC](each stateSelect=(if traceDynamics == Dynamics.SteadyState then StateSelect.default else StateSelect.prefer), start=
        Cs_start) "Trace substance concentration";
   // Energy Balance
@@ -131,11 +132,13 @@ model HMTransfer_2D "Discretized 2-D heat conduction and trace substance diffusi
         transformation(extent={{30,90},{50,110}}), iconTransformation(extent={{
             30,90},{50,110}})));
 protected
+  final parameter SI.Volume Vs_start[nVs[1],nVs[2]](each fixed=false) "Volumes at the start";
   SI.Concentration CsFM_1[nFM_1 + 1,nVs[2],nC];
   SI.Concentration CsFM_2[nVs[1],nFM_2 + 1,nC];
   SI.DiffusionCoefficient D_absFM_1[nFM_1 + 1,nVs[2],nC];
   SI.DiffusionCoefficient D_absFM_2[nVs[1],nFM_2 + 1,nC];
 initial equation
+  Vs_start = Vs;
   if traceDynamics == Dynamics.SteadyStateInitial then
     der(nCs) = zeros(nVs[1], nVs[2],nC);
   elseif traceDynamics == Dynamics.FixedInitial then

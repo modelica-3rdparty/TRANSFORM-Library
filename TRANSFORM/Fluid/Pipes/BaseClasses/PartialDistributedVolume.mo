@@ -70,7 +70,7 @@ partial model PartialDistributedVolume
   SI.Energy Us[nV] "Internal energy";
   SI.Mass mXis[nV,Medium.nXi] "Species mass";
   SItf.ExtraPropertyExtrinsic mCs[nV,Medium.nC] "Trace substance extrinsic value";
-  SItf.ExtraPropertyExtrinsic[nV,Medium.nC] mCs_scaled
+  SItf.ExtraPropertyExtrinsic[nV,Medium.nC] mCs_scaled(start={{ms_start[i]*Cs_start[i, j]/Medium.C_nominal[j] for j in 1:Medium.nC} for i in 1:nV})
     "Trace substance extrinsic value over Medium.C_nominal";
   // C has the additional parameter because it is not included in the medium
   // i.e.,Xi has medium[:].Xi but there is no variable medium[:].C
@@ -91,6 +91,8 @@ partial model PartialDistributedVolume
 protected
   parameter Boolean initialize_p=not Medium.singleState
     "= true to set up initial equations for pressure";
+  final parameter SI.Mass ms_start[nV](each fixed=false)
+    "Mass at the start if mCs_scaled can become the state, else 0";
 initial equation
   // Mass Balance
   if massDynamics == Dynamics.FixedInitial then
@@ -146,6 +148,7 @@ initial equation
   elseif traceDynamics == Dynamics.SteadyStateInitial then
     der(mCs) = zeros(nV, Medium.nC);
   end if;
+  ms_start = if massDynamics == Dynamics.SteadyState and traceDynamics == Dynamics.DynamicFreeInitial then ms else zeros(nV);
 equation
   assert(not (energyDynamics <> Dynamics.SteadyState and massDynamics ==
     Dynamics.SteadyState) or Medium.singleState,

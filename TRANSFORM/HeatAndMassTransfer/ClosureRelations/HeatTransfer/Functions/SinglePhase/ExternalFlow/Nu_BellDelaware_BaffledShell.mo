@@ -13,14 +13,14 @@ protected
   Real b = shell.s2/shell.d_o "Pitch ratio along the flow";
   Real psi = if b >= 1 then 1 - pi/(4*a) else 1 - pi/(4*a*b) "Void fraction of the bundle";
   SI.Length e = TRANSFORM.Fluid.ClosureRelations.Geometry.Functions.gap_TubeRow(shell.toggleStaggered, shell.d_o, shell.s1, shell.s2) "Narrowest gap between tubes";
-  SI.Area A_E = shell.S*(2*shell.e1 + shell.nes*e) "Cross flow area, at the ends too with the central spacing S";
+  SI.Area A_E = TRANSFORM.Fluid.ClosureRelations.Geometry.Functions.crossArea_TubeBundle(shell.S, shell.e1, shell.nes, e) "Cross flow area, at the ends too with the central spacing S";
   Real gamma = 2*Modelica.Math.acos(1 - 2*shell.H/shell.D_l) "Central angle of the baffle cut";
-  SI.Area A_GSB = pi/4*(shell.D_i^2 - shell.D_l^2)*(1 - gamma/(2*pi)) "Gap between shell and baffle";
-  SI.Area A_GTB = (shell.n_T - shell.n_W/2)*pi/4*(shell.d_B^2 - shell.d_o^2) "Gaps between baffle and tubes";
-  SI.Area A_SG = A_GSB + A_GTB "All gaps of one baffle";
+  SI.Area A_GSB "Gap between shell and baffle";
+  SI.Area A_GTB "Gaps between baffle and tubes";
+  SI.Area A_SG "All gaps of one baffle";
   Real R_G = shell.n_W/shell.n_T "Share of the tubes in the windows";
   Real R_B = shell.S*max(0, shell.D_i - shell.DB - e)/A_E "Bypass over cross flow area";
-  Real R_S = shell.n_s/shell.n_MR "Sealing strips per tube row";
+  Real R_S "Sealing strips per tube row";
   Real k_B "Bypass, less the effect of the sealing strips";
   Real f_A "Arrangement of the tubes";
   Real f_G "Window";
@@ -31,6 +31,10 @@ protected
   SI.NusseltNumber Nu_lam "Laminar part";
   SI.NusseltNumber Nu_turb "Turbulent part";
 algorithm
+  // Also checked in BaffledShell_Sizes, but the division comes first
+  assert(shell.n_MR > 0, "Baffled shell: nes, n_MR and n_MRE must be larger than 0.");
+  R_S := shell.n_s/shell.n_MR;
+  (A_SG,A_GSB,A_GTB) := TRANSFORM.Fluid.ClosureRelations.Geometry.Functions.crossArea_BaffleGaps(shell.d_o, shell.d_B, shell.D_i, shell.D_l, gamma, shell.n_T, shell.n_W);
   // Held at about 1 near zero flow, outside the range of the method: the laminar part has an infinite slope at zero
   Re_psi := ((Re/psi)^4 + 1)^0.25;
   Nu_lam := 0.664*sqrt(Re_psi)*Pr^(1/3);

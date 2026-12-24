@@ -13,6 +13,9 @@ protected
   Real sum_fRe2 "Sum of the parts, each as fRe2 times (d_o/d)^2";
   Real sum_dfRe2 "Derivative of the sum with respect to abs(m_flow)";
 algorithm
+  // Also checked in BaffledShell_Sizes, but the divisions below come first
+  assert(shell.n_MR > 0, "Baffled shell: nes, n_MR and n_MRE must be larger than 0.");
+  assert(shell.S_E_a > 0 and shell.S_E_b > 0, "Baffled shell: S_E_a and S_E_b must be larger than 0.");
   // Central cross flow, once between each pair of neighboring baffles
   (fRe2,dfRe2) := fRe2_CentralCross(
     toggleStaggered=shell.toggleStaggered, d_B=shell.d_B, D_i=shell.D_i, D_l=shell.D_l, DB=shell.DB, H=shell.H,

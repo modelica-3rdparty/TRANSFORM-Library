@@ -11,15 +11,12 @@ function f_L_baffact "Factor for leakage through the gaps at a baffle"
   output Real f_L;
 protected
   SI.Area A_GSB;
-  SI.Area A_GTB;
   SI.Area A_SG;
   Real R_L;
   Real R_M;
   Real r;
 algorithm
-A_GSB :=pi/4*(D_i^2 - D_l^2)*(360 - gamma)/360;
-A_GTB :=(n_T - n_W/2)*pi*(d_B^2 - d_o^2)/4;
-A_SG :=A_GTB + A_GSB;
+(A_SG,A_GSB) :=TRANSFORM.Fluid.ClosureRelations.Geometry.Functions.crossArea_BaffleGaps(d_o, d_B, D_i, D_l, gamma*pi/180, n_T, n_W);
 if A_SG < 1e-9*A_E then
   f_L :=1.0;
 else

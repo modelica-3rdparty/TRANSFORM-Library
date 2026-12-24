@@ -24,7 +24,7 @@ equation
 <p>Heat transfer on the shell side of a shell-and-tube heat exchanger with single-segmental baffles, by the Bell-Delaware method in the form of Gaddis and Gnielinski [Gaddis2010]. Choose it as <code>HeatTransfer_shell</code> of <code>GenericDistributed_HX</code>, together with the flow model of the same name. The equations and the range of validity are on the page of the function <code>Nu_BellDelaware_BaffledShell</code>.</p>
 <h4>Assumptions and limits</h4>
 <ul>
-<li>The method gives one average coefficient for the whole shell. Each volume uses it with its own flow and properties; windows, baffle spaces and end spaces are not told apart.</li>
+<li>The method gives one average coefficient for the whole shell. Each volume uses it with its own flow and properties; windows, baffle spaces and end spaces are not told apart. The coefficient and the pressure loss hardly depend on the number of volumes, but the heat flow does, as in every heat exchanger divided along its length: use enough volumes to follow the temperatures.</li>
 <li>The method gives 33 to 37 % more than the coefficient measured on a shell of 200 mm with 85 tubes [Cieslinski2026]. <code>CF</code> scales the heat flow where a measurement is at hand.</li>
 <li>Tube passes are out of scope: <code>GenericDistributed_HX</code> has one tube pass.</li>
 </ul>

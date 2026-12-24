@@ -2,11 +2,9 @@ within TRANSFORM.Fluid.ClosureRelations.Geometry.Models;
 model BaffledShell_Sizes "Derived sizes and checks of a baffled shell"
   parameter Records.BaffledShell shell "Shell, baffles and tubes";
   final parameter SI.Length e = Functions.gap_TubeRow(shell.toggleStaggered, shell.d_o, shell.s1, shell.s2) "Narrowest gap between neighboring tubes";
-  final parameter SI.Length L_E = 2*shell.e1 + shell.nes*e "Sum of the gaps along the center line";
-  final parameter SI.Area crossArea_cross = shell.S*L_E "Flow area between the tubes in one baffle spacing";
+  final parameter SI.Area crossArea_cross = Functions.crossArea_TubeBundle(shell.S, shell.e1, shell.nes, e) "Flow area between the tubes in one baffle spacing";
   final parameter SI.Area crossArea_window = Functions.crossArea_BaffleWindow(shell.d_o, shell.D_i, shell.D_l, shell.H, shell.n_W) "Free flow area of one window";
-  final parameter SI.Area crossArea_leakage = Modelica.Constants.pi/4*((shell.D_i^2 - shell.D_l^2)*(1 - Modelica.Math.acos(1 - 2*shell.H/shell.D_l)/Modelica.Constants.pi)
-     + (shell.n_T - shell.n_W/2)*(shell.d_B^2 - shell.d_o^2)) "Gaps of one baffle to the shell and to its tubes";
+  final parameter SI.Area crossArea_leakage = Functions.crossArea_BaffleGaps(shell.d_o, shell.d_B, shell.D_i, shell.D_l, 2*Modelica.Math.acos(1 - 2*shell.H/shell.D_l), shell.n_T, shell.n_W) "Gaps of one baffle to the shell and to its tubes";
   final parameter SItf.NonDim R_L = crossArea_leakage/crossArea_cross "Leakage over cross flow area";
   final parameter SItf.NonDim R_B = shell.S*max(0, shell.D_i - shell.DB - e)/crossArea_cross "Bypass over cross flow area";
 protected
@@ -17,8 +15,8 @@ equation
   assert(shell.D_l <= shell.D_i and shell.DB <= shell.D_i and shell.D_BE <= shell.D_i, "Baffled shell: D_l, DB and D_BE must not be larger than the inside shell diameter D_i.");
   assert(shell.H > 0 and shell.H < 0.5*shell.D_l, "Baffled shell: the baffle cut H must be between 0 and half of the baffle diameter D_l.");
   assert(shell.n_W <= shell.n_T and shell.n_T*shell.d_o^2 < shell.D_i^2, "Baffled shell: n_W counts part of the tubes n_T, and all tubes must fit into the shell.");
-  assert(crossArea_window > 0, "Baffled shell: the tubes n_W leave no free area in the windows. n_W counts both windows together.");
   assert(shell.nes > 0 and shell.n_MR > 0 and shell.n_MRE > 0, "Baffled shell: nes, n_MR and n_MRE must be larger than 0.");
+  assert(shell.S_E_a > 0 and shell.S_E_b > 0, "Baffled shell: S_E_a and S_E_b must be larger than 0.");
   assert(shell.S/shell.D_i >= 0.2 and shell.S/shell.D_i <= 1, "Baffled shell: S/D_i is outside the range of the method, 0.2 to 1.", level=AssertionLevel.warning);
   assert(shell.H/shell.D_i >= 0.15 and shell.H/shell.D_i <= 0.4, "Baffled shell: H/D_i is outside the range of the method, 0.15 to 0.4.", level=AssertionLevel.warning);
   assert(s_min/shell.d_o >= 1.2 and s_min/shell.d_o <= 2, "Baffled shell: the tube pitch over d_o is outside the range of the method, 1.2 to 2.", level=AssertionLevel.warning);

@@ -38,7 +38,7 @@ equation
 <h4>Equations</h4>
 <p>The friction loss of the whole shell is the sum over its parts:</p>
 <p><code>dp = (nBaffles - 1)*dp_CentralCross + dp_EndCross_a + dp_EndCross_b + nBaffles*dp_Window + dp_Nozzle_a + dp_Nozzle_b</code></p>
-<p>Each flow segment takes the share of this loss that it has in the length of the shell, at its own properties and flow. The number of volumes is therefore free: it need not follow the baffles. The equations of the parts are those of the functions in <a href=\"modelica://TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.HeatExchangers.BellDelawareSTHX_ShellSide\">BellDelawareSTHX_ShellSide</a>.</p>
+<p>Each flow segment takes the share of this loss that it has in the length of the shell, at its own properties and flow. The number of volumes need not follow the baffles, but the heat flow depends on it, as in every heat exchanger divided along its length. The equations of the parts are those of the functions in <a href=\"modelica://TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.HeatExchangers.BellDelawareSTHX_ShellSide\">BellDelawareSTHX_ShellSide</a>.</p>
 <h4>Assumptions and limits</h4>
 <ul>
 <li>Single-phase flow, one shell pass. The stated uncertainty is +/- 35 % in this range [Gaddis2010, pp. 1092-1105]:

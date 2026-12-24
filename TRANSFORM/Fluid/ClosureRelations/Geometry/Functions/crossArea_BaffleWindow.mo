@@ -12,6 +12,7 @@ protected
   SI.Angle gamma = 2*Modelica.Math.acos(1 - 2*H/D_l) "Central angle of the baffle cut";
 algorithm
   crossArea := D_i^2*gamma/8 - (D_l - 2*H)*D_l/4*Modelica.Math.sin(gamma/2) - pi/4*d_o^2*n_W/2;
+  assert(crossArea > 0, "Baffled shell: no free area in the windows. Check the baffle cut H and the tubes n_W, which counts both windows together.");
   annotation (Documentation(info="<html>
 <p>Area between the shell and the cut edge of a baffle, less the tubes in it [Gaddis2010, pp. 1092-1105]: <code>D_i^2*gamma/8 - (D_l - 2*H)*D_l*sin(gamma/2)/4 - pi/4*d_o^2*n_W/2</code> with the central angle of the cut, <code>gamma = 2*acos(1 - 2*H/D_l)</code>.</p>
 <h4>References</h4>

@@ -24,8 +24,7 @@ protected
   Real b = s2/d_o;
   Real c = ((a/2)^2 + b^2)^(0.5);
   SI.Length e = TRANSFORM.Fluid.ClosureRelations.Geometry.Functions.gap_TubeRow(toggleStaggered, d_o, s1, s2);
-  SI.Length L_E = 2*e1 + e*nes;
-  SI.Area A_E = S*L_E;
+  SI.Area A_E = TRANSFORM.Fluid.ClosureRelations.Geometry.Functions.crossArea_TubeBundle(S, e1, nes, e);
   SI.Area A_B = if e<(D_i-DB) then S*(D_i-DB-e) else 0;
   Real R_B = A_B/A_E;
   Real R_S = n_s/n_MR;

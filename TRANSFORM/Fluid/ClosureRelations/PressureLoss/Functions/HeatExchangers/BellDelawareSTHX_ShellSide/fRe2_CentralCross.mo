@@ -26,8 +26,7 @@ protected
   Real b = s2/d_o;
   Real c = ((a/2)^2 + b^2)^(0.5);
   SI.Length e = TRANSFORM.Fluid.ClosureRelations.Geometry.Functions.gap_TubeRow(toggleStaggered, d_o, s1, s2);
-  SI.Length L_E = 2*e1 + e*nes;
-  SI.Area A_E = S*L_E;
+  SI.Area A_E = TRANSFORM.Fluid.ClosureRelations.Geometry.Functions.crossArea_TubeBundle(S, e1, nes, e);
   Real gamma = 2*Modelica.Math.acos(1 - 2*H/D_l)*180/pi;
   Real f_L=
     Internal.f_L_baffact(

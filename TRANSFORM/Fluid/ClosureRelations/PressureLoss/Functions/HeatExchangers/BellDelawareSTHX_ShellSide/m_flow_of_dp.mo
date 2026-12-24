@@ -18,7 +18,7 @@ algorithm
   if dp == 0 then
     m_flow := 0;
   else
-    // Newton steps in the logarithms of loss and flow: the slope there stays between about 0.5 and 2, so any start converges
+    // Newton steps in the logarithms of loss and flow: up to mu_w/mu of 30 the slope there stays between about 0.3 and 2
     m := 1e3*mu*shell.S*shell.D_i/(4*shell.d_o);
     ratio := 2;
     i := 0;
@@ -28,10 +28,14 @@ algorithm
       m := m*ratio;
       i := i + 1;
     end while;
-    assert(abs(ratio - 1) < 1e-6, "No mass flow rate found for the pressure loss of the baffled shell: check the entries of the record");
+    assert(abs(ratio - 1) < 1e-6, "No mass flow rate found for the pressure loss of the baffled shell: check the entries of the record and the wall temperature (mu_w/mu above 30 is outside the range of this function)");
     m_flow := sign_dp*m;
   end if;
   annotation (smoothOrder=1, derivative(noDerivative=shell)=Internal.m_flow_of_dp_der, Documentation(info="<html>
 <p>Inverse of <code>dp_of_m_flow</code>: the mass flow rate for which the friction loss of the shell side is <code>dp</code>.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>For a viscosity ratio <code>mu_w/mu</code> of up to about 30. Above it, for a Reynolds number of about 100 and below, there can be several flows with the same loss: the function then returns one of them, or stops with a message.</li>
+</ul>
 </html>"));
 end m_flow_of_dp;

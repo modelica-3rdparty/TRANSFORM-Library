@@ -23,8 +23,7 @@ protected
   Real a = s1/d_o;
   Real b = s2/d_o;
   SI.Length e = TRANSFORM.Fluid.ClosureRelations.Geometry.Functions.gap_TubeRow(toggleStaggered, d_o, s1, s2);
-  SI.Length L_E = 2*e1 + e*nes;
-  SI.Area A_E = S*L_E;
+  SI.Area A_E = TRANSFORM.Fluid.ClosureRelations.Geometry.Functions.crossArea_TubeBundle(S, e1, nes, e);
   Real gamma = 2*Modelica.Math.acos(1 - 2*H/D_l)*180/pi;
   Real n_MRWtemp = 0.8*H/s2;
   Real n_MRW = if n_MRWtemp > 2*n_RW then 2*n_RW else n_MRWtemp;

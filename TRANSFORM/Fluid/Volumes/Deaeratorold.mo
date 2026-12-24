@@ -6,6 +6,7 @@ model Deaeratorold "Deaerator model with a heat port and built-in dimensions"
         Modelica.Media.Water.WaterIF97_ph
       constrainedby Modelica.Media.Interfaces.PartialTwoPhaseMedium,
     final V=pi*rint^2*L,
+    final use_VaporMass=false,
     use_T_start=false,
     T_start=Medium.saturationTemperature(p_start),
     h_start=Medium.bubbleEnthalpy(Medium.setSat_p(p_start)));

@@ -274,8 +274,8 @@ equation
     der(U_liquid) = Ub_liquid;
     der(U_vapor) = Ub_vapor;
   end if;
-  // Species Balance
-  if substanceDynamics == Dynamics.SteadyState then
+  // Species Balance. Steady only with a steady mass: see PartialVolume
+  if substanceDynamics == Dynamics.SteadyState and massDynamics == Dynamics.SteadyState then
     zeros(Medium.nXi) = mXib_liquid;
     zeros(Medium.nXi) = mXib_vapor;
   else

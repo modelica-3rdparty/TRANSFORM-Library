@@ -97,9 +97,10 @@ equation
       alpha_SinglePhaseVapor_lam[i,j],
       Res_vapor[i] - Re_center,
       Re_width);
+    // Without flow the boiling coefficient can go to 0: at least the laminar one of the liquid
     alpha_SinglePhase_Liquid_To_TwoPhaseSaturated[i,j] =
         TRANSFORM.Math.spliceTanh(
-        alpha_TwoPhaseSaturated[i, j],
+        noEvent(max(alpha_TwoPhaseSaturated[i, j], alpha_SinglePhaseLiquid_lam[i, j])),
         alpha_SinglePhase_Liquid[i, j],
         Var_smooth[i] - HT_smooth[1],
         deltax=HT_width[1]);
@@ -115,6 +116,6 @@ equation
   annotation (defaultComponentName="heatTransfer",Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>As <code>Alphas_TwoPhase_3Region</code>, with a laminar and a turbulent coefficient for both liquid and vapor, so heat still flows between wall and fluid when the flow stops. What is said there about liquid below saturation, dryout, a cooled wall, the vapor coefficient after dryout and Chen's correlation holds here too.</p>
+<p>As <code>Alphas_TwoPhase_3Region</code>, with a laminar and a turbulent coefficient for both liquid and vapor, so heat still flows between wall and fluid when the flow stops. The boiling coefficient is at least the laminar one of the liquid. What is said there about liquid below saturation, dryout, a cooled wall, the vapor coefficient after dryout and Chen's correlation holds here too.</p>
 </html>"));
 end Alphas_TwoPhase_5Region;

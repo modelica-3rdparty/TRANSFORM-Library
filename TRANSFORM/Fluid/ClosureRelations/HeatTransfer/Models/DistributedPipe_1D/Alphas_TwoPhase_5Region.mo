@@ -90,8 +90,9 @@ equation
       alpha_SinglePhaseVapor_lam[i],
       Res_vapor[i] - Re_center,
       Re_width);
+    // Without flow the boiling coefficient can go to 0: at least the laminar one of the liquid
     alpha_SinglePhase_Liquid_To_TwoPhaseSaturated[i] =TRANSFORM.Math.spliceTanh(
-      alpha_TwoPhaseSaturated[i],
+      noEvent(max(alpha_TwoPhaseSaturated[i], alpha_SinglePhaseLiquid_lam[i])),
       alpha_SinglePhase_Liquid[i],
       Var_smooth[i] - HT_smooth[1],
       deltax=HT_width[1]);

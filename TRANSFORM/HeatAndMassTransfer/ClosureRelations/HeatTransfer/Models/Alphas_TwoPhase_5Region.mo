@@ -101,9 +101,10 @@ equation
       alpha_SinglePhaseVapor_lam[i],
       Res_vapor[i] - Re_center,
       Re_width);
+    // Without flow the boiling coefficient can go to 0: at least the laminar one of the liquid
     alpha_SinglePhase_Liquid_To_TwoPhaseSaturated[i] =
       TRANSFORM.Math.spliceTanh(
-      alpha_TwoPhaseSaturated[i],
+      noEvent(max(alpha_TwoPhaseSaturated[i], alpha_SinglePhaseLiquid_lam[i])),
       alpha_SinglePhase_Liquid[i],
       mediums[i].x_th + 0.02,
       deltax=0.02);
@@ -123,6 +124,7 @@ equation
 <h4>Assumptions and limits</h4>
 <ul>
 <li>The change from liquid to boiling takes place at qualities of -0.04 to 0: liquid just below saturation gets a part of the boiling coefficient, half of it at -0.02, and from 0 on all of it.</li>
+<li>The boiling coefficient is at least the laminar one of the liquid, so heat still flows when the flow stops.</li>
 <li>Boiling ends at the steam quality <code>x_CHF</code>, where the film on the wall dries out. The default is <a href=\"modelica://TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.TwoPhase.CHF.Konkov_quality\">Konkov_quality</a> for a heat flux <code>q_CHF</code> of 500 kW/m2, at most 0.9. It is made for water in tubes: for a rod bundle or another fluid set <code>x_CHF</code>, for example with <code>EPRI_quality</code>.</li>
 <li>The heat flux of the segment does not act on <code>x_CHF</code>, and departure from nucleate boiling at low quality is not covered.</li>
 <li>A wall colder than the fluid stays wet, because vapor condenses on it: it does not dry out before a quality of 0.9. The change to this value takes place while the wall is 0 to 2 K colder.</li>

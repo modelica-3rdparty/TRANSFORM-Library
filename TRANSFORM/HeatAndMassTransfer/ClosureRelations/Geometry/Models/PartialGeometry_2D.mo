@@ -62,7 +62,7 @@ partial model PartialGeometry_2D "Base geometry model divided in two dimensions"
 <ul>
 <li><code>PartialGeometry_1D</code> has the rules that all geometries share: node sizes given as arrays, angles, sides a and b and the faces between nodes.</li>
 <li>A class that extends this one gives the volumes, the face areas and node lengths of both dimensions, the areas of the two sides of the dimension that is not divided, and the centers.</li>
-<li>A closed path is one that returns to its start, such as a full circle: a class that extends this one says so with <code>closedDim_1</code> and the like, and with <code>hasPoles_1</code> and the like where the closed path runs over the poles of a sphere.</li>
+<li>A closed path is one that returns to its start, such as a full circle. A class that extends this one has to set every element of <code>closedDim_1</code> and the like, to true or false, and sets <code>hasPoles_1</code> and the like where the closed path runs over the poles of a sphere.</li>
 <li><code>surfaceArea_total</code> has only the two sides of the dimension that is not divided.</li>
 </ul>
 </html>"));

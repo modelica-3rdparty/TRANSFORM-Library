@@ -3,7 +3,7 @@ function K_3 "Mid-plane spacer factor"
   input SI.Length D_hyd "Hydraulic diameter of subchannel";
   input SItf.MassFlux G "Mass flux";
   input SItf.NonDim K_g "Pressure loss coefficient of spacer";
-  input SI.Length L_sp "Distance between mid-plane of spacers";
+  input SI.Length L_sp "Distance to the mid-plane of the spacer upstream";
   output Real K "Correction factor";
 protected
   Real A;
@@ -19,6 +19,7 @@ algorithm
 A = 1.5*sqrt(K_g)*(abs(G)/1000)^0.2</pre>
 <h4>Assumptions and limits</h4>
 <ul>
+<li><code>L_sp</code> is the distance from the spacer upstream to the point of interest, not the distance between two spacers. The factor is largest at the spacer and falls along the flow.</li>
 <li><code>G</code> is in kg/(m2.s).</li>
 </ul>
 <h4>References</h4>

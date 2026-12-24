@@ -16,7 +16,7 @@ equation
 <pre>nC_flows = alphasM*surfaceAreas*(Cs_wall - Cs_fluid)</pre>
 <h4>Use</h4>
 <ul>
-<li>A class that extends this one gives <code>alphasM</code>, for each segment, surface and substance, and the numbers <code>Shs</code>, <code>Res</code> and <code>Scs</code> that <code>PartialMassTransfer_setC</code> declares.</li>
+<li>A class that extends this one gives <code>alphasM</code>, for each segment, surface and substance, the mass flow rates <code>m_flows</code>, and the numbers <code>Shs</code>, <code>Res</code> and <code>Scs</code> that <code>PartialMassTransfer_setC</code> declares.</li>
 </ul>
 </html>"));
 end PartialMassTransfer_setn_flows;

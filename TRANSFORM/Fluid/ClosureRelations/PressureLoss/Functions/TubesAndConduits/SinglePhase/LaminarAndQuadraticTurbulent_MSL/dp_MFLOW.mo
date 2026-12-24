@@ -73,8 +73,8 @@ Laminar region:
 <h4>Assumptions and limits</h4>
 <ul>
 <li>The friction factor is that of an infinite Reynolds number. At moderate Reynolds numbers, above all in smooth pipes, true friction is higher.</li>
-<li>Below <code>Re_turbulent</code> only the slope at zero flow is that of laminar flow, with the mean density and viscosity of the two ports; up to <code>Re_turbulent</code> a polynomial follows.</li>
-<li>It is the inverse of <code>dp_DP</code> above <code>Re_turbulent</code>. Below, the two use polynomials of their own and differ.</li>
+<li>Below the loss at <code>Re_turbulent</code>, and below <code>dp_small</code> if that is larger, only the slope at zero flow is that of laminar flow, with the mean density and viscosity of the two ports. A smooth curve leads from there to the quadratic law.</li>
+<li>It is the inverse of <code>dp_DP</code> only where both follow the quadratic law: above <code>Re_turbulent</code>, with a loss above <code>dp_small</code> and a flow above <code>m_flow_small</code>.</li>
 <li>For circular pipes only: friction follows from the diameter, and the cross-sectional areas in <code>IN_con</code> are not used.</li>
 </ul>
 </html>"));

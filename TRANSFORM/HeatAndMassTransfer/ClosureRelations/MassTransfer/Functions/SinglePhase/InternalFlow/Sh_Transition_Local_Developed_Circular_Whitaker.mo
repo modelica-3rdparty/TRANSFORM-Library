@@ -7,7 +7,7 @@ function Sh_Transition_Local_Developed_Circular_Whitaker "Whitaker | Transition 
 algorithm
   Sh := 0.015*Re^0.83*Sc^0.42;
   annotation (Documentation(info="<html>
-<p>Sherwood number of developed flow in a circular pipe between laminar and fully turbulent flow [Stempien2015, pp. 155-157]. It is the equation of Whitaker for the heat transfer in turbulent pipe flow [Whitaker1972] with the Schmidt number in place of the Prandtl number, without the factor for the viscosity at the wall.</p>
+<p>Sherwood number of developed flow in a circular pipe between laminar and fully turbulent flow [Stempien2015, pp. 155-157]. It is the equation of Whitaker for the heat transfer in turbulent pipe flow [Whitaker1972] with the Schmidt number in place of the Prandtl number, without the factor for the viscosity at the wall. The coefficients were not compared with the original paper.</p>
 <h4>Assumptions and limits</h4>
 <ul>
 <li>For Reynolds numbers of 2030 to 10000.</li>

@@ -76,7 +76,7 @@ lambda = 1/(2*log10(3.7*D/roughness))^2</pre>
 <h4>Assumptions and limits</h4>
 <ul>
 <li>The friction factor is that of an infinite Reynolds number. At moderate Reynolds numbers, above all in smooth pipes, true friction is higher.</li>
-<li>Below <code>Re_turbulent</code> only the slope at zero flow is that of laminar flow, with the mean density and viscosity of the two ports; up to <code>Re_turbulent</code> a polynomial follows.</li>
+<li>Below <code>Re_turbulent</code>, and below <code>m_flow_small</code> if that is the larger flow, only the slope at zero flow is that of laminar flow, with the mean density and viscosity of the two ports. A polynomial leads from there to the quadratic law.</li>
 <li>For circular pipes only: friction follows from the diameter, and the cross-sectional areas in <code>IN_con</code> are not used.</li>
 </ul>
 </html>"));

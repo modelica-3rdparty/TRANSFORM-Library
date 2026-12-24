@@ -31,7 +31,7 @@ algorithm
 <h4>Assumptions and limits</h4>
 <ul>
 <li>The Reynolds number is that of the smaller section, with its hydraulic diameter.</li>
-<li>The turbulent equation takes over from the table at a Reynolds number of 3300.</li>
+<li>The turbulent equation takes over from the table at a Reynolds number of 3300. The two do not meet there: the coefficient changes within a few hundred in the Reynolds number.</li>
 <li>Below a Reynolds number of 10 the coefficient goes over to <code>30/Re</code>.</li>
 <li>The table covers area ratios from 0.1 to 0.6. Below 0.1 the value at 0.1 is used. Above 0.6 the value falls to zero at equal areas, an assumption without data.</li>
 <li>For a uniform velocity in the smaller section. A developed profile there, laminar above all, gives a larger loss.</li>

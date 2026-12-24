@@ -49,7 +49,7 @@ equation
           Bitmap(extent={{-100,-100},{100,100}}, fileName="modelica://TRANSFORM/Resources/Images/Icons/Geometry_genericVolume.jpg")}),
       Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Shape of a flow path whose volumes may all differ: cross section, length, wall areas and height change of each volume. The other geometries of this package are built on it.</p>
+<p>Shape of a flow path whose volumes may all differ: cross section, length, wall areas and height change of each volume. The straight pipe, the annuli and ducts of this package and the pipes with a wall are built on it.</p>
 <h4>Equations</h4>
 <pre>dimensions = 4*crossAreas/perimeters
 Vs = crossAreas*dlengths

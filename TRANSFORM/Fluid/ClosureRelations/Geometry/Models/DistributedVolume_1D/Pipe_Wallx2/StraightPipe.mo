@@ -5,7 +5,7 @@ model StraightPipe "Straight pipe with two walls | Constant cross section"
   extends TRANSFORM.Fluid.ClosureRelations.Geometry.Models.DistributedVolume_1D.StraightPipe;
   extends PartialPipeWithWall(
     final nZ=nV,
-    r_inner = surfaceArea[1]/(length*2*Modelica.Constants.pi),
+    r_inner = perimeter/(2*Modelica.Constants.pi),
     final ths_wall=fill(sum(dr), nZ),
     final ths_wall_2=fill(sum(dr_2), nZ),
     final drs=transpose(fillArray_1D(dr, nZ)),
@@ -21,5 +21,12 @@ model StraightPipe "Straight pipe with two walls | Constant cross section"
   input SI.Length dr_2[nR_2](each min=0) = fill(th_wall_2/nR_2,nR_2) "Radial thickness of each radial node of the outer wall"
     annotation (Dialog(group="Inputs: Wall"));
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>As <code>Pipe_Wall.StraightPipe</code>, with a second wall around the first, for example insulation. The outer wall has its own thickness <code>th_wall_2</code>, or <code>dr_2</code> for its radial nodes.</p>
+<h4>Use</h4>
+<ul>
+<li>The outer wall is as thick as the inner one unless <code>th_wall_2</code> or <code>dr_2</code> is set.</li>
+</ul>
+</html>"));
 end StraightPipe;

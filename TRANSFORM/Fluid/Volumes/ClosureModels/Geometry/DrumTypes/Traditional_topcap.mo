@@ -53,6 +53,7 @@ algorithm
 level = h_1 + z
 surfaceArea_WL = A_1w + 2*pi*r_2*z
 surfaceArea_VL = pi*(r_2^2 - z^2)</pre>
+<p>with the height <code>h_1</code>, the volume <code>V_1</code> and the side area <code>A_1w</code> of the cylinder, and the radius <code>r_2</code> of the half sphere.</p>
 <h4>Assumptions and limits</h4>
 <ul>
 <li>A liquid volume larger than the vessel stops the run with a message.</li>

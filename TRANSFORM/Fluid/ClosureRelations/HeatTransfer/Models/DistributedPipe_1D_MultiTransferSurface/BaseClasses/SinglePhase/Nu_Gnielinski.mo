@@ -16,8 +16,10 @@ equation
 <h4>Equations</h4>
 <pre>Nu = (f/8)*(Re - 1000)*Pr/(1 + 12.7*sqrt(f/8)*(Pr^(2/3) - 1))
 f = (0.79*log(Re) - 1.64)^(-2)</pre>
+<p>The source writes <code>1.82*log10(Re)</code> in the friction factor, which is <code>0.790*log(Re)</code>.</p>
 <h4>Assumptions and limits</h4>
 <ul>
+<li>Range of the source: Reynolds number 2300 to 5e6, Prandtl number 0.6 to 1e5.</li>
 <li>The Nusselt number is zero at a Reynolds number of 1000 and below.</li>
 <li>The friction factor is that of a smooth tube; the roughness of the pipe has no effect.</li>
 </ul>

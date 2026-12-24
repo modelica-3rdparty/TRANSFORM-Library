@@ -863,6 +863,7 @@ model CIET_nureth "Final model of the CIET facility"
         th_wall=data.pipes.table[data.index_6, 11],
         nR=2,
         nSurfaces=2,
+        r_inner=0.5*1.50*0.0254,
         surfaceArea={Modelica.Constants.pi*1.50*0.0254*S6.geometry.length,0.3927}),
     redeclare model HeatTransfer =
         TRANSFORM.Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface.Nus_DittusBoelter_Simple (

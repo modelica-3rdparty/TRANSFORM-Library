@@ -44,6 +44,7 @@ equation
 <pre>alphasM = Shs*D_abs/L_char</pre>
 <h4>Use</h4>
 <ul>
+<li>Choose a <code>DiffusionCoeff</code>: with the default, practically nothing passes.</li>
 <li>The default 7.54 is for developed laminar flow between wide parallel plates of one concentration.</li>
 <li>With <code>use_DefaultDimension = false</code> set <code>dimension0</code>: it is zero by default.</li>
 </ul>

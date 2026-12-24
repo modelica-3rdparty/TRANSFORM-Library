@@ -15,7 +15,7 @@ model PhaseSeparationHypothesis "Phase separation | Bubble rise at terminal velo
 equation
   m_flow = noEvent(
              if medium2.h > medium2.h_lsat and medium2.h < medium2.h_vsat then
-               v_bub*(0.9 + 0.1*medium2.alphaV)*medium2.rho_vsat*Ac
+               v_bub*min(1.9*medium2.alphaV, 0.9 + 0.1*medium2.alphaV)*medium2.rho_vsat*Ac
              else
                0);
 end PhaseSeparationHypothesis;

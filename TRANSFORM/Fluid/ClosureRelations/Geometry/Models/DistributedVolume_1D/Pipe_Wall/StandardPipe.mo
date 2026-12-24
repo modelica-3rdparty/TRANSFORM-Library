@@ -6,7 +6,7 @@ model StandardPipe "StandardPipe | Uses NPS schedules"
 
   extends PartialPipeWithWall(
     final nZ=nV,
-    r_inner = surfaceArea[1]/(length*2*Modelica.Constants.pi),
+    r_inner = nps.perimeter/(2*Modelica.Constants.pi),
     final ths_wall=fill(nps.th_wall, nZ),
     final drs=transpose(fillArray_1D(dr, nZ)),
     final dzs=fillArray_1D(dlengths, nR));

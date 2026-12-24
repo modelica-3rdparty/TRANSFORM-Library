@@ -109,6 +109,18 @@ end for;
           textColor={0,0,0},
           textString="q_ppp")}),
     Documentation(info="<html>
-<p>For the <code>NodeCentered</code> methods, with one section between each pair of neighboring axial nodes. The nodes have to be evenly spaced, and the power of a section is spread evenly over its cross section. A node between two sections gets the mean of the two, so a step in the power profile is smoothed.</p>
+<p>Volumetric heat generation rate at the nodes of a cylinder from the power of its axial sections. It is for the <code>NodeCentered</code> methods, with one section between each pair of neighboring axial nodes.</p>
+<h4>Equations</h4>
+<p>For the section <code>j</code> of height <code>length/(nZ - 1)</code> and the nodes <code>j</code> below and <code>j + 1</code> above it, at each radius <code>i</code>:</p>
+<pre>
+q_ppp_vol[j] = Power_in[j]/(nParallel*V[j])
+q_ppp[i, j] = (q_ppp_vol[j - 1] + q_ppp_vol[j])/2
+</pre>
+<p>The first and the last node get the value of their only section. The heat of all nodes is then the power of all sections.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>The nodes have to be evenly spaced, and the power of a section is spread evenly over its cross section.</li>
+<li>A node between two sections gets the mean of the two, so a step in the power profile is smoothed.</li>
+</ul>
 </html>"));
 end AxialPowToNodeVolHeat_2DCyl;

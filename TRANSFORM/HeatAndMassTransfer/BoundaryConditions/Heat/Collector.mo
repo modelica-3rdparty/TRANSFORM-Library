@@ -43,8 +43,11 @@ equation
           textColor={0,0,255},
           visible=showName)}),
     Documentation(info="<html>
-<p>
-This is a model to collect the heat flows from <i>m</i> heatports to one single heatport.
-</p>
+<p>Joins <code>n</code> heat ports to one: <code>port_b</code> carries the sum of the heat flow rates, and all ports have one temperature. It is for components with an array of ports, such as the volumes of a wall, that meet one component with a single port.</p>
+<h4>Equations</h4>
+<pre>
+port_b.Q_flow + sum(port_a.Q_flow) = 0
+port_a[i].T = port_b.T
+</pre>
 </html>"));
 end Collector;

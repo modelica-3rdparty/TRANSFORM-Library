@@ -118,6 +118,11 @@ A_r = r*dtheta*dz                             at constant r
 A_theta = (r_b - r_a)*dz                      at constant theta
 A_z = 1/2*(r_b^2 - r_a^2)*dtheta              at constant z
 </pre>
+<p>Distance between the two faces of a volume (<code>dlengths</code>), along the arc at its middle radius:</p>
+<pre>
+l_r = r_b - r_a
+l_theta = 1/2*(r_a + r_b)*dtheta
+</pre>
 <p>Side 3 is the pair of end faces at constant z.</p>
 <h4>Use</h4>
 <ul>

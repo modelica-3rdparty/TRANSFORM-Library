@@ -12,6 +12,12 @@ algorithm
     exp(-6*(PDratio - 1)))*(max(0, Pe - 200))^0.9;
   annotation (Documentation(info="<html>
 <p>Nusselt number of liquid metal that flows along the rods of a triangular bundle, from the correlation of Borishanskii [Waltar2012, Eq. 9.33].</p>
+<h4>Equations</h4>
+<p>With <code>Pe = Re*Pr</code>, and the second term only above <code>Pe</code> = 200:</p>
+<pre>
+Nu = 24.15*log10(-8.12 + 12.76*PDratio - 3.65*PDratio^2)
+     + 0.0174*(1 - exp(-6*(PDratio - 1)))*(Pe - 200)^0.9
+</pre>
 <h4>Assumptions and limits</h4>
 <ul>
 <li>For Peclet numbers up to 2200 and pitch-to-diameter ratios of 1.1 to 1.5 [Pfrang2007, p. 3].</li>

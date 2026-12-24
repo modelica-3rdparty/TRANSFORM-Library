@@ -139,6 +139,11 @@ A_r = r^2*dtheta*(cos(phi_a) - cos(phi_b))    at constant r
 A_theta = 1/2*(r_b^2 - r_a^2)*dphi            at constant theta
 A_phi = 1/2*(r_b^2 - r_a^2)*dtheta*sin(phi)   at constant phi
 </pre>
+<p>Distance between the two faces of a volume (<code>dlengths</code>), along the arc through its middle radius <code>r_m</code>:</p>
+<pre>
+l_r = r_b - r_a
+l_phi = r_m*dphi
+</pre>
 <p>Side 3 is the pair of faces at constant <code>theta</code>, zero for a whole circle.</p>
 <h4>Assumptions and limits</h4>
 <ul>

@@ -561,6 +561,21 @@ equation
           Diagram(coordinateSystem(
             preserveAspectRatio=false)),
     Documentation(info="<html>
-<p><code>ModelicaMethod.Conduction_1D</code> extended to three dimensions, with the same limits; <code>DiscritizedModels.Conduction_3D</code> is the model to use for new work.</p>
+<p>Heat conduction along three dimensions of a solid, with a <code>UnitVolume</code> for each volume and a plane resistance between neighbors in each dimension. Use <code>DiscritizedModels.Conduction_3D</code> for a new model; the page of <code>ModelicaMethod.Conduction_1D</code> says what it adds.</p>
+<h4>Equations</h4>
+<p>For each step between two neighbors, or between a port and the volume next to it, with the area <code>A</code> of the face between them, the distance <code>l</code> between them and the conductivity <code>lambda</code> at the mean of their temperatures:</p>
+<pre>
+Q_flow = lambda*A*(T_a - T_b)/l
+</pre>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>In steady state it is exact for a flat wall with constant conductivity and no heat source, and approaches the exact result in other bodies as the number of volumes grows.</li>
+<li>Stored energy: as in <code>ModelicaMethod.Conduction_1D</code>.</li>
+</ul>
+<h4>Use</h4>
+<ul>
+<li><code>use_dim1</code>, <code>use_dim2</code> and <code>use_dim3</code> choose the dimensions along which heat flows. Without one, the volumes that lie side by side in that dimension exchange no heat and have no ports there.</li>
+<li><code>Q_gen</code> is the heat generated in each volume, for all parallel components together.</li>
+</ul>
 </html>"));
 end Conduction_123D;

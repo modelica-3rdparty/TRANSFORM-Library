@@ -141,6 +141,11 @@ A_r = r^2*dtheta*(cos(phi_a) - cos(phi_b))    at constant r
 A_theta = 1/2*(r_b^2 - r_a^2)*dphi            at constant theta
 A_phi = 1/2*(r_b^2 - r_a^2)*dtheta*sin(phi)   at constant phi
 </pre>
+<p>Distance between the two faces of a volume (<code>dlengths</code>), along the arc through its middle radius <code>r_m</code> and middle angle <code>phi_m</code>:</p>
+<pre>
+l_theta = r_m*sin(phi_m)*dtheta
+l_phi = r_m*dphi
+</pre>
 <p>Side 3 is the inner surface (<code>surfaceAreas_3a</code>) and the outer surface (<code>surfaceAreas_3b</code>).</p>
 <h4>Assumptions and limits</h4>
 <ul>

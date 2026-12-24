@@ -15,5 +15,14 @@ equation
         Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
 <p>Conduction into a semi-infinite solid after its surface temperature changes at once, while the heat has not yet reached the solid's far side. One port is at the surface temperature and the other at the solid's initial temperature; the resistance grows with the square root of <code>t</code>.</p>
+<h4>Equations</h4>
+<pre>
+R = sqrt(pi*alpha_d*t)/(lambda*crossArea)
+</pre>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>Exact for a surface temperature that changes once, at <code>t</code> = 0, and stays constant. The model does not remember earlier heat flow: for a surface temperature that keeps changing, use <code>Conduction_1D</code>.</li>
+<li>It holds until the heat reaches the far side, at a depth of about <code>4*sqrt(alpha_d*t)</code>.</li>
+</ul>
 </html>"));
 end SemiInfinitePlane;

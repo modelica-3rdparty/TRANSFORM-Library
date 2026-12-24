@@ -11,6 +11,11 @@ algorithm
   Nu := 4.496*(-16.15 + 24.96*PDratio - 8.55*PDratio^2)*(max(150, Pe)/150)^0.3;
   annotation (Documentation(info="<html>
 <p>Nusselt number of liquid metal that flows along the rods of a bundle, from the modified correlation of Schad [Waltar2012, Eq. 9.36].</p>
+<h4>Equations</h4>
+<p>With <code>Pe = Re*Pr</code>:</p>
+<pre>
+Nu = 4.496*(-16.15 + 24.96*PDratio - 8.55*PDratio^2)*(max(Pe, 150)/150)^0.3
+</pre>
 <h4>Assumptions and limits</h4>
 <ul>
 <li>For Peclet numbers up to 1000. Below 150 the value for 150 is used.</li>

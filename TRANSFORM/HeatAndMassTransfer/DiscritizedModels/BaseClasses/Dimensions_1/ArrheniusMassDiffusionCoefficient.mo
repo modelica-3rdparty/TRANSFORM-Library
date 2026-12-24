@@ -14,5 +14,18 @@ equation
   end for;
   end for;
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Diffusion coefficient of each trace substance in each volume of a wall, which rises with the temperature of the volume.</p>
+<h4>Equations</h4>
+<p>For volume <code>i</code> and substance <code>ic</code>, in m2/s:</p>
+<pre>
+D_abs[i, ic] = A[i, ic]*exp(-(Ea[i, ic]/(R*T[i]))^beta[i, ic])
+</pre>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>The exponent <code>beta</code> acts on the whole ratio <code>Ea/(R*T)</code>, not on the temperature alone.</li>
+<li>It can not be chosen as <code>DiffusionCoeff</code> of <code>HMTransfer_1D</code>, which takes the models of <code>TRANSFORM.Media.ClosureModels.MassDiffusionCoefficient</code>: use <code>ArrheniusEquation</code> there.</li>
+</ul>
+</html>"));
 end ArrheniusMassDiffusionCoefficient;

@@ -31,6 +31,21 @@ equation
     Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
 <p>Effectiveness-NTU relations of a shell and tube exchanger [Incropera2007, Tables 11.3 and 11.4, pp. 689-690] with <code>n</code> equal shell passes in series. <code>NTU</code> is that of all shell passes together.</p>
+<h4>Equations</h4>
+<p>One shell pass, with <code>S = sqrt(1 + C_r^2)</code> and <code>NTU_1 = NTU/n</code>:</p>
+<pre>
+epsilon_1 = 2/(1 + C_r + S*(1 + exp(-NTU_1*S))/(1 - exp(-NTU_1*S)))
+</pre>
+<p><code>n</code> shell passes, with <code>F = (1 - epsilon_1*C_r)/(1 - epsilon_1)</code>:</p>
+<pre>
+epsilon = (F^n - 1)/(F^n - C_r)                      C_r &lt; 1
+epsilon = n*epsilon_1/(1 + (n - 1)*epsilon_1)        C_r = 1
+</pre>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>Each shell pass has an even number of tube passes, and the shell passes are in counter flow with each other.</li>
+<li>One shell pass can not reach every effectiveness: if <code>epsilon</code> is given, it must be below that of an infinite <code>NTU</code>, <code>2/(1 + C_r + S)</code>.</li>
+</ul>
 <h4>References</h4>
 <p>[Incropera2007] Incropera, F. P. and DeWitt, D. P. <i>Fundamentals of Heat and Mass Transfer</i>, 6th edition, 2007.</p>
 </html>"));

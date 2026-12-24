@@ -98,6 +98,18 @@ equation
           textColor={0,0,0},
           textString="TO")}),
     Documentation(info="<html>
-<p>Each pipe volume lies between two neighboring nodes: its heat port is at the mean of their temperatures, and the sum of the heat flow rates is the same on both sides. A node inside gives half of its heat flow rate to each of its two volumes, which is right for evenly spaced nodes.</p>
+<p>Joins the surface nodes of a <code>NodeCentered</code> cylinder to the volumes of a pipe, which lie between neighboring nodes. The sum of the heat flow rates is the same on both sides.</p>
+<h4>Equations</h4>
+<p>Volume <code>i</code> lies between the nodes <code>i</code> and <code>i + 1</code>:</p>
+<pre>
+heatPorts_DynP[i].T = (heatPorts_FD[i].T + heatPorts_FD[i + 1].T)/2
+heatPorts_DynP[i].Q_flow = -(heatPorts_FD[i].Q_flow + heatPorts_FD[i + 1].Q_flow)/2
+</pre>
+<p>The first and the last node belong to one volume only and give it all of their heat.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>A node inside gives half of its heat flow rate to each of its two volumes, which is right for evenly spaced nodes.</li>
+<li>There is one node more than volumes. The missing equation is that the first node gives half of the heat of the first volume. This holds where the heat flux is the same at the first two nodes, and is an approximation elsewhere. Nothing similar is set at the last node, so a profile and its mirror image do not give mirrored results.</li>
+</ul>
 </html>"));
 end NodeToVolumeHeatPort;

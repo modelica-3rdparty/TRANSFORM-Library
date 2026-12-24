@@ -11,6 +11,11 @@ algorithm
   Nu := 4.0 + 0.16*PDratio^5.0 + 0.33*PDratio^3.8*(Pe/100)^0.86;
   annotation (Documentation(info="<html>
 <p>Nusselt number of liquid metal that flows along the rods of a triangular bundle, from the correlation of Kazimi and Carelli [Waltar2012, Eq. 9.35].</p>
+<h4>Equations</h4>
+<p>With <code>Pe = Re*Pr</code>:</p>
+<pre>
+Nu = 4 + 0.16*PDratio^5 + 0.33*PDratio^3.8*(Pe/100)^0.86
+</pre>
 <h4>Assumptions and limits</h4>
 <ul>
 <li>For Peclet numbers of 10 to 5000 and pitch-to-diameter ratios of 1.1 to 1.4 [Pfrang2007, p. 5].</li>

@@ -12,6 +12,11 @@ algorithm
   Nu := A*Re^alpha*Pr^beta*R_mu^delta;
   annotation (Documentation(info="<html>
 <p>Nusselt number of fully developed turbulent flow in a smooth tube, corrected for the viscosity at the wall. For liquids with a large temperature difference between wall and fluid [Lienhard2024, p. 368].</p>
+<h4>Equations</h4>
+<p><code>R_mu</code> is the viscosity of the bulk over that at the wall:</p>
+<pre>
+Nu = A*Re^alpha*Pr^beta*R_mu^delta
+</pre>
 <h4>Assumptions and limits</h4>
 <ul>
 <li><code>Re</code> and <code>Pr</code> are taken at the bulk temperature. Only the wall viscosity in <code>R_mu</code> is at the wall temperature.</li>

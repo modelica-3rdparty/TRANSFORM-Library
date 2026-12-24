@@ -19,6 +19,7 @@ equation
   Q_flow = epsilon*U*surfaceArea/NTU*(T_1_hot - T_1_cold);
   annotation (Documentation(info="<html>
 <p><b>Under construction.</b> This class is still being developed: any release may change, move or remove it without a deprecation period.</p>
+<p>Do not use its results: the heat flow rate is not that of the effectiveness-NTU method, and <code>epsilon</code>, <code>NTU</code> and <code>T_1_cold</code> are not calculated. <a href=\"modelica://TRANSFORM.HeatExchangers.Sizing.Sizing_EffectivenessNTU\">Sizing_EffectivenessNTU</a> has the method.</p>
 </html>"), Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)));
 end EffectivenessNTU_HX;

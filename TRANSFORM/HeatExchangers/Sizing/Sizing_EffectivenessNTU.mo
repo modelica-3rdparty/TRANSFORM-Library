@@ -49,6 +49,18 @@ equation
     Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
 <p>Effectiveness-NTU calculation of a heat exchanger [Incropera2007, Chapter 11], without fluid ports: it rates an exchanger of known area or finds the area for a known duty. Each fluid has one specific heat, so it fits single phase fluids.</p>
+<h4>Equations</h4>
+<pre>
+C_1 = m_flow_1*cp_1,   C_2 = m_flow_2*cp_2,   C_min = min(C_1, C_2)
+Q_flow = C_1*(T_1_hot - T_1_cold) = C_2*(T_2_hot - T_2_cold)
+Q_flow = epsilon*C_min*(T_1_hot - T_2_cold)
+NTU = U*surfaceArea/C_min
+</pre>
+<p><code>EffectivenessNTU</code> relates <code>epsilon</code> and <code>NTU</code>.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>With <code>Option1</code> the equations have a second solution without physical meaning if <code>epsilon*(1 + C_min/C_max)</code> is above 1: stream 1 leaves colder than stream 2 enters. Check that <code>T_1_cold</code> is above <code>T_2_cold</code>.</li>
+</ul>
 <h4>Use</h4>
 <ul>
 <li>Stream 1 is the hot one.</li>

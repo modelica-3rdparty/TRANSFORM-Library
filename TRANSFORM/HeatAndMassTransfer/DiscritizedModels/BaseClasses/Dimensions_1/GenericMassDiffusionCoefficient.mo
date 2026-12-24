@@ -11,5 +11,12 @@ equation
   end for;
   end for;
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Diffusion coefficients given by the user, in m2/s: <code>D_ab0</code> for each substance, the same in every volume, or <code>D_abs0</code> for each volume and substance. Both are inputs and may change in time. The default is zero: nothing diffuses.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>It can not be chosen as <code>DiffusionCoeff</code> of <code>HMTransfer_1D</code>, which takes the models of <code>TRANSFORM.Media.ClosureModels.MassDiffusionCoefficient</code>: use <code>GenericCoefficient</code> there.</li>
+</ul>
+</html>"));
 end GenericMassDiffusionCoefficient;

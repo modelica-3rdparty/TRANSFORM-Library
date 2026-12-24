@@ -93,5 +93,19 @@ equation
           extent={{46,-66},{54,-74}},
           fillColor={199,0,0},
           fillPattern=FillPattern.Solid,
-          pattern=LinePattern.None)}));
+          pattern=LinePattern.None)}),
+    Documentation(info="<html>
+<p>Lays zones whose size changes, such as the liquid and the vapor in a tank, along the fixed areas of a wall. The zones and the wall areas each lie in order, and both start at the same end.</p>
+<h4>Equations</h4>
+<p><code>fA[i, j]</code> is the part of zone <code>i</code> that lies on wall area <code>j</code>:</p>
+<pre>
+heatPorts_Var[i].T = sum(fA[i, j]*heatPorts_Fixed[j].T for j in 1:nFixed)
+heatPorts_Fixed[j].Q_flow = -sum(fA[i, j]*heatPorts_Var[i].Q_flow for i in 1:nVar)
+</pre>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>A zone sees the mean temperature of the wall it covers, and its heat is spread evenly over its area.</li>
+<li>Zones and wall areas must have the same total area; otherwise the run stops with a message. A zone may be empty.</li>
+</ul>
+</html>"));
 end VariableArea;

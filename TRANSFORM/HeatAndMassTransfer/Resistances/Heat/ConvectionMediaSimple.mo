@@ -69,6 +69,11 @@ equation
           textColor={0,0,255})}),
     Documentation(info="<html>
 <p>Convection resistance between a surface and a fluid, for a user specified heat transfer coefficient <code>alpha</code>, as in <code>Convection</code>.</p>
+<h4>Equations</h4>
+<pre>
+Q_flow = alpha*surfaceArea*(port_a.T - port_b.T)
+</pre>
+<h4>Assumptions and limits</h4>
 <ul>
 <li>Only <code>alpha</code> and <code>surfaceArea</code> set the heat flow rate: the medium, <code>p</code>, <code>state</code>, <code>v</code> and <code>dimension</code> do not enter it.</li>
 </ul>

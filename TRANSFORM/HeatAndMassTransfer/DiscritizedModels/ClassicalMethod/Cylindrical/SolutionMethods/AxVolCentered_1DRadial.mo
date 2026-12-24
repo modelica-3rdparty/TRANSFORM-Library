@@ -269,6 +269,12 @@ end if;
   annotation (Icon(coordinateSystem(preserveAspectRatio=false, extent={{-100,
             -100},{100,100}})), Documentation(info="<html>
 <p><code>AxVolCentered_2D</code> without conduction in the axial direction; its other properties, limits and the choice of <code>zs</code> are the same. The figure shows the nodes of the 2-D method; here only the neighbors in the radial direction exchange heat.</p>
+<h4>Equations</h4>
+<p>For a node with the area <code>A_a</code> halfway to the node inside of it at the distance <code>dr_a</code>, and <code>A_b</code> halfway to the node outside at <code>dr_b</code>:</p>
+<pre>
+d*cp*V*der(T) = lambda*A_a*(T_inside - T)/dr_a + lambda*A_b*(T_outside - T)/dr_b + q_ppp*V
+</pre>
+<p>The conductivity between two nodes is the mean of the two.</p>
 <p><img src=\"modelica://TRANSFORM/Resources/Images/NonPowerPoint/FiniteDifference/FD_AxVolCentered_2DCyl.PNG\" alt=\"Finite-difference stencil for a 2-D cylinder, volume-centered in the axial direction\"/></p>
 </html>"));
 end AxVolCentered_1DRadial;

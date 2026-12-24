@@ -13,6 +13,7 @@ protected
       for j in 1:nC} annotation (Evaluate=true);
 
   Real SigmaA[nV] = {sum({data.nus[1]*data.sigmasF[k]*mCs[i,data.actinideIndex[k]] for k in 1:data.nA}) for i in 1:nV};
+  Real P_Q = sum(SigmaA[i]*phis_Q[i] for i in 1:nV) "Fission neutrons of all volumes per unit of Q_fission";
 equation
   for i in 1:nV loop
     for j in 1:nC loop
@@ -44,7 +45,7 @@ equation
      if TRANSFORM.Math.exists(j,data.actinideIndex) then
        rhos[i,j] = 0.0;
      else
-       rhos[i,j] = -data.sigmasA[j]*mCs[i,j]*SF_Q_fission[i]/SigmaA[i];
+       rhos[i,j] = -data.sigmasA[j]*mCs[i,j]*phis_Q[i]/P_Q;
      end if;
     end for;
   end for;
@@ -56,8 +57,9 @@ equation
 <h4>Equations</h4>
 <pre>phi[i] = Q_fission*SF_Q_fission[i]/(sum(w_f*sigmasF*N_fuel) + sum(w_c*sigmasA*N))
 mC_gens = decay of parents + phi[i]*reactions of parents - (lambdas + sigmasA*phi[i])*N
-rhos = -sigmasA*N/(nu*sum(sigmasF*N_fuel))*SF_Q_fission[i]</pre>
-<p>with the atoms <code>N</code> of each isotope in the volume <code>i</code> and <code>N_fuel</code> of the fissile ones.</p>
+rhos[i,:] = -phi[i]*sigmasA*N/P
+P = sum(phi[i]*nu*sum(sigmasF*N_fuel))</pre>
+<p>with the atoms <code>N</code> of each isotope in the volume <code>i</code>, <code>N_fuel</code> of the fissile ones, and the fission neutrons <code>P</code> of all volumes. The reactivity of an isotope is the number of neutrons that it absorbs per fission neutron.</p>
 <h4>Assumptions and limits</h4>
 <ul>
 <li>The isotopes in <code>actinideIndex</code> of the data add no reactivity.</li>

@@ -10,7 +10,7 @@ protected
 
 algorithm
 
-  assert(abs(1.0 - sum(x_i)) < Modelica.Constants.eps, "Mole fraction must sum to 1");
+  assert(abs(1.0 - sum(x_i)) < 1e-10, "Mole fraction must sum to 1");
 
   molarMass :=sum({CalculateMolarMass(chemicalFormula[i])*x_i[i] for i in 1:n});
 

@@ -33,20 +33,34 @@ protected
   Real itmax=max(10, nC + 1) "One pass per isotope of a chain, and one that confirms";
   Real error=100;
   Real error_min=0.001;
+  Integer iL "# of l_lambdas entries of the isotopes before j";
+  Integer iF "# of f_sigmasA entries of the isotopes before j";
+  Real decays "Atoms per second from the decay of the parents";
+  Real reactions "Atoms per second and neutron flux from the reactions of the parents";
 
 algorithm
+  mCs := mCs_guess;
   while it < itmax and error > error_min loop
+    // Loops and counters, not sum(l_lambdas_count[1:j - 1]): in OpenModelica 1.27 the empty range at j = 1 overwrites other inputs
+    iL := 0;
+    iF := 0;
     for j in 1:nC loop
+      decays := 0;
+      for k in 1:l_lambdas_count[j] loop
+        decays := decays + l_lambdas[iL + k]*mCs[l_lambdas_col[iL + k]];
+      end for;
+      reactions := 0;
+      for k in 1:f_sigmasA_count[j] loop
+        reactions := reactions + f_sigmasA[iF + k]*mCs[f_sigmasA_col[iF + k]];
+      end for;
+      iL := iL + l_lambdas_count[j];
+      iF := iF + f_sigmasA_count[j];
       if TRANSFORM.Math.exists(j, i_noGen) then
         mCs[j] := mCs_start[j];
       else
         loss := lambdas[j] + sigmasA[j]*phi;
         if loss > 0 then
-          mCs[j] := (sum({l_lambdas[sum(l_lambdas_count[1:j - 1]) + k]*mCs[
-          l_lambdas_col[sum(l_lambdas_count[1:j - 1]) + k]] for k in 1:
-          l_lambdas_count[j]}) + sum({f_sigmasA[sum(f_sigmasA_count[1:j - 1]) +
-          k]*mCs[f_sigmasA_col[sum(f_sigmasA_count[1:j - 1]) + k]] for k in 1:
-          f_sigmasA_count[j]})*phi)/loss;
+          mCs[j] := (decays + reactions*phi)/loss;
         else
           mCs[j] := 0;
         end if;

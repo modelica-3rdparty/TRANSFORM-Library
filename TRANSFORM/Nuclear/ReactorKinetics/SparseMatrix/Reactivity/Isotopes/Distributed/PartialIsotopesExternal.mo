@@ -28,6 +28,7 @@ annotation (Dialog(tab="Internal Interface", group="Inputs"));
     "Initial # of atoms of each isotope in each volume"
     annotation (Dialog(tab="Initialization"));
 
+  Real phis_Q[nV](each unit="1/(m2.J)") "Neutron flux in each volume per unit of Q_fission";
   SItf.NeutronFlux phi[nV] "Neutron flux";
   SItf.ExtraPropertyFlowRate mC_gens[nV,nC]
     "Net generation rate of each isotope";
@@ -40,8 +41,9 @@ annotation (Dialog(tab="Internal Interface", group="Inputs"));
 
 equation
   for i in 1:nV loop
-    phi[i] = Q_fission*SF_Q_fission[i]/(sum(data.w_f[k]*data.sigmasF[k]*mCs[i,
+    phis_Q[i] = SF_Q_fission[i]/(sum(data.w_f[k]*data.sigmasF[k]*mCs[i,
       data.actinideIndex[k]] for k in 1:data.nA)+sum(data.w_c[k]*data.sigmasA[k]*mCs[i,k] for k in 1:data.nC));
+    phi[i] = Q_fission*phis_Q[i];
   end for;
 
   annotation (Icon(coordinateSystem(preserveAspectRatio=false), graphics={

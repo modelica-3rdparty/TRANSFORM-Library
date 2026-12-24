@@ -43,7 +43,7 @@ protected
   Real it = 0;
   Real itmax = max(10, nC + 1) "One pass per product of a chain, and one that confirms";
   Real error = 100;
-  Real error_min = 0.001;
+  Real error_min = 1e-10;
 algorithm
   while it<itmax and error > error_min loop
  for j in 1:nC loop

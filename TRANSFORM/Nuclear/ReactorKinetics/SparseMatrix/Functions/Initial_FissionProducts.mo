@@ -32,7 +32,7 @@ protected
   Real it=0;
   Real itmax=max(10, nC + 1) "One pass per isotope of a chain, and one that confirms";
   Real error=100;
-  Real error_min=0.001;
+  Real error_min=1e-10;
   Integer iL "# of l_lambdas entries of the isotopes before j";
   Integer iF "# of f_sigmasA entries of the isotopes before j";
   Real decays "Atoms per second from the decay of the parents";

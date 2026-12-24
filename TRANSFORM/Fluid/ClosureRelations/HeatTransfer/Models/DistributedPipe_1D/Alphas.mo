@@ -10,5 +10,13 @@ equation
   //Nus = alphas.*dimensions./mediums_film.lambda;
   Nus =alphas .* dimensions ./ mediaProps.lambda;
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Heat transfer with a coefficient that you give, one for all or one for each segment. It does not depend on the flow. For more than one wall surface in a segment, use the model of the same name in <code>DistributedPipe_1D_MultiTransferSurface</code>.</p>
+<h4>Use</h4>
+<ul>
+<li>Set <code>alpha0</code> or <code>alphas0</code>: with the default, no heat passes.</li>
+<li>The Nusselt number is only reported. It is based on the characteristic dimension of the geometry.</li>
+</ul>
+</html>"));
 end Alphas;

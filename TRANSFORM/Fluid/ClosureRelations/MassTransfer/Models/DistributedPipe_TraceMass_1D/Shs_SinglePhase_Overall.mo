@@ -27,5 +27,21 @@ equation
     alphasM[i, :] =Shs[i, :] .*diffusionCoeff[i].D_abs ./ L_char[i];
   end for;
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Wall mass transfer of trace substances from a laminar and a turbulent Sherwood number, joined smoothly between <code>Re_lam</code> and <code>Re_turb</code>.</p>
+<h4>Equations</h4>
+<pre>Shs_lam = max(1.86*(Re*Sc*dimension/length)^(1/3), 3.66)
+Shs_turb = 0.023*Re^0.8*Sc^0.4
+alphasM = Shs*D_abs/L_char</pre>
+<h4>Assumptions and limits</h4>
+<ul>
+<li><code>length</code> is the length of the whole pipe, not the distance from the inlet: the first segments do not get a higher value.</li>
+<li>In a long pipe, at low flow and at rest the laminar value is 3.66, that of a round pipe with a uniform concentration at the wall. Set <code>Shs_lam</code> for other cases.</li>
+</ul>
+<h4>Use</h4>
+<ul>
+<li>Choose a <code>DiffusionCoeff</code>: with the default, practically nothing passes.</li>
+</ul>
+</html>"));
 end Shs_SinglePhase_Overall;

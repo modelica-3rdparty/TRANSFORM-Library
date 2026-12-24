@@ -20,5 +20,18 @@ equation
   assert(V-VInt > 0, "Internal structure volume is greater than the component volume");
   VInt = nTubes*pi*r_tube_outer^2*length_tube;
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>The vessel <a href=\"modelica://TRANSFORM.Fluid.ClosureRelations.Geometry.Models.TwoVolume_withLevel.Cylinder\">Cylinder</a>, upright or lying, with a bundle of <code>nTubes</code> equal tubes inside.</p>
+<h4>Equations</h4>
+<pre>surfaceAreaInt_WInt = nTubes*2*pi*r_tube_inner*length_tube
+surfaceAreaInt_WExt = nTubes*2*pi*r_tube_outer*length_tube
+V_internals = nTubes*pi*r_tube_outer^2*length_tube</pre>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>The tubes are taken to lie above the liquid. They change neither the level nor the areas of the liquid; <code>V_vapor_start</code> is less by their volume, but <code>V_vapor</code> still includes it.</li>
+<li>The volume of the tubes includes their bore. They must fit in the vessel.</li>
+<li>For tubes with bends, <code>length_tube</code> may be longer than the vessel.</li>
+</ul>
+</html>"));
 end Cylinder_wInternalPipe;

@@ -98,5 +98,13 @@ equation
   connect(C_1s.u2, m_s.u2) annotation (Line(points={{-42,-50},{-56,-50},{-56,-76},
           {-42,-76}}, color={0,0,127}));
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>As <a href=\"modelica://TRANSFORM.Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface.FlowAcrossTubeBundles_Grimison\">FlowAcrossTubeBundles_Grimison</a> of <code>DistributedPipe_1D_MultiTransferSurface</code>, for one surface: flow across a bank of round tubes from Grimison's correlation. The limits and the reference are on that page.</p>
+<h4>Use</h4>
+<ul>
+<li>Set <code>S_T</code> and <code>S_L</code>; they have no default.</li>
+<li>The flow area of the geometry has to be the frontal area without tubes: the model scales the velocity up to the gap between the tubes.</li>
+</ul>
+</html>"));
 end FlowAcrossTubeBundles_Grimison;

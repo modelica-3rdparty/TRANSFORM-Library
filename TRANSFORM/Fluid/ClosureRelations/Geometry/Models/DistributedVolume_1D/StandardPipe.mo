@@ -33,6 +33,18 @@ model StandardPipe "StandardPipe | Uses NPS Schedules"
   extends Icons.UnderConstruction;
   annotation (Documentation(info="<html>
 <p><b>Under construction.</b> This class is still being developed: any release may change, move or remove it without a deprecation period.</p>
+<p>Straight pipe of a nominal size, divided into <code>nV</code> volumes of equal length. Choose the size as <code>NPS</code> and the wall as its <code>schedule</code>.</p>
+<h4>Equations</h4>
+<pre>dimensions = d_o - 2*th_wall
+crossAreas = pi/4*dimensions^2
+perimeters = pi*dimensions</pre>
+<p>with the outside diameter <code>d_o</code> and the thickness <code>th_wall</code> of the pipe size.</p>
+<h4>Use</h4>
+<ul>
+<li><code>surfaceArea</code> and <code>dheight</code> are those of the whole pipe; each volume gets an equal share.</li>
+</ul>
+<h4>References</h4>
+<p>ASME B36.10M, <i>Welded and Seamless Wrought Steel Pipe</i>; ASME B36.19M, <i>Stainless Steel Pipe</i>.</p>
 </html>"), Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)));
 end StandardPipe;

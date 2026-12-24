@@ -13,5 +13,13 @@ equation
     Shs[i, :] =alphasM[i, :] .* dimensions[i] ./diffusionCoeff[i].D_abs;
   end for;
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Transfer of trace substances between fluid and wall with a coefficient that you give, one for each substance or one for each segment and substance. It does not depend on the flow.</p>
+<h4>Use</h4>
+<ul>
+<li>Set <code>alphaM0</code> or <code>alphasM0</code>: with the default, nothing passes.</li>
+<li>The Sherwood number is only reported; <code>DiffusionCoeff</code> has no effect on the transfer.</li>
+</ul>
+</html>"));
 end AlphasM;

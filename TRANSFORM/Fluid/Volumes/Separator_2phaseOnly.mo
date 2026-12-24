@@ -28,7 +28,7 @@ equation
   h_lsat = Medium.specificEnthalpy(Medium.setBubbleState(Medium.setSat_p(medium.p)));
   h_vsat = Medium.specificEnthalpy(Medium.setDewState(Medium.setSat_p(medium.p)));
   assert(x_abs > 0, "Steam separator is full with liquid.");
-  m_cond = -max(0, 1 - x_abs)*max({sum(port_a.m_flow),sum(port_b.m_flow),0})*
+  m_cond = -max(0, 1 - x_abs)*(sum({max(port_a[i].m_flow, 0) for i in 1:nPorts_a}) + sum({max(port_b[i].m_flow, 0) for i in 1:nPorts_b}))*
     eta_sep;
   port_Liquid.m_flow = m_cond;
   port_Liquid.h_outflow = h_lsat;
@@ -47,6 +47,6 @@ equation
           visible=DynamicSelect(true, showName))}),
     Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p><code>Separator</code> for a volume that always holds some vapor, with the same limits. The run stops when the volume is all liquid, where <code>Separator</code> goes on. Let fluid enter on one side only: of the net flows at <code>port_a</code> and <code>port_b</code>, only the larger one is separated.</p>
+<p><code>Separator</code> for a volume that always holds some vapor, with the same limits. The run stops when the volume is all liquid, where <code>Separator</code> goes on.</p>
 </html>"));
 end Separator_2phaseOnly;

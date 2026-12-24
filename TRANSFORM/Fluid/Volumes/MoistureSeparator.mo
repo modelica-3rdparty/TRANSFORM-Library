@@ -38,7 +38,7 @@ equation
   h_vsat = Medium.specificEnthalpy(Medium.setDewState(Medium.setSat_p(medium.p)));
   assert(x_abs > 0, "Steam separator is full with liquid.");
 
-  m_cond = -max(0, 1 - x_abs)*max({port_a.m_flow,port_b.m_flow,0})*eta_sep;
+  m_cond = -max(0, 1 - x_abs)*(max(port_a.m_flow, 0) + max(port_b.m_flow, 0))*eta_sep;
 
   port_Liquid.m_flow = m_cond;
   port_Liquid.h_outflow = h_lsat;
@@ -59,7 +59,7 @@ equation
   enthalpy_usedfor_inlet = actualStream(port_a.h_outflow);
 
   annotation (defaultComponentName="separator", Documentation(info="<html>
-<p>Steam volume that takes the fraction <code>eta_sep</code> of the liquid in the steam flow out through <code>port_Liquid</code>, and sends the steam out of <code>port_b</code> with only the rest of that liquid. In <code>Separator</code> the steam leaves at the mixed state of the volume; <code>port_Liquid</code> works as in <code>Separator_2phaseOnly</code>: only the larger of two inflows is separated, and the run stops when the volume is all liquid.</p>
+<p>Steam volume that takes the fraction <code>eta_sep</code> of the liquid in the steam flow out through <code>port_Liquid</code>, and sends the steam out of <code>port_b</code> with only the rest of that liquid. In <code>Separator</code> the steam leaves at the mixed state of the volume; <code>port_Liquid</code> works as in <code>Separator_2phaseOnly</code>: only inflow drives it, and the run stops when the volume is all liquid.</p>
 <h4>Use</h4>
 <ul>
 <li>Let the steam enter at <code>port_a</code> and leave at <code>port_b</code>: fluid that flows out of <code>port_a</code> is not dried.</li>

@@ -64,8 +64,8 @@ model Deaerator "Deaerator vessel model with a liquid level"
     x=mediaProps.x_abs,
     T_gas=medium.T,
     T_liquid=medium.T,
-    T_wall=300,
-    Q_loss=0,
+    T_wall=Twall,
+    Q_loss=Q_flow_WExt,
     m=m) "Convenience quantities for analysis and visualization" annotation (Placement(transformation(extent={{80,-100},{100,-80}})));
   Media.BaseProperties2Phase mediaProps(redeclare package Medium = Medium,
       state=medium.state) "Two-phase properties of the fluid"

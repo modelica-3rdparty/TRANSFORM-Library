@@ -4,5 +4,5 @@ model ConstantTimeDelay "Constant time | Vapor mass in the liquid over tau"
   input SI.Mass m "Mass of region" annotation(Dialog(group="Inputs"));
   parameter SI.Time tau = 1e6 "Time constant for bubble/droplet transport";
 equation
-  m_flow = (1.0-medium2.x_abs)*m/tau;
+  m_flow = medium2.x_abs*m/tau;
 end ConstantTimeDelay;

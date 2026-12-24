@@ -17,7 +17,7 @@ protected
   Real J[size(Vs, 1),4](each unit="1/m") "Moments of each volume";
   Real M[size(G, 1),size(G, 1)](each unit="1/m") "Conductivity*temperature difference per flow rate";
   Integer iF=if exposeState_a then 1 else 0 "Face of step k is k + iF";
-  Real w[size(faceAreas, 1)](each unit="1/m") "Row of M for a line without exposed states";
+  Real w[size(faceAreas, 1)](each unit="1/m") "Row of M for a line from pole to pole, by face";
 algorithm
   for i in 1:n loop
     assert(Vs[i] > 0 and dlengths[i] > 0,
@@ -41,13 +41,15 @@ algorithm
       M[k, :] := zeros(nFM);
       M[k, k] := 1e12*dlengths[if k + iF == 1 then 1 else n]^2/Vs[if k + iF == 1 then 1 else n];
     elseif poles then
-      w := parabolicFluxWeights(
+      // No flow at either pole: both are points of the parabola with the same flow, as the seam of a ring is
+      w[1] := 0;
+      w[2:n + 1] := parabolicFluxWeights(
         vf,
         J,
         k + iF,
+        true,
         false,
-        false,
-        false,
+        true,
         true,
         true);
       M[k, :] := w[1 + iF:nFM + iF];
@@ -75,7 +77,7 @@ Q[k] = sum(G[k, j]*lambda[j]*(T[j] - T[j + 1]) for j in 1:nFM)
 <ul>
 <li><code>faceAreas[n + 1]</code> [m2], <code>Vs[n]</code> [m3], <code>dlengths[n]</code> [m]: areas of the faces, volumes, and lengths of the volumes along the line.</li>
 <li><code>exposeState_a</code>, <code>exposeState_b</code>, <code>isClosed</code>: as in <code>parabolicFluxWeights</code>.</li>
-<li><code>poles</code>: true for a line from pole to pole of a sphere. Then practically no flow crosses its ends, whatever is connected there, and the exposed states are averages like the others.</li>
+<li><code>poles</code>: true for a line from pole to pole of a sphere. Then practically no flow crosses its ends, whatever is connected there, and the exposed states are averages like the others. The rows of the inner steps are those of a closed line, with no flow at its seam.</li>
 <li><code>G[nFM,nFM]</code> [m]: conductance per conductivity.</li>
 </ul>
 <p>Step <code>k</code> crosses face <code>k</code>, or face <code>k + 1</code> if <code>exposeState_a</code> is true:</p>

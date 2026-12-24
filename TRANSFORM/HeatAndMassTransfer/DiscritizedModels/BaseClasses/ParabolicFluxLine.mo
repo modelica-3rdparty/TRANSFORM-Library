@@ -21,7 +21,8 @@ protected
   Real R[nFM](each unit="1/m") "Resistance of each step times conductivity";
   final parameter Real R0[nFM](each unit="1/m", each fixed=false) "R at the start";
 initial equation
-  poles = closedDim and faceAreas[1] < 1e-9*Vs[1]/dlengths[1];
+  // Compared with the largest volume of the line: the first one may be very thin
+  poles = closedDim and faceAreas[1] < 1e-9*max(Vs[i]/dlengths[i] for i in 1:n);
   G0 = Functions.parabolicFluxMatrix(
     faceAreas,
     Vs,

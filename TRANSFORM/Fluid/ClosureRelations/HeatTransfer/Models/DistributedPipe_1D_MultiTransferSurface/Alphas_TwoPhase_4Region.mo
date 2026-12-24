@@ -3,10 +3,10 @@ model Alphas_TwoPhase_4Region
   "User specified alpha | Two phase | 4 regions: liquid, boiling, post-CHF, vapor"
   extends PartialTwoPhase;
   input SI.CoefficientOfHeatTransfer[nHT,nSurfaces] alphas_SinglePhaseLiquid={{
-      mediaProps[i].lambda/dimensions[i]*
+      lambdas_liquid[i]/dimensions[i]*
       TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.SinglePhase.InternalFlow.Nu_DittusBoelter(
-      Res[i],
-      Prs[i]) for j in 1:nSurfaces} for i in 1:nHT}
+      Res_liquid[i],
+      Prs_liquid[i]) for j in 1:nSurfaces} for i in 1:nHT}
     "Coefficient of heat transfer in the liquid region"
     annotation (Dialog(group="Inputs"));
   input SI.CoefficientOfHeatTransfer alphas_NucleateBoiling[nHT,nSurfaces]={{
@@ -71,7 +71,7 @@ model Alphas_TwoPhase_4Region
   input Real HT_width[3]={0.02,0.02,0.02}
    "Half width of the change to boiling, in units of Var_smooth; only [1] has an effect"
    annotation (Dialog(tab="Advanced",group="Inputs"));
-  input Real HT_smooth[3]={0,0.98,0.96}
+  input Real HT_smooth[3]={HT_width[1],0.98,0.96}
     "Value of Var_smooth at the change to boiling; only [1] has an effect"
     annotation (Dialog(tab="Advanced",group="Inputs"));
   input Real Var_smooth[nHT]=mediaProps.alphaV
@@ -147,7 +147,7 @@ equation
   annotation (defaultComponentName="heatTransfer",Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>As <code>Alphas_TwoPhase_3Region</code>, with a post-CHF coefficient for the fluid between boiling and vapor.</p>
+<p>As <code>Alphas_TwoPhase_3Region</code>, with a post-CHF coefficient for the fluid between boiling and vapor. What is said there about liquid below saturation and the start of boiling holds here too.</p>
 <h4>Use</h4>
 <ul>
 <li>The change to the post-CHF coefficient is at the steam quality <code>x_CHF</code>, with the default and the limits given there, also for a cooled wall. The change to vapor is at a quality of 0.95, within 0.05.</li>

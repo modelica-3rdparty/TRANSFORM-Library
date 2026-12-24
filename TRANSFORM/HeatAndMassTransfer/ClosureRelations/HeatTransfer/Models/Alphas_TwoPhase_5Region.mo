@@ -122,6 +122,7 @@ equation
 <p>Heat transfer to a fluid that boils along a wall, with a laminar and a turbulent coefficient for liquid and for vapor and Chen's coefficient for boiling. The thermodynamic quality decides, with a smooth change from one to the next.</p>
 <h4>Assumptions and limits</h4>
 <ul>
+<li>The change from liquid to boiling takes place at qualities of -0.02 to 0.02: liquid just below saturation already gets a part of the boiling coefficient.</li>
 <li>Boiling ends at the steam quality <code>x_CHF</code>, where the film on the wall dries out. The default is <a href=\"modelica://TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.TwoPhase.CHF.Konkov_quality\">Konkov_quality</a> for a heat flux <code>q_CHF</code> of 500 kW/m2, at most 0.9. It is made for water in tubes: for a rod bundle or another fluid set <code>x_CHF</code>, for example with <code>EPRI_quality</code>.</li>
 <li>The heat flux of the segment does not act on <code>x_CHF</code>, and departure from nucleate boiling at low quality is not covered.</li>
 <li>A wall colder than the fluid stays wet, because vapor condenses on it: it does not dry out before a quality of 0.9. The change to this value takes place while the wall is 0 to 2 K colder.</li>

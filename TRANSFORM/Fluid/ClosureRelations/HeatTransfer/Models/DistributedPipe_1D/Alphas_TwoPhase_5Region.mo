@@ -2,13 +2,13 @@ within TRANSFORM.Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D;
 model Alphas_TwoPhase_5Region "User specified alpha | Two phase | 5 regions: laminar and turbulent liquid, boiling, laminar and turbulent vapor"
   extends PartialTwoPhase;
   input SI.CoefficientOfHeatTransfer[nHT] alpha_SinglePhaseLiquid_lam=
-      mediaProps.lambda ./ dimensions .* fill(4.36,nHT) "Laminar coefficient of heat transfer in the liquid region"
+      lambdas_liquid ./ dimensions .* fill(4.36,nHT) "Laminar coefficient of heat transfer in the liquid region"
     annotation (Dialog(group="Inputs"));
   input SI.CoefficientOfHeatTransfer[nHT] alpha_SinglePhaseLiquid_turb=
-      mediaProps.lambda ./ dimensions .*
+      lambdas_liquid ./ dimensions .*
       TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.SinglePhase.InternalFlow.Nu_DittusBoelter(
-      Res,
-      Prs) "Turbulent coefficient of heat transfer in the liquid region"
+      Res_liquid,
+      Prs_liquid) "Turbulent coefficient of heat transfer in the liquid region"
     annotation (Dialog(group="Inputs"));
   input SI.CoefficientOfHeatTransfer[nHT] alpha_TwoPhaseSaturated={
       HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.TwoPhase.NucleateBoiling.alpha_Chen_TubeFlow(
@@ -55,7 +55,7 @@ model Alphas_TwoPhase_5Region "User specified alpha | Two phase | 5 regions: lam
   input Real HT_width[3]={0.02,0.02,0.02}
    "Half width of the change to boiling, in units of Var_smooth; only [1] has an effect"
    annotation (Dialog(tab="Advanced",group="Inputs"));
-  input Real HT_smooth[3]={0,0.5,0.9}
+  input Real HT_smooth[3]={HT_width[1],0.5,0.9}
    "Value of Var_smooth at the change to boiling; only [1] has an effect"
    annotation (Dialog(tab="Advanced",group="Inputs"));
   input Real Var_smooth[nHT]=mediaProps.alphaV
@@ -83,7 +83,7 @@ equation
     alpha_SinglePhase_Liquid[i] = TRANSFORM.Math.spliceTanh(
       alpha_SinglePhaseLiquid_turb[i],
       alpha_SinglePhaseLiquid_lam[i],
-      Res[i] - Re_center,
+      Res_liquid[i] - Re_center,
       Re_width);
     alpha_SinglePhase_Vapor[i] = TRANSFORM.Math.spliceTanh(
       alpha_SinglePhaseVapor_turb[i],

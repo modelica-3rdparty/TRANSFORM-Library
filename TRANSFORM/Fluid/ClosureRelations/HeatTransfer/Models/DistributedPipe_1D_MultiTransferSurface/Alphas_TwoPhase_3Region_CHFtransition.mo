@@ -3,10 +3,10 @@ model Alphas_TwoPhase_3Region_CHFtransition
   "User specified alpha | Two phase | 3 regions: liquid, boiling, vapor past CHF"
   extends PartialTwoPhase;
   input SI.CoefficientOfHeatTransfer[nHT,nSurfaces] alpha_SinglePhaseLiquid={{
-      mediaProps[i].lambda/dimensions[i]*
+      lambdas_liquid[i]/dimensions[i]*
       TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.SinglePhase.InternalFlow.Nu_DittusBoelter(
-      Res[i],
-      Prs[i]) for j in 1:nSurfaces} for i in 1:nHT}
+      Res_liquid[i],
+      Prs_liquid[i]) for j in 1:nSurfaces} for i in 1:nHT}
     "Coefficient of heat transfer in the liquid region"
     annotation (Dialog(group="Inputs"));
   input SI.CoefficientOfHeatTransfer[nHT,nSurfaces] alpha_TwoPhaseSaturated={{
@@ -90,7 +90,7 @@ equation
         TRANSFORM.Math.spliceTanh(
         alpha_SinglePhaseVapor[i, j],
         alpha_SinglePhase_Liquid_To_TwoPhaseSaturated[i, j],
-        Q_flows[i,1]/surfaceAreas[i,1] - q[i].y,
+        Q_flows[i, j]/surfaceAreas[i, j] - q[i].y,
         deltax=100);
     end for;
   end for;
@@ -104,11 +104,11 @@ equation
   annotation (defaultComponentName="heatTransfer",Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>As <code>Alphas_TwoPhase_3Region</code>, but a segment changes to the vapor coefficient when its heat flux exceeds the critical heat flux of the 2006 look-up table, and the thermodynamic quality decides between liquid and boiling.</p>
+<p>As <code>Alphas_TwoPhase_3Region</code>, but each surface of a segment changes to the vapor coefficient when its own heat flux exceeds the critical heat flux of the 2006 look-up table, and the thermodynamic quality decides between liquid and boiling.</p>
 <h4>Assumptions and limits</h4>
 <ul>
 <li>The table is for water in a vertical tube of 8 mm diameter [Groeneveld2007]. No correction for another diameter or channel shape is applied.</li>
-<li>The heat flux of surface 1 decides for all surfaces of a segment.</li>
+<li>The change from liquid to boiling is centered on a quality of 0: liquid with a quality above <code>-HT_width[1]</code> already gets a part of the boiling coefficient.</li>
 <li>The vapor coefficient past the critical heat flux is that of <code>Alphas_TwoPhase_3Region</code> after dryout, with the same limit.</li>
 <li>For heated walls only: a wall that cools vapor gets the boiling coefficient.</li>
 </ul>

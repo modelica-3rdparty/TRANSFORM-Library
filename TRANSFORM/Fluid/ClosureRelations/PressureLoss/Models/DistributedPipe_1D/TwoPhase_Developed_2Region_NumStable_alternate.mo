@@ -70,17 +70,9 @@ model TwoPhase_Developed_2Region_NumStable_alternate
     annotation (Dialog(tab="Advanced"), Evaluate=true);
   SI.DynamicViscosity mus[nFM];
   SI.DynamicViscosity mus_a[nFM]=if use_mu_nominal then fill(mu_nominal, nFM)
-       else TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.Utilities.homogeneousViscosity(
-      x_abs_a,
-      mediaProps[1:nFM].mu_lsat,
-      mediaProps[1:nFM].mu_vsat,
-      mediaProps[1:nFM].mu) "Viscosity for friction, homogeneous mixture";
+       else mus_mix[1:nFM] "Viscosity for friction, homogeneous mixture";
   SI.DynamicViscosity mus_b[nFM]=if use_mu_nominal then fill(mu_nominal, nFM)
-       else TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.Utilities.homogeneousViscosity(
-      x_abs_b,
-      mediaProps[2:nFM + 1].mu_lsat,
-      mediaProps[2:nFM + 1].mu_vsat,
-      mediaProps[2:nFM + 1].mu) "Viscosity for friction, homogeneous mixture";
+       else mus_mix[2:nFM + 1] "Viscosity for friction, homogeneous mixture";
   SI.Density ds[nFM];
   SI.Density ds_a[nFM]=if use_d_nominal then fill(d_nominal, nFM) else
       mediaProps[1:nFM].d;
@@ -241,6 +233,6 @@ equation
               Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Same as <code>TwoPhase_Developed_2Region_NumStable</code>, but in the two-phase region the friction uses the viscosity of the homogeneous model, <code>homogeneousViscosity</code>, instead of the one of the medium.</p><p>By default (useUpstreamScheme = true) friction and static head use the properties of the upstream volume. With useUpstreamScheme = false they use the mean density and viscosity of the two neighbouring volumes, so the pressure drop stays smooth through zero flow; use it for natural circulation and for low or reversing flow with a static head. The name and description are those of Modelica.Fluid's pipe flow models, but here allowFlowReversal = false does not override it.</p>
+<p>Gives the same results as <code>TwoPhase_Developed_2Region_NumStable</code>, by the functions for two-phase mixtures: the friction of the homogeneous model, with the viscosity <code>homogeneousViscosity</code>. Use that model in new work.</p><p>By default (useUpstreamScheme = true) friction and static head use the properties of the upstream volume. With useUpstreamScheme = false they use the mean density and viscosity of the two neighbouring volumes, so the pressure drop stays smooth through zero flow; use it for natural circulation and for low or reversing flow with a static head. The name and description are those of Modelica.Fluid's pipe flow models, but here allowFlowReversal = false does not override it.</p>
 </html>"));
 end TwoPhase_Developed_2Region_NumStable_alternate;

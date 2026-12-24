@@ -3,14 +3,14 @@ model Alphas_TwoPhase_5Region
   "User specified alpha | Two phase | 5 regions: laminar and turbulent liquid, boiling, laminar and turbulent vapor"
   extends PartialTwoPhase;
   input SI.CoefficientOfHeatTransfer[nHT,nSurfaces] alpha_SinglePhaseLiquid_lam=
-     {{mediaProps[i].lambda/dimensions[i]*4.36 for j in 1:nSurfaces} for i in 1:nHT}
+     {{lambdas_liquid[i]/dimensions[i]*4.36 for j in 1:nSurfaces} for i in 1:nHT}
     "Laminar coefficient of heat transfer in the liquid region"
     annotation (Dialog(group="Inputs"));
   input SI.CoefficientOfHeatTransfer[nHT,nSurfaces]
-    alpha_SinglePhaseLiquid_turb={{mediaProps[i].lambda/dimensions[i]*
+    alpha_SinglePhaseLiquid_turb={{lambdas_liquid[i]/dimensions[i]*
       TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.SinglePhase.InternalFlow.Nu_DittusBoelter(
-      Res[i],
-      Prs[i]) for j in 1:nSurfaces} for i in 1:nHT}
+      Res_liquid[i],
+      Prs_liquid[i]) for j in 1:nSurfaces} for i in 1:nHT}
     "Turbulent coefficient of heat transfer in the liquid region"
     annotation (Dialog(group="Inputs"));
   input SI.CoefficientOfHeatTransfer[nHT,nSurfaces] alpha_TwoPhaseSaturated={{
@@ -61,7 +61,7 @@ model Alphas_TwoPhase_5Region
   input Real HT_width[2]={0.02,0.02}
    "Half width of the change to boiling, in units of Var_smooth; only [1] has an effect"
    annotation (Dialog(tab="Advanced",group="Inputs"));
-  input Real HT_smooth[2]={0,0.9}
+  input Real HT_smooth[2]={HT_width[1],0.9}
    "Value of Var_smooth at the change to boiling; only [1] has an effect"
    annotation (Dialog(tab="Advanced",group="Inputs"));
   input Real Var_smooth[nHT]=mediaProps.alphaV
@@ -90,7 +90,7 @@ equation
     alpha_SinglePhase_Liquid[i,j] = TRANSFORM.Math.spliceTanh(
       alpha_SinglePhaseLiquid_turb[i,j],
       alpha_SinglePhaseLiquid_lam[i,j],
-      Res[i] - Re_center,
+      Res_liquid[i] - Re_center,
       Re_width);
     alpha_SinglePhase_Vapor[i,j] = TRANSFORM.Math.spliceTanh(
       alpha_SinglePhaseVapor_turb[i,j],
@@ -115,6 +115,6 @@ equation
   annotation (defaultComponentName="heatTransfer",Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>As <code>Alphas_TwoPhase_3Region</code>, with a laminar and a turbulent coefficient for both liquid and vapor, so heat still flows between wall and fluid when the flow stops. What is said there about dryout, a cooled wall, the vapor coefficient after dryout and Chen's correlation holds here too.</p>
+<p>As <code>Alphas_TwoPhase_3Region</code>, with a laminar and a turbulent coefficient for both liquid and vapor, so heat still flows between wall and fluid when the flow stops. What is said there about liquid below saturation, dryout, a cooled wall, the vapor coefficient after dryout and Chen's correlation holds here too.</p>
 </html>"));
 end Alphas_TwoPhase_5Region;

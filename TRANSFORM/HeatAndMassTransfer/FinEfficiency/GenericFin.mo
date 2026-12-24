@@ -12,11 +12,15 @@ model GenericFin "Constant cross-section fin efficiency model"
   input SItf.NonDim mL = sqrt(perimeter*alpha/(lambda*crossArea))*L "Non-dimensional fin parameter" annotation(Dialog(group="Inputs",enable=use_NonDimensional));
   SI.Area surfaceArea = if use_adiabaticTip then perimeter*L else perimeter*L + crossArea "Fin surface area that eta refers to";
   SItf.NonDim AR_tip = crossArea/(perimeter*L) "Tip area ratio";
+protected
+  Real eta_sides(unit="1") "Efficiency with an adiabatic tip";
 equation
+  // Near mL = 0 the formula is 0/0: first terms of its series
+  eta_sides = noEvent(if mL > 1e-3 then tanh(mL)/mL else 1 - mL^2/3);
   if use_adiabaticTip then
-    eta = tanh(mL)/mL;
+    eta = eta_sides;
   else
-    eta = (tanh(mL) + mL*AR_tip)/(mL*(1 + mL*AR_tip*tanh(mL))*(1 + AR_tip));
+    eta = (eta_sides + AR_tip)/((1 + mL^2*AR_tip*eta_sides)*(1 + AR_tip));
   end if;
   annotation (defaultComponentName="finEfficiency",Icon(coordinateSystem(preserveAspectRatio=false), graphics={
           Bitmap(

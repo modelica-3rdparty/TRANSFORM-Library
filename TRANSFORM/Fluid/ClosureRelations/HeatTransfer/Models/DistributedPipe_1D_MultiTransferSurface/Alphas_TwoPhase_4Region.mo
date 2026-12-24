@@ -71,11 +71,11 @@ model Alphas_TwoPhase_4Region
   input Real HT_width[3]={0.02,0.02,0.02}
    "Half width of the change to boiling, in units of Var_smooth; only [1] has an effect"
    annotation (Dialog(tab="Advanced",group="Inputs"));
-  input Real HT_smooth[3]={HT_width[1],0.98,0.96}
-    "Value of Var_smooth at the change to boiling; only [1] has an effect"
+  input Real HT_smooth[3]={-HT_width[1],0.98,0.96}
+    "Value of Var_smooth at the middle of the change to boiling; only [1] has an effect"
     annotation (Dialog(tab="Advanced",group="Inputs"));
-  input Real Var_smooth[nHT]=mediaProps.alphaV
-    "Variable that decides between liquid and boiling"
+  input Real Var_smooth[nHT]={noEvent(if mediaProps[i].x_abs > 0 then mediaProps[i].alphaV else mediaProps[i].x_th) for i in 1:nHT}
+    "Variable that decides between liquid and boiling: by default the thermodynamic quality below saturation, the void fraction above"
     annotation (Dialog(tab="Advanced",group="Inputs"));
   input SI.Temperature T_wall_max=1073
     "Limit of the medium's transport data: above it the Prandtl number of vapor at the wall stays constant"

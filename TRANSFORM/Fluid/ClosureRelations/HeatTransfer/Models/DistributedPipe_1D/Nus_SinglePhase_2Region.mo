@@ -34,7 +34,7 @@ alphas = Nus*lambda/L_char</pre>
 <h4>Assumptions and limits</h4>
 <ul>
 <li>The defaults are for developed flow in a round tube: 4.36 at a uniform heat flux, and the Dittus-Boelter formula for a fluid that is heated. Its range is on the page of <a href=\"modelica://TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.SinglePhase.InternalFlow.Nu_DittusBoelter\">Nu_DittusBoelter</a>. Set <code>Nus_lam</code> and <code>Nus_turb</code> for other cases.</li>
-<li>The defaults have no factor for the entrance length, where the heat transfer is higher. In the library only the equation for rough pipes of <a href=\"modelica://TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.SinglePhase.InternalFlow.Nu_Turbulent_Local_Developed\">Nu_Turbulent_Local_Developed</a> has one for turbulent flow.</li>
+<li>The defaults have no factor for the entrance length, where the heat transfer is higher. The equation for rough pipes of <a href=\"modelica://TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.SinglePhase.InternalFlow.Nu_Turbulent_Local_Developed\">Nu_Turbulent_Local_Developed</a> has one for turbulent flow, <a href=\"modelica://TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.SinglePhase.InternalFlow.Nu_McCarthyWolf\">Nu_McCarthyWolf</a> a constant one.</li>
 <li>Between <code>Re_lam</code> and <code>Re_turb</code> the value is a joining curve, not a correlation.</li>
 </ul>
 </html>"));

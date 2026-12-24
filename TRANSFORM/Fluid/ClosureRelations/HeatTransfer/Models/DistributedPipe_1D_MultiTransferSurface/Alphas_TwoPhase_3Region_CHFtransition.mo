@@ -41,10 +41,10 @@ model Alphas_TwoPhase_3Region_CHFtransition
       for i in 1:nSurfaces}) "Thermal conductivity for calculation of Nu"
     annotation (Dialog(group="Inputs"));
   input Real HT_width[3]={0.02,0.02,0.02}
-   "Half width of the transition from liquid to boiling, in units of Var_smooth"
+   "Half width of the change from liquid to boiling, in units of Var_smooth; only [1] has an effect"
    annotation (Dialog(tab="Advanced",group="Inputs"));
   input Real Var_smooth[nHT]=mediaProps.x_th
-    "Variable that decides between liquid and boiling"
+    "Variable that decides between liquid and boiling, which is complete at 0"
     annotation (Dialog(tab="Advanced",group="Inputs"));
 //   input Real HT_smooth[nHT]={
 //       HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.TwoPhase.CHF.EPRI_quality(
@@ -84,13 +84,13 @@ equation
         TRANSFORM.Math.spliceTanh(
         alpha_TwoPhaseSaturated[i, j],
         alpha_SinglePhaseLiquid[i, j],
-        Var_smooth[i] - 0,
+        Var_smooth[i] + HT_width[1],
         deltax=HT_width[1]);
       alphas[i, j] =
         TRANSFORM.Math.spliceTanh(
         alpha_SinglePhaseVapor[i, j],
         alpha_SinglePhase_Liquid_To_TwoPhaseSaturated[i, j],
-        Q_flows[i, j]/surfaceAreas[i, j] - q[i].y,
+        Q_flows[i, j]/max(surfaceAreas[i, j], Modelica.Constants.eps) - q[i].y,
         deltax=100);
     end for;
   end for;
@@ -108,7 +108,7 @@ equation
 <h4>Assumptions and limits</h4>
 <ul>
 <li>The table is for water in a vertical tube of 8 mm diameter [Groeneveld2007]. No correction for another diameter or channel shape is applied.</li>
-<li>The change from liquid to boiling is centered on a quality of 0: liquid with a quality above <code>-HT_width[1]</code> already gets a part of the boiling coefficient.</li>
+<li>The change from liquid to boiling takes place at qualities of <code>-2*HT_width[1]</code> to 0, by default -0.04 to 0, as in <code>Alphas_TwoPhase_3Region</code>. The change ends where <code>Var_smooth</code> is 0.</li>
 <li>The vapor coefficient past the critical heat flux is that of <code>Alphas_TwoPhase_3Region</code> after dryout, with the same limit.</li>
 <li>For heated walls only: a wall that cools vapor gets the boiling coefficient.</li>
 </ul>

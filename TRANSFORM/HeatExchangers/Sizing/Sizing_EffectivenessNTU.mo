@@ -48,7 +48,8 @@ equation
      >= (1 - 1e-6)*abs(if hotStream1 then calcType.T_2_hot - calcType.T_1_cold else calcType.T_1_hot - calcType.T_2_cold) - 1e-6,
     if hotStream1 then "With hotStream1 = true, T_1_hot and T_2_cold are the inlet temperatures, but they do not fit. If stream 2 is the hotter one, set hotStream1 = false."
      else "With hotStream1 = false, T_2_hot and T_1_cold are the inlet temperatures, but they do not fit. If stream 1 is the hotter one, set hotStream1 = true.");
-  calcType.epsilon = calcType.Q_flow/Q_flow_max;
+  // Not divided by Q_flow_max: with the inlet temperatures unknown it is zero for equal start values
+  calcType.epsilon*Q_flow_max = calcType.Q_flow;
   calcType.NTU = calcType.U*calcType.surfaceArea/C_min;
   annotation (
     defaultComponentName="sizing",

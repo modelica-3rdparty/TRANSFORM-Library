@@ -6,13 +6,12 @@ model MassTranportCoefficient "Flow model driven by the temperature difference o
   input SI.Area surfaceArea "Mass transfer surface area"  annotation(Dialog(group="Inputs"));
   Medium.ThermodynamicState state_a=
       Medium.setState_phX(port_a.p,
-                          noEvent(actualStream(port_a.h_outflow)),
-                          noEvent(actualStream(port_a.Xi_outflow)))
-                                                                   "Medium properties in port_a";
+                          inStream(port_a.h_outflow),
+                          inStream(port_a.Xi_outflow)) "State of the fluid arriving at port_a";
   Medium.ThermodynamicState state_b=
       Medium.setState_phX(port_b.p,
-                          noEvent(actualStream(port_b.h_outflow)),
-                          noEvent(actualStream(port_b.Xi_outflow))) "Medium properties in port_b";
+                          inStream(port_b.h_outflow),
+                          inStream(port_b.Xi_outflow)) "State of the fluid arriving at port_b";
 equation
   port_a.m_flow = alphaM0*surfaceArea*(Medium.temperature(state_a) - Medium.temperature(state_b));
   annotation (defaultComponentName="resistance",

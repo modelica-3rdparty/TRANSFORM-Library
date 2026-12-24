@@ -3,7 +3,7 @@ model MassTransportCoefficientTest
   extends TRANSFORM.Icons.Example;
   MassTranportCoefficient resistance(
     redeclare package Medium = Modelica.Media.Water.StandardWater,
-    alphaM0=100,
+    alphaM0=0.01,
     surfaceArea=1)
     annotation (Placement(transformation(extent={{-10,-10},{10,10}})));
   BoundaryConditions.Boundary_pT boundary(

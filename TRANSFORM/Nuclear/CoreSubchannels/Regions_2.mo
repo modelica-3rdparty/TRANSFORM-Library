@@ -181,7 +181,7 @@ model Regions_2
         group="Start Value: Absolute Pressure"));
   parameter SI.AbsolutePressure p_a_start=Medium.p_default
     "Pressure at port a" annotation (Dialog(tab="Coolant Initialization", group="Start Value: Absolute Pressure"));
-  parameter SI.AbsolutePressure p_b_start=p_a_start + (if m_flow_a_start > 0 then -1e3 elseif m_flow_a_start < 0 then -1e3 else 0)
+  parameter SI.AbsolutePressure p_b_start=p_a_start + (if m_flow_a_start > 0 then -1e3 elseif m_flow_a_start < 0 then 1e3 else 0)
     "Pressure at port b" annotation (Dialog(tab="Coolant Initialization", group="Start Value: Absolute Pressure"));
   parameter Boolean use_Ts_start=true
     "= true to start from temperatures, false from enthalpies" annotation (Evaluate=true, Dialog(

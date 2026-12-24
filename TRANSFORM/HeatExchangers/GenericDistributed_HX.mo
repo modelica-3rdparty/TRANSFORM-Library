@@ -67,7 +67,7 @@ model GenericDistributed_HX
         group="Start Value: Absolute Pressure"));
   parameter SI.AbsolutePressure p_a_start_shell=Medium_shell.p_default
     "Pressure at port a" annotation (Dialog(tab="Shell Initialization", group="Start Value: Absolute Pressure"));
-  parameter SI.AbsolutePressure p_b_start_shell= p_a_start_shell + (if m_flow_a_start_shell > 0 then -1e3 elseif m_flow_a_start_shell < 0 then -1e3 else 0)
+  parameter SI.AbsolutePressure p_b_start_shell= p_a_start_shell + (if m_flow_a_start_shell > 0 then -1e3 elseif m_flow_a_start_shell < 0 then 1e3 else 0)
     "Pressure at port b" annotation (Dialog(tab="Shell Initialization", group="Start Value: Absolute Pressure"));
   parameter Boolean use_Ts_start_shell=true
     "Use T_start if true, otherwise h_start" annotation (Evaluate=true, Dialog(
@@ -163,7 +163,7 @@ model GenericDistributed_HX
         group="Start Value: Absolute Pressure"));
   parameter SI.AbsolutePressure p_a_start_tube=Medium_tube.p_default
     "Pressure at port a" annotation (Dialog(tab="Tube Initialization", group="Start Value: Absolute Pressure"));
-  parameter SI.AbsolutePressure p_b_start_tube= p_a_start_tube + (if m_flow_a_start_tube > 0 then -1e3 elseif m_flow_a_start_tube < 0 then -1e3 else 0)
+  parameter SI.AbsolutePressure p_b_start_tube= p_a_start_tube + (if m_flow_a_start_tube > 0 then -1e3 elseif m_flow_a_start_tube < 0 then 1e3 else 0)
     "Pressure at port b" annotation (Dialog(tab="Tube Initialization", group="Start Value: Absolute Pressure"));
   parameter Boolean use_Ts_start_tube=true
     "Use T_start if true, otherwise h_start" annotation (Evaluate=true, Dialog(

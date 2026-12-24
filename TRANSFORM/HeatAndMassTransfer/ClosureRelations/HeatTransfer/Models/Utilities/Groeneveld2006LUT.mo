@@ -20,7 +20,7 @@ model Groeneveld2006LUT "Critical heat flux model from the 2006 look-up table"
     "Distance to the mid-plane of the spacer upstream. Used in K = 3"
     annotation (Dialog(group="Inputs", enable=use_Ks[3]));
   input SI.Length L_htd=1.0 "Heated length. Used in K = 4"
-    annotation (Dialog(group="Inputs"));
+    annotation (Dialog(group="Inputs", enable=use_Ks[4]));
   input SI.Density rho_lsat=1.0 "Fluid saturation density. Used in K = 4,7,8"
     annotation (Dialog(group="Inputs", enable=if use_Ks[4] or use_Ks[7] or use_Ks[
           8] then true else false));

@@ -19,7 +19,7 @@ protected
   SI.Length diameter = 0.5*(IN_con.diameter_a+IN_con.diameter_b);
   SI.Area crossArea = 0.5*(IN_con.crossArea_a+IN_con.crossArea_b);
   SI.Height roughness = 0.5*(IN_con.roughness_a+IN_con.roughness_b);
-  SI.ReynoldsNumber Re_turbulent = 4000 "Turbulent flow if Re >= Re_turbulent";
+  SI.ReynoldsNumber Re_turbulent = IN_con.Re_turbulent "Turbulent flow if Re >= Re_turbulent";
   Real zeta;
   Real k0;
   Real k;

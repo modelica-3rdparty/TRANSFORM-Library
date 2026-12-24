@@ -4,4 +4,7 @@ function from_J_kgK
   extends BaseClasses.from;
 algorithm
   y := u;
+  annotation (Documentation(info="<html>
+<p>Returns a specific heat capacity or specific entropy in J/(kg.K) unchanged, <code>y = u</code>, for places where a conversion has to be chosen and none is needed.</p>
+</html>"));
 end from_J_kgK;

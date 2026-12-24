@@ -4,4 +4,7 @@ function from_W_m2K
   extends BaseClasses.from;
 algorithm
   y := u;
+  annotation (Documentation(info="<html>
+<p>Returns a heat transfer coefficient in W/(m2.K) unchanged, <code>y = u</code>, for places where a conversion has to be chosen and none is needed.</p>
+</html>"));
 end from_W_m2K;

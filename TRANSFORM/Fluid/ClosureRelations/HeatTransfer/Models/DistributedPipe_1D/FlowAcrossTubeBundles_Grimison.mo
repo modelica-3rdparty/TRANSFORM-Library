@@ -51,7 +51,9 @@ protected
   SI.ReynoldsNumber[nHT] Res_Dmax "Reynolds number at the maximum velocity, based on tube diameter";
 equation
   // Where the pitches are wrong, A is 1 so that the run reaches this message
-  assert(S_T > D and ((tubesAligned and S_L > D) or (not tubesAligned and S_D > D)), "The tubes of the bank touch or overlap: set S_T and S_L so that the pitches are larger than the tube diameter D.");
+  assert(S_T > D and (tubesAligned or S_D > D), "The tubes of the bank touch or overlap: set S_T and S_L so that the pitches are larger than the tube diameter D.");
+  assert(not tubesAligned or S_L > D, "The aligned tubes of the bank touch in the direction of flow: the correlation is used at the edge of its table, S_L = 1.25*D. Set S_L.",
+    level=AssertionLevel.warning);
   if tubesAligned or S_D >= 0.5*(S_T+D) then
     A = noEvent(if S_T > D then S_T/(S_T - D) else 1);
   else

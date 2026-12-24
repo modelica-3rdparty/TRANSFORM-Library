@@ -25,7 +25,7 @@ model TeeJunctionVolumeLoss
     "Nominal linear resistance used only for homotopy initialization"
     annotation (Dialog(tab="Advanced"));
 
-  TRANSFORM.Fluid.Interfaces.FluidPort_Flow port_1(redeclare package Medium =
+  TRANSFORM.Fluid.Interfaces.FluidPort_State port_1(redeclare package Medium =
         Medium) "Combined leg (run inlet for dividing flow)"
     annotation (Placement(transformation(extent={{-110,-10},{-90,10}})));
   TRANSFORM.Fluid.Interfaces.FluidPort_Flow port_2(redeclare package Medium =

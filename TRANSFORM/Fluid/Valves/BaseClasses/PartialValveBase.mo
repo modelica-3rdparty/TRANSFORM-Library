@@ -4,7 +4,7 @@ model PartialValveBase "Flow coefficient parameters of a valve, for control func
   parameter CvTypes CvData=CvTypes.OpPoint
     "Selection of flow coefficient"
     annotation (Evaluate=true, Dialog(group="Flow coefficient"));
-  parameter SI.VolumeFlowRate Av=0 "Av (metric) flow coefficient"
+  parameter SI.Area Av=0 "Av (metric) flow coefficient"
                                    annotation (Dialog(enable=CvData ==
           Modelica.Fluid.Types.CvTypes.Av,
         group="Flow coefficient"));
@@ -31,7 +31,7 @@ model PartialValveBase "Flow coefficient parameters of a valve, for control func
     constant Real Kv2Av = sqrt(998.56)/3600/sqrt(1e5) "Conversion factor";
     constant Real Cv2Av = sqrt(998.56)*3.7854/1000/60/sqrt(1e5/14.5037) "Conversion factor";
 protected
-    parameter SI.VolumeFlowRate Av_internal(fixed=false,start=0)
+    parameter SI.Area Av_internal(fixed=false,start=0)
     "Av (metric) flow coefficient";
 initial equation
   if  CvData == CvTypes.Av then

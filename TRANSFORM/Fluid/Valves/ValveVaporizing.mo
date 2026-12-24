@@ -4,6 +4,7 @@ model ValveVaporizing
   import TRANSFORM.Fluid.Types.CvTypes;
   import Modelica.Constants.pi;
   extends BaseClasses.PartialValve(
+    CvData=Modelica.Fluid.Types.CvTypes.Av,
     redeclare replaceable package Medium =
         Modelica.Media.Water.WaterIF97_ph                                    constrainedby
       Modelica.Media.Interfaces.PartialTwoPhaseMedium);
@@ -81,6 +82,10 @@ equation
 <h4>Assumptions and limits</h4>
 <ul>
 <li>Choking is calculated for flow from <code>port_a</code> to <code>port_b</code> only.</li>
+</ul>
+<h4>Use</h4>
+<ul>
+<li>Give the flow coefficient: <code>Av</code>, or <code>Kv</code> or <code>Cv</code> with <code>CvData</code> set to it. It cannot be calculated from the operating point.</li>
 </ul>
 </html>",
       revisions="<html>

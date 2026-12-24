@@ -25,12 +25,13 @@ protected
   Real Y;
   Real epsilon_hom "Void fraction in the homogenous flow";
   Real status_p=if rho_lsat/rho_vsat > 6 then 1 else 0 "Pressure status";
-  Real status_G=if m_flow/crossArea < 2000 then 10 else 0 "Mass flux status";
+  Real status_G=if abs(m_flow)/crossArea < 2000 then 10 else 0 "Mass flux status";
 algorithm
   status := status_p + status_G;
   Re := D_hyd*abs(m_flow)/(crossArea*mu_vsat);
   epsilon_hom := x_abs/(x_abs + (rho_vsat/rho_lsat)*(1 - x_abs));
+  // Above 0.5 in the range of the correlation; at low pressure it falls below 0, where the power has no meaning: held at 0.1
   Y := 1 - 0.1*((rho_lsat/rho_vsat - 1)*(1 - x_abs))^0.4;
-  Nu := A*(Re*x_abs/max(epsilon_hom, Modelica.Constants.eps))^B*Pr_vw^C*max(Modelica.Constants.eps,Y)^D;
+  Nu := A*(Re*x_abs/max(epsilon_hom, Modelica.Constants.eps))^B*Pr_vw^C*max(0.1,Y)^D;
   alpha := Nu*lambda_vsat/D_hyd;
 end alpha_Groeneveld;

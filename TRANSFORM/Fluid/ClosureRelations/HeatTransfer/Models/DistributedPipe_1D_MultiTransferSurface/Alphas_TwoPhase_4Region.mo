@@ -36,7 +36,8 @@ model Alphas_TwoPhase_4Region
     rho_lsat=mediaProps[i].rho_lsat,
     rho_vsat=mediaProps[i].rho_vsat,
     lambda_vsat=mediaProps[i].lambda_vsat,
-    Pr_vw=mediaProps[i].mu_vsat*mediaProps[i].cp_vsat/mediaProps[i].lambda_vsat)
+    // vapor at the wall temperature; the small addition keeps the state out of the liquid when the wall is at saturation
+    Pr_vw=Medium.prandtlNumber(Medium.setState_pTX(mediaProps[i].p, max(Ts_wall[i, j], mediaProps[i].sat.Tsat + 1e-3), Medium.X_default)))
                                                                        for j in 1:nSurfaces} for i in 1:nHT} "Coefficient of heat transfer in the post-CHF region"
     annotation (Dialog(group="Inputs"));
   input SI.CoefficientOfHeatTransfer[nHT,nSurfaces] alphas_SinglePhaseVapor={{
@@ -53,10 +54,10 @@ model Alphas_TwoPhase_4Region
       for i in 1:nSurfaces}) "Thermal conductivity for calculation of Nu"
     annotation (Dialog(group="Inputs"));
   input Real HT_width[3]={0.02,0.02,0.02}
-   "Half width of each transition, in units of Var_smooth"
+   "Half width of the changes to boiling, vapor and post-CHF, in units of Var_smooth"
    annotation (Dialog(tab="Advanced",group="Inputs"));
-  input Real HT_smooth[3]={0,0.96,0.98}
-    "Value of Var_smooth at each transition between regions"
+  input Real HT_smooth[3]={0,0.98,0.96}
+    "Value of Var_smooth at the change to boiling, to vapor and to post-CHF"
     annotation (Dialog(tab="Advanced",group="Inputs"));
   input Real Var_smooth[nHT]=mediaProps.alphaV
     "Variable that decides the region"
@@ -95,7 +96,8 @@ equation
 <h4>Use</h4>
 <ul>
 <li>The change to the post-CHF coefficient happens at a given void fraction, <code>HT_smooth[3]</code>, not at a critical heat flux.</li>
-<li>The change to vapor is at <code>HT_smooth[2]</code>. The post-CHF coefficient acts only between the two, so set <code>HT_smooth[2]</code> to the larger value; with the defaults it is the smaller one and the post-CHF coefficient has almost no effect.</li>
+<li>The change to vapor is at <code>HT_smooth[2]</code>. The post-CHF coefficient acts only between the two, so <code>HT_smooth[2]</code> has to be the larger value.</li>
+<li>The correlation of the post-CHF coefficient is for 34 to 215 bar. Below that range it is an extrapolation, and below about 7 bar one of its factors is held: set <code>alphas_PostCHF</code> there.</li>
 </ul>
 </html>"));
 end Alphas_TwoPhase_4Region;

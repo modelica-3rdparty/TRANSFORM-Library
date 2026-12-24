@@ -51,10 +51,10 @@ equation
     cs_1[i] = xs[i];
   end for;
   for i in 1:nX loop
-    surfaceAreas_2a[i] = dxs[i]*dys[i];
-    surfaceAreas_2b[i] = dxs[i]*dys[i];
-    surfaceAreas_3a[i] = dxs[i]*dzs[i];
-    surfaceAreas_3b[i] = dxs[i]*dzs[i];
+    surfaceAreas_2a[i] = dxs[i]*dzs[i];
+    surfaceAreas_2b[i] = dxs[i]*dzs[i];
+    surfaceAreas_3a[i] = dxs[i]*dys[i];
+    surfaceAreas_3b[i] = dxs[i]*dys[i];
   end for;
   annotation (
     defaultComponentName="geometry",

@@ -19,16 +19,17 @@ initial equation
   closedDim_1 = fill(false,nTheta,nPhi);
   for i in 1:nR loop
     for j in 1:nPhi loop
-      if abs(sum(dthetas[i, :, j]) - 2*Modelica.Constants.pi) < Modelica.Constants.eps then
+      if abs(sum(dthetas[i, :, j]) - 2*Modelica.Constants.pi) < 1e-9 then
         closedDim_2[i,j] = true;
       else
         closedDim_2[i,j] = false;
       end if;
     end for;
   end for;
+  // Heat passes no pole, the face there has no area. Closed: the end volumes get no half length up to a face.
   for i in 1:nR loop
     for j in 1:nTheta loop
-      if abs(sum(dphis[i, j, :]) - Modelica.Constants.pi) < Modelica.Constants.eps then
+      if abs(sum(dphis[i, j, :]) - Modelica.Constants.pi) < 1e-9 then
         closedDim_3[i,j] = true;
       else
         closedDim_3[i,j] = false;

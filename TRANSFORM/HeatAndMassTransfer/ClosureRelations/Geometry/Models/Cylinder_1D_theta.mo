@@ -28,7 +28,7 @@ model Cylinder_1D_theta "Cylinder | 1D | Divided in theta"
   SI.Angle thetas[nTheta] "Position in theta-dimension";
   SI.Length zs[nTheta] "Position in z-dimension";
 initial equation
-  if abs(sum(dthetas) - 2*Modelica.Constants.pi) < Modelica.Constants.eps then
+  if abs(sum(dthetas) - 2*Modelica.Constants.pi) < 1e-9 then
     closedDim_1 = true;
   else
     closedDim_1 = false;

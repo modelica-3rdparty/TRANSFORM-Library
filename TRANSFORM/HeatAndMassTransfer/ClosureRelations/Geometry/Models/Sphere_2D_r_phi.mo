@@ -39,8 +39,9 @@ model Sphere_2D_r_phi "Sphere | 2D | Divided in r and phi"
   SI.Angle phis[nR,nPhi] "Position in phi-dimension";
 initial equation
   closedDim_1 = fill(false,nPhi);
+  // Heat passes no pole, the face there has no area. Closed: the end volumes get no half length up to a face.
   for i in 1:nR loop
-    if abs(sum(dphis[i, :]) - Modelica.Constants.pi) < Modelica.Constants.eps then
+    if abs(sum(dphis[i, :]) - Modelica.Constants.pi) < 1e-9 then
       closedDim_2[i] = true;
     else
       closedDim_2[i] = false;

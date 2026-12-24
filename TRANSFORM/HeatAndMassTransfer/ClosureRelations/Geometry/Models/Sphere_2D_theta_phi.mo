@@ -39,14 +39,15 @@ model Sphere_2D_theta_phi "Sphere | 2D | Divided in theta and phi"
   SI.Angle phis[nTheta,nPhi] "Position in phi-dimension";
 initial equation
   for i in 1:nPhi loop
-    if abs(sum(dthetas[:, i]) - 2*Modelica.Constants.pi) < Modelica.Constants.eps then
+    if abs(sum(dthetas[:, i]) - 2*Modelica.Constants.pi) < 1e-9 then
       closedDim_1[i] = true;
     else
       closedDim_1[i] = false;
     end if;
   end for;
+  // Heat passes no pole, the face there has no area. Closed: the end volumes get no half length up to a face.
   for i in 1:nTheta loop
-    if abs(sum(dphis[i, :]) - Modelica.Constants.pi) < Modelica.Constants.eps then
+    if abs(sum(dphis[i, :]) - Modelica.Constants.pi) < 1e-9 then
       closedDim_2[i] = true;
     else
       closedDim_2[i] = false;

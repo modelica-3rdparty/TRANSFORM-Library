@@ -40,7 +40,7 @@ model Sphere_2D_r_theta "Sphere | 2D | Divided in r and theta"
 initial equation
   closedDim_1 = fill(false,nTheta);
   for i in 1:nR loop
-    if abs(sum(dthetas[i, :]) - 2*Modelica.Constants.pi) < Modelica.Constants.eps then
+    if abs(sum(dthetas[i, :]) - 2*Modelica.Constants.pi) < 1e-9 then
       closedDim_2[i] = true;
     else
       closedDim_2[i] = false;

@@ -1,6 +1,5 @@
 within TRANSFORM.Nuclear.ReactorKinetics.SparseMatrix.Functions;
 model Initial_FissionProducts_Test "Test of Initial_FissionProducts, under construction"
-  extends TRANSFORM.Icons.Function;
   extends TRANSFORM.Icons.UnderConstruction;
 
   // Fission products

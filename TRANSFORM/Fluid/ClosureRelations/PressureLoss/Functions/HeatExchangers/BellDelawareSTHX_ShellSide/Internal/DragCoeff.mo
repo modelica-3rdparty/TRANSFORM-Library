@@ -8,8 +8,8 @@ function DragCoeff "Drag coefficient of a tube bundle in cross flow"
    input Real c;
    input Real f_zL;
    input Real f_zt;
-   input Real df_zL_dm_flow = 1;
-   input Real df_zt_dm_flow = 1;
+   input Real df_zL_dm_flow = 0;
+   input Real df_zt_dm_flow = 0;
    input Real aux1 = 1;
    output Real epsilon;
    output Real depsilon_dm_flow;
@@ -46,10 +46,10 @@ algorithm
     epsilon :=epsilon_lam*f_zL + epsilon_turb*f_zt*(1 - exp(-(Re + 1000)/2000));
     depsilon_lam_dm_flow := -f_a1f*aux1/(Re*Re);
     depsilon_turb_dm_flow := -(0.1*b/a)*f_atf*aux1/Re^(0.1*b/a+1);
-    dexp_dm_flow :=aux1/1000*exp(-(Re + 1000)/2000);
+    dexp_dm_flow :=aux1/2000*exp(-(Re + 1000)/2000);
     depsilon_dm_flow :=depsilon_lam_dm_flow*f_zL + epsilon_lam*df_zL_dm_flow +
-      depsilon_turb_dm_flow*f_zt*(1 - exp(-(Re + 200)/1000)) + epsilon_turb*
-      df_zt_dm_flow*(1 - exp(-(Re + 200)/1000)) + epsilon_turb*f_zt*
+      depsilon_turb_dm_flow*f_zt*(1 - exp(-(Re + 1000)/2000)) + epsilon_turb*
+      df_zt_dm_flow*(1 - exp(-(Re + 1000)/2000)) + epsilon_turb*f_zt*
       dexp_dm_flow;
   end if;
 end DragCoeff;

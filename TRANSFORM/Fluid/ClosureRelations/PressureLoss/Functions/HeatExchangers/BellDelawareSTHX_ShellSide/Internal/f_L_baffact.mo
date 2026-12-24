@@ -20,7 +20,7 @@ algorithm
 A_GSB :=pi/4*(D_i^2 - D_l^2)*(360 - gamma)/360;
 A_GTB :=(n_T - n_W/2)*pi*(d_B^2 - d_o^2)/4;
 A_SG :=A_GTB + A_GSB;
-if A_SG < 1e-6 then
+if A_SG < 1e-9*A_E then
   f_L :=1.0;
 else
   R_L :=A_SG/A_E;

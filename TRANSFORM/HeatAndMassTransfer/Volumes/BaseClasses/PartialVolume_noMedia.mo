@@ -43,5 +43,17 @@ equation
           textColor={0,0,255},
           textString="%name",
           visible=DynamicSelect(true,showName))}),               Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Base of the solid volumes with one temperature whose density and heat capacity are inputs: it has the mass, the stored energy and the energy balance. <code>PartialVolume</code> takes the properties from a material package instead.</p>
+<h4>Equations</h4>
+<pre>m = d*V
+U = m*cp*(T - T_reference)
+der(U) = Ub</pre>
+<h4>Use</h4>
+<ul>
+<li>A class that extends this one gives <code>V</code> and <code>Ub</code>, the sum of the heat flow rates of its ports and of the heat generated inside, and joins its ports to <code>T</code>.</li>
+<li>If <code>cp</code> is an expression of <code>T</code>, the heat capacity of the volume is not <code>m*cp</code>.</li>
+</ul>
+</html>"));
 end PartialVolume_noMedia;

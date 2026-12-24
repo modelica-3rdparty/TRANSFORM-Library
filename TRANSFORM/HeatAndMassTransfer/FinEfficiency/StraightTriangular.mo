@@ -16,5 +16,18 @@ equation
           Bitmap(extent={{-100,-100},{100,100}}, fileName=
               "modelica://TRANSFORM/Resources/Images/Icons/StraightTriangular.jpg")}),
                                                                  Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Efficiency of a straight fin on a flat wall that narrows evenly to a sharp edge. <code>StraightRectangular</code> is the fin of constant thickness.</p>
+<h4>Equations</h4>
+<pre>eta = I1(2*mL)/(mL*I0(2*mL))
+mL = sqrt(2*alpha/(lambda*th))*L
+surfaceArea = 2*W*sqrt(L^2 + (th/2)^2)</pre>
+<p><code>I0</code> and <code>I1</code> are modified Bessel functions of the first kind.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>The temperature is uniform over each cross section, which holds for a thin fin with <code>alpha*th/lambda</code> much smaller than 1.</li>
+<li>The narrow side edges are not in <code>surfaceArea</code>.</li>
+</ul>
+</html>"));
 end StraightTriangular;

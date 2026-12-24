@@ -14,5 +14,15 @@ equation
   end for;
   end for;
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Trace substances released into the fluid in each volume of a pipe, given per unit volume of fluid. The total does not depend on how the pipe is divided. A negative rate removes a substance.</p>
+<h4>Equations</h4>
+<pre>mC_flows = mC_ppps*Vs</pre>
+<h4>Use</h4>
+<ul>
+<li><code>mC_ppps</code> gives each volume its own values, one for each trace substance.</li>
+<li><code>UsersGuide.nParallel</code> has the rule for parallel components.</li>
+</ul>
+</html>"));
 end VolumetricTraceGeneration;

@@ -2,11 +2,11 @@ within TRANSFORM.UsersGuide;
 model DiscretizedModels "Discretized Models"
   extends Modelica.Icons.Information;
   annotation (Documentation(info="<html>
-<p>Discretized models are organized in a consistent numbering format. When selecting a particular geometry, pay particular attention to the dimensions being specified as this dicates the corresponding dimenions in all underlying variables.</p>
+<p>Discretized models are organized in a consistent numbering format. When selecting a particular geometry, pay particular attention to the dimensions being specified as this dictates the corresponding dimensions in all underlying variables.</p>
 <p>For example.</p>
 <ul>
-<li>1D - Cylinder_1D_r: r = 1; therefore variables such as crossAreas_1[nR+1] corrseponds to the interface between variable in the first dimension path &quot;r&quot;.</li>
-<li>2D - Cylinder_2D_theta_z: theta = 1 and z = 2; therefore variables such as crossAreas_1[nTheta+1,nZ] corrseponds to the interface between variable in the first dimension path &quot;theta&quot;.</li>
+<li>1D - Cylinder_1D_r: r = 1; therefore <code>crossAreas_1[nR + 1]</code> are the areas of the interfaces between volumes along the first dimension, &quot;r&quot;.</li>
+<li>2D - Cylinder_2D_theta_z: theta = 1 and z = 2; therefore <code>crossAreas_1[nTheta + 1, nZ]</code> are the areas of the interfaces between volumes along the first dimension, &quot;theta&quot;.</li>
 <li>3D - Cylinder_3D: r = 1, theta = 2, and z = 3; Note the 3d components do not contain a specified dimension association. Consistent order is then assumed:</li>
 <li><ul>
 <li>Planar - x,y,z</li>
@@ -16,8 +16,8 @@ model DiscretizedModels "Discretized Models"
 </ul>
 <h4>Notes</h4>
 <ul>
-<li>Fluid and HeatAndMassTransfer discretized models are not exactly the same,though the general nodalization approach is similar. This representation is more applicable to the HeatAndMassTransfer models.</li>
-<li>The crossAreas* variables represents the area between disretized nodes. It therefore exists only for the discretized dimensions.</li>
+<li>Fluid and HeatAndMassTransfer discretized models are not exactly the same, though the general nodalization approach is similar. This representation is more applicable to the HeatAndMassTransfer models.</li>
+<li>The crossAreas* variables represent the area between discretized nodes. It therefore exists only for the discretized dimensions.</li>
 <li>The surfaceAreas* variables represent the outer areas of the body in non-discretized dimensions only. This permits interaction with the body in these additional areas which may be important for a particular problem.</li>
 <li>In <code>Conduction_1D</code>, <code>Conduction_2D</code>, <code>Conduction_3D</code> and the classes built on them, each volume has one temperature. Temperature differences in a dimension that is not divided into volumes are not resolved.</li>
 <li>In these models the geometry sets the number of volumes in each dimension, and the volumes are fixed by it: a density that changes with temperature moves no material between volumes. Each volume's energy uses its current density, with no term for the mass that change adds or removes (<code>delta_ms</code> reports that mass).</li>

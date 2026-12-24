@@ -15,5 +15,17 @@ equation
           Bitmap(extent={{-100,-100},{100,100}}, fileName=
               "modelica://TRANSFORM/Resources/Images/Icons/SpineTriangular.jpg")}),
                                                                  Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Efficiency of a cone-shaped pin on a flat wall: <code>Triangular</code> is the shape of its lengthwise section, with the point at the tip. <code>SpineRectangular</code> is the pin of constant diameter.</p>
+<h4>Equations</h4>
+<pre>eta = 2*I2(2*mL)/(mL*I1(2*mL))
+mL = sqrt(4*alpha/(lambda*D))*L
+surfaceArea = pi/2*D*sqrt(L^2 + (D/2)^2)</pre>
+<p><code>I1</code> and <code>I2</code> are modified Bessel functions of the first kind.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>The temperature is uniform over each cross section, which holds for a slender pin with <code>alpha*D/lambda</code> much smaller than 1.</li>
+</ul>
+</html>"));
 end SpineTriangular;

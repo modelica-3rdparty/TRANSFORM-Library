@@ -10,5 +10,13 @@ equation
     Q_flows[i] = Q_gens[i];
   end for;
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Heat generated in the fluid in each volume of a pipe, given in W. <code>VolumetricHeatGeneration</code> takes the heat per unit volume of fluid.</p>
+<h4>Use</h4>
+<ul>
+<li><code>Q_gen</code> is the heat of one volume: the pipe gets <code>Q_gen</code> times the number of volumes, so its total changes with the number of volumes. <code>Q_gens</code> gives each volume its own value.</li>
+<li><code>UsersGuide.nParallel</code> has the rule for parallel components.</li>
+</ul>
+</html>"));
 end GenericHeatGeneration;

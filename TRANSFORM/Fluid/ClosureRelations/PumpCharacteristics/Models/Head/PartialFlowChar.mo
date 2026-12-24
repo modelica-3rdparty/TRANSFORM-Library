@@ -17,5 +17,14 @@ equation
           extent={{-64,12},{64,-14}},
           textColor={0,0,0},
           textString="%name")}),                     Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Base of the pump head curves: the head of one pump from its volume flow rate, speed and impeller diameter.</p>
+<h4>Equations</h4>
+<pre>affinityLaw = (N/N_nominal)^2*(diameter/diameter_nominal)^2</pre>
+<h4>Use</h4>
+<ul>
+<li>A class that extends this one gives <code>head</code> and has to use three things itself: <code>affinityLaw</code> as a factor on the head of the curve, the scaling of the volume flow rate with speed and diameter (<code>n_D</code> is the exponent for the diameter), and <code>checkValve</code>, which closes the pump to reverse flow.</li>
+</ul>
+</html>"));
 end PartialFlowChar;

@@ -1,5 +1,5 @@
 within TRANSFORM.UsersGuide;
-model nParallel
+model nParallel "Identical components in parallel"
   extends Modelica.Icons.Information;
   annotation (Documentation(info="<html>
 <p>The parameter <code>nParallel</code> makes one component stand for several identical components in parallel. A component with <code>nParallel</code> = N behaves as N copies side by side, each with the same state.</p>

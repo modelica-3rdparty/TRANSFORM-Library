@@ -16,5 +16,18 @@ equation
           Bitmap(extent={{-100,-100},{100,100}}, fileName=
               "modelica://TRANSFORM/Resources/Images/Icons/StraightParabolic.jpg")}),
                                                                  Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Efficiency of a straight fin on a flat wall that narrows to a sharp edge with hollow sides: at the distance <code>x</code> from the wall it is <code>th*(1 - x/L)^2</code> thick. <code>StraightRectangular</code> is the fin of constant thickness.</p>
+<h4>Equations</h4>
+<pre>eta = 2/(sqrt(4*mL^2 + 1) + 1)
+mL = sqrt(2*alpha/(lambda*th))*L
+surfaceArea = W*(c1*L + L^2/th*ln(th/L + c1))
+c1 = sqrt(1 + (th/L)^2)</pre>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>The temperature is uniform over each cross section, which holds for a thin fin with <code>alpha*th/lambda</code> much smaller than 1.</li>
+<li>The narrow side edges are not in <code>surfaceArea</code>.</li>
+</ul>
+</html>"));
 end StraightParabolic;

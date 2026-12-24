@@ -39,5 +39,16 @@ equation
   portM.C = C;
   annotation (defaultComponentName="volume",
 Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p><code>UnitVolume</code> with trace substances: solid volume with one temperature and one concentration for each substance, a heat port and a mass port. The properties of the solid are inputs.</p>
+<h4>Equations</h4>
+<pre>V*der(C) = portM.n_flow/nParallel + nC_gen      for a constant volume</pre>
+<h4>Use</h4>
+<ul>
+<li>The mass port is at the concentration of the volume, without the diffusion resistance between its center and its surface: put that resistance next to it, for example <code>Resistances.Mass.Plane</code>.</li>
+<li>Concentrations are in mol per m3 of the solid. Where the concentration jumps at the surface, as between a metal and a liquid, put a <code>SolubilityInterface</code> there.</li>
+<li>Decay and other losses are not included: give them as a negative <code>nC_gen</code>.</li>
+</ul>
+</html>"));
 end UnitVolume_wTraceMass;

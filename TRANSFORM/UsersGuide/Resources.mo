@@ -1,5 +1,5 @@
 within TRANSFORM.UsersGuide;
-model Resources
+model Resources "Where to learn Modelica"
   extends Modelica.Icons.Information;
   annotation (Documentation(info="<html>
 <p>There are a variety of resources for learning Modelica. Below are recommendations for learning and becoming engaged with Modelica.</p>
@@ -17,13 +17,13 @@ model Resources
 <ul>
 <li><a href=\"https://www.modelica.org/\">https://www.modelica.org/</a> - Main splash page </li>
 <li><a href=\"https://www.modelica.org/tools\">https://www.modelica.org/tools</a> - List of development environments for Modelica </li>
-<li><a href=\"https://www.modelica.org/documents/ModelicaSpec34.pdf\">https://www.modelica.org/documents/ModelicaSpec34.pdf</a> - Very useful for understanding the language </li>
-<li><a href=\"https://www.modelica.org/publications/ModelicaConference\">https://www.modelica.org/publications/ModelicaConference</a> - Freely-available Modelica conference publications</li>
+<li><a href=\"https://specification.modelica.org/\">https://specification.modelica.org/</a> - The language specification, very useful for understanding the language </li>
+<li><a href=\"https://modelica.org/events/\">https://modelica.org/events/</a> - Modelica conferences and their publications</li>
 </ul>
 
 <p><b>Functional Mockup Interface</b> - Interface Modelica with Other Tools</p>
 <ul>
-<li><a href=\"https://fmi-standard.org/\">https://fmi-standard.org//</a> </li>
+<li><a href=\"https://fmi-standard.org/\">https://fmi-standard.org/</a> </li>
 </ul>
 
 <p><b>StackOverflow</b> - Get Some Help</p>

@@ -62,5 +62,14 @@ partial model PartialGeometry_3D "Base geometry model divided in three dimension
     Icon(coordinateSystem(preserveAspectRatio=false), graphics={Bitmap(extent={
               {-116,-100},{116,100}}, fileName=
               "modelica://TRANSFORM/Resources/Images/Icons/Geometry_genericVolume.jpg")}),
-    Diagram(coordinateSystem(preserveAspectRatio=false)));
+    Diagram(coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Volumes and faces of a body divided into nodes along three dimensions. The indices of an array count the nodes of dimension 1, 2 and 3, in that order. All outer sides belong to a divided dimension, so there are no separate surface areas: they are the first and last faces in <code>crossAreas_1</code> to <code>crossAreas_3</code>.</p>
+<h4>Use</h4>
+<ul>
+<li><code>PartialGeometry_1D</code> has the rules that all geometries share: node sizes given as arrays, angles, sides a and b and the faces between nodes.</li>
+<li>A class that extends this one gives the volumes, the face areas and node lengths of the three dimensions, and the centers.</li>
+<li>A closed path is one that returns to its start, such as a full circle: a class that extends this one says so with <code>closedDim_1</code> and the like, and with <code>hasPoles_1</code> and the like where the closed path runs over the poles of a sphere.</li>
+</ul>
+</html>"));
 end PartialGeometry_3D;

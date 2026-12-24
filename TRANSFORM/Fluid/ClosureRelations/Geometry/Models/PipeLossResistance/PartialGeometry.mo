@@ -20,5 +20,13 @@ partial model PartialGeometry "Base pipe cross section model"
           Bitmap(extent={{-100,-100},{100,100}}, fileName=
               "modelica://TRANSFORM/Resources/Images/Icons/Geometry_genericVolume.jpg")}),
                                                                  Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Base of the cross sections for <code>PipeLoss</code>: the diameter, flow area, wetted perimeter, length, height change and roughness of one pipe.</p>
+<h4>Use</h4>
+<ul>
+<li>A class that extends this one gives <code>dimension</code>, <code>crossArea</code> and <code>perimeter</code> of its section, and <code>ks</code>, the factors on the friction factor of a round pipe with the same <code>dimension</code>, first for laminar and then for turbulent flow.</li>
+<li>A given <code>dheight</code> replaces the height change that follows from <code>dlength</code> and <code>angle</code>.</li>
+</ul>
+</html>"));
 end PartialGeometry;

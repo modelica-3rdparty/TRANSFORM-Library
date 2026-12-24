@@ -19,5 +19,16 @@ equation
           extent={{-36,-56},{38,-64}},
           textColor={0,0,0},
           textString="alpha*A*(Ta-Tb)")}),
-        Diagram(coordinateSystem(preserveAspectRatio=false)));
+        Diagram(coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Mass flow in proportion to the difference of the two temperatures, as for evaporation and condensation described by a coefficient. The pressures at the ports do not drive it.</p>
+<h4>Equations</h4>
+<pre>port_a.m_flow = alphaM0*surfaceArea*(T_a - T_b)</pre>
+<p><code>T_a</code> and <code>T_b</code> are the temperatures of the fluid that would arrive at each port from the component connected there, whatever the direction of the flow.</p>
+<h4>Use</h4>
+<ul>
+<li>Set <code>alphaM0</code>: with the default, nothing flows.</li>
+<li>The pressures on the two sides must be set by the components connected there.</li>
+</ul>
+</html>"));
 end MassTranportCoefficient;

@@ -66,5 +66,13 @@ partial model PartialTwoPortPipe "Base class for pipes with two fluid ports"
           textColor={0,0,255},
           textString="%name",
           visible=DynamicSelect(true, showName))}), Diagram(coordinateSystem(
-          preserveAspectRatio=false)));
+          preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Base of a pipe with two fluid ports: the ports, the medium and the switches for the parameter window and the icon. It has no equations, so a class that extends it gives all balances.</p>
+<h4>Use</h4>
+<ul>
+<li><code>exposeState_a</code> and <code>exposeState_b</code> only say what the class defines at a port and change its look, as <code>UsersGuide.Connectors</code> describes. The class that extends this one must act on them, or make them <code>final</code>.</li>
+<li><code>allowFlowReversal = false</code> sets a limit on the mass flow rates of the ports. It does not hold back a reversed flow as a check valve does.</li>
+</ul>
+</html>"));
 end PartialTwoPortPipe;

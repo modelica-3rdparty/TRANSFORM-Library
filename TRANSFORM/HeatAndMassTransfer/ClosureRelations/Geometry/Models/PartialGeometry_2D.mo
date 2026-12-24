@@ -55,5 +55,15 @@ partial model PartialGeometry_2D "Base geometry model divided in two dimensions"
     Icon(coordinateSystem(preserveAspectRatio=false), graphics={Bitmap(extent={
               {-116,-100},{116,100}}, fileName=
               "modelica://TRANSFORM/Resources/Images/Icons/Geometry_genericVolume.jpg")}),
-    Diagram(coordinateSystem(preserveAspectRatio=false)));
+    Diagram(coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Volumes, faces and outer areas of a body divided into nodes along two dimensions. The first index of an array counts the nodes of dimension 1, the second those of dimension 2.</p>
+<h4>Use</h4>
+<ul>
+<li><code>PartialGeometry_1D</code> has the rules that all geometries share: node sizes given as arrays, angles, sides a and b and the faces between nodes.</li>
+<li>A class that extends this one gives the volumes, the face areas and node lengths of both dimensions, the areas of the two sides of the dimension that is not divided, and the centers.</li>
+<li>A closed path is one that returns to its start, such as a full circle: a class that extends this one says so with <code>closedDim_1</code> and the like, and with <code>hasPoles_1</code> and the like where the closed path runs over the poles of a sphere.</li>
+<li><code>surfaceArea_total</code> has only the two sides of the dimension that is not divided.</li>
+</ul>
+</html>"));
 end PartialGeometry_2D;

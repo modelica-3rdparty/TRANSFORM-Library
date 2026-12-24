@@ -16,7 +16,7 @@ model SharpEdgedAdaptor "Sudden change between two flow areas (minor loss)"
   input SItf.NonDim CFs[4]={1.0,1.0,1.0,1.0}
     "Expansion correction factors: {Laminar expansion, Turbulent expansion, Laminar contraction, Turbulent contraction}"
     annotation (Dialog(group="Inputs"));
-  SI.ReynoldsNumber Re "Reynolds number";
+  SI.ReynoldsNumber Re "Reynolds number in the smaller area";
   SItf.NonDim K_ab "Minor loss coefficient if flow a->b";
   SItf.NonDim K_ba "Minor loss coefficient if flow b->a";
   SItf.NonDim K "Minor loss coefficient";
@@ -32,8 +32,8 @@ model SharpEdgedAdaptor "Sudden change between two flow areas (minor loss)"
   Real crossAreaRatio=crossAreas[1]/crossAreas[2]
     "Ratio of crossArea_a/crossArea_b";
 equation
-  Re = 4.0*abs(m_flow)/(Modelica.Constants.pi*min(dimensions)*
-    Medium.dynamicViscosity(state));
+  Re = abs(m_flow)*noEvent(if crossAreas[1] <= crossAreas[2] then dimensions[1]/
+    crossAreas[1] else dimensions[2]/crossAreas[2])/Medium.dynamicViscosity(state);
   K = noEvent(if m_flow >= 0 then K_ab else -K_ba);
   dp = K*m_flow^2/(2*Medium.density(state)*min(crossAreas)^2);
   K_ab =TRANSFORM.Math.spliceTanh(
@@ -58,10 +58,8 @@ equation
       CFs[3:4]),
     crossAreaRatio - 1.0,
     0.01);
-  v_a = abs(m_flow)/(Medium.density(state)*0.25*Modelica.Constants.pi*
-    dimensions[1]^2);
-  v_b = abs(m_flow)/(Medium.density(state)*0.25*Modelica.Constants.pi*
-    dimensions[2]^2);
+  v_a = abs(m_flow)/(Medium.density(state)*crossAreas[1]);
+  v_b = abs(m_flow)/(Medium.density(state)*crossAreas[2]);
   annotation (Icon(coordinateSystem(preserveAspectRatio=false), graphics={
                                 Rectangle(
             extent=DynamicSelect({{-90,22},{0,-22}}, {{-90,max(0.1, min(1,dimensions_ab[1]/max(dimensions_ab)))*60},{0,-max(0.1, min(1,dimensions_ab[1]/max(dimensions_ab)))*60}}),

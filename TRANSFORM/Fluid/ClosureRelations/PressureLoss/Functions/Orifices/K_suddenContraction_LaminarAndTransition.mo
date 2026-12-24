@@ -20,10 +20,18 @@ protected
         0.9,0.65,0.42,0.3,0.2,0.4,0.42,0.25,0.25; 5,2.6,1.7,1.35,1.2,0.8,0.56,0.35,
         0.24,0.15,0.35,0.35,0.2,0.2];
 algorithm
-  K := CF*TRANSFORM.Math.interpolate2D(
-    x=dataR_F0F1,
-    y=dataRe,
-    data=data,
-    xi=R_F0F1,
-    yi=Re);
+  // Outside the table: below Re = 10 the laminar loss 30/Re [Idelchik], joined to the
+  // table from Re = 5 to 10; above an area ratio of 0.6 the loss falls to zero at
+  // equal areas as the turbulent one does
+  K := CF*TRANSFORM.Math.spliceTanh(
+    TRANSFORM.Math.interpolate2D(
+      x=dataR_F0F1,
+      y=dataRe,
+      data=data,
+      xi=R_F0F1,
+      yi=Re,
+      useBound=true),
+    30/max(Re, 1e-3),
+    Re - 7.5,
+    2.5)*(if R_F0F1 > 0.6 then ((1 - R_F0F1)/(1 - 0.6))^0.75 else 1);
 end K_suddenContraction_LaminarAndTransition;

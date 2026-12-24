@@ -46,6 +46,6 @@ equation
     Documentation(info="<html>
 <p>Loss of a thin plate with many holes in a round pipe, such as a flow distributor: the correlation of <a href=\"modelica://TRANSFORM.Fluid.FittingsAndResistances.Orifice\">Orifice</a>, with the total open area of the holes over the area of the pipe. The loss coefficient refers to the velocity in the full pipe, and the thickness of the plate does not enter.</p>
 <h4>References</h4>
-<p>Idelchik, I. E. <i>Handbook of Hydraulic Resistance</i>. Begell House.</p>
+<p>Idelchik, I. E. <i>Handbook of Hydraulic Resistance: Coefficients of Local Resistance and of Friction</i>. AEC-tr-6630, U.S. Atomic Energy Commission, 1966, p. 139.</p>
 </html>"));
 end PerforatedPlate;

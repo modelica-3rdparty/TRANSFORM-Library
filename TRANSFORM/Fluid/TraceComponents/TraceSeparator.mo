@@ -53,17 +53,16 @@ model TraceSeparator "Separator model that moves trace substances to a carrier f
      "Concentration of substances after separation";
   parameter Boolean showName = true "= true to show the component name on the icon" annotation(Dialog(tab="Visualization"));
 protected
-  // Carrier inflow, taken in the equation section: OpenModelica 1.27.1 generates C that
-  // does not compile for inStream inside the algorithm below.
   SItf.ExtraProperty[Medium_carrier.nC] Cs_in_carrier=inStream(port_a_carrier.C_outflow)
     "Trace substances flowing in at port_a_carrier";
-algorithm
-  port_b_carrier.C_outflow := Cs_in_carrier;
-  for i in 1:nSep loop
-    port_b_carrier.C_outflow[iCar[i]] := port_b_carrier.C_outflow[iCar[i]] +
-      mC_flows_sep[iSep[i]]/port_a_carrier.m_flow;
-  end for;
 equation
+  for i in 1:nSep loop
+    assert(iCar[i] >= 1 and iCar[i] <= Medium_carrier.nC, "Each entry of iCar must be the index of a trace substance of Medium_carrier");
+  end for;
+  // Equations, not an algorithm: OpenModelica gave the result of an algorithm several output steps late.
+  for k in 1:Medium_carrier.nC loop
+    port_b_carrier.C_outflow[k] = Cs_in_carrier[k] + sum(if iCar[i] == k then mC_flows_sep[iSep[i]] else 0 for i in 1:nSep)/port_a_carrier.m_flow;
+  end for;
   mC_flows = port_a.m_flow*actualStream(port_a.C_outflow);
   mC_flows_sep = eta_sep .* mC_flows;
   mC_flows_notSep = eta_notSep .* mC_flows;
@@ -138,7 +137,7 @@ equation
           fillPattern=FillPattern.Solid)}),                      Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Moves trace substances from one fluid to a carrier fluid, such as a gas that strips them. The fraction <code>eta</code> of each substance listed in <code>iSep</code> goes over and arrives as the substance of <code>Medium_carrier</code> at the same position in <code>iCar</code>. The two fluids exchange no heat.</p>
+<p>Moves trace substances from one fluid to a carrier fluid, such as a gas that strips them. The fraction <code>eta</code> of each substance listed in <code>iSep</code> goes over and arrives as the substance of <code>Medium_carrier</code> at the same position in <code>iCar</code>. Several substances may go to the same one of the carrier: their flows are added. The two fluids exchange no heat.</p>
 <h4>Assumptions and limits</h4>
 <ul>
 <li><code>m_flow_sepFluid</code> is fluid that leaves through <code>port_sepFluid</code>, not into the carrier, with the composition of the fluid after the separation.</li>

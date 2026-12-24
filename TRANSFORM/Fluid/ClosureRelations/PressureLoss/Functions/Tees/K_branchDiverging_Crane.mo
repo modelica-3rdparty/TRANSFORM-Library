@@ -22,7 +22,8 @@ protected
   constant SI.Angle deg60=60*Modelica.Constants.pi/180;
   constant SI.Angle deg75=75*Modelica.Constants.pi/180;
 algorithm
-  // H, J selection (90 deg, beta=1 tee vs wye)
+  // H, J selection (90 deg, beta=1 tee vs wye). The source gives 0.3 and 0 for equal diameters only; here they
+  // hold from beta = 2/3 on, as in the cross-check library.
   if angle < deg60 or beta <= 2.0/3.0 then
     H := 1.0;
     J := 2.0;
@@ -53,6 +54,10 @@ combined (run-inlet) flow:</p>
 angle. The explicit <code>cos&theta;</code> term captures the take-off-angle dependence (a 45&deg; wye is less lossy than
 a 90&deg; tee). Validated against Crane Example 7-36
 (<code>K_branchDiverging_Crane(0.146,0.146,0.02525,0.01583,45&deg;) = 0.464</code>).</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>For a tee the source gives <code>H = 0.3</code> and <code>J = 0</code> for a branch as wide as the run and <code>H = 1</code>, <code>J = 2</code> otherwise. This function uses the first pair for all angles of 60&deg; and more with <code>&beta;</code> above 2/3. A tee with a branch narrower than the run therefore gets a smaller loss than with the second pair, the more so the larger the flow in the branch: about half at <code>&beta;</code> = 0.7 and <code>Qr</code> = 0.9.</li>
+</ul>
 <h4>References</h4>
 <p>Crane Co. <i>Flow of Fluids Through Valves, Fittings, and Pipe</i> (Technical Paper No. 410), 2009.</p>
 </html>"));

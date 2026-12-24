@@ -34,10 +34,11 @@ equation
   V_vapor = V - V_liquid;
   V_wall = pi*(r_outer^2-r_inner^2)*length + 2*pi*r_outer^2*th_wall;
   surfaceArea_WV = surfaceArea - surfaceArea_WL;
-  surfaceArea_outer = 2*pi*r_outer*length + 2*pi*r_outer^2;
+  surfaceArea_outer = 2*pi*r_outer*(length + 2*th_wall) + 2*pi*r_outer^2;
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
 <p><code>level</code> is counted from the bottom, <code>level_meas</code> from <code>level_0</code>, which is the mid-height of the cylinder unless given: <code>level_meas</code> is then zero in a half-full vessel and negative below that.</p>
+<p><code>surfaceArea_outer</code> is the whole outer surface: the end plates have the thickness <code>th_wall</code> of the shell, so the outer length is <code>length + 2*th_wall</code>.</p>
 </html>"));
 end Cylinder;

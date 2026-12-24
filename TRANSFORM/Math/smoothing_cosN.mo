@@ -28,7 +28,7 @@ algorithm
   else
     assert(false, "Provided n value is not supported");
   end if;
-  annotation (smoothOrder=n - 1, Documentation(info="<html>
+  annotation (smoothOrder=1, Documentation(info="<html>
 <p>Smooth change from 1 to 0 while <code>x</code> goes from <code>-deltax/2</code> to <code>deltax/2</code> [Richter2008]. Outside, the result is 1 or 0. To go from one law to another, use <a href=\"modelica://TRANSFORM.Math.spliceCosN\">spliceCosN</a>.</p>
 <h4>Equations</h4>
 <p>The slope follows a power of the cosine. The factor <code>a</code> is chosen so that the change is 1:</p>
@@ -37,7 +37,7 @@ y = 1/2 - a*(integral of cos(phi)^n from 0 to phi)</pre>
 <h4>Assumptions and limits</h4>
 <ul>
 <li><code>n</code> is 1, 2, 3 or 4. Another value stops the run.</li>
-<li>The first <code>n</code> derivatives are continuous. A tool may differentiate the function <code>n - 1</code> times.</li>
+<li>The first <code>n</code> derivatives are continuous. A tool may differentiate the function once.</li>
 <li><code>deltax</code> is the whole width of the step and must be greater than zero.</li>
 </ul>
 <h4>References</h4>

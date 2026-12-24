@@ -1,14 +1,14 @@
 within TRANSFORM.Fluid.ClosureRelations.MassTransfer.Models.DistributedPipe_TraceMass_1D_MultiTransferSurface;
 model Shs_SinglePhase_2Region "User specified Sh | Single phase | 2 regions: laminar, turbulent"
   extends PartialSinglePhase;
-  input SI.SchmidtNumber Shs_lam[nMT,nSurfaces,nC]={{{
+  input TRANSFORM.Units.SherwoodNumber Shs_lam[nMT,nSurfaces,nC]={{{
       HeatAndMassTransfer.ClosureRelations.MassTransfer.Functions.SinglePhase.InternalFlow.Sh_Laminar_Local_Developed_Circular_SiederTate(
       Res[i],
       Scs[i, k],
       sum(dlengths),
       dimensions[i]) for k in 1:nC} for j in 1:nSurfaces} for i in 1:nMT}
     "Laminar Sherwood number" annotation (Dialog(group="Inputs"));
-  input SI.SchmidtNumber Shs_turb[nMT,nSurfaces,nC]={{{
+  input TRANSFORM.Units.SherwoodNumber Shs_turb[nMT,nSurfaces,nC]={{{
       HeatAndMassTransfer.ClosureRelations.MassTransfer.Functions.SinglePhase.InternalFlow.Sh_Turbulent_Local_Developed_Circular_DittusBoelter(
       Res[i], Scs[i, k]) for k in 1:nC} for j in 1:nSurfaces} for i in 1
       :nMT} "Turbulent Sherwood number"

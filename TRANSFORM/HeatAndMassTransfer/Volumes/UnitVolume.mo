@@ -13,7 +13,7 @@ model UnitVolume "Lumped solid volume model with properties as inputs"
   input SI.Density d "Density" annotation(Dialog(group="Inputs"));
   input SI.SpecificHeatCapacity cp "Specific heat capacity" annotation(Dialog(group="Inputs"));
   input SI.HeatFlowRate Q_gen = 0 "Heat generation rate in one parallel component" annotation(Dialog(group="Inputs"));
-  SI.InternalEnergy U "Internal energy";
+  SI.InternalEnergy U "m*cp*(T - T_reference): the internal energy if cp is constant, not if it depends on T";
   final parameter SI.Mass m(fixed=false) "Mass, that of d and V at the start";
   SI.Temperature T(stateSelect=(if energyDynamics == Dynamics.SteadyState then StateSelect.default else StateSelect.prefer),start=T_start) "Temperature";
   Interfaces.HeatPort_State port "Heat port of the volume"
@@ -21,18 +21,19 @@ model UnitVolume "Lumped solid volume model with properties as inputs"
 initial equation
   m = d*V;
   if energyDynamics == Dynamics.SteadyStateInitial then
-    der(U) = 0;
+    der(T) = 0;
   elseif energyDynamics == Dynamics.FixedInitial then
     T = T_start;
   end if;
 equation
   // Total Quantities
-  U = m*cp*(T-T_reference);
+  U = m*cp*(T - T_reference);
   // Energy Balance
   if energyDynamics == Dynamics.SteadyState then
     0 =port.Q_flow/nParallel + Q_gen;
   else
-    der(U) =port.Q_flow/nParallel + Q_gen;
+    // Not der(U): where cp depends on T, U is not the stored energy.
+    m*cp*der(T) =port.Q_flow/nParallel + Q_gen;
   end if;
   // Port Definitions
   port.T = T;
@@ -70,7 +71,7 @@ equation
 <h4>Use</h4>
 <ul>
 <li>The mass is fixed: <code>d*V</code> at the start of the run. Give <code>d</code> as the density at the size that <code>V</code> gives, not as an expression of the temperature. A <code>d</code> or <code>V</code> that changes during the run neither adds nor removes material.</li>
-<li>The stored energy is <code>m*cp*(T - T_reference)</code>, so if <code>cp</code> is an expression of <code>T</code>, the heat capacity of the volume is not <code>m*cp</code>.</li>
+<li><code>cp</code> may be an expression of <code>T</code>: the heat capacity of the volume is <code>m*cp</code> at each moment. <code>U = m*cp*(T - T_reference)</code> is then not the stored energy, whose changes are the integral of the heat flow rate into the volume, <code>Q_gen</code> included.</li>
 </ul>
 </html>"));
 end UnitVolume;

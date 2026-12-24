@@ -216,9 +216,5 @@ equation
             preserveAspectRatio=false)),
     Documentation(info="<html>
 <p>Heat conduction along one dimension of a solid, with a <code>UnitVolume</code> for each volume and a plane resistance between them. Use <code>DiscritizedModels.Conduction_1D</code> for a new model: it takes the same geometry models and adds a choice of flow and heat generation models and a moving solid, and <code>HMTransfer_1D</code> adds trace substances.</p>
-<h4>Assumptions and limits</h4>
-<ul>
-<li>The stored energy is <code>m*cp*(T - T_reference)</code>, as in <code>UnitVolume</code>. Where <code>cp</code> depends on the temperature, transients therefore differ from those of <code>DiscritizedModels.Conduction_1D</code>, which uses the internal energy of the material.</li>
-</ul>
 </html>"));
 end Conduction_1D;

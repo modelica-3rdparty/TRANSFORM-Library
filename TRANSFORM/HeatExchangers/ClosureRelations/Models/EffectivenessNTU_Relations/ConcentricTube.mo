@@ -2,16 +2,18 @@ within TRANSFORM.HeatExchangers.ClosureRelations.Models.EffectivenessNTU_Relatio
 model ConcentricTube "Concentric tube | Counter or parallel flow"
   extends PartialMethod;
   parameter Boolean counterflow=false "= true for counter flow, false for parallel flow";
+protected
+  Boolean counter=not (counterflow == reversed) "= true if the two streams now flow against each other";
 equation
   if epsilonMethod then
-    if not counterflow then
+    if not counter then
       method = (1 - exp(-NTU*(1 + C_r)))/(1 + C_r);
     else
       method = noEvent(if C_r < 1 - 1e-6 then (1 - exp(-NTU*(1 - C_r)))/(1 - C_r*exp(-
         NTU*(1 - C_r))) else NTU/(1 + NTU));
     end if;
   else
-    if not counterflow then
+    if not counter then
       method = -log(1 - epsilon*(1 + C_r))/(1 + C_r);
     else
       method = noEvent(if C_r < 1 - 1e-6 then 1/(C_r - 1)*log((epsilon - 1)/(epsilon*

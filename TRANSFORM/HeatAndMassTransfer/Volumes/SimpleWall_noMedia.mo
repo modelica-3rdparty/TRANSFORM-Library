@@ -73,7 +73,7 @@ equation
 </ul>
 <h4>Use</h4>
 <ul>
-<li><code>cp</code> and <code>lambda</code> are inputs, so they can be expressions of the wall temperature <code>T</code>. Give <code>d</code> as the density at the size that <code>th</code> and <code>surfaceArea</code> give. The stored energy is <code>m*cp*(T - T_reference)</code>, so where <code>cp</code> depends on <code>T</code>, as the default does, the heat capacity of the wall is not <code>m*cp</code>.</li>
+<li><code>cp</code> and <code>lambda</code> are inputs, so they can be expressions of the wall temperature <code>T</code>. Give <code>d</code> as the density at the size that <code>th</code> and <code>surfaceArea</code> give. The heat capacity of the wall is <code>m*cp</code> at each moment, also where <code>cp</code> depends on <code>T</code>, as the default does. <code>U = m*cp*(T - T_reference)</code> is then not the stored energy, whose changes are the integral of <code>Ub</code>.</li>
 <li>Give <code>lambda</code> for the material of the wall. The default falls with <code>T</code> and is negative above 1638 K, which a warning says.</li>
 <li><code>R</code> is split between the ports as in <code>SimpleWall</code>.</li>
 </ul>

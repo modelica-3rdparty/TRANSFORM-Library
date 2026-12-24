@@ -8,12 +8,16 @@ protected
   SItf.NonDim F;
   SItf.NonDim NTU_1;
 equation
+  assert(n < 1.5 or not reversed, "One stream flows against its design direction: several shell passes have no relation for this, so that of the design direction is used.",
+    AssertionLevel.warning);
   if epsilonMethod then
-    epsilon_1 = 2/(1 + C_r + sqrt(1 + C_r^2)*(1 + exp(-NTU_1*sqrt(1 + C_r^2)))/(
-      1 - exp(-NTU_1*sqrt(1 + C_r^2))));
+    // The formula of the page times 1 - exp(-NTU_1*S), so that NTU = 0 does not divide by zero.
+    epsilon_1 = 2*(1 - exp(-NTU_1*sqrt(1 + C_r^2)))/((1 + C_r)*(1 - exp(-NTU_1*sqrt(1 +
+      C_r^2))) + sqrt(1 + C_r^2)*(1 + exp(-NTU_1*sqrt(1 + C_r^2))));
+    // The formula of the page times (1 - epsilon_1)^n, so that epsilon_1 = 1 (C_r = 0, large NTU) does not divide by zero.
     // C_r = 1, also up to rounding, gives 0/0 in the general formula; the other branch is its limit.
-    method = noEvent(if C_r < 1 - 1e-6 then (((1 - epsilon_1*C_r)/(1 - epsilon_1))^n - 1)
-      /(((1 - epsilon_1*C_r)/(1 - epsilon_1))^n - C_r) else n*epsilon_1/(1 + (n -
+    method = noEvent(if C_r < 1 - 1e-6 then ((1 - epsilon_1*C_r)^n - (1 - epsilon_1)^n)
+      /((1 - epsilon_1*C_r)^n - C_r*(1 - epsilon_1)^n) else n*epsilon_1/(1 + (n -
       1)*epsilon_1));
     E = 0;
     F = 0;

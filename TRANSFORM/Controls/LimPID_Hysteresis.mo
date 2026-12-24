@@ -178,7 +178,7 @@ Documentation(info="<html>
 <h4>Use</h4>
 <ul>
 <li>For a device that lowers the measurement, such as a cooler, set <code>directActing = false</code> and keep <code>k</code> and the limits positive. The controller then is on while the measurement is above the set point: <code>eOn</code> and <code>eOff</code> are values of <code>u_m - u_s</code>.</li>
-<li>The switching does not depend on the sign of <code>k</code>. With a negative <code>k</code> and <code>directActing = true</code> the controller is still on only below the set point, with a negative output, as for a heater whose heat counts as negative. With <code>yMin = 0</code> such a controller gives nothing.</li>
+<li>The switching does not depend on the sign of <code>k</code>. With a negative <code>k</code> and <code>directActing = true</code> the controller still switches on only below the set point, where its output is negative, as for a heater whose heat counts as negative.</li>
 <li>Switching off does not reset the integrator, so the output at the next start depends on the integral left from before.</li>
 </ul>
 </html>", revisions="<html>

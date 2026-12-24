@@ -1,15 +1,22 @@
 within TRANSFORM.Fluid.Volumes;
 model Deaeratorold "Deaerator model with a heat port and built-in dimensions"
   import Modelica.Constants.pi;
-  extends TRANSFORM.Fluid.Volumes.BaseClasses.PartialVolume_wlevel(
+  extends TRANSFORM.Fluid.Volumes.BaseClasses.PartialVolume_wlevelold(
     redeclare replaceable package Medium =
         Modelica.Media.Water.WaterIF97_ph
       constrainedby Modelica.Media.Interfaces.PartialTwoPhaseMedium,
     final V=pi*rint^2*L,
-    final use_VaporMass=false,
+    energyDynamics=Modelica.Fluid.Types.Dynamics.DynamicFreeInitial,
     use_T_start=false,
     T_start=Medium.saturationTemperature(p_start),
-    h_start=Medium.bubbleEnthalpy(Medium.setSat_p(p_start)));
+    h_start=Medium.bubbleEnthalpy(Medium.setSat_p(p_start)),
+    medium(h(start=if use_T_start then Medium.specificEnthalpy_pTX(
+            p_start,
+            T_start,
+            X_start) else h_start), T(start=if use_T_start then T_start else Medium.temperature_phX(
+            p_start,
+            h_start,
+            X_start))));
   input SI.Acceleration g_n=Modelica.Constants.g_n "Gravitational acceleration"
     annotation (Dialog(tab="Advanced", group="Inputs"));
   constant SI.Pressure p_crit=Medium.fluidConstants[1].criticalPressure "Critical pressure";
@@ -88,7 +95,7 @@ equation
   feed.h_outflow =mediaProps.h_lsat;
   feed.Xi_outflow = medium.Xi;
   feed.C_outflow = C;
-  drain.p =medium.p + mediaProps.rho_lsat*g_n*level;
+  drain.p =medium.p + mediaProps.rho_lsat*g_n*(level - level_min);
   drain.h_outflow =mediaProps.h_lsat;
   drain.Xi_outflow = medium.Xi;
   drain.C_outflow = C;
@@ -97,5 +104,18 @@ equation
   steam.Xi_outflow = medium.Xi;
   steam.C_outflow = C;
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Deaerator vessel with one saturated state, kept for models that need its built-in dimensions <code>rint</code> and <code>L</code> or its heat port at the fluid temperature. For new models use <code>Deaerator</code>, which takes a geometry model and has a wall.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>The state fills the whole vessel: the vapor above the liquid holds mass and energy.</li>
+</ul>
+<h4>Use</h4>
+<ul>
+<li>Set <code>energyDynamics=FixedInitial</code> to start at <code>level_start</code>. The default leaves the start free: the vessel starts at <code>h_start</code>, with the default value full of saturated liquid, and the run stops when more liquid flows in.</li>
+<li>Set <code>rint</code> and <code>L</code>; their defaults of zero give no volume. <code>rext</code> is not used.</li>
+<li><code>level</code> and <code>level_start</code> count from the centerline, up to <code>rint</code> or, standing, <code>L/2</code> to both sides.</li>
+</ul>
+</html>"));
 end Deaeratorold;

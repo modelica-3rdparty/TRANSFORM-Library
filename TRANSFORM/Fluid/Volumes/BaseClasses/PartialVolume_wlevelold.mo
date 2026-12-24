@@ -67,7 +67,7 @@ partial model PartialVolume_wlevelold "Base fluid volume model with a level and 
   SI.Mass[Medium.nC] mC_scaled(start=m_start*C_start ./ Medium.C_nominal) "Trace substance extrinsic value over Medium.C_nominal";
   // C has the additional parameter because it is not included in the medium
   // i.e.,Xi has medium[:].Xi but there is no variable medium[:].C
-  SItf.ExtraProperty C[Medium.nC](nominal={min(1, Medium.C_nominal[j]) for j in 1:Medium.nC}, each stateSelect=if traceDynamics == Dynamics.SteadyState then StateSelect.default else StateSelect.prefer, start=C_start)
+  SItf.ExtraProperty C[Medium.nC](nominal={min(1, Medium.C_nominal[j]) for j in 1:Medium.nC}, each stateSelect=if traceDynamics == Dynamics.SteadyState and massDynamics == Dynamics.SteadyState then StateSelect.default else StateSelect.prefer, start=C_start)
     "Trace substance mass-specific value";
   // Mass Balance
   SI.MassFlowRate mb "Net mass flow rate into the volume";
@@ -126,7 +126,7 @@ initial equation
   elseif traceDynamics == Dynamics.SteadyStateInitial then
     der(mC) = zeros(Medium.nC);
   end if;
-  m_start = if massDynamics == Dynamics.SteadyState and traceDynamics == Dynamics.DynamicFreeInitial then m else 0;
+  m_start = if (massDynamics == Dynamics.SteadyState and traceDynamics == Dynamics.DynamicFreeInitial) or (massDynamics <> Dynamics.SteadyState and traceDynamics == Dynamics.SteadyState) then m else 0;
 equation
   assert(not (energyDynamics <> Dynamics.SteadyState and massDynamics ==
     Dynamics.SteadyState) or Medium.singleState,
@@ -155,8 +155,8 @@ equation
   else
     der(mXi) = mXib;
   end if;
-  // Trace Balance
-  if traceDynamics == Dynamics.SteadyState then
+  // Trace Balance. Steady only with a steady mass: see PartialVolume
+  if traceDynamics == Dynamics.SteadyState and massDynamics == Dynamics.SteadyState then
     zeros(Medium.nC) = mCb;
     mC = mC_scaled.*Medium.C_nominal;
   elseif massDynamics == Dynamics.SteadyState then

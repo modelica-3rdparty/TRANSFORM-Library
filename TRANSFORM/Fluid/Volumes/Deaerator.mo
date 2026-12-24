@@ -143,7 +143,7 @@ equation
 </ul>
 <h4>Use</h4>
 <ul>
-<li>Give the wall a heat capacity with <code>d_wall</code>, <code>cp_wall</code> and the wall thickness of the geometry. The defaults give none, and the start then fails.</li>
+<li>Give the wall a heat capacity with <code>d_wall</code>, <code>cp_wall</code> and the wall thickness of the geometry. The defaults give none; the start then fails, unless <code>energyDynamics=SteadyState</code> with another <code>massDynamics</code> leaves only the wall without storage.</li>
 <li>A wall with mass (<code>d_wall</code>, <code>cp_wall</code>) starts at <code>Twall_start</code>, 293.15 K unless given, with <code>energyDynamics = FixedInitial</code>, and then takes heat from a hotter fluid until it is warm.</li>
 <li><code>BaseClasses.PartialVolume_wlevel</code> says what the start options fix.</li>
 </ul>

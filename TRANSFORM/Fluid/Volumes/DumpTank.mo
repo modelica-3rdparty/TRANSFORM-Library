@@ -69,7 +69,7 @@ model DumpTank "Tank model with cover gas, filled at the liquid surface"
   SI.MassFraction Xi[Medium.nXi](each stateSelect=StateSelect.prefer, start=Medium.reference_X[1:Medium.nXi])
     "Structurally independent mass fractions";
   SItf.ExtraPropertyExtrinsic mC[Medium.nC] "Trace substance extrinsic value";
-  SItf.ExtraProperty C[Medium.nC](nominal={min(1, Medium.C_nominal[j]) for j in 1:Medium.nC}, each stateSelect=if traceDynamics == Dynamics.SteadyState then StateSelect.default else StateSelect.prefer, start=
+  SItf.ExtraProperty C[Medium.nC](nominal={min(1, Medium.C_nominal[j]) for j in 1:Medium.nC}, each stateSelect=if traceDynamics == Dynamics.SteadyState and massDynamics == Dynamics.SteadyState then StateSelect.default else StateSelect.prefer, start=
         C_start) "Trace substance mass-specific value";
   // Mass Balance
   SI.MassFlowRate mb=port_a.m_flow + port_b.m_flow
@@ -177,8 +177,8 @@ equation
   else
     der(mXi) = mXib;
   end if;
-  // Trace Balance
-  if traceDynamics == Dynamics.SteadyState then
+  // Trace Balance. Steady only with a steady mass: see BaseClasses.PartialVolume
+  if traceDynamics == Dynamics.SteadyState and massDynamics == Dynamics.SteadyState then
     zeros(Medium.nC) = mCb;
   elseif massDynamics == Dynamics.SteadyState then
     der(mC) = mCb;
@@ -226,7 +226,7 @@ equation
 <h4>Use</h4>
 <ul>
 <li>When <code>port_b</code> connects directly to a component that holds a pressure, start the tank as the page of <code>ExpansionTank</code> says, but with <code>energyDynamics=FixedInitial</code>: here <code>massDynamics</code> alone fixes the level and not the temperature.</li>
-<li>The energy balance is steady only when both <code>energyDynamics</code> and <code>massDynamics</code> are <code>SteadyState</code>. A tank whose mass can change stores energy also with <code>energyDynamics=SteadyState</code>, which then only leaves the start temperature free.</li>
+<li>The energy balance is steady only when both <code>energyDynamics</code> and <code>massDynamics</code> are <code>SteadyState</code>. A tank whose mass can change stores energy also with <code>energyDynamics=SteadyState</code>, which then only leaves the start temperature free. The same holds for <code>traceDynamics</code> and the trace substances.</li>
 <li>With <code>massDynamics=SteadyState</code> the flows balance and the level follows from the pressure at <code>port_b</code>.</li>
 </ul>
 </html>"));

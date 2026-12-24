@@ -74,7 +74,7 @@ partial model PartialDistributedVolume
     "Trace substance extrinsic value over Medium.C_nominal";
   // C has the additional parameter because it is not included in the medium
   // i.e.,Xi has medium[:].Xi but there is no variable medium[:].C
-  SItf.ExtraProperty Cs[nV,Medium.nC](nominal=fill({min(1, Medium.C_nominal[j]) for j in 1:Medium.nC}, nV), each stateSelect=if traceDynamics == Dynamics.SteadyState then StateSelect.default else StateSelect.prefer, start=
+  SItf.ExtraProperty Cs[nV,Medium.nC](nominal=fill({min(1, Medium.C_nominal[j]) for j in 1:Medium.nC}, nV), each stateSelect=if traceDynamics == Dynamics.SteadyState and massDynamics == Dynamics.SteadyState then StateSelect.default else StateSelect.prefer, start=
         Cs_start) "Trace substance mass-specific value";
   // Mass Balance
   SI.MassFlowRate mbs[nV]
@@ -148,7 +148,7 @@ initial equation
   elseif traceDynamics == Dynamics.SteadyStateInitial then
     der(mCs) = zeros(nV, Medium.nC);
   end if;
-  ms_start = if massDynamics == Dynamics.SteadyState and traceDynamics == Dynamics.DynamicFreeInitial then ms else zeros(nV);
+  ms_start = if (massDynamics == Dynamics.SteadyState and traceDynamics == Dynamics.DynamicFreeInitial) or (massDynamics <> Dynamics.SteadyState and traceDynamics == Dynamics.SteadyState) then ms else zeros(nV);
 equation
   assert(not (energyDynamics <> Dynamics.SteadyState and massDynamics ==
     Dynamics.SteadyState) or Medium.singleState,
@@ -191,8 +191,8 @@ equation
       der(mXis[i, :]) = mXibs[i, :];
     end for;
   end if;
-  // Trace Balance
-  if traceDynamics == Dynamics.SteadyState then
+  // Trace Balance. Steady only with a steady mass: see TRANSFORM.Fluid.Volumes.BaseClasses.PartialVolume
+  if traceDynamics == Dynamics.SteadyState and massDynamics == Dynamics.SteadyState then
     for i in 1:nV loop
       zeros(Medium.nC) = mCbs[i, :];
       mCs[i, :] = mCs_scaled[i, :] .* Medium.C_nominal;
@@ -220,6 +220,6 @@ equation
 <ul>
 <li>Vs[nVs], distributed volumes</li>
 </ul>
-<p>The energy balance is steady only when both <code>energyDynamics</code> and <code>massDynamics</code> are <code>SteadyState</code>. A pipe whose mass can change stores energy also with <code>energyDynamics=SteadyState</code>, which then only leaves the start temperature free.</p>
+<p>The energy balance is steady only when both <code>energyDynamics</code> and <code>massDynamics</code> are <code>SteadyState</code>. A pipe whose mass can change stores energy also with <code>energyDynamics=SteadyState</code>, which then only leaves the start temperature free. The same holds for <code>traceDynamics</code> and the trace substances.</p>
 </html>"));
 end PartialDistributedVolume;

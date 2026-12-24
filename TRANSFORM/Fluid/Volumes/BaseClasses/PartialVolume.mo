@@ -78,7 +78,7 @@ partial model PartialVolume
   // i.e.,Xi has medium[:].Xi but there is no variable medium[:].C
   // The nominal value makes the solver accurate for small concentrations. It stops at 1: a larger one would
   // allow larger errors.
-  SItf.ExtraProperty C[Medium.nC](nominal={min(1, Medium.C_nominal[j]) for j in 1:Medium.nC}, each stateSelect=if traceDynamics == Dynamics.SteadyState then StateSelect.default else StateSelect.prefer, start=C_start)
+  SItf.ExtraProperty C[Medium.nC](nominal={min(1, Medium.C_nominal[j]) for j in 1:Medium.nC}, each stateSelect=if traceDynamics == Dynamics.SteadyState and massDynamics == Dynamics.SteadyState then StateSelect.default else StateSelect.prefer, start=C_start)
     "Trace substance mass-specific value";
   // Mass Balance
   SI.MassFlowRate mb=0 "Net mass flow rate into the volume";
@@ -155,7 +155,7 @@ initial equation
   elseif traceDynamics == Dynamics.SteadyStateInitial then
     der(mC) = zeros(Medium.nC);
   end if;
-  m_start = if massDynamics == Dynamics.SteadyState and traceDynamics == Dynamics.DynamicFreeInitial then m else 0;
+  m_start = if (massDynamics == Dynamics.SteadyState and traceDynamics == Dynamics.DynamicFreeInitial) or (massDynamics <> Dynamics.SteadyState and traceDynamics == Dynamics.SteadyState) then m else 0;
 equation
   assert(not (energyDynamics <> Dynamics.SteadyState and massDynamics ==
     Dynamics.SteadyState) or Medium.singleState, "If 'massDynamics == Modelica.Fluid.Types.Dynamics.SteadyState', then it is
@@ -186,8 +186,8 @@ equation
     der(mXi) = mXib;
   end if;
   // Trace Balance. mC_scaled has its equation in each branch: moved out of the if, it makes OpenModelica several
-  // times slower with massDynamics = SteadyState.
-  if traceDynamics == Dynamics.SteadyState then
+  // times slower with massDynamics = SteadyState. Like the energy, they are stored whenever the mass changes.
+  if traceDynamics == Dynamics.SteadyState and massDynamics == Dynamics.SteadyState then
     zeros(Medium.nC) = mCb;
     mC = mC_scaled .* Medium.C_nominal;
   elseif massDynamics == Dynamics.SteadyState then
@@ -211,7 +211,7 @@ equation
 </ul>
 <h4>Use</h4>
 <ul>
-<li>The energy balance is steady only when both <code>energyDynamics</code> and <code>massDynamics</code> are <code>SteadyState</code>. A volume whose mass can change stores energy also with <code>energyDynamics=SteadyState</code>, which then only leaves the start temperature free.</li>
+<li>The energy balance is steady only when both <code>energyDynamics</code> and <code>massDynamics</code> are <code>SteadyState</code>. A volume whose mass can change stores energy also with <code>energyDynamics=SteadyState</code>, which then only leaves the start temperature free. The same holds for <code>traceDynamics</code> and the trace substances.</li>
 </ul>
 </html>"));
 end PartialVolume;

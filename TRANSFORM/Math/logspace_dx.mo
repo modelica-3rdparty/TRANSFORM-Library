@@ -23,11 +23,7 @@ algorithm
     dx[i] :=x[i + 1] - x[i];
   end for;
   annotation (Documentation(info="<html>
-<p>logspace(start,stop,n) generates a row vector of n logarithmically equally spaced points between decades start and stop and returns ONLY the spacing between values.</p>
-<p>For n = 1, logspace returns stop.</p>
-<p><br>Example:</p>
-<p>n = 10</p>
-<p>logspace(1,10,n)</p>
-<p>dx[n-1] = {0.29,0.38,0.49,0.63,0.81,1.05,1.35,1.75,2.26}</p>
+<p>Differences between neighbors in the vector of <a href=\"modelica://TRANSFORM.Math.logspace\">logspace</a>, for example the thicknesses of layers that grow by a constant ratio.</p>
+<p>For <code>start = 1</code>, <code>stop = 100</code> and <code>n = 3</code>: <code>dx = {9,90}</code>.</p>
 </html>"));
 end logspace_dx;

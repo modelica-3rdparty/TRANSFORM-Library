@@ -42,6 +42,8 @@ equation
         preserveAspectRatio=true,
         extent={{-100,-100},{100,100}})),
     Documentation(info="<html>
-<p>Exponential decay from <code>offset</code> to <code>frac*offset</code> that begins at <code>startTime</code>.</p>
+<p>Exponential decay from <code>offset</code> to <code>frac*offset</code> that begins at <code>startTime</code>:</p>
+<pre>y = offset*(frac + (1 - frac)*exp(-lambda*(time - startTime)))</pre>
+<p>The half-life is <code>log(2)/lambda</code>.</p>
 </html>"));
 end ExponentialDecay;

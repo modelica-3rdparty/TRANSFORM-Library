@@ -23,7 +23,15 @@ algorithm
     gamma := sqrt(2.0*pi) * t^(z-0.5) * exp(-t) * x;
   end if;
   annotation (Documentation(info="<html>
-<p>Implementation of the Gamma function using the Lanczos approximation.</p>
-<p>See https://en.wikipedia.org/wiki/Lanczos_approximation for more details.</p>
+<p>Gamma function, which extends the factorial to real numbers: <code>gamma(n + 1) = n!</code> for a whole number <code>n</code>. It uses the approximation of Lanczos.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>At 0 and at negative whole numbers the gamma function has no value; do not call it there.</li>
+<li>Keep <code>z</code> between -140 and 140: farther out the calculation overflows.</li>
+</ul>
+<h4>Implementation</h4>
+<p>Below 0.5 the function uses the reflection <code>gamma(z)*gamma(1 - z) = pi/sin(pi*z)</code>.</p>
+<h4>References</h4>
+<p>[WikipediaLanczos] Wikipedia, <i>Lanczos approximation</i>, https://en.wikipedia.org/wiki/Lanczos_approximation.</p>
 </html>"));
 end gamma_Lanczos;

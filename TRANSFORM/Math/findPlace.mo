@@ -25,18 +25,18 @@ algorithm
   result := j;
 
   annotation (smoothOrder=1, Documentation(info="<html>
-<p>NOTE: Currently only handles montonically increasing, positive array values.</p>
-<p>Example:</p>
-<p>e = 5.5</p>
-<p>v = {1,3,7,9,11}</p>
-<p>result = 2 because 5.5 falls between index 2 and 3 of v</p>
-<p><br>Example 2:</p>
-<p>e = 3</p>
-<p>v = {1,3,7,9,11}</p>
-<p>result = 2</p>
-<p><br>Example 3:</p>
-<p>e = 12</p>
-<p>v = {1,3,7,9,11}</p>
-<p>result = 5</p>
+<p>Position of a value in a list that increases: the number of elements of <code>v</code> that lie below <code>e</code>. The value then lies between the elements <code>result</code> and <code>result + 1</code>.</p>
+<p>For <code>v = {1,3,7,9,11}</code>:</p>
+<table border=\"1\" cellspacing=\"0\" cellpadding=\"2\">
+<tr><th>e</th><th>result</th><th></th></tr>
+<tr><td>0.5</td><td>0</td><td>below the list</td></tr>
+<tr><td>5.5</td><td>2</td><td>between the second and the third element</td></tr>
+<tr><td>12</td><td>5</td><td>above the list</td></tr>
+</table>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>Do not rely on the result where <code>e</code> is equal to an element: at the last element it is the index of that element, at every other one it is one less.</li>
+<li>The elements must increase; the function does not check it.</li>
+</ul>
 </html>"));
 end findPlace;

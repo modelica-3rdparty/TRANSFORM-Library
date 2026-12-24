@@ -153,13 +153,14 @@ algorithm
 <li><i>March 2013</i> by <a href=\"mailto:Michael.Sielemann@dlr.de\">Michael Sielemann</a>:<br/>If the arguments prescribed a degenerate case with points <code>(x0,y0)</code> and <code>(x1,y1)</code> on horizontal line, then return value <code>c</code> was undefined. This was corrected. Furthermore, an additional term was included for the computation of <code>y</code> in this case to assist automatic differentiation.</li>
 </ul>
 </html>", info="<html>
-<p>Approximates a function in a region between <span style=\"font-family: Courier New;\">x0</span> and <span style=\"font-family: Courier New;\">x1</span> such that </p>
+<p>Approximates a function in a region between <span style=\"font-family: Courier New;\">x1</span> and <span style=\"font-family: Courier New;\">x2</span> such that </p>
 <ul>
 <li>The overall function is continuous with a continuous first derivative everywhere.</li>
 <li>The function is co-monotone with the given data points.</li>
 </ul>
-<p>In this region, a continuation is constructed from the given points <span style=\"font-family: Courier New;\">(x0, y0)</span>, <span style=\"font-family: Courier New;\">(x1, y1)</span> and the respective derivatives. For this purpose, a single polynomial of third order or two cubic polynomials with a linear section in between are used <i>[Gasparo and Morandi, 1991]</i>. This algorithm was extended with two additional conditions to avoid saddle points with zero/infinite derivative that lead to integrator step size reduction to zero. </p>
-<p>This function was developed for pressure loss correlations properly addressing the static head on top of the established requirements for monotonicity and smoothness. In this case, the present function allows to implement the exact solution in the limit of <span style=\"font-family: Courier New;\">x1-x0 -&gt; 0</span> or <span style=\"font-family: Courier New;\">y1-y0 -&gt; 0</span>. </p>
+<p>In this region, a continuation is constructed from the given points <span style=\"font-family: Courier New;\">(x1, y1)</span>, <span style=\"font-family: Courier New;\">(x2, y2)</span> and the respective derivatives. For this purpose, a single polynomial of third order or two cubic polynomials with a linear section in between are used <i>[Gasparo and Morandi, 1991]</i>. This algorithm was extended with two additional conditions to avoid saddle points with zero/infinite derivative that lead to integrator step size reduction to zero. </p>
+<p>The second output <span style=\"font-family: Courier New;\">c</span> is the slope of the linear section and has a meaning only where there is one. The two derivatives must not have opposite signs.</p>
+<p>This function was developed for pressure loss correlations properly addressing the static head on top of the established requirements for monotonicity and smoothness. In this case, the present function allows to implement the exact solution in the limit of <span style=\"font-family: Courier New;\">x2-x1 -&gt; 0</span> or <span style=\"font-family: Courier New;\">y2-y1 -&gt; 0</span>. </p>
 <p>Typical screenshots for two different configurations are shown below. The first one illustrates five different settings of <span style=\"font-family: Courier New;\">xi</span> and <span style=\"font-family: Courier New;\">yid</span>: </p>
 <p><img src=\"modelica://Modelica/Resources/Images/Fluid/Components/regFun3_a.png\" alt=\"regFun3_a.png\"/> </p>
 <p>The second graph shows the continuous derivative of this regularization function: </p>

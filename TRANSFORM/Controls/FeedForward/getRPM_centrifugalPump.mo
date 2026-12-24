@@ -54,6 +54,8 @@ f(inputs)"),
           textString="%name")}),                                 Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Rotational speed in rpm at which a centrifugal pump gives the flow <code>m_flow_ref</code> against the pressure rise <code>dp</code>, for use as a feed forward signal. The head curve is a parabola fitted to <code>q_nom</code> and <code>head_nom</code>, moved to other speeds with the similarity laws. For pumps in parallel, <code>m_flow_ref</code> is the flow of one pump.</p>
+<p>Rotational speed in rpm at which a centrifugal pump gives the flow <code>m_flow_ref</code> against the pressure rise <code>dp</code>, for use as a feed forward signal. The head curve is a parabola fitted to <code>q_nom</code> and <code>head_nom</code>, moved to other speeds with the similarity laws:</p>
+<pre>dp/d = A*(m_flow_ref/d)^2 + B*(m_flow_ref/d)*(y/omega_RPM_nom) + C*(y/omega_RPM_nom)^2</pre>
+<p>For pumps in parallel, <code>m_flow_ref</code> is the flow of one pump.</p>
 </html>"));
 end getRPM_centrifugalPump;

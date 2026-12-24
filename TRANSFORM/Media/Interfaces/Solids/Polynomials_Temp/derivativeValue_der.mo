@@ -11,4 +11,7 @@ protected
   Integer n=size(p, 1);
 algorithm
   dy := secondDerivativeValue(p, u)*du;
+  annotation (Documentation(info="<html>
+<p>Time derivative of <a href=\"modelica://TRANSFORM.Media.Interfaces.Solids.Polynomials_Temp.derivativeValue\">derivativeValue</a> when <code>u</code> changes at the rate <code>du</code>: the second derivative of the polynomial times <code>du</code>. The coefficients are constant.</p>
+</html>"));
 end derivativeValue_der;

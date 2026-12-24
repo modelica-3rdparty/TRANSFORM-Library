@@ -11,8 +11,7 @@ algorithm
     y[i] := y[i - 1] + u[i];
   end for;
   annotation (Documentation(info="<html>
-<p>Calculates a cumulative sum of an array:</p>
-<p><br>Example:</p><p><br>input u = {0.2,0.2,0.2,0.2,0.2};</p>
-<p>output y = {0.2,0.4,0.6,0.8,1.0}</p>
+<p>Running sum of a vector: <code>y[i] = u[1] + ... + u[i]</code>. The last element is the sum of all.</p>
+<p>For <code>u = {0.2,0.3,0.1}</code> the result is <code>{0.2,0.5,0.6}</code>.</p>
 </html>"));
 end cumulativeSum;

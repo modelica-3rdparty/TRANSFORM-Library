@@ -19,6 +19,6 @@ algorithm
     x1 - max(x1, x2))/dx) + exp(4*(x2 - max(x1, x2))/dx)) + log(exp(4*(x1
      - max(x1, x2))/dx) + exp(4*(x2 - max(x1, x2))/dx))*ddx);
   annotation (Documentation(info="<html>
-<p>Derivative of smoothMax_exponential. See smoothMax_exponential.</p>
+<p>Derivative of <a href=\"modelica://TRANSFORM.Math.smoothMax_exponential\">smoothMax_exponential</a> for the derivatives <code>dx1</code> and <code>dx2</code> of its arguments, at constant <code>dx</code>. Each argument counts with its share of the sum of the two exponential functions.</p>
 </html>"));
 end smoothMax_exponential_der;

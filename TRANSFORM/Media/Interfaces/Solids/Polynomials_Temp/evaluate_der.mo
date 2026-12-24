@@ -15,4 +15,7 @@ algorithm
     dy := p[j]*(n - j) + u*dy;
   end for;
   dy := dy*du;
+  annotation (Documentation(info="<html>
+<p>Time derivative of <a href=\"modelica://TRANSFORM.Media.Interfaces.Solids.Polynomials_Temp.evaluate\">evaluate</a> when <code>u</code> changes at the rate <code>du</code>. The coefficients are constant.</p>
+</html>"));
 end evaluate_der;

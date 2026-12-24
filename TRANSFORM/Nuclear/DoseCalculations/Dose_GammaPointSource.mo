@@ -11,6 +11,10 @@ equation
   annotation (defaultComponentName="dose",Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Dose at the distance <code>r</code> from a small source, from the photons that arrive directly: nothing between source and point absorbs or scatters them. <code>mu_rho</code> depends on the photon energy and on the material that receives the dose, so set it for each case. For several photon energies per decay, use one model for each and add the doses.</p>
+<p>Dose at the distance <code>r</code> from a small source of gamma rays:</p>
+<pre>der(D) = C*E*mu_rho/(4*pi*r^2)</pre>
+<p>with the activity <code>C</code>, the photon energy per decay <code>E</code> and the mass energy-absorption coefficient <code>mu_rho</code>.</p>
+<h4>Assumptions and limits</h4>
+<p>Only the photons that arrive directly count: nothing between source and point absorbs or scatters them. <code>mu_rho</code> depends on the photon energy and on the material that receives the dose, so set it for each case. For several photon energies per decay, use one model for each and add the doses.</p>
 </html>"));
 end Dose_GammaPointSource;

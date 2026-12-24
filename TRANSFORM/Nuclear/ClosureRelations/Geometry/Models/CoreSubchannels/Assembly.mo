@@ -25,6 +25,12 @@ equation
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
 <p>One channel is the inside of a square or hexagonal duct with all its pins; <code>nPins</code> and <code>nPins_nonFuel</code> are the numbers in one duct.</p>
+<h4>Equations</h4>
+<pre>crossArea = A - pi*r^2*(nPins + nPins_nonFuel) - pi/4*D_wireWrap^2*nPins
+perimeter = U + 2*pi*r*(nPins + nPins_nonFuel) + pi*D_wireWrap*nPins
+surfaceArea = 2*pi*r*length*nPins</pre>
+<p>with <code>r = rs_outer[end]</code> and the width <code>w = width_FtoF_inner</code>. A square duct has <code>A = w^2</code> and <code>U = 4*w</code>, a hexagonal one <code>A = sqrt(3)/2*w^2</code> and <code>U = 2*sqrt(3)*w</code>.</p>
+<h4>Assumptions and limits</h4>
 <ul>
 <li>The inner wall of the duct counts as wetted; for an assembly without a duct, use <code>Generic</code>.</li>
 <li>The pins without fuel have the same outer radius as the fuel pins and no wire wrap.</li>

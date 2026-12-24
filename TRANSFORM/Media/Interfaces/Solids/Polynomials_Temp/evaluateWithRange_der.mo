@@ -26,4 +26,7 @@ algorithm
       u,
       du);
   end if;
+  annotation (Documentation(info="<html>
+<p>Time derivative of <a href=\"modelica://TRANSFORM.Media.Interfaces.Solids.Polynomials_Temp.evaluateWithRange\">evaluateWithRange</a> when <code>u</code> changes at the rate <code>du</code>. Outside the range the slope is that at the limit. The coefficients and the limits are constant.</p>
+</html>"));
 end evaluateWithRange_der;

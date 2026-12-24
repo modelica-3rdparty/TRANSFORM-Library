@@ -10,4 +10,11 @@ function integralValue_der
   output Real dintegral=0.0 "Integral of polynomial p from u_low to u_high";
 algorithm
   dintegral := evaluate(p, u_high)*du_high;
+  annotation (Documentation(info="<html>
+<p>Time derivative of <a href=\"modelica://TRANSFORM.Media.Interfaces.Solids.Polynomials_Temp.integralValue\">integralValue</a> when <code>u_high</code> changes at the rate <code>du_high</code>: the value of the polynomial at <code>u_high</code> times <code>du_high</code>.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>The lower limit counts as constant: <code>du_low</code> is not used.</li>
+</ul>
+</html>"));
 end integralValue_der;

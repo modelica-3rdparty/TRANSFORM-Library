@@ -22,12 +22,13 @@ algorithm
     dx[i] :=x[i + 1] - x[i];
   end for;
   annotation (Documentation(info="<html>
-<p>logspace(start,stop,n) generates a row vector of n logarithmically equally spaced points between decades start and stop and the spacing between values.</p>
-<p>For n = 1, logspace returns stop.</p>
-<p><br>Example:</p>
-<p>n = 10</p>
-<p>logspace(1,10,n)</p>
-<p>x[n] = {1,1.29,1.67,2.15,2.78,3.59,4.64,5.99,7.74,10}</p>
-<p>dx[n-1] = {0.29,0.38,0.49,0.63,0.81,1.05,1.35,1.75,2.26}</p>
+<p>Vector of <code>n</code> values from <code>start</code> to <code>stop</code> with a constant ratio between neighbors, and the differences between neighbors.</p>
+<pre>x[i] = start*(stop/start)^((i - 1)/(n - 1))</pre>
+<p>For <code>start = 1</code>, <code>stop = 100</code> and <code>n = 3</code>: <code>x = {1,10,100}</code> and <code>dx = {9,90}</code>.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li><code>start</code> and <code>stop</code> are the end values themselves, not their exponents, and must have the same sign.</li>
+<li>With <code>n = 1</code> the result is <code>stop</code>.</li>
+</ul>
 </html>"));
 end logspace;

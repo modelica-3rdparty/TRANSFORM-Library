@@ -23,7 +23,10 @@ equation
   port_a.f = port_b.f;
   W = port_a.W;
   annotation (defaultComponentName="sensorW",
-                     Icon(graphics={
+                     Documentation(info="<html>
+<p>Power that flows from <code>port_a</code> to <code>port_b</code>, without loss; it is negative when it flows the other way. The frequency is the same at both ports.</p>
+</html>"),
+    Icon(graphics={
         Text(
           extent={{-149,-68},{151,-108}},
           textColor={238,46,47},

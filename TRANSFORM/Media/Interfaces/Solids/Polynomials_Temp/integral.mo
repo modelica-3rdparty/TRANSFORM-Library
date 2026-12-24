@@ -12,4 +12,7 @@ algorithm
     p2[j] := p1[j]/(n - j);
   end for;
   p2[n] := 0.0;
+  annotation (Documentation(info="<html>
+<p>Coefficients of the integral of a polynomial, one more than those of the polynomial, highest power first, with the constant 0: <code>{6,2}</code>, which is 6*u + 2, gives <code>{3,2,0}</code>. For an integral between limits use <a href=\"modelica://TRANSFORM.Media.Interfaces.Solids.Polynomials_Temp.integralValue\">integralValue</a>.</p>
+</html>"));
 end integral;

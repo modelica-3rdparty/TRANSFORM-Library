@@ -26,6 +26,8 @@ equation
 f(inputs)")}),
 Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Opening at which a <a href=\"modelica://TRANSFORM.Fluid.Valves.ValveIncompressible\">ValveIncompressible</a> passes the flow <code>m_flow_ref</code> at the pressure drop <code>dp</code>, for use as a feed forward signal. It is approximate: where <code>dp</code> is much smaller than <code>dp_nom</code> the opening is too large; set <code>b</code> smaller there. Give it the flow coefficient and the characteristic of that valve. The output is not limited to 0 ... 1.</p>
+<p>Opening at which a <a href=\"modelica://TRANSFORM.Fluid.Valves.ValveIncompressible\">ValveIncompressible</a> passes the flow <code>m_flow_ref</code> at the pressure drop <code>dp</code>, for use as a feed forward signal. It solves</p>
+<pre>m_flow_ref = valveCharacteristic(y)*Av*sqrt(d*dp)</pre>
+<p>It is approximate: where <code>dp</code> is much smaller than <code>dp_nom</code> the opening is too large; set <code>b</code> smaller there. Give it the flow coefficient and the characteristic of that valve. The output is not limited to 0 ... 1.</p>
 </html>"));
 end getOpening_ValveIncompressible;

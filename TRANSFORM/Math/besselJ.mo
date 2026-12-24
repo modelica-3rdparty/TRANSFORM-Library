@@ -117,7 +117,16 @@ algorithm
     end if;
   end if;
   annotation (Documentation(info="<html>
-<p>Returns the Bessel function of the first kind, J_k(x). For integer order n it takes J_0 and J_1 from the polynomial approximations of Abramowitz and Stegun, Handbook of Mathematical Functions, chapter 9 (equations 9.4.1 and 9.4.4 for |x| &le; 3, 9.4.3 and 9.4.6 for |x| &gt; 3), higher orders from the upward recurrence 9.1.27 when |x| &gt; n and otherwise from Miller's downward recurrence normalised by 9.1.46 (J_0 + 2 &Sigma; J_2k = 1), with J_n(-x) = J_(-n)(x) = (-1)^n J_n(x); for non-integer order k it sums the power series 9.1.10 until a term is below <code>tolerance</code>, which applies only to non-integer order.</p>
-<p>See <a href=\"http://mathworld.wolfram.com/BesselFunctionoftheFirstKind.html\">http://mathworld.wolfram.com/BesselFunctionoftheFirstKind.html</a> for more details.</p>
+<p>Bessel function of the first kind, J_k(x).</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>An order that is a whole number, also a negative one, may be used with any <code>x</code>.</li>
+<li>Other orders come from a power series that is reliable only for small positive orders and small <code>x</code>. It ends at the first term, without the factor (x/2)^k, below <code>tolerance</code>: this can be the very first one where <code>k</code> is large. For large <code>x</code> the terms cancel and digits are lost.</li>
+<li>Negative orders that are not whole numbers fail, and so does a negative <code>x</code> with an order that is not a whole number.</li>
+</ul>
+<h4>Implementation</h4>
+<p>For whole orders J_0 and J_1 are the polynomial approximations 9.4.1 and 9.4.4 (|x| &le; 3) and 9.4.3 and 9.4.6 (|x| &gt; 3) of [Abramowitz1964]. Higher orders come from the upward recurrence 9.1.27 where |x| &gt; k and otherwise from the downward recurrence of Miller, normalized by 9.1.46, with J_k(-x) = J_(-k)(x) = (-1)^k J_k(x). Other orders sum the series 9.1.10.</p>
+<h4>References</h4>
+<p>[Abramowitz1964] Abramowitz, M. and Stegun, I. A. <i>Handbook of Mathematical Functions</i>. National Bureau of Standards, 1964, chapter 9.</p>
 </html>"));
 end besselJ;

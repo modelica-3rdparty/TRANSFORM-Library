@@ -15,10 +15,11 @@ algorithm
       y :=x;
     end if;
    annotation (smoothOrder=1, Documentation(info="<html>
-<p>Limit the output to within a min/max boundary.</p>
-<p><br><br>Source:</p>
+<p>Limits a value: <code>y = min</code> below <code>min</code>, <code>y = max</code> above <code>max</code> and <code>y = x</code> between them.</p>
+<h4>Assumptions and limits</h4>
 <ul>
-<li><a href=\"http://iquilezles.org/www/articles/smin/smin.htm\">https://en.wikipedia.org/wiki/Clamping_(graphics)</a></li>
+<li>The result is continuous, but its slope jumps at both limits. For a smooth limit use functions such as <a href=\"modelica://TRANSFORM.Math.smoothMin_quadratic\">smoothMin_quadratic</a>.</li>
+<li><code>min</code> must not be larger than <code>max</code>; the function does not check it.</li>
 </ul>
 </html>"));
 end clamp;

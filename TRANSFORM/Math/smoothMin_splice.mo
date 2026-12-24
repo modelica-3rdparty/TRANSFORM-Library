@@ -11,8 +11,11 @@ algorithm
        pos=x1, neg=x2, x=x2-x1, deltax=dx);
   annotation (smoothOrder=1,
 Documentation(info="<html>
-<p>Once continuously differentiable approximation to the <span style=\"font-family: Courier New;\">min(.,.)</span> function. </p>
-<p>Note that the minimum need not be respected.</p>
-<p><br><span style=\"font-family: Courier New;\">Adapted&nbsp;from&nbsp;Buildings&nbsp;Library</span></p>
+<p>Moves smoothly from one value to the other with <a href=\"modelica://TRANSFORM.Math.spliceTanh\">spliceTanh</a> where <code>abs(x1 - x2) &lt; dx</code>, and is the smaller value itself outside this band. The first derivative is continuous.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>In the band the result is a mean of both values, so it lies above the smaller one; where both are equal it is exact.</li>
+</ul>
+<p>Adapted from the Buildings library.</p>
 </html>"));
 end smoothMin_splice;

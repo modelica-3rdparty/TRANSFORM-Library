@@ -34,8 +34,7 @@ package Medium_BOP = Modelica.Media.Water.StandardWater;
         Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface.FlowAcrossTubeBundles_Grimison (
         D=data_SHX.D_tube_outer,
         S_T=data_SHX.pitch_tube,
-        S_L=data_SHX.pitch_tube,
-        CF=0.44))                               annotation (Placement(
+        S_L=data_SHX.pitch_tube))                               annotation (Placement(
         transformation(
         extent={{-10,-10},{10,10}},
         rotation=90,

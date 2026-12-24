@@ -32,8 +32,7 @@ package Medium_BOP = Modelica.Media.Water.StandardWater;
         Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface.FlowAcrossTubeBundles_Grimison (
         D=data_SHX.D_tube_outer,
         S_T=data_SHX.pitch_tube,
-        S_L=data_SHX.pitch_tube,
-        CF=0.44),
+        S_L=data_SHX.pitch_tube),
     redeclare model HeatTransfer_tube =
         Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface.Nus_SinglePhase_2Region)
                                                 annotation (Placement(

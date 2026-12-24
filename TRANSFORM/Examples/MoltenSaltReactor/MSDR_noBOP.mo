@@ -623,11 +623,7 @@ parameter SI.MoleFraction Li6_molefrac = 1.0-Li7_molefrac
         Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface.FlowAcrossTubeBundles_Grimison (
         D=data_PHX.D_tube_outer,
         S_T=data_PHX.pitch_tube,
-        S_L=data_PHX.pitch_tube,
-        CFs=fill(
-            0.44,
-            PHX.shell.heatTransfer.nHT,
-            PHX.shell.heatTransfer.nSurfaces)),
+        S_L=data_PHX.pitch_tube),
     redeclare package Material_wall = TRANSFORM.Media.Solids.AlloyN,
     nC=1,
     use_TraceMassTransfer_shell=true,
@@ -751,7 +747,7 @@ parameter SI.MoleFraction Li6_molefrac = 1.0-Li7_molefrac
     Q_fission_input=data_RCTR.Q_nominal*(1 - 0.12),
     vals_feedback_reference={649.114 + 273.15,649.385 + 273.15},
     alphas_feedback={-3.22e-5,2.35e-5},
-    rho_input=0.00337)
+    rho_input=0.00265)
     annotation (Placement(transformation(extent={{-80,-10},{-60,10}})));
   TRANSFORM.Fluid.Pipes.GenericPipe_MultiTransferSurface
                                                pipeFromPHX_PCL(
@@ -846,12 +842,7 @@ parameter SI.MoleFraction Li6_molefrac = 1.0-Li7_molefrac
         (
         D=data_SHX.D_tube_outer,
         S_T=data_SHX.pitch_tube,
-        S_L=data_SHX.pitch_tube,
-        CFs=
-           fill(
-            0.44,
-            SHX.shell.heatTransfer.nHT,
-            SHX.shell.heatTransfer.nSurfaces)),
+        S_L=data_SHX.pitch_tube),
     redeclare package Material_wall = TRANSFORM.Media.Solids.AlloyN,
     nC=1,
     redeclare package Medium_tube = Medium_BOP,

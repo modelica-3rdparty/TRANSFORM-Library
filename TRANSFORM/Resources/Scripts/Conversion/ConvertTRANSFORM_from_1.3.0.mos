@@ -16,6 +16,12 @@ convertClass("TRANSFORM.Fluid.ClosureRelations.PumpCharacteristics.Models.Head.P
 // Models.Monitoring held no classes.
 convertClass("TRANSFORM.Fluid.ClosureRelations.PumpCharacteristics.Models.Monitoring",
              "TRANSFORM.Obsolete.Fluid.ClosureRelations.PumpCharacteristics.Models.Monitoring");
+// The old Bell-Delaware shell and tube heat exchanger and its loss functions; they go in 1.5.0.
+// Use HeatExchangers.GenericDistributed_HX with the heat transfer and flow models BaffledShell_BellDelaware.
+convertClass("TRANSFORM.HeatExchangers.BellDelaware_STHX",
+             "TRANSFORM.Obsolete.HeatExchangers.BellDelaware_STHX");
+convertClass("TRANSFORM.Fluid.Pipes_Obsolete.ClosureModels.PressureLoss.HeatExchangers.BellDelawareShell",
+             "TRANSFORM.Obsolete.Fluid.Pipes_Obsolete.ClosureModels.PressureLoss.HeatExchangers.BellDelawareShell");
 // Copies of other classes; they go in 1.5.0.
 convertClass("TRANSFORM.Fluid.ClosureRelations.PumpCharacteristics.Functions.PerformanceCurve",
              "TRANSFORM.Math.PerformanceCurve");

@@ -94,5 +94,17 @@ equation
           fillColor=DynamicSelect({0,128,255}, if showColors then dynColor
                else {0,128,255}),
           fillPattern=FillPattern.Sphere)}),
-    Diagram(coordinateSystem(preserveAspectRatio=false)));
+    Diagram(coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Base of a well-mixed fluid volume with two ports, such as <code>MoistureSeparator</code>. It adds to <code>PartialVolume</code> the ports, a geometry, the flows through the ports in the balances of mass, energy, species and trace substances, and heat and trace substances from outside.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>The class gives the ports no pressure and no outflow properties: alone it has too few equations.</li>
+</ul>
+<h4>Use</h4>
+<ul>
+<li>An extending class sets <code>p</code>, <code>h_outflow</code>, <code>Xi_outflow</code> and <code>C_outflow</code> of both ports. The comment at the end of the equations shows them for a mixed volume whose <code>port_b</code> is <code>geometry.dheight</code> above <code>port_a</code>.</li>
+<li><code>use_HeatPort</code> adds a port at the fluid temperature and <code>Q_gen</code> a heat source; <code>use_TraceMassPort</code> and <code>mC_gen</code> do the same for trace substances. <code>MMs</code> turns their mass into the moles of the port.</li>
+</ul>
+</html>"));
 end PartialSimpleVolume;

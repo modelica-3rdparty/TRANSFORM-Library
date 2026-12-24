@@ -26,7 +26,7 @@ model StraightPipe "Straight pipe with two walls | Constant cross section"
 <p>As <code>Pipe_Wall.StraightPipe</code>, with a second wall around the first, for example insulation. The outer wall has its own thickness <code>th_wall_2</code>, or <code>dr_2</code> for its radial nodes.</p>
 <h4>Use</h4>
 <ul>
-<li>The outer wall is as thick as the inner one unless <code>th_wall_2</code> or <code>dr_2</code> is set.</li>
+<li>The outer wall has the thickness <code>th_wall</code> unless <code>th_wall_2</code> or <code>dr_2</code> is set, also where the inner wall is given by <code>dr</code>.</li>
 </ul>
 </html>"));
 end StraightPipe;

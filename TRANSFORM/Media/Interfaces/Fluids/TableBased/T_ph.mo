@@ -17,5 +17,8 @@ protected
 algorithm
   T := Modelica.Math.Nonlinear.solveOneNonlinearEquation(
     function f_nonlinear(p=p, h=h), T_min, T_max);
-  annotation(Inline=false, LateInline=true, inverse(h=specificEnthalpyOfT(p,T)));
+  annotation(Inline=false, LateInline=true, inverse(h=specificEnthalpyOfT(p,T)),
+    Documentation(info="<html>
+<p>Temperature from pressure and specific enthalpy. It is found by iteration between <code>T_min</code> and <code>T_max</code> of the medium, so the enthalpy must lie between its values at these two temperatures. The pressure matters only if the medium sets <code>enthalpyOfT = false</code>.</p>
+</html>"));
 end T_ph;

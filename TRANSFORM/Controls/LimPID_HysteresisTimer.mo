@@ -58,10 +58,13 @@ model LimPID_HysteresisTimer
   parameter Real minOffTime=600
     "Minimum time off before the controller can turn on"
       annotation (Dialog(group="Hysteresis"));
-  parameter Real eOn = 1
-    "Control error above which the controller turns on: u_s - u_m, or u_m - u_s if k is negative"
+  parameter Boolean directActing=true
+    "= true for y to rise with u_s - u_m, false for y to fall: on while the measurement is above the set point, as for a cooler"
     annotation (Dialog(group="Hysteresis"));
-  parameter Real eOff = -eOn "Control error below which the controller turns off: u_s - u_m, or u_m - u_s if k is negative"
+  parameter Real eOn = 1
+    "Control error u_s - u_m above which the controller turns on; u_m - u_s with directActing = false"
+    annotation (Dialog(group="Hysteresis"));
+  parameter Real eOff = -eOn "Control error u_s - u_m below which the controller turns off; u_m - u_s with directActing = false"
     annotation (Dialog(group="Hysteresis"));
   parameter Boolean pre_y_start=false
     "Start value of the hysteresis, true for on"
@@ -72,7 +75,7 @@ model LimPID_HysteresisTimer
     annotation (Placement(transformation(extent={{100,30},{120,50}})));
   LimPID PID(
     final controllerType=controllerType,
-    final k=k,
+    final k=if directActing then k else -k,
     final Ti=Ti,
     final Td=Td,
     final wp=wp,
@@ -108,8 +111,8 @@ model LimPID_HysteresisTimer
     final uHigh=eOn) "Switches the controller on and off"
     annotation (Placement(transformation(extent={{-60,-10},{-40,10}})));
 protected
-  Modelica.Blocks.Math.Gain sigErr(final k=if k >= 0 then 1 else -1)
-    "Control error, with its sign turned if k is negative"
+  Modelica.Blocks.Math.Gain sigErr(final k=if directActing then +1 else -1)
+    "Control error with the sign of its direction"
     annotation (Placement(transformation(extent={{-69,-3},{-63,3}})));
   Modelica.Blocks.Sources.Constant zer(final k=0) "Zero signal"
     annotation (Placement(transformation(extent={{20,-80},{40,-60}})));

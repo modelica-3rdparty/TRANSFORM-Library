@@ -29,7 +29,7 @@ model SimpleWall_noMedia "Lumped plane wall model with properties as inputs"
         transformation(extent={{90,-10},{110,10}}), iconTransformation(extent={
             {90,-10},{110,10}})));
 equation
-  assert(R > 0, "The thermal resistance R of the wall is not positive: heat would flow from cold to hot. The default lambda is negative above 1638 K: give lambda for the material of the wall.",
+  assert(R >= 0, "The thermal resistance R of the wall is negative: heat would flow from cold to hot. The default lambda is negative above 1638 K: give lambda for the material of the wall.",
     AssertionLevel.warning);
   Ub = port_a.Q_flow + port_b.Q_flow + Q_gen;
   if exposeState_a and exposeState_b then

@@ -15,6 +15,9 @@ partial model PartialGeometry "Base pipe cross section model"
   input SI.Height roughness=2.5e-5 "Average height of surface asperities"
     annotation (Dialog(group="Inputs"));
   SItf.NonDim ks[2] "Geometric correction coefficients: {laminar, turbulent}";
+equation
+  assert(abs(perimeter - Modelica.Constants.pi*dimension) <= 0.01*Modelica.Constants.pi*dimension or abs(crossArea - Modelica.Constants.pi*dimension^2/4) > 1e-6*crossArea, "crossArea is the area of a circle, but perimeter is not the circumference of that circle. With dimension and perimeter alone the area is that of a circle: give crossArea too.",
+    AssertionLevel.warning);
   annotation (defaultComponentName="geometry",
   Icon(coordinateSystem(preserveAspectRatio=false), graphics={
           Bitmap(extent={{-100,-100},{100,100}}, fileName=

@@ -1,13 +1,18 @@
 within TRANSFORM.Utilities.Visualizers.BaseClasses;
-type Color = Integer[3] (each min=0, each max=255) "RGB representation of color"
-  annotation (preferedView="text", choices(
-    choice={255,0,0} "{255,0,0 }    \"red\"",
-    choice={255,255,0} "{255,255,0}   \"yellow\"",
-    choice={0,255,0} "{0,255,0}     \"green\"",
-    choice={0,255,255} "{0,255,255}   \"cyan\"",
-    choice={0,0,255} "{0,0,255}     \"blue\"",
-    choice={255,0,255} "{255,0,255}   \"magenta\"",
-    choice={0,0,0} "{0,0,0}       \"black\"",
-    choice={95,95,95} "{95,95,95} \"dark grey\"",
-    choice={175,175,175} "{175,175,175} \"grey\"",
-    choice={255,255,255} "{255,255,255} \"white\""));
+type Color = Integer[3] (each min=0, each max=255) "Color as red, green and blue"
+  annotation (choices(
+      choice={0,0,0} "Black",
+      choice={80,80,80} "Dark gray",
+      choice={160,160,160} "Gray",
+      choice={220,220,220} "Light gray",
+      choice={255,255,255} "White",
+      choice={255,0,0} "Red",
+      choice={255,140,0} "Orange",
+      choice={255,255,0} "Yellow",
+      choice={0,150,0} "Green",
+      choice={0,170,170} "Teal",
+      choice={0,0,255} "Blue",
+      choice={130,0,160} "Purple"),
+    Documentation(info="<html>
+<p>Color of a line or an area, as the shares of red, green and blue. The list in the parameter window holds common colors; any other three numbers from 0 to 255 can be typed.</p>
+</html>"));

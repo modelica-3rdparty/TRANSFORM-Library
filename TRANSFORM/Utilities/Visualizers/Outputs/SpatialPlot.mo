@@ -1,46 +1,63 @@
 within TRANSFORM.Utilities.Visualizers.Outputs;
-model SpatialPlot "Curve through points, with axes"
-  input Real x[:]={1} "Horizontal values of the curve" annotation (Dialog);
-  input Real y[size(x, 1)]={1} "Vertical values of the curve" annotation (Dialog);
-  parameter Real minX=0 "Horizontal value at the left edge";
-  parameter Real maxX=1 "Horizontal value at the right edge";
-  parameter Real minY=0 "Vertical value at the lower edge";
-  parameter Real maxY=1 "Vertical value at the upper edge";
-  parameter TRANSFORM.Utilities.Visualizers.BaseClasses.Color color={255,0,0} "Color of the curve";
-
-  TRANSFORM.Utilities.Visualizers.Outputs.PolyLine PolyLine1(
+model SpatialPlot "Curve in a frame, such as a profile along a pipe"
+  input Real x[:]={1} "Horizontal values of the points";
+  input Real y[size(x, 1)]={1} "Vertical values of the points";
+  parameter Real minX=0 "Value at the left edge";
+  parameter Real maxX=1 "Value at the right edge";
+  parameter Real minY=0 "Value at the lower edge";
+  parameter Real maxY=1 "Value at the upper edge";
+  parameter BaseClasses.Color color={255,0,0} "Color of the curve";
+  PolyLine PolyLine1(
     x=x,
     y=y,
     minX=minX,
     maxX=maxX,
     minY=minY,
     maxY=maxY,
-    color=color) "Curve" annotation (__Dymola_layer="icon", Placement(transformation(extent={{-80,-80},{80,80}}, rotation=0)));
-  annotation (Icon(coordinateSystem(preserveAspectRatio=false, extent={{-100,
-            -100},{100,100}}), graphics={
-        Rectangle(extent={{-80,80},{80,-80}}, lineColor={0,0,255}),
+    color=color) "Curve" annotation (Placement(transformation(extent={{-66,-74},{92,92}})));
+  // Public, because a tool may leave protected variables out of the result that moves the picture
+  final Real curve[size(x, 1), 2]=[-66 .+ 158*PolyLine1.unScaledX, -74 .+ 166*PolyLine1.unScaledY] "Curve in the coordinates of the icon";
+  annotation (
+    defaultComponentName="spatialPlot",
+    Icon(coordinateSystem(preserveAspectRatio=false, extent={{-100,-100},{100,100}}), graphics={
+        Rectangle(
+          extent={{-66,-74},{92,92}},
+          lineColor={0,0,255},
+          fillColor={255,255,255},
+          fillPattern=FillPattern.Solid),
+        Line(
+          points=DynamicSelect({{-66,-57},{-26,18},{13,51},{52,67},{92,76}}, curve),
+          color=DynamicSelect({255,0,0}, color)),
         Text(
-          extent={{-100,76},{-74,84}},
+          extent={{-100,80},{-70,92}},
           textColor={0,0,255},
-          textString="%maxY"),
+          horizontalAlignment=TextAlignment.Right,
+          textString=DynamicSelect("%maxY", String(maxY, significantDigits=4))),
         Text(
-          extent={{-100,-84},{-74,-76}},
+          extent={{-100,-74},{-70,-62}},
           textColor={0,0,255},
-          textString="%minY"),
+          horizontalAlignment=TextAlignment.Right,
+          textString=DynamicSelect("%minY", String(minY, significantDigits=4))),
         Text(
-          extent={{-94,-94},{-64,-86}},
+          extent={{-66,-90},{0,-78}},
           textColor={0,0,255},
-          textString="%minX"),
+          horizontalAlignment=TextAlignment.Left,
+          textString=DynamicSelect("%minX", String(minX, significantDigits=4))),
         Text(
-          extent={{66,-94},{96,-86}},
+          extent={{26,-90},{92,-78}},
           textColor={0,0,255},
-          textString="%maxX")}),
+          horizontalAlignment=TextAlignment.Right,
+          textString=DynamicSelect("%maxX", String(maxX, significantDigits=4)))}),
+    Diagram(coordinateSystem(preserveAspectRatio=false, extent={{-100,-100},{100,100}})),
     Documentation(info="<html>
-<p>Curve through points (<code>x[i]</code>, <code>y[i]</code>) in a frame in the diagram, for example the temperatures over the length of a pipe. It shows the present time and changes during the run. No result of the model depends on it.</p>
-<h4>Use</h4>
+<p>Shows a row of points as a curve in a frame, with the values at the ends of the axes. The curve moves as the values change during a run. <code>SpatialPlot2</code> shows two curves. No result of the model depends on it.</p>
+<h4>Assumptions and limits</h4>
 <ul>
-<li>Set the four ends of the axes. They do not follow the values, and a point outside is drawn outside the frame.</li>
-<li><a href=\"modelica://TRANSFORM.Utilities.Visualizers.Outputs.SpatialPlot2\">SpatialPlot2</a> shows two curves.</li>
+<li>The axes do not follow the values. A point outside them is drawn outside the frame.</li>
+<li>A single point gives no visible line.</li>
+<li>The low end of an axis may be the larger value: the picture is then mirrored.</li>
+<li>If both ends of an axis are equal, all points are drawn at its low end.</li>
+<li>The numbers have no unit. Convert them before, if they should be shown in another unit.</li>
 </ul>
 </html>"));
 end SpatialPlot;

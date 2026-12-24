@@ -1,15 +1,23 @@
 within TRANSFORM.Utilities.Visualizers.BaseClasses;
-partial model Scaling "Base model that scales a value to the range 0 to 1"
-  parameter Real min=0 "Value shown as 0";
-  parameter Real max=1 "Value shown as 1";
-  Real unScaled(min=0, max=1) "Value on the scale from 0 to 1";
-  Real scaled=unScaled*(max - min) + min "Value to show";
+partial model Scaling "Base for a display of one number on a scale"
+  parameter Real min=0 "Value at the low end of the scale";
+  parameter Real max=1 "Value at the high end of the scale";
+  Real scaled "Number to show, in the user's scale";
+  Real unScaled "Place on the scale: 0 at min, 1 at max, not limited";
+protected
+  // Decided from parameters only: a display must neither stop a run nor make an event
+  final parameter Real perUnit=if abs(max - min) > 0 then 1/(max - min) else 0
+    "Change of the place per unit of the number, zero for a scale without length";
+equation
+  unScaled = (scaled - min)*perUnit;
   annotation (Documentation(info="<html>
-<p>Base of displays of one value. It gives the position of <code>scaled</code> between <code>min</code> and <code>max</code> as a fraction: <code>unScaled</code> is 0 at <code>min</code> and 1 at <code>max</code>.</p>
+<p>Base for a display of one number. It computes the place of the number on a linear scale. A model that extends it gives one equation for <code>scaled</code> and draws <code>unScaled</code>.</p>
 <h4>Assumptions and limits</h4>
 <ul>
-<li><code>min</code> and <code>max</code> must differ.</li>
-<li>Outside the range <code>unScaled</code> is below 0 or above 1. A tool may report this, and the run goes on.</li>
+<li>A number outside the scale gives a place below 0 or above 1. The drawing has to limit it where needed.</li>
+<li><code>min</code> may be larger than <code>max</code>; the scale is then reversed.</li>
+<li>If both ends are equal, the place is 0 for every number.</li>
+<li>In a class that extends this one, <code>min</code> and <code>max</code> are the ends of the scale and hide the functions of the same name.</li>
 </ul>
 </html>"));
 end Scaling;

@@ -1,28 +1,24 @@
 within TRANSFORM.Utilities.Visualizers.Outputs;
-model PolyLine "Curve through points, without axes"
-  input Real x[:]={1} "Horizontal values of the curve" annotation (Dialog);
-  input Real y[size(x, 1)]={1} "Vertical values of the curve" annotation (Dialog);
-
-  parameter TRANSFORM.Utilities.Visualizers.BaseClasses.Color color={255,0,0} "Color of the curve" annotation (__Dymola_Hide=false);
-
-  extends TRANSFORM.Utilities.Visualizers.BaseClasses.ScalingXYVectors(scaledX=x, scaledY=y);
-
-  final Real[size(x, 1), 2] points=transpose({unScaledX,unScaledY}) "Points of the curve on the scale from 0 to 1"
-    annotation (__Dymola_Hide=false);
-
-  annotation (Icon(coordinateSystem(
-        preserveAspectRatio=false,
-        extent={{0,0},{1,1}},
-        grid={0.01,0.01}), graphics={Line(
-          points=DynamicSelect({{0,0},{0.4,0.7},{0.6,0.4},{1,1}}, points),
-          color=color,
-          pattern=LinePattern.Solid)}),
+model PolyLine "Curve through a row of points"
+  extends BaseClasses.ScalingXYVectors(final scaledX=x, final scaledY=y);
+  input Real x[:]={1} "Horizontal values of the points";
+  input Real y[size(x, 1)]={1} "Vertical values of the points";
+  parameter BaseClasses.Color color={255,0,0} "Color of the curve";
+  final Real points[size(x, 1), 2]=[unScaledX, unScaledY] "Places of the points on the axes: horizontal, vertical";
+  annotation (
+    defaultComponentName="polyLine",
+    Icon(coordinateSystem(preserveAspectRatio=false, extent={{0,0},{1,1}}), graphics={Line(
+          points=DynamicSelect({{0,0.1},{0.25,0.55},{0.5,0.75},{0.75,0.85},{1,0.9}}, points),
+          color=DynamicSelect({255,0,0}, color))}),
+    Diagram(coordinateSystem(preserveAspectRatio=false, extent={{0,0},{1,1}})),
     Documentation(info="<html>
-<p>Curve through points (<code>x[i]</code>, <code>y[i]</code>) at the present time, such as the temperatures along a pipe, without frame or numbers. It is the part of <a href=\"modelica://TRANSFORM.Utilities.Visualizers.Outputs.SpatialPlot\">SpatialPlot</a> that draws the curve. No result of the model depends on it.</p>
-<h4>Use</h4>
+<p>Draws straight lines from point to point, in the order in which they are given, over the whole area of the icon. <code>SpatialPlot</code> adds a frame and the ends of the axes. No result of the model depends on it.</p>
+<h4>Assumptions and limits</h4>
 <ul>
-<li>The points are joined in their order.</li>
-<li>A point outside the range is drawn outside the frame. A tool may also report it, and the run goes on.</li>
+<li>A point outside the axes is drawn outside the icon.</li>
+<li>A single point gives no visible line.</li>
+<li>The low end of an axis may be the larger value: the picture is then mirrored.</li>
+<li>If both ends of an axis are equal, all points are drawn at its low end.</li>
 </ul>
 </html>"));
 end PolyLine;

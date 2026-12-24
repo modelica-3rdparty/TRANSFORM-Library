@@ -747,6 +747,7 @@ parameter SI.MoleFraction Li6_molefrac = 1.0-Li7_molefrac
     Q_fission_input=data_RCTR.Q_nominal*(1 - 0.12),
     vals_feedback_reference={649.114 + 273.15,649.385 + 273.15},
     alphas_feedback={-3.22e-5,2.35e-5},
+    // rho_input is set by hand for about the nominal power at the end of the example (10,000 s)
     rho_input=0.00265)
     annotation (Placement(transformation(extent={{-80,-10},{-60,10}})));
   TRANSFORM.Fluid.Pipes.GenericPipe_MultiTransferSurface

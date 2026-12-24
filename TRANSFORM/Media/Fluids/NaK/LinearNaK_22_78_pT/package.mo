@@ -30,4 +30,17 @@ package LinearNaK_22_78_pT "NaK | NaK 22%-78% | Linear compressibility"
     lambda := TRANSFORM.Media.Fluids.NaK.Utilities_22_78.lambda_T(state.T);
     annotation (Inline=true);
   end thermalConductivity;
+  annotation (Documentation(info="<html>
+<p>NaK with 22 % sodium and 78 % potassium by mass.</p>
+<p>The density is linear in temperature and pressure and the heat capacity is constant (<a href=\"modelica://TRANSFORM.Media.Interfaces.Fluids.PartialLinearFluid\">PartialLinearFluid</a>). Both are taken at 550 K and 1 bar from the functions of <a href=\"modelica://TRANSFORM.Media.Fluids.NaK.Utilities_22_78\">Utilities_22_78</a>. Viscosity and conductivity follow the temperature. The pages of those functions give the equations and the sources.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>The functions cover 273 to 1573 K for the heat capacity and conductivity and 273 to 1273 K for the density.</li>
+<li>Heat capacity: 892 J/(kg.K). From 273 to 1100 K the function stays between 871 and 973.</li>
+<li>Density: agrees with the function of <a href=\"modelica://TRANSFORM.Media.Fluids.NaK.Utilities_22_78\">Utilities_22_78</a> over its range.</li>
+<li>Viscosity: up to 10 % off to 783 K, and too high above.</li>
+<li>The compressibility <code>kappa_const</code> is an assumed value, not data of this liquid.</li>
+<li>Specific enthalpy: zero at 273.15 K.</li>
+</ul>
+</html>"));
 end LinearNaK_22_78_pT;

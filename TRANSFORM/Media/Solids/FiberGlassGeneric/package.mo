@@ -31,4 +31,20 @@ package FiberGlassGeneric "Fiber Glass: Generic"
   algorithm
     cp := 234.4511;
   end specificHeatCapacityCp;
+  annotation (Documentation(info="<html>
+<p>Glass fiber insulation. <code>T</code> in K:</p>
+<ul>
+<li><code>d = 72.083</code> kg/m3</li>
+<li><code>cp = 234.4511</code> J/(kg.K)</li>
+<li><code>lambda = 1.03001e-4*T + 2.86571e-3</code> W/(m.K), which is 0.034 at 300 K and 0.065 at 600 K</li>
+</ul>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>The source of these values is not known.</li>
+<li>The heat capacity is low: cellular glass has about 770 J/(kg.K) [OwensCorning]. It affects only how fast the insulation warms up, not the heat loss in steady state.</li>
+<li><code>T_max</code> is 1500 &deg;C, above the limit of use of glass fiber.</li>
+</ul>
+<h4>References</h4>
+<p>[OwensCorning] Owens Corning. <i>FOAMGLAS ONE Insulation</i>. Product data sheet.</p>
+</html>"));
 end FiberGlassGeneric;

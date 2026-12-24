@@ -34,4 +34,19 @@ package Graphite_0 "Graphite | Unirradiated nuclear graphite"
   algorithm
     cp := c1 + c2*state.T + c3*state.T^2 + c4*state.T^3;
   end specificHeatCapacityCp;
+  annotation (Documentation(info="<html>
+<p>Nuclear graphite, not irradiated. <code>T</code> in K:</p>
+<ul>
+<li><code>d = 1776.66</code> kg/m3</li>
+<li><code>cp = -143.9883 + 3.6677*T - 2.2e-3*T^2 + 4.6251e-7*T^3</code> J/(kg.K)</li>
+<li><code>lambda = 169.245 - 0.124890*T + 3.28248e-5*T^2</code> W/(m.K), which is 134.7 at 300 K and 66.6 at 1200 K</li>
+</ul>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>Heat capacity: 8 % above [IAEA2008] at 25 &deg;C, within 3 % of it from 500 to 1700 K. Irradiation does not change it here.</li>
+<li>Conductivity: the source of the curve is not known. Grades of graphite differ; compare it with data for the grade in use.</li>
+</ul>
+<h4>References</h4>
+<p>[IAEA2008] <i>Thermophysical Properties of Materials for Nuclear Engineering: A Tutorial and Collection of Data</i>. IAEA-THPH, 2008.</p>
+</html>"));
 end Graphite_0;

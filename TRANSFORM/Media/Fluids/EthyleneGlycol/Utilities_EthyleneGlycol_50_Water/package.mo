@@ -7,4 +7,7 @@ package Utilities_EthyleneGlycol_50_Water
  */
  // Density is actually Dowtherm SR-1 at 50% volume. (This is a 95% ethylene glycol mixture that is then diluted with 50% water.)
   extends TRANSFORM.Icons.UtilitiesPackage;
+  annotation (Documentation(info="<html>
+<p>Density, heat capacity, viscosity and conductivity of ethylene glycol and water, 50 % each, as functions of temperature. Each function names its source and its range.</p>
+</html>"));
 end Utilities_EthyleneGlycol_50_Water;

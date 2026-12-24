@@ -30,4 +30,17 @@ algorithm
   lambda := Utilities_12Th_05U.lambda_T(state.T);
   annotation(Inline=true);
 end thermalConductivity;
+  annotation (Documentation(info="<html>
+<p>Fuel salt LiF-BeF2-ThF4-UF4 with 71.5-16-12-0.5 mol %, as in the design of a molten salt demonstration reactor.</p>
+<p>The density is linear in temperature and pressure and the heat capacity is constant (<a href=\"modelica://TRANSFORM.Media.Interfaces.Fluids.PartialLinearFluid\">PartialLinearFluid</a>). Both are taken at 800 K and 1 bar from the functions of <a href=\"modelica://TRANSFORM.Media.Fluids.FLiBe.Utilities_12Th_05U\">Utilities_12Th_05U</a>. Viscosity and conductivity follow the temperature. The pages of those functions give the equations and the sources.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>Only for the liquid; the source gives no range.</li>
+<li>Heat capacity: the source gives one value for all temperatures.</li>
+<li>Density: agrees with the function of <a href=\"modelica://TRANSFORM.Media.Fluids.FLiBe.Utilities_12Th_05U\">Utilities_12Th_05U</a> over its range.</li>
+<li>The properties are those of the fresh salt. Fission products do not change them here.</li>
+<li>The compressibility <code>kappa_const</code> is an assumed value, not data of this liquid.</li>
+<li>Specific enthalpy: zero at 273.15 K.</li>
+</ul>
+</html>"));
 end LinearFLiBe_12Th_05U_pT;

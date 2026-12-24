@@ -30,4 +30,15 @@ algorithm
   lambda :=Utilities_64LiF_30BeF2_5ZrF4_1UF4_CrFeNi.lambda_T(state.T);
   annotation(Inline=true);
 end thermalConductivity;
+  annotation (Documentation(info="<html>
+<p>Fuel salt of the Molten Salt Reactor Experiment, LiF-BeF2-ZrF4-UF4 with about 64-30-5-0.8 mol % and traces of chromium, iron and nickel.</p>
+<p>The density is linear in temperature and pressure and the heat capacity is constant (<a href=\"modelica://TRANSFORM.Media.Interfaces.Fluids.PartialLinearFluid\">PartialLinearFluid</a>). Both are taken at 800 K and 1 bar from the functions of <a href=\"modelica://TRANSFORM.Media.Fluids.FLiBe.Utilities_64LiF_30BeF2_5ZrF4_1UF4_CrFeNi\">Utilities_64LiF_30BeF2_5ZrF4_1UF4_CrFeNi</a>. Viscosity and conductivity follow the temperature. The pages of those functions give the equations and the sources.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>For the liquid, above 434 &deg;C.</li>
+<li>Heat capacity: the source gives one value for all temperatures.</li>
+<li>Density: agrees with the function of <a href=\"modelica://TRANSFORM.Media.Fluids.FLiBe.Utilities_64LiF_30BeF2_5ZrF4_1UF4_CrFeNi\">Utilities_64LiF_30BeF2_5ZrF4_1UF4_CrFeNi</a> over its range.</li>
+<li>Specific enthalpy: zero at 273.15 K.</li>
+</ul>
+</html>"));
 end LinearFLiBe_64LiF_30BeF2_5ZrF4_1UF4_CrFeNi;

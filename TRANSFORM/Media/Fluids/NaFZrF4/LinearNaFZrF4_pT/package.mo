@@ -29,4 +29,17 @@ algorithm
   lambda := Utilities.lambda_T(state.T);
   annotation(Inline=true);
 end thermalConductivity;
+  annotation (Documentation(info="<html>
+<p>NaF-ZrF4 with 59.5-40.5 mol %.</p>
+<p>The density is linear in temperature and pressure and the heat capacity is constant (<a href=\"modelica://TRANSFORM.Media.Interfaces.Fluids.PartialLinearFluid\">PartialLinearFluid</a>). Both are taken at 800 K and 1 bar from the functions of <a href=\"modelica://TRANSFORM.Media.Fluids.NaFZrF4.Utilities\">Utilities</a>. Viscosity and conductivity follow the temperature. The pages of those functions give the equations and the sources.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>For the liquid, above 500 &deg;C.</li>
+<li>Heat capacity: the source gives one value for all temperatures.</li>
+<li>Density: agrees with the function of <a href=\"modelica://TRANSFORM.Media.Fluids.NaFZrF4.Utilities\">Utilities</a> over its range.</li>
+<li>The viscosity was measured with 57-43 mol %, and the conductivity is an estimate.</li>
+<li>The compressibility <code>kappa_const</code> is an assumed value, not data of this liquid.</li>
+<li>Specific enthalpy: zero at 273.15 K.</li>
+</ul>
+</html>"));
 end LinearNaFZrF4_pT;

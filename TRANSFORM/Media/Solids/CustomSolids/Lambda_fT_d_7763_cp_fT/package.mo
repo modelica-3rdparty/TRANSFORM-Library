@@ -1,5 +1,5 @@
 within TRANSFORM.Media.Solids.CustomSolids;
-package Lambda_fT_d_7763_cp_fT "Lambda_fT_d_7763_cp_fT"
+package Lambda_fT_d_7763_cp_fT "Custom: lambda = f(T) | d = 7763 | cp = f(T)"
   extends TRANSFORM.Media.Interfaces.Solids.PartialSimpleAlloy(
     mediumName="GenericSolid",
     T_min=0,
@@ -31,4 +31,13 @@ package Lambda_fT_d_7763_cp_fT "Lambda_fT_d_7763_cp_fT"
   algorithm
     cp := 0.3986*state.T + 341.74;
   end specificHeatCapacityCp;
+  annotation (Documentation(info="<html>
+<p>Solid with constant density and with conductivity and heat capacity that change linearly with temperature. <code>T</code> in K:</p>
+<ul>
+<li><code>d = 7763</code> kg/m3</li>
+<li><code>cp = 341.74 + 0.3986*T</code> J/(kg.K)</li>
+<li><code>lambda = 76.813 - 0.0469*T</code> W/(m.K)</li>
+</ul>
+<p>The material and the range are not known. The conductivity reaches zero at 1638 K, so use it well below that temperature.</p>
+</html>"));
 end Lambda_fT_d_7763_cp_fT;

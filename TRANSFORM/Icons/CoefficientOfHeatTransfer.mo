@@ -1,5 +1,5 @@
 within TRANSFORM.Icons;
-partial record CoefficientOfHeatTransfer
+partial record CoefficientOfHeatTransfer "Icon for records of heat transfer coefficients"
   annotation (Icon(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,100}}),
         graphics={Rectangle(
           extent={{-100,100},{100,-100}},
@@ -11,8 +11,6 @@ partial record CoefficientOfHeatTransfer
           extent={{-100,-40},{100,40}},
         fontName="Bernard MT Condensed",
           textString="alpha")}),                      Documentation(info="<html>
-<p>
-This icon is indicates a record.
-</p>
+<p>Icon of a record of heat transfer coefficients. Extend it to give a class this icon; it adds nothing else.</p>
 </html>"));
 end CoefficientOfHeatTransfer;

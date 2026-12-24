@@ -42,5 +42,16 @@ package Molybdenum "Mo: Molybdenum"
      2600.0,82.5; 2800.0,81.3]);
 
   annotation (Documentation(info="<html>
+<p>Molybdenum from 13 to 2800 K. Heat capacity and conductivity are splines through tables from [TPRC], volumes 4 and 1; the density is constant, 10220 kg/m3.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>Heat capacity: within 3 % of [Chase1998] from 300 to 1900 K, 8 % higher at 2800 K.</li>
+<li>Conductivity: within 3 % of [IAEA2008] from 300 to 2200 K.</li>
+<li>Enthalpy: integral of the heat capacity by the trapezoidal rule over the table, zero at <code>T_reference = 1</code> K, not at 25 &deg;C.</li>
+</ul>
+<h4>References</h4>
+<p>[TPRC] Touloukian, Y. S. et al. <i>Thermophysical Properties of Matter, The TPRC Data Series</i>, 1970-1971.</p>
+<p>[Chase1998] Chase, M. W. <i>NIST-JANAF Thermochemical Tables</i>, 4th edition. J. Phys. Chem. Ref. Data, Monograph 9, 1998.</p>
+<p>[IAEA2008] <i>Thermophysical Properties of Materials for Nuclear Engineering: A Tutorial and Collection of Data</i>. IAEA-THPH, 2008.</p>
 </html>"));
 end Molybdenum;

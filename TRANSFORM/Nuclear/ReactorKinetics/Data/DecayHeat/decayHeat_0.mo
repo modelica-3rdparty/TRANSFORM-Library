@@ -8,5 +8,7 @@ record decayHeat_0 "No decay heat groups"
   annotation (defaultComponentName="data",
     Icon(coordinateSystem(preserveAspectRatio=false)),
     Diagram(coordinateSystem(preserveAspectRatio=false)),
-    Documentation(info=""));
+    Documentation(info="<html>
+<p>No decay heat groups: all arrays have size zero, and all heat comes directly from fission.</p>
+</html>"));
 end decayHeat_0;

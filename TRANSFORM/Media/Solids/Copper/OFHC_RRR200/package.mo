@@ -70,5 +70,20 @@ package OFHC_RRR200 "Oxygen-free, high conductivity copper (OFHC) of Residual Re
       annotation (Inline=true);
     end electricalResistivity;
   annotation (Documentation(info="<html>
+<p>Oxygen-free copper of high conductivity with a residual resistivity ratio of 200, for conduction at low temperature.</p>
+<ul>
+<li><code>d = 8917</code> kg/m3 and <code>cp = 385</code> J/(kg.K), constant</li>
+<li>Conductivity and electrical resistivity: spline through a table from 50 to 500 K, held at the last value outside it.</li>
+<li><code>alpha = 17.7e-6</code> 1/K, linear expansion</li>
+</ul>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>Heat capacity: a value for room temperature. Copper has about 255 J/(kg.K) at 100 K and 96 at 50 K [NIST], so this package suits steady cases at low temperature, not transients.</li>
+<li>Conductivity: from 60 to 300 K within 3 % of the values for ratios of 150 and 300 [NIST].</li>
+<li>Above 300 K the table rises to 431 W/(m.K) at 500 K, where [IAEA2008] gives 386.</li>
+</ul>
+<h4>References</h4>
+<p>[NIST] National Institute of Standards and Technology. <i>Cryogenic Material Properties: OFHC Copper</i>.</p>
+<p>[IAEA2008] <i>Thermophysical Properties of Materials for Nuclear Engineering: A Tutorial and Collection of Data</i>. IAEA-THPH, 2008.</p>
 </html>"));
 end OFHC_RRR200;

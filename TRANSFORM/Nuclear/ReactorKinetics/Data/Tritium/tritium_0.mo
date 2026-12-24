@@ -13,5 +13,7 @@ record tritium_0 "No tritium contributors"
   annotation (defaultComponentName="data",
     Icon(coordinateSystem(preserveAspectRatio=false)),
     Diagram(coordinateSystem(preserveAspectRatio=false)),
-    Documentation(info=""));
+    Documentation(info="<html>
+<p>No substances that form tritium: all arrays have size zero.</p>
+</html>"));
 end tritium_0;

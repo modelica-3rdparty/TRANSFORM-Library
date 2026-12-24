@@ -27,6 +27,14 @@ Properties have been calculated based on a weighted average basis between T_min 
     fluidConstants=simpleSodiumConstants);
 
   annotation (Documentation(info="<html>
-
+<p>Liquid sodium with constant properties: density 863 kg/m3, heat capacity 1251 J/(kg.K), viscosity 2.9957e-4 Pa.s, conductivity 71.0 W/(m.K).</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>The values fit a temperature of about 640 K; the heat capacity there is 3 % higher [Fink1995].</li>
+<li>The density does not change with temperature, so there is no natural circulation. At 800 K it is 4 % too high, the viscosity 33 % and the conductivity 13 %.</li>
+<li>For larger ranges use <a href=\"modelica://TRANSFORM.Media.Fluids.Sodium.LinearSodium_pT\">LinearSodium_pT</a>.</li>
+</ul>
+<h4>References</h4>
+<p>[Fink1995] Fink, J. K. and Leibowitz, L. <i>Thermodynamic and Transport Properties of Sodium Liquid and Vapor</i>. ANL/RE-95/2, 1995.</p>
 </html>"));
 end ConstantPropertyLiquidSodium;

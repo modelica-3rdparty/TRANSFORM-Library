@@ -15,4 +15,8 @@ import Modelica.Constants.pi;
     "Absolute roughness of pipe at port_b, with a default for a smooth steel pipe";
   SI.ReynoldsNumber Re_turbulent=4000
     "Turbulent transition point if Re >= Re_turbulent";
+  annotation (Documentation(info="<html>
+<p>Input of <a href=\"modelica://TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.TubesAndConduits.SinglePhase.LaminarAndQuadraticTurbulent_MSL.dp_DP\">dp_DP</a> and <a href=\"modelica://TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.TubesAndConduits.SinglePhase.LaminarAndQuadraticTurbulent_MSL.dp_MFLOW\">dp_MFLOW</a>: diameter, flow area and roughness at both ends of the pipe, its length and the Reynolds number above which the flow is turbulent. Flow models fill it from their geometry.</p>
+<p>The flow areas have no effect here; the functions use the diameters.</p>
+</html>"));
 end dp_IN_con;

@@ -21,5 +21,7 @@ package FluidData
                        hasIdealGasHeatCapacity=true,
                        hasCriticalData =       true,
                        hasAcentricFactor =     true);
-
+  annotation (Documentation(info="<html>
+<p>Constants of gases that the data of the Modelica Standard Library do not include: xenon, with its critical point, melting and boiling points and acentric factor. The mixture <a href=\"modelica://TRANSFORM.Media.IdealGases.MixtureGases.HeXe\">HeXe</a> uses them for viscosity and conductivity.</p>
+</html>"));
 end FluidData;

@@ -28,4 +28,7 @@ package Lambda_0_33_d_1200_cp_500 "Custom: lambda = 0.33 | d = 1200 | cp = 500"
   algorithm
     cp := 500;
   end specificHeatCapacityCp;
+  annotation (Documentation(info="<html>
+<p>Solid with constant properties: conductivity 0.33 W/(m.K), density 1200 kg/m3, heat capacity 500 J/(kg.K). For tests and estimates; not data of a real material.</p>
+</html>"));
 end Lambda_0_33_d_1200_cp_500;

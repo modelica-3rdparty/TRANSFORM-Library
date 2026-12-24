@@ -174,4 +174,7 @@ partial package PartialPureSubstance "Base class for pure substances of one chem
   redeclare replaceable partial model extends BaseProperties(final
       standardOrderComponents=true)
   end BaseProperties;
+  annotation (Documentation(info="<html>
+<p>Base class for a fluid of one substance. It fixes the composition and adds functions that need no mass fractions, such as <code>setState_pT</code>, <code>setState_ph</code> and <code>density_pT</code>.</p>
+</html>"));
 end PartialPureSubstance;

@@ -6,5 +6,7 @@ record corrosionProduct_1_Cr "Chromium"
   annotation (defaultComponentName="data",
     Icon(coordinateSystem(preserveAspectRatio=false)),
     Diagram(coordinateSystem(preserveAspectRatio=false)),
-    Documentation(info=""));
+    Documentation(info="<html>
+<p>Dissolved chromium as one stable substance: it is carried by the coolant and does not decay. The record has no data on how fast chromium dissolves or deposits; a mass transfer model supplies that.</p>
+</html>"));
 end corrosionProduct_1_Cr;

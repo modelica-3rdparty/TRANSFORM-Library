@@ -49,4 +49,15 @@ package ZircHydride "ZrH1.89"
     //cp := TRANSFORM.Math.spliceTanh(cp0,330,state.T-310,10);
     cp := 330;
   end specificHeatCapacityCp;
+  annotation (Documentation(info="<html>
+<p>Zirconium hydride with 1.89 hydrogen atoms per zirconium atom, a solid moderator, with constant properties: <code>d = 5601</code> kg/m3, <code>cp = 330</code> J/(kg.K), <code>lambda = 18</code> W/(m.K).</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>Rough values. For ZrH1.85 under normal conditions [IAEA2008] gives 5620 kg/m3, 410 J/(kg.K) and 32 to 36 W/(m.K).</li>
+<li>The heat capacity of the hydride rises with temperature, which is not included.</li>
+<li>[IAEA2008] gives 650 &deg;C as the melting point of the hydride; <code>T_max</code> is 1200 K.</li>
+</ul>
+<h4>References</h4>
+<p>[IAEA2008] <i>Thermophysical Properties of Materials for Nuclear Engineering: A Tutorial and Collection of Data</i>. IAEA-THPH, 2008.</p>
+</html>"));
 end ZircHydride;

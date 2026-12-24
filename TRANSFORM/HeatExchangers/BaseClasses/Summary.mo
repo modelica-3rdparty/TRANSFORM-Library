@@ -7,5 +7,8 @@ record Summary "Summary of the thermal resistances"
   annotation (
     defaultComponentName="summary",
     Icon(coordinateSystem(preserveAspectRatio=false)),
-    Diagram(coordinateSystem(preserveAspectRatio=false)));
+    Diagram(coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Thermal resistances of a heat exchanger collected for plots: shell side, wall and tube side. The largest one limits the heat transfer. The heat exchanger model fills it as <code>summary</code>; it adds nothing to the equations.</p>
+</html>"));
 end Summary;

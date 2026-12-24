@@ -8,5 +8,8 @@ record Summary "Convenience quantities of a discretized solid"
   annotation (
     defaultComponentName="summary",
     Icon(coordinateSystem(preserveAspectRatio=false)),
-    Diagram(coordinateSystem(preserveAspectRatio=false)));
+    Diagram(coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Quantities of a solid divided in two directions, collected for plots: temperature and conductivity averaged by mass over all volumes, and the highest volume temperature. The conduction model fills it as <code>summary</code>; it adds nothing to the equations.</p>
+</html>"));
 end Summary;

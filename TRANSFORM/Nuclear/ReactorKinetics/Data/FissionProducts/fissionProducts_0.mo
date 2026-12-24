@@ -22,5 +22,7 @@ record fissionProducts_0 "No fission products"
     defaultComponentName="data",
     Icon(coordinateSystem(preserveAspectRatio=false)),
     Diagram(coordinateSystem(preserveAspectRatio=false)),
-    Documentation(info=""));
+    Documentation(info="<html>
+<p>No fission products: all arrays have size zero.</p>
+</html>"));
 end fissionProducts_0;

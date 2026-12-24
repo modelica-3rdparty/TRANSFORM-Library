@@ -27,10 +27,19 @@ algorithm
     (fA,f) :=Math.meanFactor(surfaceAreas_Var, surfaceAreas_Fixed);
 equation
   assert(abs(sum(surfaceAreas_Var)-sum(surfaceAreas_Fixed)) <= 1e-9*sum(surfaceAreas_Fixed), "Total variable and fixed surface areas must be equal");
+  // fA has to be the overlap of the two divisions: otherwise heat gets lost or goes to the wrong fixed area
+  for i in 1:nVar loop
+    assert(abs(sum(fA[i,:]) - 1) <= 1e-6 or surfaceAreas_Var[i] <= 1e-9*sum(surfaceAreas_Fixed),
+      "The shares fA of a variable area in the fixed areas do not add up to 1: heat would be lost");
+  end for;
+  for j in 1:nFixed loop
+    assert(abs(fA[:,j]*surfaceAreas_Var - surfaceAreas_Fixed[j]) <= 1e-6*sum(surfaceAreas_Fixed),
+      "The shares fA of the variable areas in a fixed area do not add up to its size: they are not the overlap of the two divisions");
+  end for;
   for i in 1:nVar loop
     heatPorts_Var[i].T = fA[i,:]*heatPorts_Fixed[:].T;
   end for;
-  // The same factors spread the heat of a variable area over its fixed areas. Each row of fA adds up to 1, so no heat is lost.
+  // The same shares spread the heat of a variable area over its fixed areas
   for j in 1:nFixed loop
     heatPorts_Fixed[j].Q_flow = -fA[:,j]*heatPorts_Var[:].Q_flow;
   end for;

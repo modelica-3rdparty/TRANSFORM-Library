@@ -78,7 +78,7 @@ partial model PartialDistributedMassFlow
 <h4>Inputs for the shape of the volumes</h4>
 <ul>
 <li><code>exposeState_a*</code>, <code>exposeState_b*</code>: which end states the ports expose. They decide which face each flow rate crosses, and whether the state of an end volume is at the face.</li>
-<li><code>closedDim_*</code>: whether the dimension closes on itself, so that the last volume is next to the first.</li>
+<li><code>closedDim_*</code>: whether the dimension closes on itself, so that the last volume is next to the first, or runs from pole to pole of a sphere. In the second case the faces at its ends have no area.</li>
 <li><code>faceAreas_*</code> [m2]: area of every volume face of a dimension, the two end faces included.</li>
 <li><code>dlengths_*</code> [m]: length of each volume in a dimension.</li>
 <li><code>Vs</code> [m3]: volumes.</li>

@@ -19,7 +19,7 @@ initial equation
   closedDim_1 = fill(false,nTheta,nZ);
   for i in 1:nR loop
     for j in 1:nZ loop
-      if abs(sum(dthetas[i, :, j]) - 2*Modelica.Constants.pi) < 1e-9 then
+      if abs(sum(dthetas[i, :, j]) - 2*Modelica.Constants.pi) < 1e-6 then
         closedDim_2[i,j] = true;
       else
         closedDim_2[i,j] = false;

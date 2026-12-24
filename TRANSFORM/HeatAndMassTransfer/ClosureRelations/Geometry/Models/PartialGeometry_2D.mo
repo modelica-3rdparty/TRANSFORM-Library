@@ -9,6 +9,8 @@ partial model PartialGeometry_2D "Base geometry model divided in two dimensions"
   final parameter Integer n_total=ns[1]*ns[2] "Total # of nodes";
   parameter Boolean closedDim_1[ns[2]](each fixed=false) "= true if the conduction path of dimension 1 is closed on itself" annotation(Dialog(tab="Internal Interface"));
   parameter Boolean closedDim_2[ns[1]](each fixed=false) "= true if the conduction path of dimension 2 is closed on itself" annotation(Dialog(tab="Internal Interface"));
+  parameter Boolean hasPoles_1=false "= true if a closed path of dimension 1 runs from pole to pole of a sphere instead of around the axis" annotation(Dialog(tab="Internal Interface"));
+  parameter Boolean hasPoles_2=false "= true if a closed path of dimension 2 runs from pole to pole of a sphere instead of around the axis" annotation(Dialog(tab="Internal Interface"));
   output SI.Volume Vs[ns[1],ns[2]] "Unit volumes" annotation (Dialog(
       tab="Internal Interface",
       group="Outputs",

@@ -1,7 +1,7 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.Geometry.Models;
 model Sphere_3D "Sphere | 3D | Divided in r, theta and phi"
   extends TRANSFORM.HeatAndMassTransfer.ClosureRelations.Geometry.Models.PartialGeometry_3D(
-      final ns={nR,nTheta,nPhi}, final figure=3);
+      final ns={nR,nTheta,nPhi}, final figure=3, final hasPoles_3=true);
   parameter Integer nR(min=1) = 1 "# of nodes in r-direction";
   parameter Integer nTheta(min=1) = 1 "# of nodes in theta-direction";
   parameter Integer nPhi(min=1) = 1 "# of nodes in phi-direction";
@@ -19,17 +19,17 @@ initial equation
   closedDim_1 = fill(false,nTheta,nPhi);
   for i in 1:nR loop
     for j in 1:nPhi loop
-      if abs(sum(dthetas[i, :, j]) - 2*Modelica.Constants.pi) < 1e-9 then
+      if abs(sum(dthetas[i, :, j]) - 2*Modelica.Constants.pi) < 1e-6 then
         closedDim_2[i,j] = true;
       else
         closedDim_2[i,j] = false;
       end if;
     end for;
   end for;
-  // Heat passes no pole, the face there has no area. Closed: the end volumes get no half length up to a face.
+  // From pole to pole counts as closed: the end volumes get no half length up to a face, since no heat passes a pole.
   for i in 1:nR loop
     for j in 1:nTheta loop
-      if abs(sum(dphis[i, j, :]) - Modelica.Constants.pi) < 1e-9 then
+      if abs(sum(dphis[i, j, :]) - Modelica.Constants.pi) < 1e-6 then
         closedDim_3[i,j] = true;
       else
         closedDim_3[i,j] = false;
@@ -109,12 +109,12 @@ equation
         crossAreas_3[i,j,k] =
           0.5*((rs[i,j,k]+0.5*drs[i,j,k])^2-(rs[i,j,k]-0.5*drs[i,j,k])^2)
           *dthetas[i,j,k]
-          *Modelica.Math.sin(phis[i,j,k]-0.5*dphis[i,j,k]);
+          *noEvent(max(1e-12, Modelica.Math.sin(phis[i,j,k]-0.5*dphis[i,j,k])));
       end for;
       crossAreas_3[i,j,nPhi+1] =
           0.5*((rs[i,j,nPhi]+0.5*drs[i,j,nPhi])^2-(rs[i,j,nPhi]-0.5*drs[i,j,nPhi])^2)
           *dthetas[i,j,nPhi]
-          *Modelica.Math.sin(phis[i,j,nPhi]+0.5*dphis[i,j,nPhi]);
+          *(if closedDim_3[i,j] then 1e-12 else noEvent(max(1e-12, Modelica.Math.sin(phis[i,j,nPhi]+0.5*dphis[i,j,nPhi]))));
     end for;
   end for;
   for i in 1:nR loop

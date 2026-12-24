@@ -1,7 +1,7 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.Geometry.Models;
 model Sphere_2D_r_phi "Sphere | 2D | Divided in r and phi"
   extends TRANSFORM.HeatAndMassTransfer.ClosureRelations.Geometry.Models.PartialGeometry_2D(
-      final ns={nR,nPhi}, final figure=3);
+      final ns={nR,nPhi}, final figure=3, final hasPoles_2=true);
   parameter Integer nR(min=1) = 1 "# of nodes in r-direction";
   parameter Integer nPhi(min=1) = 1 "# of nodes in phi-direction";
   input SI.Length r_inner=0
@@ -39,9 +39,9 @@ model Sphere_2D_r_phi "Sphere | 2D | Divided in r and phi"
   SI.Angle phis[nR,nPhi] "Position in phi-dimension";
 initial equation
   closedDim_1 = fill(false,nPhi);
-  // Heat passes no pole, the face there has no area. Closed: the end volumes get no half length up to a face.
+  // From pole to pole counts as closed: the end volumes get no half length up to a face, since no heat passes a pole.
   for i in 1:nR loop
-    if abs(sum(dphis[i, :]) - Modelica.Constants.pi) < 1e-9 then
+    if abs(sum(dphis[i, :]) - Modelica.Constants.pi) < 1e-6 then
       closedDim_2[i] = true;
     else
       closedDim_2[i] = false;
@@ -87,14 +87,16 @@ equation
   end for;
   for i in 1:nR loop
     for k in 1:nPhi loop
-      // Faces at phi = const: cones, 1/2*(r_out^2 - r_in^2)*dtheta*sin(phi) at the face
+      // Faces at phi = const: cones, 1/2*(r_out^2 - r_in^2)*dtheta*sin(phi) at the face. 1e-12 instead of 0
+      // at a pole passes no heat, but gives a port there a temperature
       crossAreas_2[i, k] = 0.5*((rs[i, k] + 0.5*drs[i, k])^2 - (rs[i, k] - 0.5
-        *drs[i, k])^2)*dthetas[i, k]*Modelica.Math.sin(phis[i, k] - 0.5*dphis[
-        i, k]);
+        *drs[i, k])^2)*dthetas[i, k]*noEvent(max(1e-12, Modelica.Math.sin(phis[
+        i, k] - 0.5*dphis[i, k])));
     end for;
     crossAreas_2[i, nPhi + 1] = 0.5*((rs[i, nPhi] + 0.5*drs[i, nPhi])^2 - (rs[
-      i, nPhi] - 0.5*drs[i, nPhi])^2)*dthetas[i, nPhi]*Modelica.Math.sin(phis[
-      i, nPhi] + 0.5*dphis[i, nPhi]);
+      i, nPhi] - 0.5*drs[i, nPhi])^2)*dthetas[i, nPhi]*(if closedDim_2[i]
+       then 1e-12 else noEvent(max(1e-12, Modelica.Math.sin(phis[i, nPhi] + 0.5
+      *dphis[i, nPhi]))));
   end for;
   for i in 1:nR loop
     for k in 1:nPhi loop

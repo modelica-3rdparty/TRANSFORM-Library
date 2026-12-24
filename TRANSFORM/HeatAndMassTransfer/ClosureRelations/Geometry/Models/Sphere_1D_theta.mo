@@ -31,7 +31,7 @@ model Sphere_1D_theta "Sphere | 1D | Divided in theta"
   SI.Angle thetas[nTheta] "Position in theta-dimension";
   SI.Angle phis[nTheta] "Position in phi-dimension";
 initial equation
-  if abs(sum(dthetas) - 2*Modelica.Constants.pi) < 1e-9 then
+  if abs(sum(dthetas) - 2*Modelica.Constants.pi) < 1e-6 then
     closedDim_1 = true;
   else
     closedDim_1 = false;

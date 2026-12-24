@@ -30,8 +30,8 @@ partial model PartialHeatTransfer
    parameter SI.ReynoldsNumber Re_turb(min=Re_lam) = 4000
      "Turbulent transition Reynolds number" annotation (Dialog(tab="Advanced"));
   SI.Temperature Ts_film[nHT]=0.5*(Ts_wall + Ts_fluid) "Film temperature";
-  Medium.ThermodynamicState states_film[nHT]
-    "State at the film temperature, with the pressure and composition of the fluid";
+  Medium.ThermodynamicState states_film[nHT]=states_film_default
+    "Film state, by default with the pressure and composition of the fluid";
   SI.MassFlowRate m_flows[nHT] "Fluid mass flow rate";
   SI.Velocity vs_film[nHT]
     "Velocity with properties evaluated at film temperature";
@@ -45,6 +45,8 @@ partial model PartialHeatTransfer
   SI.CoefficientOfHeatTransfer alphas[nHT] "Coefficient of heat transfer";
   SI.NusseltNumber Nus[nHT] "Nusselt number";
 protected
+  Medium.ThermodynamicState states_film_default[nHT]
+    "State at the film temperature, with the pressure and composition of the fluid";
   final parameter SI.ReynoldsNumber Re_center=0.5*(Re_lam + Re_turb)
     "Re smoothing transition center";
   final parameter SI.ReynoldsNumber Re_width=Re_turb - Re_center
@@ -53,12 +55,12 @@ equation
   for i in 1:nHT loop
     // A medium of fixed composition (nXi = 0) need not have the function massFraction
     if Medium.nXi == 0 then
-      states_film[i] = Medium.setState_pTX(
+      states_film_default[i] = Medium.setState_pTX(
         Medium.pressure(states[i]),
         Ts_film[i],
         Medium.X_default);
     else
-      states_film[i] = Medium.setState_pTX(
+      states_film_default[i] = Medium.setState_pTX(
         Medium.pressure(states[i]),
         Ts_film[i],
         Medium.massFraction(states[i]));

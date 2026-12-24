@@ -103,7 +103,7 @@ equation
   annotation (obsolete="Obsolete model - removed in 1.5.0; use TRANSFORM.Fluid.Valves.ValveCompressible",
   Documentation(info="<html>
 <p>Obsolete: it takes the critical pressure ratio of a nozzle for the critical pressure drop ratio of a valve, so the choked flow is wrong. It is kept so that older models still work and will be removed in 1.5.0. Use <code>TRANSFORM.Fluid.Valves.ValveCompressible</code>.</p>
-<p><a href=\"modelica://TRANSFORM.Fluid.Valves.ValveCompressible\">ValveCompressible</a> with the critical pressure drop ratio calculated from the fluid's ratio of specific heats, instead of given for the valve. <code>xtCharacteristic</code> makes it depend on the opening. Use it when no critical ratio is known for the valve.</p>
+<p><a href=\"modelica://TRANSFORM.Fluid.Valves.ValveCompressible\">ValveCompressible</a> with the critical pressure drop ratio calculated from the fluid's ratio of specific heats, instead of given for the valve. <code>xtCharacteristic</code> makes it depend on the opening.</p>
 </html>",
     revisions="<html>
 <ul>

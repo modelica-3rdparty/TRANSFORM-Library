@@ -145,7 +145,7 @@ equation
 
   connect(port_b, resistance[nV].port_b);
 
-  annotation (obsolete="Obsolete model - removed in 1.5.0; use TRANSFORM.Fluid.TraceComponents.TraceDecayAdsorberBed",
+  annotation (obsolete="Obsolete model - removed in 1.5.0; use TRANSFORM.Fluid.Volumes.SimpleVolume with mC_gen for decay in a volume, or TRANSFORM.Fluid.TraceComponents.TraceDecayAdsorberBed (under construction) for an adsorber bed",
   defaultComponentName="decayVolumes",Icon(coordinateSystem(preserveAspectRatio=false), graphics={
         Polygon(
           points={{20,-45},{60,-60},{20,-75},{20,-45}},
@@ -438,7 +438,7 @@ equation
           visible=DynamicSelect(true,showName))}),               Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Obsolete: it gives every volume the sizes of all volumes and does not translate. It is kept so that older models still work and will be removed in 1.5.0. Use <code>TRANSFORM.Fluid.TraceComponents.TraceDecayAdsorberBed</code>.</p>
+<p>Obsolete: it gives every volume the sizes of all volumes and does not translate. It is kept so that older models still work and will be removed in 1.5.0. For decay in a volume use <code>TRANSFORM.Fluid.Volumes.SimpleVolume</code> with <code>mC_gen</code>; for an adsorber bed <code>TRANSFORM.Fluid.TraceComponents.TraceDecayAdsorberBed</code>, which is under construction.</p>
 <p>Volumes in series that the fluid flows through while its trace substances decay. The substances move with the fluid; nothing is held back on a bed. The heat of the decay is not added to the fluid. More volumes give a sharper residence time.</p>
 </html>"));
 end DecayBed_Simple;

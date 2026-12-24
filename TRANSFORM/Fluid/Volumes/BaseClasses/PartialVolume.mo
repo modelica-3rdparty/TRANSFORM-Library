@@ -72,7 +72,7 @@ partial model PartialVolume
   SI.InternalEnergy U "Internal energy";
   SI.Mass mXi[Medium.nXi] "Species mass";
   SItf.ExtraPropertyExtrinsic mC[Medium.nC] "Trace substance extrinsic value";
-  SItf.ExtraPropertyExtrinsic[Medium.nC] mC_scaled
+  SItf.ExtraPropertyExtrinsic[Medium.nC] mC_scaled(start=m_start*C_start ./ Medium.C_nominal)
     "Trace substance extrinsic value over Medium.C_nominal";
   // C has the additional parameter because it is not included in the medium
   // i.e.,Xi has medium[:].Xi but there is no variable medium[:].C
@@ -98,6 +98,8 @@ partial model PartialVolume
 protected
   parameter Boolean initialize_p=not Medium.singleState
     "= true to set up initial equations for pressure";
+  final parameter SI.Mass m_start(fixed=false)
+    "Mass at the start if mC_scaled can become the state, else 0";
 initial equation
   // Mass Balance
   if massDynamics == Dynamics.FixedInitial then
@@ -153,6 +155,7 @@ initial equation
   elseif traceDynamics == Dynamics.SteadyStateInitial then
     der(mC) = zeros(Medium.nC);
   end if;
+  m_start = if massDynamics == Dynamics.SteadyState and traceDynamics == Dynamics.DynamicFreeInitial then m else 0;
 equation
   assert(not (energyDynamics <> Dynamics.SteadyState and massDynamics ==
     Dynamics.SteadyState) or Medium.singleState, "If 'massDynamics == Modelica.Fluid.Types.Dynamics.SteadyState', then it is

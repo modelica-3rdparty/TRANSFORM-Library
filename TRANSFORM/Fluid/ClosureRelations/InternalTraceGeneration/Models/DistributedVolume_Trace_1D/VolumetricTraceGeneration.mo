@@ -2,9 +2,9 @@ within TRANSFORM.Fluid.ClosureRelations.InternalTraceGeneration.Models.Distribut
 model VolumetricTraceGeneration "User specified | Trace substance generation per unit volume"
   import TRANSFORM.Math.fillArray_1D;
   extends PartialInternalTraceGeneration;
-  input SItf.ExtraPropertyConcentration mC_ppp[Medium.nC]=zeros(Medium.nC) "Volumetric trace substance generation rate"  annotation(Dialog(group=
+  input SItf.ExtraPropertyFlowRatePerVolume mC_ppp[Medium.nC]=zeros(Medium.nC) "Volumetric trace substance generation rate"  annotation(Dialog(group=
           "Inputs"));
-  input SItf.ExtraPropertyConcentration mC_ppps[nV,Medium.nC]=fillArray_1D(mC_ppp, nV)
+  input SItf.ExtraPropertyFlowRatePerVolume mC_ppps[nV,Medium.nC]=fillArray_1D(mC_ppp, nV)
     "Volumetric generation rate in each volume, if non-uniform"
     annotation (Dialog(group="Inputs"));
 equation

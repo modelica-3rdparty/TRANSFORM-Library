@@ -95,7 +95,7 @@ equation
   end for;
   for i in 1:nR loop
     for k in 1:nZ loop
-      if dthetas[i, k] < 2*Modelica.Constants.pi then
+      if dthetas[i, k] < 2*Modelica.Constants.pi - 1e-6 then
         surfaceAreas_3a[i, k] = drs[i, k]*dzs[i, k];
         surfaceAreas_3b[i, k] = drs[i, k]*dzs[i, k];
       else
@@ -121,7 +121,7 @@ A_z = 1/2*(r_b^2 - r_a^2)*dtheta              at constant z
 <p>Side 3 is the pair of faces at constant <code>theta</code>, zero for a whole circle.</p>
 <h4>Use</h4>
 <ul>
-<li>In a body without a hole (<code>r_inner</code> = 0) the face at <code>port_a1</code> has no area. With <code>ForwardDifference_1O</code>, expose the state there (<code>exposeState_a1 = true</code>); otherwise nothing sets the temperature of the port.</li>
+<li>In a body without a hole (<code>r_inner</code> = 0) the face at <code>port_a1</code> has no area. Hide the state there (<code>exposeState_a1 = false</code>) and use <code>ParabolicFlux</code>, for trace substances <code>ParabolicFluxMass</code>: it finds the value at the axis itself and is exact for steady, uniform heating at constant conductivity. With <code>ForwardDifference_1O</code> or <code>ForwardDifferenceMass_1O</code> expose the state, because otherwise nothing sets the value at the port. That costs accuracy: the innermost volume then has the value of its axis.</li>
 <li><code>PartialGeometry_1D</code> has the rules that all geometries share: node sizes given as arrays, angles, and sides a and b.</li>
 </ul>
 </html>"));

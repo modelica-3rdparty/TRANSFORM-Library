@@ -114,7 +114,7 @@ equation
   for i in 1:nR loop
     for j in 1:nPhi loop
       // Faces at theta = const: half-plane sectors, 1/2*(r_out^2 - r_in^2)*dphi
-      if dthetas[i, j] < 2*Modelica.Constants.pi then
+      if dthetas[i, j] < 2*Modelica.Constants.pi - 1e-6 then
         surfaceAreas_3a[i, j] = 0.5*((rs[i, j] + 0.5*drs[i, j])^2 - (rs[i, j] -
           0.5*drs[i, j])^2)*dphis[i, j];
         surfaceAreas_3b[i, j] = 0.5*((rs[i, j] + 0.5*drs[i, j])^2 - (rs[i, j] -
@@ -146,7 +146,7 @@ A_phi = 1/2*(r_b^2 - r_a^2)*dtheta*sin(phi)   at constant phi
 </ul>
 <h4>Use</h4>
 <ul>
-<li>In a body without a hole (<code>r_inner</code> = 0) the face at <code>port_a1</code> has no area. With <code>ForwardDifference_1O</code>, expose the state there (<code>exposeState_a1 = true</code>); otherwise nothing sets the temperature of the port.</li>
+<li>In a body without a hole (<code>r_inner</code> = 0) the face at <code>port_a1</code> has no area. Hide the state there (<code>exposeState_a1 = false</code>) and use <code>ParabolicFlux</code>, for trace substances <code>ParabolicFluxMass</code>: it finds the value at the center itself and is exact for steady, uniform heating at constant conductivity. With <code>ForwardDifference_1O</code> or <code>ForwardDifferenceMass_1O</code> expose the state, because otherwise nothing sets the value at the port. That costs accuracy: the innermost volume then has the value of its center.</li>
 <li><code>PartialGeometry_1D</code> has the rules that all geometries share: node sizes given as arrays, angles, and sides a and b.</li>
 </ul>
 </html>"));

@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.BoundaryConditions.Mass;
-model AdiabaticMass_multi "Adiabatic boundary condition"
+model AdiabaticMass_multi "Boundary condition without mass flow for multiple connections"
   parameter Integer nPorts=1 "# of ports";
   parameter Integer nC = 1 "# of substances";
   parameter Boolean showName = true "= true to show the component name on the icon" annotation(Dialog(tab="Visualization"));

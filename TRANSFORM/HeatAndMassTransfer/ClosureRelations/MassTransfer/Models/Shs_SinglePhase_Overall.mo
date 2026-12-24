@@ -1,16 +1,16 @@
 within TRANSFORM.HeatAndMassTransfer.ClosureRelations.MassTransfer.Models;
 model Shs_SinglePhase_Overall "User specified Sh | Single phase | 2 regions: laminar, turbulent"
   extends PartialSinglePhase;
-  input SI.SchmidtNumber Shs_lam[nMT,nC]={
+  input SItf.SherwoodNumber Shs_lam[nMT,nC]={
       Functions.SinglePhase.InternalFlow.Sh_Laminar_Local_Developed_Circular_SiederTate(
       Res[i],
       Scs[i, j],
       sum(dlengths),
-      dimensions[i]) for i in 1:nMT,j in 1:nC} "Laminar Sherwood number"
+      dimensions[i]) for j in 1:nC,i in 1:nMT} "Laminar Sherwood number"
     annotation (Dialog(group="Inputs"));
-  input SI.SchmidtNumber Shs_turb[nMT,nC]={
+  input SItf.SherwoodNumber Shs_turb[nMT,nC]={
       Functions.SinglePhase.InternalFlow.Sh_Turbulent_Local_Developed_Circular_DittusBoelter(
-       Res[i], Scs[i, j]) for i in 1:nMT,j in 1:nC}
+       Res[i], Scs[i, j]) for j in 1:nC,i in 1:nMT}
     "Turbulent Sherwood number" annotation (Dialog(group="Inputs"));
   input SI.Length[nMT] L_char=dimensions
     "Characteristic dimension for calculation of alphaM"

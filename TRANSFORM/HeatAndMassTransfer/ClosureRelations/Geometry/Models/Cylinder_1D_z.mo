@@ -48,7 +48,7 @@ equation
   for i in 1:nZ loop
     surfaceAreas_2a[i] = r_inner*dthetas[i]*dzs[i];
     surfaceAreas_2b[i] = (r_inner + drs[i])*dthetas[i]*dzs[i];
-    if dthetas[i] < 2*Modelica.Constants.pi then
+    if dthetas[i] < 2*Modelica.Constants.pi - 1e-6 then
       surfaceAreas_3a[i] = drs[i]*dzs[i];
       surfaceAreas_3b[i] = drs[i]*dzs[i];
     else

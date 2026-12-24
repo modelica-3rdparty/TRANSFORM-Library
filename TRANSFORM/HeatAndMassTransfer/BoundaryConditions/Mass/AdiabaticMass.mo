@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.BoundaryConditions.Mass;
-model AdiabaticMass "Adiabatic boundary condition"
+model AdiabaticMass "Boundary condition without mass flow"
   parameter Integer nC = 1 "# of substances";
   parameter Boolean showName = true "= true to show the component name on the icon" annotation(Dialog(tab="Visualization"));
   Interfaces.MolePort_Flow port(nC=nC) annotation (Placement(transformation(

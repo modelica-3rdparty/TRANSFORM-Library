@@ -32,6 +32,9 @@ algorithm
   DP :=mu*mu/(2*rho*diameter*diameter)*
        (if m_flow >= 0 then fLDplusK_Re2 else -fLDplusK_Re2);
           annotation (smoothOrder=1, Documentation(info="<html>
-
+<p>Pressure loss from the mass flow rate for a loss coefficient given as a function of the Reynolds number, without static head. The meaning and the range of <code>A</code>, <code>B</code> and <code>C</code> are on the page of <code>LaminarTurbulent_ReynoldsRelation</code>. <code>dp_MFLOW</code> is the exact inverse.</p>
+<h4>Equations</h4>
+<pre>DP = (A + B*Re^(-C))*m_flow*abs(m_flow)/(2*rho*crossArea^2),  Re = abs(m_flow)*D/(crossArea*mu)</pre>
+<p><code>rho</code> and <code>mu</code> are those at the port the fluid comes from, <code>D</code> and <code>crossArea</code> the means of the two ports.</p>
 </html>"));
 end dp_DP;

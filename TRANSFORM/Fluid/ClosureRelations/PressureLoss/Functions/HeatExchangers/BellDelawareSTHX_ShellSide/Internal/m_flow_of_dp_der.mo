@@ -17,4 +17,7 @@ protected
 algorithm
   (ddp_properties,ddp_dm_flow) := dp_properties_der(shell, rho, mu, mu_w, m_flow_of_dp(shell, rho, mu, mu_w, dp), drho, dmu, dmu_w);
   dm_flow := (ddp - ddp_properties)/ddp_dm_flow;
+  annotation (Documentation(info="<html>
+<p>Total derivative of <code>m_flow_of_dp</code>, for example with respect to time, from the derivatives of the density, the two viscosities and the pressure loss. It follows from the derivative of the inverse function, <code>dp_of_m_flow</code>, at the flow that belongs to <code>dp</code>. A tool calls it when it has to differentiate <code>m_flow_of_dp</code>. The dimensions in <code>shell</code> are taken as constant.</p>
+</html>"));
 end m_flow_of_dp_der;

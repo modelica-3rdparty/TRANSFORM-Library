@@ -40,4 +40,15 @@ algorithm
   else
     assert(false,"Shape for friction factor not recognized");
   end if;
+  annotation (Documentation(info="<html>
+<p>Friction factor times the square of the Reynolds number for developed laminar flow in a circular, rectangular, elliptical or triangular section. The pressure loss of a pipe is <code>fRe2*length*mu^2/(2*rho*D^3)</code>, where <code>D</code> and the Reynolds number are based on the hydraulic diameter, four times the area over the wetted perimeter.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li><code>shape</code> must be one of the four names, spelled as in the list of choices.</li>
+<li><code>ab</code> may be given as long over short side or the other way round.</li>
+<li>The rectangle and the ellipse are exact [Shah1978]. The triangle is read from a table over <code>theta</code>; its two sides next to <code>theta</code> are equal.</li>
+</ul>
+<h4>References</h4>
+<p>[Shah1978] Shah, R. K. and London, A. L. <i>Laminar Flow Forced Convection in Ducts</i>. Academic Press, 1978.</p>
+</html>"));
 end fRe2_Laminar_Local_Developed_MultipleShapes;

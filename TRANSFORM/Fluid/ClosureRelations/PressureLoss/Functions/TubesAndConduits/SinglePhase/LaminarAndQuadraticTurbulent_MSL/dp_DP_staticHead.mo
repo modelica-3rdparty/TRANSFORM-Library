@@ -94,6 +94,15 @@ algorithm
     end if;
   end if;
   annotation (smoothOrder=1, Documentation(info="<html>
-
+<p>Pressure difference over a circular pipe from the mass flow rate: friction, quadratic in turbulent flow, plus the static head. The calculation is that of <code>Modelica.Fluid.Pipes.BaseClasses.WallFriction.LaminarAndQuadraticTurbulent.pressureLoss_m_flow_staticHead</code>.</p>
+<p>The static head is <code>g_times_height_ab*rho</code> with the density at the port the fluid comes from. It is positive when <code>port_b</code> is the higher one. Friction is laminar, <code>lambda = 64/Re</code>, up to <code>Re = 745*exp(min(1, 0.0065*D/roughness))</code>, follows the quadratic law of <code>dp_DP</code> from <code>Re_turbulent</code> on, and a cubic polynomial in between. Below <code>Re_turbulent</code> this friction differs from that of <code>dp_DP</code>.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>If the densities at the two ports differ, the static head jumps where the flow reverses. The function joins the two directions smoothly for flows below <code>m_flow_small</code>; at zero flow it gives the mean of the two heads. With the denser fluid at the upper port the join is wider: it reaches to the flow whose friction equals the difference of the two heads.</li>
+<li>Within the join it is not the inverse of <code>dp_MFLOW_staticHead</code>, and the flow is not that of the friction law.</li>
+<li>In smooth pipes the pressure loss falls over a part of the transition, so that several flows have the same loss: below a relative roughness of about 7e-5 with <code>Re_turbulent = 4000</code> and of about 3e-3 with 2300. Set a higher <code>Re_turbulent</code> there, or use <code>LaminarTurbulent_MSLDetailed</code>.</li>
+<li>The friction factor is that of an infinite Reynolds number. At moderate Reynolds numbers, above all in smooth pipes, true friction is higher.</li>
+<li>For circular pipes only: friction follows from the diameter, and the cross-sectional areas in <code>IN_con</code> are not used.</li>
+</ul>
 </html>"));
 end dp_DP_staticHead;

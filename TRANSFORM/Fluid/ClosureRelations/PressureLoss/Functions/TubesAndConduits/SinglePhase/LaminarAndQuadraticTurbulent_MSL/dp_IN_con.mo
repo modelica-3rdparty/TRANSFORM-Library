@@ -5,9 +5,9 @@ import Modelica.Constants.pi;
   SI.Diameter diameter_a "Inner (hydraulic) diameter at port_a";
   SI.Diameter diameter_b "Inner (hydraulic) diameter at port_b";
   SI.Area crossArea_a=Modelica.Constants.pi*diameter_a^2/4
-    "Inner cross section area at port_a";
+    "Inner cross section area at port_a (not used)";
   SI.Area crossArea_b=Modelica.Constants.pi*diameter_b^2/4
-    "Inner cross section area at port_b";
+    "Inner cross section area at port_b (not used)";
   SI.Length length "Length of pipe";
   SI.Length roughness_a(min=0)=2.5e-5
     "Absolute roughness of pipe at port_a, with a default for a smooth steel pipe";

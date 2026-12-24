@@ -21,5 +21,7 @@ algorithm
      fRe2_lam,
      Re - Re_center,
      Re_width);
-  annotation (smoothOrder=1);
+  annotation (smoothOrder=1, Documentation(info="<html>
+<p>Friction factor times the square of the Reynolds number for a circular pipe from laminar to turbulent flow: laminar below <code>Re_center - Re_width</code>, turbulent by <code>fRe2_Turbulent_Local_Developed_SwameeJain</code> above <code>Re_center + Re_width</code>, and a smooth change between them. The pressure loss of a pipe is <code>fRe2*length*mu^2/(2*rho*D^3)</code>.</p>
+</html>"));
 end fRe2_SinglePhase_2Region;

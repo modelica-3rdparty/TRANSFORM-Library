@@ -85,6 +85,20 @@ algorithm
     // Determine mass flow rate
     M_FLOW := crossArea/diameter*mu*(if dp >= 0 then Re else -Re);
             annotation (smoothOrder=1, Documentation(info="<html>
-
+<p>Mass flow rate of a pipe from its friction pressure loss, for laminar and turbulent flow in smooth and rough pipes, without static head. Homogeneous two-phase flow: the same calculation as <code>SinglePhase.LaminarTurbulent_MSLDetailed</code> with the density and viscosity of the mixture, so the density counts once and no two-phase multiplier belongs to the result.</p>
+<h4>Equations</h4>
+<pre>lambda2 = 2*rho*D^3*abs(dp)/(length*mu^2)                              = lambda*Re^2
+Re = lambda2/64                                                        laminar
+Re = -2*sqrt(lambda2)*log10(2.51/sqrt(lambda2) + 0.27*roughness/D)     turbulent [Colebrook1939]
+M_FLOW = A*mu/D*Re, with the sign of dp</pre>
+<p><code>rho</code> and <code>mu</code> are the density and viscosity of the mixture at the port the fluid comes from. Below <code>Re_turbulent</code> a cubic polynomial in the logarithms joins the two.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>The mixture properties are <code>rho_a</code>, <code>rho_b</code>, <code>mu_a</code> and <code>mu_b</code>; the saturation properties and the qualities are not used.</li>
+<li>It inverts <code>dp_DP</code> exactly in laminar flow only. The two use different equations for turbulent flow and different joins, so the flow differs by about 1 to 2 % in turbulent flow and by several percent near the transition.</li>
+<li>The laminar factor of 64 is that of a circular pipe. For other sections, a hydraulic diameter with the true area gives turbulent friction only.</li>
+</ul>
+<h4>References</h4>
+<p>[Colebrook1939] Colebrook, C. F. <i>Turbulent flow in pipes, with particular reference to the transition region between the smooth and rough pipe laws</i>. Journal of the Institution of Civil Engineers 11, 133-156, 1939.</p>
 </html>"));
 end dp_MFLOW;

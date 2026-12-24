@@ -88,5 +88,7 @@ Laminar region:
       if abs(dp_fric_turbulent) > 0 then 0.5*rho*k_inv*(rho*k_inv*abs(
         dp_fric_turbulent))^(-0.5) else Modelica.Constants.inf);
   end if;
-  annotation (smoothOrder=1);
+  annotation (smoothOrder=1, Documentation(info="<html>
+<p>Mass flow rate of a circular pipe and its derivative with respect to the friction pressure loss: the inside of <code>dp_MFLOW_staticHead</code>. It is laminar below <code>Re1</code>, quadratic above <code>Re2</code> and a cubic polynomial in between, where it is not the inverse of <code>dp_fric_of_m_flow</code>.</p>
+</html>"));
 end m_flow_of_dp_fric;

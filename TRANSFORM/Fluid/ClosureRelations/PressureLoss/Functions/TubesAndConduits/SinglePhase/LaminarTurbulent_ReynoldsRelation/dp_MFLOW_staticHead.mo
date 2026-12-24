@@ -80,5 +80,13 @@ algorithm
             dm_flow_ddp_fric_zero);
       end if;
     end if;
-    annotation (smoothOrder=1);
+    annotation (smoothOrder=1, Documentation(info="<html>
+<p>Mass flow rate from the pressure difference: the flow whose loss by <code>dp_DP</code> is the pressure difference less the static head.</p>
+<p>The static head is <code>g_times_height_ab*rho</code> with the density at the port the fluid comes from. It is positive when <code>port_b</code> is the higher one.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>If the densities at the two ports differ, the static head jumps where the flow reverses. For pressure differences between the two heads, and <code>dp_small</code> beyond them, the function joins the two directions smoothly, with zero flow at their mean.</li>
+<li>Within the join it is not the inverse of <code>dp_DP_staticHead</code>, and the flow is not that of the friction law.</li>
+</ul>
+</html>"));
 end dp_MFLOW_staticHead;

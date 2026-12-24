@@ -93,5 +93,13 @@ algorithm
             ddp_dm_flow_zero);
       end if;
     end if;
-    annotation (smoothOrder=1);
+    annotation (smoothOrder=1, Documentation(info="<html>
+<p>Pressure difference over a pipe from the mass flow rate: the friction of <code>dp_DP</code> plus the static head. For homogeneous two-phase flow, with the density of the mixture in both parts.</p>
+<p>The static head is <code>g_times_height_ab*rho</code> with the density at the port the fluid comes from. It is positive when <code>port_b</code> is the higher one.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>If the densities at the two ports differ, the static head jumps where the flow reverses. The function joins the two directions smoothly for flows below <code>m_flow_small</code>; at zero flow it gives the mean of the two heads. With the denser fluid at the upper port the join is wider: it reaches to the flow whose friction equals the difference of the two heads.</li>
+<li>Within the join it is not the inverse of <code>dp_MFLOW_staticHead</code>, and the flow is not that of the friction law.</li>
+</ul>
+</html>"));
 end dp_DP_staticHead;

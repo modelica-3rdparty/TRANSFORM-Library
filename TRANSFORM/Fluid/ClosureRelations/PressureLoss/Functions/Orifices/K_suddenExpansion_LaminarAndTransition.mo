@@ -2,7 +2,7 @@
 function K_suddenExpansion_LaminarAndTransition
   "Orifice | Sudden Expansion | Laminar and Transition | Re < 3.3e3 | Uniform Velocity Distribution"
   // Source: Idelčik, I. E. & Ginevskiĭ, A. S. Handbook of hydraulic resistance. (Begell House, 2007).
-  // Diagram 4.1 - Sudden Expansion - Turbulent Region (Re < 3.3e3)
+  // Diagram 4.1 - Sudden Expansion - Transition and laminar regions (Re < 3.3e3)
   extends TRANSFORM.Icons.Function;
   input SI.Area crossAreas[2] = {0.5,1.0} "Cross-sectional areas (order does not matter)";
   input SI.ReynoldsNumber Re "Reynolds number";
@@ -34,4 +34,18 @@ algorithm
     30/max(Re, 1e-3),
     Re - 7.5,
     2.5)*(if R_F0F1 > 0.6 then ((1 - R_F0F1)/(1 - 0.6))^2 else 1);
+  annotation (Documentation(info="<html>
+<p>Loss coefficient of a sudden expansion for laminar and transitional flow [Idelchik2007, Diagram 4.1]: a table over the area ratio and the Reynolds number. The loss of total pressure is <code>K*rho*v^2/2</code> with the velocity <code>v</code> in the smaller area.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>The Reynolds number is that of the smaller section, with its hydraulic diameter.</li>
+<li>For Reynolds numbers up to about 3300. Above the table the last column is held: use <code>K_suddenExpansion</code> if the flow can become turbulent.</li>
+<li>Below a Reynolds number of 10 the coefficient goes over to <code>30/Re</code>.</li>
+<li>The table covers area ratios from 0.1 to 0.6. Below 0.1 the value at 0.1 is used. Above 0.6 the value falls to zero at equal areas, an assumption without data.</li>
+<li>For a uniform velocity in the smaller section. A developed profile there, laminar above all, gives a larger loss.</li>
+<li>The function does not know the direction of the flow. For flow from the larger to the smaller area, use <code>K_suddenContraction_LaminarAndTransition</code>.</li>
+</ul>
+<h4>References</h4>
+<p>[Idelchik2007] Idelchik, I. E. and Ginevskiy, A. S. <i>Handbook of Hydraulic Resistance</i>. Begell House, 2007.</p>
+</html>"));
 end K_suddenExpansion_LaminarAndTransition;

@@ -68,6 +68,16 @@ Laminar region:
   DP :=Modelica.Fluid.Utilities.regSquare2(m_flow, m_flow_turbulent, k/IN_var.rho_a, k/IN_var.rho_b,
                                            use_yd0=true, yd0=yd0);
   annotation (smoothOrder=1, Documentation(info="<html>
-
+<p>Friction pressure loss of a circular pipe from the mass flow rate by the quadratic law of fully rough turbulent flow, without static head. It is a simpler choice than <code>LaminarTurbulent_MSLDetailed</code> for high Reynolds numbers. The calculation is that of <code>Modelica.Fluid.Pipes.BaseClasses.WallFriction.LaminarAndQuadraticTurbulent.pressureLoss_m_flow</code>, with the mean of the dimensions at the two ports.</p>
+<h4>Equations</h4>
+<pre>DP = lambda*length/D*m_flow*abs(m_flow)/(2*rho*A^2),  A = pi*D^2/4
+lambda = 1/(2*log10(3.7*D/roughness))^2</pre>
+<p><code>rho</code> is the density at the port the fluid comes from.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>The friction factor is that of an infinite Reynolds number. At moderate Reynolds numbers, above all in smooth pipes, true friction is higher.</li>
+<li>Below <code>Re_turbulent</code> only the slope at zero flow is that of laminar flow, with the mean density and viscosity of the two ports; up to <code>Re_turbulent</code> a polynomial follows.</li>
+<li>For circular pipes only: friction follows from the diameter, and the cross-sectional areas in <code>IN_con</code> are not used.</li>
+</ul>
 </html>"));
 end dp_DP;

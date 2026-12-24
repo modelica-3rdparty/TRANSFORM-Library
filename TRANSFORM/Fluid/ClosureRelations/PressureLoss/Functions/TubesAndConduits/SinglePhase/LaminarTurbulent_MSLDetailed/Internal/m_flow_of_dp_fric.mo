@@ -110,5 +110,7 @@ algorithm
   m_flow := crossArea/diameter*mu*(if dp_fric >= 0 then Re else -Re);
   // Determine derivative of mass flow rate with dp_fric
   dm_flow_ddp_fric := crossArea/diameter*mu*dRe_ddp;
-  annotation(smoothOrder=1);
+  annotation (smoothOrder=1, Documentation(info="<html>
+<p>Mass flow rate by the equations of <code>dp_MFLOW</code> and its derivative with respect to the friction pressure loss: the inside of <code>dp_MFLOW_staticHead</code>, which needs the slope where it joins the two flow directions.</p>
+</html>"));
 end m_flow_of_dp_fric;

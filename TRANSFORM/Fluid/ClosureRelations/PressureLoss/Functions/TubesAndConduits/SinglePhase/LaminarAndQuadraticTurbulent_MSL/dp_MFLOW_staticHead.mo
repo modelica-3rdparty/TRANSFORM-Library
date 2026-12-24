@@ -90,6 +90,14 @@ algorithm
     end if;
   end if;
   annotation (smoothOrder=1, Documentation(info="<html>
-
+<p>Mass flow rate from the pressure difference over a circular pipe: the flow whose friction, quadratic in turbulent flow, is the pressure difference less the static head. The calculation is that of <code>Modelica.Fluid.Pipes.BaseClasses.WallFriction.LaminarAndQuadraticTurbulent.massFlowRate_dp_staticHead</code>.</p>
+<p>The static head is <code>g_times_height_ab*rho</code> with the density at the port the fluid comes from. It is positive when <code>port_b</code> is the higher one. Friction is laminar, <code>lambda = 64/Re</code>, up to <code>Re = 745*exp(min(1, 0.0065*D/roughness))</code>, follows the quadratic law of <code>dp_DP</code> from <code>Re_turbulent</code> on, and a cubic polynomial in between.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>If the densities at the two ports differ, the static head jumps where the flow reverses. For pressure differences between the two heads, and <code>dp_small</code> beyond them, the function joins the two directions smoothly, with zero flow at their mean.</li>
+<li>Within the join, and in the transition between laminar and turbulent flow, it is not the inverse of <code>dp_DP_staticHead</code>.</li>
+<li>The friction factor is that of an infinite Reynolds number. At moderate Reynolds numbers, above all in smooth pipes, true friction is higher.</li>
+<li>For circular pipes only: friction follows from the diameter, and the cross-sectional areas in <code>IN_con</code> are not used.</li>
+</ul>
 </html>"));
 end dp_MFLOW_staticHead;

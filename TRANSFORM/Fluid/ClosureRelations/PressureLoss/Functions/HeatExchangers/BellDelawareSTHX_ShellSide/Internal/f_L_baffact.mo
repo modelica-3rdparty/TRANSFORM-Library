@@ -25,4 +25,7 @@ else
   r :=-0.15*(1 + R_M) + 0.8;
   f_L := Modelica.Math.exp(-1.33*(1 + R_M)*R_L^r);
 end if;
+  annotation (Documentation(info="<html>
+<p>Factor by which the flow that leaks through the gaps at a baffle, between baffle and shell and between the tubes and their holes, lowers the pressure loss: 1 without gaps, smaller with them. It is used inside <code>fRe2_CentralCross</code> and <code>fRe2_Window</code>. The equation is on the page of <code>BellDelawareSTHX_ShellSide</code>.</p>
+</html>"));
 end f_L_baffact;

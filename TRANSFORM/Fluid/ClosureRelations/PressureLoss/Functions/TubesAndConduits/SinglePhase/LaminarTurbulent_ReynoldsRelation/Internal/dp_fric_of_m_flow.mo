@@ -42,5 +42,7 @@ algorithm
        (if m_flow >= 0 then fLDplusK_Re2 else -fLDplusK_Re2);
   // Compute derivative from dlambda2/dm_flow
   ddp_fric_dm_flow := (mu^2)/(2*diameter^2*rho)*dfLDplusK_Re2_dm_flow;
-  annotation(smoothOrder=1);
+  annotation (smoothOrder=1, Documentation(info="<html>
+<p>Pressure loss by the equation of <code>dp_DP</code> and its derivative with respect to the mass flow rate: the inside of <code>dp_DP_staticHead</code>, which needs the slope where it joins the two flow directions. At zero flow the slope has a value only for <code>C</code> up to 1.</p>
+</html>"));
 end dp_fric_of_m_flow;

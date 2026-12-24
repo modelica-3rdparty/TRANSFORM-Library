@@ -230,7 +230,8 @@ equation
       W_small and W_ideal > 1.01*W)),
       "The power characteristic gives a shaft power W = " + String(W) + " W below the hydraulic power "
         + "of " + String(W_ideal) + " W, an efficiency above 1. Check the power curve against the head "
-        + "curve, and d_nominal.",
+        + "curve, and d_nominal. For a fluid denser than d_nominal set useDensityScaling = true in "
+        + "Power.PerformanceCurve.",
       AssertionLevel.warning);
     eta = noEvent(if abs(W) > W_small then W_ideal/W else 0);
   else

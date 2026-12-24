@@ -9,14 +9,15 @@ model Pump_wShaft
   annotation (Placement(transformation(extent={{-10,70},{10,90}}),
         iconTransformation(extent={{-10,70},{10,90}})));
 protected
-  final parameter SI.AngularVelocity omega_small=Modelica.Units.Conversions.from_rpm(1e-3)
-    "Shaft speed below which the torque falls to 0; the lowest speed of the curves";
+  final parameter SI.AngularVelocity omega_small=0.05*Modelica.Units.Conversions.from_rpm(N_nominal)
+    "Shaft speed below which the torque falls to 0; the end of normal running";
 equation
   phi = shaft.phi;
   omega = der(phi);
   N =max(1e-3, Modelica.Units.Conversions.to_rpm(omega));
-  // W = omega*tau, with the torque falling to 0 below omega_small, so that a shaft at rest does not
-  // divide by zero
+  // W = omega*tau in normal running. Below omega_small the torque falls to 0 with the speed, so that a shaft
+  // can start from rest. A much smaller omega_small would not do: W/omega would then hold or throw the shaft
+  // near zero speed whenever fluid flows, and a stiff solver can stay at the balance point there
   shaft.tau = noEvent(if abs(omega) > omega_small then W/omega else W*omega/omega_small^2);
   annotation (defaultComponentName="pump",
     Icon(coordinateSystem(preserveAspectRatio=true,  extent={{-100,-100},{100,

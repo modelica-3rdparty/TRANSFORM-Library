@@ -15,15 +15,15 @@ model Pump_Mechanical "Shaft-driven centrifugal pump model"
     "Shaft angular velocity";
 
 protected
-  final parameter SI.AngularVelocity omega_small=Modelica.Units.Conversions.from_rpm(1e-3)
-    "Shaft speed below which the torque falls to 0; the lowest speed of the curves";
+  final parameter SI.AngularVelocity omega_small=0.05*Modelica.Units.Conversions.from_rpm(N_nominal)
+    "Shaft speed below which the torque falls to 0; the end of normal running";
 
 equation
 
   // Mechanical shaft power
   W = Q_mech;
-  // Q_mech = omega*tau, with the torque falling to 0 below omega_small, so that a shaft at rest does
-  // not divide by zero
+  // Q_mech = omega*tau in normal running; below omega_small the torque falls to 0 with the speed, as in
+  // Pump_wShaft
   tau = noEvent(if abs(omega) > omega_small then Q_mech/omega else Q_mech*omega/omega_small^2);
 
   // Mechanical boundary conditions

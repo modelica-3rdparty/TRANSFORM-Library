@@ -81,11 +81,12 @@ equation
   for i in 1:nHT loop
     for j in 1:nSurfaces loop
       // Vapor that condenses on a colder wall keeps it wet: no dryout
-      x_dry[i, j] = noEvent(max(dx_CHF, TRANSFORM.Math.spliceTanh(
+      // Boiling has ended at a quality of 1, whatever x_CHF and dx_CHF are (a kink in x_dry, like the limit 0.9 of the default)
+      x_dry[i, j] = noEvent(max(dx_CHF, min(1 - dx_CHF, TRANSFORM.Math.spliceTanh(
         max(0.9, x_CHF[i]),
         x_CHF[i],
         Ts_fluid[i] - Ts_wall[i, j] - 1,
-        deltax=1)));
+        deltax=1))));
     alpha_SinglePhase_Liquid[i,j] = TRANSFORM.Math.spliceTanh(
       alpha_SinglePhaseLiquid_turb[i,j],
       alpha_SinglePhaseLiquid_lam[i,j],

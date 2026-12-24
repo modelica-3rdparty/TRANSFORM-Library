@@ -71,11 +71,12 @@ equation
   for i in 1:nHT loop
     for j in 1:nSurfaces loop
       // Vapor that condenses on a colder wall keeps it wet: no dryout
-      x_dry[i, j] = noEvent(max(dx_CHF, TRANSFORM.Math.spliceTanh(
+      // Boiling has ended at a quality of 1, whatever x_CHF and dx_CHF are (a kink in x_dry, like the limit 0.9 of the default)
+      x_dry[i, j] = noEvent(max(dx_CHF, min(1 - dx_CHF, TRANSFORM.Math.spliceTanh(
         max(0.9, x_CHF[i]),
         x_CHF[i],
         Ts_fluid[i] - Ts_wall[i, j] - 1,
-        deltax=1)));
+        deltax=1))));
       alpha_SinglePhase_Liquid_To_TwoPhaseSaturated[i, j] =
         TRANSFORM.Math.spliceTanh(
         alpha_TwoPhaseSaturated[i, j],
@@ -108,6 +109,7 @@ equation
 <ul>
 <li><code>HT_smooth[1]</code> is the middle of the change from liquid to boiling. Set it to <code>HT_width[1]</code> or more to give liquid its own coefficient; with the default 0, liquid gets the mean of the two.</li>
 <li><code>dx_CHF</code> is the half width of the change at <code>x_CHF</code>. A narrow one makes a moving dryout front costly.</li>
+<li>Dry steam always has the vapor coefficient: <code>x_CHF</code> acts as at most <code>1 - dx_CHF</code>.</li>
 <li>A coefficient of your own for vapor also acts after dryout, below a quality of 1: <code>Res_vapor</code>, <code>Prs_vapor</code> and <code>lambdas_vapor</code> are the values for both.</li>
 <li>Only the first elements of <code>HT_smooth</code> and <code>HT_width</code> have an effect. The others are kept so that models still translate, and go in 2.0.0.</li>
 </ul>

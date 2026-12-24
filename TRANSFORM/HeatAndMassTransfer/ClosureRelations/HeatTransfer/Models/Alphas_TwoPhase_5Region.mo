@@ -85,11 +85,12 @@ protected
 equation
   for i in 1:nHT loop
     // Vapor that condenses on a colder wall keeps it wet: no dryout
-    x_dry[i] = noEvent(max(dx_CHF + 0.02, TRANSFORM.Math.spliceTanh(
+    // Boiling has ended at a quality of 1, whatever x_CHF and dx_CHF are (a kink in x_dry, like the limit 0.9 of the default)
+    x_dry[i] = noEvent(max(dx_CHF + 0.02, min(1 - dx_CHF, TRANSFORM.Math.spliceTanh(
       max(0.9, x_CHF),
       x_CHF,
       Ts_fluid[i] - Ts_wall[i] - 1,
-      deltax=1)));
+      deltax=1))));
     alpha_SinglePhase_Liquid[i] = TRANSFORM.Math.spliceTanh(
       alpha_SinglePhaseLiquid_turb[i],
       alpha_SinglePhaseLiquid_lam[i],
@@ -128,7 +129,7 @@ equation
 </ul>
 <h4>Use</h4>
 <ul>
-<li><code>x_CHF</code> is one value for all segments, by default the lowest of them. <code>dx_CHF</code> is the half width of the change there.</li>
+<li><code>x_CHF</code> is one value for all segments, by default the lowest of them. <code>dx_CHF</code> is the half width of the change there, and <code>x_CHF</code> acts as at most <code>1 - dx_CHF</code>, so that dry steam has the vapor coefficient.</li>
 </ul>
 </html>"));
 end Alphas_TwoPhase_5Region;

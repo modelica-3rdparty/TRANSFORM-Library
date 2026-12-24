@@ -36,7 +36,7 @@ equation
           textColor={0,0,255},
           visible=showName)}),
     Documentation(info="<html>
-<p>This model defines an adiabatic boundary condition (Q_flow = 0) for all nodes.</p>
+<p>Closed boundary with several ports: no trace substance flows through any of them (<code>n_flow</code> = 0 for each).</p>
 </html>"), Diagram(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{
             100,100}})));
 end AdiabaticMass_multi;

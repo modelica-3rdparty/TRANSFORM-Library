@@ -49,5 +49,11 @@ equation
     Diagram(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,
             100}})),
     Documentation(info="<html>
+<p>Sets the molar flow rate of each of <code>nC</code> trace substances at its port, from a parameter or from an input signal. The concentration at the port follows from the connected component.</p>
+<h4>Use</h4>
+<ul>
+<li>A positive value flows out of the boundary, into the connected component. The rate is in mol/s, not kg/s.</li>
+<li>Element <code>i</code> has to be the same substance here and in the connected component.</li>
+</ul>
 </html>"));
 end MassFlow;

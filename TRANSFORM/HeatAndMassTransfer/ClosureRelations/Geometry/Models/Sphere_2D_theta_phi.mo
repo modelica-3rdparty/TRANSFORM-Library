@@ -130,5 +130,27 @@ equation
   annotation (
     defaultComponentName="geometry",
     Icon(coordinateSystem(preserveAspectRatio=false)),
-    Diagram(coordinateSystem(preserveAspectRatio=false)));
+    Diagram(coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Spherical shell, or a part of one, divided around its axis (dimension 1) and along the angle <code>phi</code> from its pole (dimension 2), with one volume over the radius. It fits thin shells.</p>
+<h4>Equations</h4>
+<p>For a volume between the radii <code>r_a</code> and <code>r_b</code> and the polar angles <code>phi_a</code> and <code>phi_b</code>, with the angle <code>dtheta</code> around the axis, all exact:</p>
+<pre>
+V = 1/3*(r_b^3 - r_a^3)*dtheta*(cos(phi_a) - cos(phi_b))
+A_r = r^2*dtheta*(cos(phi_a) - cos(phi_b))    at constant r
+A_theta = 1/2*(r_b^2 - r_a^2)*dphi            at constant theta
+A_phi = 1/2*(r_b^2 - r_a^2)*dtheta*sin(phi)   at constant phi
+</pre>
+<p>Side 3 is the inner surface (<code>surfaceAreas_3a</code>) and the outer surface (<code>surfaceAreas_3b</code>).</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>No heat passes a pole (<code>phi</code> = 0 or 180 degrees), whatever is connected there.</li>
+<li>The path around the axis is the arc at the middle radius and the middle <code>phi</code> of a volume. It is much shorter near a pole, so a volume that reaches a pole, or from pole to pole, gives only a rough value.</li>
+</ul>
+<h4>Use</h4>
+<ul>
+<li>In a whole circle, connect <code>port_a1</code> to <code>port_b1</code>, volume by volume. With these ports open, no heat flows between the last sector and the first.</li>
+<li><code>PartialGeometry_1D</code> has the rules that all geometries share: node sizes given as arrays, angles, and sides a and b.</li>
+</ul>
+</html>"));
 end Sphere_2D_theta_phi;

@@ -11,5 +11,13 @@ equation
   annotation (
     defaultComponentName="heatTransfer",
     Icon(coordinateSystem(preserveAspectRatio=false)),
-    Diagram(coordinateSystem(preserveAspectRatio=false)));
+    Diagram(coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Heat transfer coefficient given by the user, one for all segments or one for each. Choose it where the coefficient is known; the flow does not change it.</p>
+<h4>Equations</h4>
+<p>The Nusselt number is only reported, with the conductivity <code>lambda</code> of the fluid at the film temperature:</p>
+<pre>
+Nu = alpha*dimension/lambda
+</pre>
+</html>"));
 end Alphas;

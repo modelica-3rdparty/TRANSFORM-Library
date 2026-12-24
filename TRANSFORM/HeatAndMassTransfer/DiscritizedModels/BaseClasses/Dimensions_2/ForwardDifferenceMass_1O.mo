@@ -41,5 +41,19 @@ equation
     end for;
   end if;
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Diffusion of each trace substance between neighboring volumes along both dimensions, from the concentration difference (Fick's law). It is the default <code>DiffusionModel</code> of <code>HMTransfer_2D</code>; <code>ParabolicFluxMass</code> is more accurate with few volumes.</p>
+<h4>Equations</h4>
+<p>For the step from node <code>i</code> to node <code>i + 1</code>, with the diffusion coefficient <code>D</code> [m2/s] of the substance, the area <code>A</code> of the face between them and the distance <code>l</code> between them:</p>
+<pre>
+n_flow = 1/2*(D[i] + D[i + 1])*A*(C[i] - C[i + 1])/l
+</pre>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>In steady state it is exact for a flat wall with a constant diffusion coefficient and no source. In a cylinder or a sphere, with a source, or while the wall stores the substance, it approaches the exact result as the number of volumes grows.</li>
+<li>The substances do not affect each other, and a temperature difference drives no diffusion.</li>
+<li>Where <code>adiabaticDims</code> is true, the flow rates of that dimension are zero.</li>
+</ul>
+</html>"));
 end ForwardDifferenceMass_1O;

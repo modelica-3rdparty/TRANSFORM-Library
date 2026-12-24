@@ -98,5 +98,19 @@ equation
   annotation (
     defaultComponentName="geometry",
     Icon(coordinateSystem(preserveAspectRatio=false)),
-    Diagram(coordinateSystem(preserveAspectRatio=false)));
+    Diagram(coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Block divided along x, y and z, which are dimensions 1, 2 and 3.</p>
+<h4>Equations</h4>
+<pre>
+V = dx*dy*dz
+A_1 = dy*dz            at constant x
+A_2 = dx*dz            at constant y
+A_3 = dx*dy            at constant z
+</pre>
+<h4>Use</h4>
+<ul>
+<li><code>PartialGeometry_1D</code> has the rules that all geometries share: node sizes given as arrays, angles, and sides a and b.</li>
+</ul>
+</html>"));
 end Plane_3D;

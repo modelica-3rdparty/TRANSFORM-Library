@@ -48,6 +48,8 @@ partial model PartialGeometry_1D "Base geometry model divided in one dimension"
 <li><code>angle_theta</code> runs around the axis, <code>angle_phi</code> starts at a pole of the sphere: a smaller <code>angle_phi</code> leaves a cap around that pole, not a band around the equator.</li>
 <li>Where neighboring nodes have a different cross-section, the face between them has that of the node with the higher number, not a mean value.</li>
 <li>Side a of a dimension is its lower end and side b its upper end. <code>surfaceAreas_2</code> and <code>surfaceAreas_3</code> add both: for the outer surface of <code>Cylinder_1D_z</code> alone, take <code>surfaceAreas_2b</code>.</li>
+<li><code>surfaceArea_total</code> adds the sides of the dimensions that are not divided. The two end faces of a divided dimension are not in it.</li>
+<li><code>cs_1</code> to <code>cs_3</code> are x, y or z of the center of a volume, not its radius: in one volume that goes all around the axis, the center angle is 180 degrees and x is negative. For the radius, use <code>rs</code>.</li>
 </ul>
 </html>"));
 end PartialGeometry_1D;

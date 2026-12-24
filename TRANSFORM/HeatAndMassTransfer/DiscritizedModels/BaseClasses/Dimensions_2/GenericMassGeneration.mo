@@ -13,5 +13,13 @@ equation
   end for;
   end for;
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Trace substances released in each volume of <code>HMTransfer_2D</code>, given in mol/s for each substance. <code>VolumetricMassGeneration</code> takes the rate per unit volume. A negative rate removes a substance.</p>
+<h4>Use</h4>
+<ul>
+<li><code>n_gen</code> is the rate of one volume: the body gets <code>n_gen</code> times the number of volumes. <code>n_gens</code> gives each volume its own values.</li>
+<li><code>UsersGuide.nParallel</code> has the rule for parallel components.</li>
+</ul>
+</html>"));
 end GenericMassGeneration;

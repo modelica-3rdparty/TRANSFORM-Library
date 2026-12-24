@@ -59,5 +59,21 @@ equation
   annotation (
     defaultComponentName="geometry",
     Icon(coordinateSystem(preserveAspectRatio=false)),
-    Diagram(coordinateSystem(preserveAspectRatio=false)));
+    Diagram(coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Solid or hollow cylinder, or a sector of one, divided into slices along its axis z (dimension 1), such as a rod or a tube wall that conducts along its length. The temperature does not change over the radius.</p>
+<h4>Equations</h4>
+<p>For a volume between the radii <code>r_a</code> and <code>r_b</code>, with the angle <code>dtheta</code> and the length <code>dz</code>, all exact:</p>
+<pre>
+V = 1/2*(r_b^2 - r_a^2)*dtheta*dz
+A_r = r*dtheta*dz                             at constant r
+A_theta = (r_b - r_a)*dz                      at constant theta
+A_z = 1/2*(r_b^2 - r_a^2)*dtheta              at constant z
+</pre>
+<p>Side 2 is the inner surface (<code>surfaceAreas_2a</code>) and the outer surface (<code>surfaceAreas_2b</code>). Side 3 is the pair of faces at constant <code>theta</code>, zero for a whole circle.</p>
+<h4>Use</h4>
+<ul>
+<li><code>PartialGeometry_1D</code> has the rules that all geometries share: node sizes given as arrays, angles, and sides a and b.</li>
+</ul>
+</html>"));
 end Cylinder_1D_z;

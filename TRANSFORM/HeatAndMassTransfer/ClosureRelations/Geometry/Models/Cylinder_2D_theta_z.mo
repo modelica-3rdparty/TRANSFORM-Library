@@ -105,5 +105,26 @@ equation
   annotation (
     defaultComponentName="geometry",
     Icon(coordinateSystem(preserveAspectRatio=false)),
-    Diagram(coordinateSystem(preserveAspectRatio=false)));
+    Diagram(coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Wall of a tube, or a sector of it, divided around its axis (dimension 1) and along it (dimension 2), with one volume over the radius. It fits thin walls whose temperature changes around and along the tube.</p>
+<h4>Equations</h4>
+<p>For a volume between the radii <code>r_a</code> and <code>r_b</code>, with the angle <code>dtheta</code> and the length <code>dz</code>, all exact:</p>
+<pre>
+V = 1/2*(r_b^2 - r_a^2)*dtheta*dz
+A_r = r*dtheta*dz                             at constant r
+A_theta = (r_b - r_a)*dz                      at constant theta
+A_z = 1/2*(r_b^2 - r_a^2)*dtheta              at constant z
+</pre>
+<p>Side 3 is the inner surface (<code>surfaceAreas_3a</code>) and the outer surface (<code>surfaceAreas_3b</code>).</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>The path around the axis is the arc at the middle radius of a volume. In a thick ring the inner part conducts better than that: divide the radius too.</li>
+</ul>
+<h4>Use</h4>
+<ul>
+<li>In a whole circle, connect <code>port_a1</code> to <code>port_b1</code>, volume by volume. With these ports open, no heat flows between the last sector and the first.</li>
+<li><code>PartialGeometry_1D</code> has the rules that all geometries share: node sizes given as arrays, angles, and sides a and b.</li>
+</ul>
+</html>"));
 end Cylinder_2D_theta_z;

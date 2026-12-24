@@ -59,5 +59,19 @@ equation
   annotation (
     defaultComponentName="geometry",
     Icon(coordinateSystem(preserveAspectRatio=false)),
-    Diagram(coordinateSystem(preserveAspectRatio=false)));
+    Diagram(coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Flat wall divided along its thickness x (dimension 1). It gives the volumes and face areas for a heat flow along x, with <code>port_a1</code> at x = 0.</p>
+<h4>Equations</h4>
+<pre>
+V = dx*dy*dz
+A_1 = dy*dz            between volumes, at constant x
+A_2 = dx*dz            each of the two sides at constant y
+A_3 = dx*dy            each of the two sides at constant z
+</pre>
+<h4>Use</h4>
+<ul>
+<li><code>PartialGeometry_1D</code> has the rules that all geometries share: node sizes given as arrays, angles, and sides a and b.</li>
+</ul>
+</html>"));
 end Plane_1D;

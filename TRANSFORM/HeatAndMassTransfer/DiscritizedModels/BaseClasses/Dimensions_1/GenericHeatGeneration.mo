@@ -8,5 +8,13 @@ equation
     Q_flows[i] = Q_gens[i];
   end for;
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Heat generated in each volume of <code>Conduction_1D</code>, given in W. <code>TotalHeatGeneration</code> takes the heat of the whole body, <code>VolumetricHeatGeneration</code> the heat per unit volume.</p>
+<h4>Use</h4>
+<ul>
+<li><code>Q_gen</code> is the heat of one volume: the body gets <code>Q_gen</code> times the number of volumes, so its total changes with the number of volumes. <code>Q_gens</code> gives each volume its own value.</li>
+<li><code>UsersGuide.nParallel</code> has the rule for parallel components.</li>
+</ul>
+</html>"));
 end GenericHeatGeneration;

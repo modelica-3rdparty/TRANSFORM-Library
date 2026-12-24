@@ -11,5 +11,18 @@ equation
   end for;
   end for;
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Trace substances released in each volume of <code>HMTransfer_1D</code>, given for each substance as a rate per unit volume of the solid. A negative rate removes a substance.</p>
+<h4>Equations</h4>
+<p>With <code>n_ppp</code> in mol/(m3.s):</p>
+<pre>
+n_flow = n_ppp*V
+</pre>
+<h4>Use</h4>
+<ul>
+<li><code>n_ppps</code> gives each volume its own values.</li>
+<li><code>UsersGuide.nParallel</code> has the rule for parallel components.</li>
+</ul>
+</html>"));
 end VolumetricMassGeneration;

@@ -18,5 +18,17 @@ equation
     end for;
   end for;
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Heat generated in each volume of <code>Conduction_3D</code>, given per unit volume of the solid. The total does not depend on how the body is divided.</p>
+<h4>Equations</h4>
+<pre>
+Q_flow = q_ppp*V
+</pre>
+<h4>Use</h4>
+<ul>
+<li><code>q_ppps</code> gives each volume its own value: use the average of the heat generation over that volume.</li>
+<li><code>UsersGuide.nParallel</code> has the rule for parallel components.</li>
+</ul>
+</html>"));
 end VolumetricHeatGeneration;

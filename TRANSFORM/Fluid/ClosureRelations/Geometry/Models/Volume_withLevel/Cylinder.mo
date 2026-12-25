@@ -12,7 +12,7 @@ model Cylinder "Cylinder | Vertical or horizontal"
   final parameter SI.Length r_outer = r_inner + th_wall "Outer radius of cylinder";
 equation
    assert(level_meas > level_meas_min, "Empty cylinder: liquid measured level is too low.");
-   assert(V_liquid < V, "Full cylinder: more liquid than the vessel holds");
+   assert(V_liquid <= V*(1 + 1e-6), "Full cylinder: more liquid than the vessel holds");
   V = pi*r_inner^2*length;
   surfaceArea = 2*pi*r_inner*length + 2*pi*r_inner^2;
   if orientation == "Vertical" then

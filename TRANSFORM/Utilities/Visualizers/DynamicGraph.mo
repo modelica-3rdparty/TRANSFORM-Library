@@ -32,14 +32,15 @@ model DynamicGraph "Graph of one variable over time in the diagram"
   Modelica.Blocks.Interfaces.RealInput u = u_aux if use_port
     "Variable to plot with use_port = true" annotation (Placement(transformation(extent={{-70,30},{-30,70}}),
         iconTransformation(extent={{-42,44},{-30,56}})));
-protected
-  final parameter Integer nPoints=integer((t_end - t_start)/dt + 1 + 1e-6)
-    "Number of points";
+  // Drawn by the icon, so not protected: tools do not store protected variables, and the graph stayed empty.
   final parameter Real x[nPoints]={1 + 99*(i - 1)*dt/(t_end - t_start) for i in 1:nPoints}
     "x-positions of line points";
   Real y[nPoints] "y-positions of line points";
-  Integer iPoint(start=0, fixed=true) "Number of the present point";
   Real f "Horizontal position of the cover-rectangle";
+protected
+  final parameter Integer nPoints=integer((t_end - t_start)/dt + 1 + 1e-6)
+    "Number of points";
+  Integer iPoint(start=0, fixed=true) "Number of the present point";
   Real u_int "Value to be displayed";
   Real u_aux "Auxilliary variable";
   Real y_int "y-position of the displayed value";

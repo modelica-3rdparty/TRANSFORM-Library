@@ -17,7 +17,7 @@ algorithm
   k := 0;
   while abs(term) > 1e-17*abs(y) loop
     k := k + 1;
-    term := term*(x/2)^2/(k*(k + n));
+    term := term*((x/2)^2/(k*(k + n)));
     y := y + term;
   end while;
   // I_n(-x) = (-1)^n*I_n(x)

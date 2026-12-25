@@ -89,7 +89,7 @@ equation
 </ul>
 <h4>Use</h4>
 <ul>
-<li><code>Kt</code> is sized with the inlet density at <code>T_a_start</code>, or with <code>use_T_start = false</code> at <code>h_a_start</code>. For another nominal point set <code>T_nominal</code>, or <code>d_nominal</code> with <code>use_T_nominal = false</code>.</li>
+<li><code>Kt</code> is sized with the inlet density at <code>T_a_start</code>, or with <code>use_T_start = false</code> at <code>h_a_start</code>. For another nominal point set <code>T_nominal</code>, or <code>d_nominal</code> with <code>use_T_nominal = false</code>. With <code>use_T_start = false</code>, a <code>T_nominal</code> within 0.05 K of the temperature at <code>h_a_start</code> counts as that point, and <code>h_a_start</code> sets the density.</li>
 <li><code>m_flow_nominal</code> is the flow at the nominal pressures and the admission <code>partialArc_nominal</code>.</li>
 </ul>
 <h4>References</h4>

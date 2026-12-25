@@ -15,7 +15,7 @@ partial model GenericVolume "Base vessel model with liquid level and vapor volum
   parameter SI.Volume V_liquid_start=0 "Liquid volume at level_start" annotation (Dialog(tab="Internal Interface",group="Start values"));
   parameter SI.Volume V_vapor_start=0 "Vapor volume at level_start" annotation (Dialog(tab="Internal Interface",group="Start values"));
   SI.Length level "Liquid level above the vessel bottom";
-  SI.Height level_meas = level - level_0 "Measured fluid level (level - level_0)";
+  SI.Length level_meas = level - level_0 "Measured fluid level (level - level_0)";
   SItf.NonDim level_meas_percentage = 100*(level_meas - level_meas_min)/(level_meas_max - level_meas_min) "Percentage full based on max/min level";
   SI.Area surfaceArea_WL "Wall-Liquid surface area";
   SI.Area surfaceArea_WV "Wall-Vapor surface area";

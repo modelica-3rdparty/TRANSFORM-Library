@@ -65,6 +65,7 @@ protected
     "share_carrier/port_a_carrier.m_flow, without 0/0 at rest";
 equation
   for i in 1:nSep loop
+    assert(sum(if iSep[j] == iSep[i] then 1 else 0 for j in 1:nSep) == 1, "Each trace substance may stand only once in iSep");
     assert(iCar[i] >= 1 and iCar[i] <= Medium_carrier.nC, "Each entry of iCar must be the index of a trace substance of Medium_carrier");
   end for;
   // Equations, not an algorithm: OpenModelica gave the result of an algorithm several output steps late.

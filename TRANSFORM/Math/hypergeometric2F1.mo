@@ -9,16 +9,16 @@ function hypergeometric2F1 "Gauss hypergeometric function 2F1(a, b; c; z)"
   output Real y "Sum of the series";
 
 protected
-  Real an, bn, cn;
+  Real term "Current term of the series";
 
 algorithm
 
   y :=1;
+  term :=1;
   for i in 1:n loop
-    an :=pochhammer(a, i);
-    bn :=pochhammer(b, i);
-    cn :=pochhammer(c, i);
-    y :=y + (an*bn*z^i/cn/factorial(i));
+    // From the term before: the products of (a)_i, (b)_i and i! alone overflow with many terms
+    term :=term*((a + i - 1)*(b + i - 1)/((c + i - 1)*i)*z);
+    y :=y + term;
   end for;
 
    annotation (Documentation(info="<html>

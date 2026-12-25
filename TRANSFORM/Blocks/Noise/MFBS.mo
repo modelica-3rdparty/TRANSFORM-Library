@@ -13,27 +13,40 @@ model MFBS "Multi-frequency binary sequence"
   final parameter Real mls0 = mls_t[end] "First level with bias";
 protected
   Real dy;
-  Integer i(start=0);
-  Integer j(start=0);
-  SI.Time tseq(start=0);
-initial equation
-  dy = amplitude*mls0;
+  final parameter Integer nS=size(mls_t, 1) - 2 "Number of changes in a period";
+  Integer count "Number of the current period, -1 before startTime";
+  Integer i "Number of changes so far in the current period";
+  Real n_time "Time since the start of the current period, in periods";
+  Real n_next "Value of n_time at the next change or period";
+initial algorithm
+  // The loop compares the same expression as n_time, so that a run that begins with a change has it behind it
+  // 1e-9: a period that begins with the run is not taken for the end of the one before
+  count := max(integer((time - startTime)/period + 1e-9), -1);
+  i := if count < 0 then nS else 0;
+  for k in 1:nS loop
+    if count >= 0 and (time - startTime)/period - count >= mls_t[k] then
+      i := k;
+    end if;
+  end for;
+  dy := amplitude*(if mod(i, 2) == 0 then mls0 else bias);
+  n_next := mls_t[i+1];
 algorithm
-  when sample(startTime, period) then
-    j :=j + 1;
-    i := 0;
-  end when;
-  when tseq/period >= mls_t[i+1] then
-    i := i + 1;
-    dy := amplitude*(mls0 + (if mod(i, 2) == 0 then 0 else bias-mls0));
+  // One list of times, in which the end of a period (mls_t[nS+1] = 1) is also the start of the next one. Not
+  // sample(startTime, period), which does not work for a run that begins after startTime. n_time and not time, so that
+  // the change is a state event: Dymola stops at two time events with only rounding between them
+  when n_time >= pre(n_next) then
+    if pre(i) < nS then
+      i := pre(i) + 1;
+    else
+      i := 0;
+      count := pre(count) + 1;
+    end if;
+    dy := amplitude*(if mod(i, 2) == 0 then mls0 else bias);
+    n_next := mls_t[i+1];
   end when;
 equation
+  n_time = (time - startTime)/period - pre(count);
   assert(sum(weights) > 0 and sum(harmonics) > 0, "Unsupported weights and/or harmonics sequences specified");
-  if time < startTime then
-    tseq = 0;
-  else
-    tseq = time - startTime - (j - 1)*period;
-  end if;
   y = offset + (if time < startTime then 0 else dy);
   annotation (
     defaultComponentName="sequencer",
@@ -55,6 +68,11 @@ equation
             color={0,0,0})}),
     Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Multi-frequency binary sequence: a signal with two levels that switches where a sum of cosines changes its sign. The cosines have the frequencies <code>harmonics/period</code> and the amplitudes <code>weights</code>. The levels follow from <code>offset</code>, <code>amplitude</code> and <code>bias</code> as in <a href=\"modelica://TRANSFORM.Blocks.Noise.PRBS\">PRBS</a>.</p>
+<p>Multi-frequency binary sequence: a signal with two levels that switches where a sum of cosines changes its sign. The cosines have the frequencies <code>harmonics/period</code> and the amplitudes <code>weights</code>. The levels follow from <code>offset</code>, <code>amplitude</code> and <code>bias</code> as in <a href=\"modelica://TRANSFORM.Blocks.Noise.PRBS\">PRBS</a>. <code>startTime</code> may lie before the start of the run, which then begins within a period.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>The weights must add up to more than zero: the sequence begins with the upper level.</li>
+<li>Every change is an event, and there are at most <code>2*max(harmonics)</code> of them in a period.</li>
+</ul>
 </html>"));
 end MFBS;

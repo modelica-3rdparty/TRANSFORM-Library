@@ -62,8 +62,7 @@ model HeatedPipe_Transients "Water in a heated vertical pipe after a drop in inl
         angle=angle,
         nV=nV),
     redeclare model HeatTransfer =
-        TRANSFORM.Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface.Alphas_TwoPhase_4Region (
-         HT_width={0.02,0.005,0.0005}, HT_smooth={0,0.99,0.995}))
+        TRANSFORM.Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface.Alphas_TwoPhase_4Region)
     "{sum(wall.geometry.crossAreas_1[end, :])/pipe.nV*wall.nParallel}"
     annotation (Placement(transformation(extent={{-10,-10},{10,10}},
         rotation=90,

@@ -15,6 +15,7 @@ function ccubicRoots
 protected
   Real eps = Modelica.Constants.eps;
   Real f, e, s, theta, r;
+  Real w_2 "Other solution for w, if it is the larger one";
   Real D "polynomial discriminant";
   Complex w;
   Complex[3] z;
@@ -37,19 +38,27 @@ algorithm
   // Positive portion of w solution.
   // Negative and positive return identical solutions so only one is needed.
   w :=(-Complex(f,0) + csqrt(f^2 + 4*e^3/27))/2;
-  if w.re < 0 then
-      theta :=atan(w.im/w.re) + pi;
-  else
-      theta :=atan(w.im/w.re);
+  if f > 0 and w.im == 0 then
+    // The sum above nearly cancels. The other solution does not, and the product of both is s^3.
+    w_2 :=-(f + sqrt(f^2 + 4*e^3/27))/2;
+    w :=Complex(s^3/w_2, 0);
+    if w.re == 0 then
+      w :=Complex(w_2, 0);
+    end if;
   end if;
+  theta :=atan2(w.im, w.re);
   r :='abs'(w);
   z[1] :=Complex(r^(1/3)*cos(theta/3),r^(1/3)*sin(theta/3));
   z[2] :=Complex(r^(1/3)*cos((theta + 2*pi)/3),r^(1/3)*sin((theta + 2*pi)/3));
   z[3] :=Complex(r^(1/3)*cos((theta + 4*pi)/3),r^(1/3)*sin((theta + 4*pi)/3));
   for i in 1:3 loop
-    y[i] :=z[i] + Complex(s,0)/z[i];
+    if r > 0 then
+      y[i] :=z[i] + Complex(s,0)/z[i];
+    else
+      y[i] :=Complex(0,0);
+    end if;
     // Values less than machine error are set to zero
-    if abs(y[i].im) < eps then
+    if abs(y[i].im) < eps*max(1, 'abs'(y[i])) then
       y[i].im :=0;
     end if;
     roots[i] :=y[i] - Complex(b/(3*a),0);
@@ -65,7 +74,7 @@ algorithm
   im := roots.im;
   annotation (Documentation(info="<html>
 <p><br><span style=\"font-family: Courier New;\">Return roots[3] where each root is complex (i.e., has both roots[*].re and roots[*].im ).</span></p>
-<p><br><span style=\"font-family: Courier New;\">nRoots helps to identify the number of expected real roots based on the result from the polynomial discriminant, D.</span></p>
+<p><br><span style=\"font-family: Courier New;\">nRoots helps to identify the number of expected real roots based on the result from the polynomial discriminant, D. It is 2 if two or all three roots are equal.</span></p>
 <p>re and im hold the same roots as Real arrays (roots[i] = Complex(re[i], im[i])). Use them in a model that must also run in OpenModelica, which cannot set an array of Complex records in a model from a function call: <code>(, nRoots, re, im) = ccubicRoots(a, b, c, d);</code></p>
 </html>"));
 end ccubicRoots;

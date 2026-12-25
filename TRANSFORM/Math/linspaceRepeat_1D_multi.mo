@@ -18,4 +18,7 @@ algorithm
       n);
     end for;
   end for;
+  annotation (Documentation(info="<html>
+<p>As <a href=\"modelica://TRANSFORM.Math.linspaceRepeat_1D\">linspaceRepeat_1D</a> for matrices: <code>y[:,j,k]</code> goes evenly from <code>x1[j,k]</code> to <code>x2[j,k]</code>. With <code>n = 1</code> it is the mean.</p>
+</html>"));
 end linspaceRepeat_1D_multi;

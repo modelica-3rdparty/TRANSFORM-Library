@@ -29,7 +29,9 @@ model PrintedCircuitHX "Printed circuit heat exchanger | One unit of channels"
     final perimeter_shell=nShells*(2*r_shell+Modelica.Constants.pi*r_shell),
     final length_shell=length,
     final th_wall=CF_th_wall*0.5*((th_tube - 0.5*Modelica.Constants.pi*r_tube^2/pitch_tube) + (th_shell - 0.5*Modelica.Constants.pi*r_shell^2/pitch_shell)),
-    final drs=fill(th_wall/nR,nR,nV));
+    final drs=fill(th_wall/nR,nR,nV),
+    use_flatWall=true,
+    widths_wall=fill((pitch_tube + pitch_shell)*(if plateStructure == "Tube-Shell-Tube" then 0.5 else 1), nV));
   parameter String plateStructure="Tube-Shell" "Order of the channels in one unit" annotation (choices(
       choice="Tube-Shell-Tube",
       choice="Tube-Shell",
@@ -44,6 +46,6 @@ equation
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>One unit, as in <code>CompactPlateHX</code>, with channels that are half circles in the faces of the plates. Every channel transfers heat through its whole wall, flat and curved. This holds while the metal conducts well against the heat transfer of the fluids; with high heat transfer coefficients, or channels that nearly touch, the outer channels of a unit of three transfer less. The wall between the two sides gets the average plate thickness that the channels leave, times <code>CF_th_wall</code>.</p><p><img src=\"modelica://TRANSFORM/Resources/Images/Information/Geometry_PrintedCircuitHX.jpg\"/></p>
+<p>One unit, as in <code>CompactPlateHX</code>, with channels that are half circles in the faces of the plates. Every channel transfers heat through its whole wall, flat and curved. This holds while the metal conducts well against the heat transfer of the fluids; with high heat transfer coefficients, or channels that nearly touch, the outer channels of a unit of three transfer less. The wall between the two sides is flat, with the pitch as width and the average plate thickness that the channels leave, times <code>CF_th_wall</code>. Heat passes through one wall between neighboring channels. A pair of Tube-Shell stands for a pair in a stack, with a wall on both sides of each channel.</p><p><img src=\"modelica://TRANSFORM/Resources/Images/Information/Geometry_PrintedCircuitHX.jpg\"/></p>
 </html>"));
 end PrintedCircuitHX;

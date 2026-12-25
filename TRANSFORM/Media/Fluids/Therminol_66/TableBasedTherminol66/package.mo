@@ -1,5 +1,5 @@
 ﻿within TRANSFORM.Media.Fluids.Therminol_66;
-package TableBasedTherminol66
+package TableBasedTherminol66 "Therminol 66 | polynomials fitted to tables, 0 to 380 C"
 // “DOWTHERM A Heat Transfer Fluid Product Technical Data.” 1997. Dow Chemical Company. http://msdssearch.dow.com/PublishedLiteratureDOWCOM/dh_0030/0901b803800303cd.pdf.
 
   extends TRANSFORM.Media.Interfaces.Fluids.TableBased(
@@ -42,6 +42,13 @@ package TableBasedTherminol66
         148130]);
 
   annotation (Documentation(info="<html>
-
+<p>Therminol 66, a heat transfer oil, from 0 to 380 &deg;C. The medium fits polynomials of second degree to tables of the supplier [Solutia1998]; the enthalpy is the integral of the heat capacity.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>Density and heat capacity: within 0.5 % of the tables.</li>
+<li>Viscosity: the polynomial, for its logarithm over 1/T, fits poorly. It is 36 % too high at 40 &deg;C, 14 % too low from 170 to 200 &deg;C and 20 % too high at 370 &deg;C. <a href=\"modelica://TRANSFORM.Media.Fluids.Therminol_66.LinearTherminol66_A_250C\">LinearTherminol66_A_250C</a> follows the equation of the supplier instead.</li>
+</ul>
+<h4>References</h4>
+<p>[Solutia1998] Solutia. <i>Therminol 66: High Performance Highly Stable Heat Transfer Fluid</i>. 1998.</p>
 </html>"));
 end TableBasedTherminol66;

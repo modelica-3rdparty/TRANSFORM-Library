@@ -39,7 +39,7 @@ equation
     Documentation(info="<html>
 <p>Loss of one spacer grid in a rod bundle. Use one component for each grid along the bundle. The friction along the rods is not included.</p>
 <h4>Equations</h4>
-<p><code>dp = K*m_flow^2/(2*rho*A^2)</code>, with the flow area <code>A</code> of the bundle between the grids, and <code>K = Cv(Re)*epsilon^2</code>. The drag coefficient <code>Cv</code> is the fit of [Schikorr2010] to the chart of [Rehme1973], limited to <code>2/epsilon</code>. The blockage ratio <code>epsilon</code> is typically 0.15 to 0.5.</p>
+<p><code>dp = K*m_flow^2/(2*rho*A^2)</code>, with the flow area <code>A</code> of the bundle between the grids, and <code>K = Cv(Re)*epsilon^2</code>. The drag coefficient <code>Cv</code> is the fit of [Schikorr2010] to the chart of [Rehme1973], limited to <code>2/epsilon^2</code>, so that <code>K</code> does not exceed 2. The blockage ratio <code>epsilon</code> is typically 0.15 to 0.5.</p>
 <h4>References</h4>
 <p>[Rehme1973] Rehme, K. Pressure Drop Correlations for Fuel Element Spacers. <i>Nuclear Technology</i> 17, 1973, 15-23.</p>
 <p>[Schikorr2010] Schikorr, M., Bubelis, E., Mansani, L. and Litfin, K. Proposal for pressure drop prediction for a fuel bundle with grid spacers using Rehme pressure drop correlations. <i>Nuclear Engineering and Design</i> 240, 2010, 1830-1842.</p>

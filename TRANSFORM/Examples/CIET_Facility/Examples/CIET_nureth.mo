@@ -469,9 +469,7 @@ model CIET_nureth "Final model of the CIET facility"
         rotation=270,
         origin={-28,-2})));
 
-  // tank1 starts fixed at its level and temperature: its port joins S10's end,
-  // which holds a pressure, so with a free start a tool could start the tank from
-  // that pressure instead (see ExpansionTank_1Port's documentation).
+  // tank1 starts fixed at its level and temperature
   Fluid.Volumes.ExpansionTank_1Port tank1(
     massDynamics=Modelica.Fluid.Types.Dynamics.FixedInitial,
     redeclare package Medium = Medium,
@@ -483,6 +481,10 @@ model CIET_nureth "Final model of the CIET facility"
     dheight=data.pipes.table[data.index_16, 2]*sin(data.pipes.table[data.index_16,
         3]*Modelica.Constants.pi/180))
     annotation (Placement(transformation(extent={{-50,196},{-30,216}})));
+  // Between two volumes that hold a pressure each: without it the flow into the tank is part of a system of equations that
+  // fails when the flow reverses
+  Fluid.FittingsAndResistances.SpecifiedResistance resistance_tank1(redeclare package Medium = Medium, R=1000)
+    annotation (Placement(transformation(extent={{-10,-10},{10,10}}, rotation=90, origin={-40,170})));
   Fluid.Machines.Pump_SimpleMassFlow pump_SimpleMassFlow(redeclare package Medium =
                Medium, m_flow_nominal=data.m_flow_primary)
     annotation (Placement(transformation(extent={{22,-30},{2,-10}})));
@@ -863,6 +865,7 @@ model CIET_nureth "Final model of the CIET facility"
         th_wall=data.pipes.table[data.index_6, 11],
         nR=2,
         nSurfaces=2,
+        r_inner=0.5*1.50*0.0254,
         surfaceArea={Modelica.Constants.pi*1.50*0.0254*S6.geometry.length,0.3927}),
     redeclare model HeatTransfer =
         TRANSFORM.Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface.Nus_DittusBoelter_Simple (
@@ -941,8 +944,8 @@ equation
           101.66,154},{102,154},{102,142},{70,142},{70,135.071},{70.9289,
           135.071}},
         color={0,127,255}));
-  connect(tank1.port, S10.port_a) annotation (Line(points={{-40,197.6},{-40,138},
-          {40.9289,138},{40.9289,150.929}}, color={0,127,255}));
+  connect(tank1.port, resistance_tank1.port_b) annotation (Line(points={{-40,197.6},{-40,177}}, color={0,127,255}));
+  connect(resistance_tank1.port_a, S10.port_a) annotation (Line(points={{-40,163},{-40,138},{40.9289,138},{40.9289,150.929}}, color={0,127,255}));
   connect(S2.port_a, S1.port_b) annotation (Line(points={{-28,-12},{-26,-12},{-26,
           -20},{-22,-20}}, color={0,127,255}));
   connect(pump_SimpleMassFlow.port_b, S1.port_a)

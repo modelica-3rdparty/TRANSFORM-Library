@@ -22,7 +22,7 @@ model Pump_FourQuadrant
   parameter SI.AngularVelocity omega_nominal(displayUnit="rpm") "Rated speed"
     annotation (Dialog(group="Rated point (single pump)"));
   parameter SI.Density d_nominal=Medium.density_phX(p_b_start, h_a_start, X_start)
-    "Density at the rated point (as d: inlet enthalpy at the discharge pressure)"
+    "Density at the rated point (as d: inlet enthalpy at the discharge pressure); by default that of the start values, so set it"
     annotation (Dialog(group="Rated point (single pump)"));
   parameter SI.Efficiency eta_nominal=if use_curve then (if use_powerCurve then
       dp_nominal*V_flow_nominal/max(W_curve_nominal, Modelica.Constants.eps) else
@@ -75,7 +75,7 @@ model Pump_FourQuadrant
   parameter SI.VolumeFlowRate V_flow_curve[:]={0,1,1.5}*V_flow_nominal
     "User curve: volume flow rates at rated speed, increasing"
     annotation (Dialog(group="Map data", enable=use_curve));
-  parameter SI.Height head_curve[size(V_flow_curve, 1)]={2,1,0}*head_nominal
+  parameter SI.Length head_curve[size(V_flow_curve, 1)]={2,1,0}*head_nominal
     "User curve: head at V_flow_curve"
     annotation (Dialog(group="Map data", enable=use_curve));
   parameter Boolean use_powerCurve=false
@@ -288,7 +288,7 @@ model Pump_FourQuadrant
   Real dWB_pi
     "Reference set's torque slope dWB/dtheta at shut-off (= d(beta)/dv at alpha = 1, v = 0): the user arc's torque starts with it";
   SI.Length head
-    "Head (SI.Length, not SI.Height: Height has min = 0 and the head is negative where the pump acts as a resistance or a turbine)";
+    "Head (SI.Length, not SI.Height: Height has min = 0 and the head is negative with flow forward through a slow or stopped pump)";
   SI.Temperature T_a=Medium.temperature(state_a);
   SI.Pressure p_a=port_a.p;
   // Density at the discharge pressure (as Modelica.Fluid's PartialPump, whose density is its own
@@ -579,7 +579,8 @@ or <code>pressure_b</code>) must be one the closed valve allows, with no reverse
 solve fails.</p>
 <h4>Density</h4>
 <p>The flow, the head-to-pressure conversion and gamma use the density at the discharge pressure with the enthalpy and composition arriving at <code>port_a</code>, also in reverse flow. For a liquid this differs from the
-inlet density only by the compressibility times the pump's rise. The class is meant for liquids; for
+inlet density only by the compressibility times the pump's rise. Set <code>d_nominal</code>: by default it is the
+density of the start values, so a new start value would change the pump. The class is meant for liquids; for
 gases use a compressor model.</p>
 <h4>Slots</h4>
 <p><code>Degradation</code> changes the map's head and torque, for example for cavitation or a

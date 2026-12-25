@@ -28,7 +28,7 @@ model Cylinder_1D_theta "Cylinder | 1D | Divided in theta"
   SI.Angle thetas[nTheta] "Position in theta-dimension";
   SI.Length zs[nTheta] "Position in z-dimension";
 initial equation
-  if abs(sum(dthetas) - 2*Modelica.Constants.pi) < Modelica.Constants.eps then
+  if abs(sum(dthetas) - 2*Modelica.Constants.pi) < 1e-6 then
     closedDim_1 = true;
   else
     closedDim_1 = false;
@@ -75,10 +75,28 @@ equation
     Icon(coordinateSystem(preserveAspectRatio=false)),
     Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Wall of a cylinder divided around its axis, as a full ring or an arc.</p>
+<p>Wall of a cylinder divided around its axis (dimension 1), as a full ring or an arc, with one volume over the radius and one along the axis.</p>
+<h4>Equations</h4>
+<p>For a volume between the radii <code>r_a</code> and <code>r_b</code>, with the angle <code>dtheta</code> and the length <code>dz</code>, all exact:</p>
+<pre>
+V = 1/2*(r_b^2 - r_a^2)*dtheta*dz
+A_r = r*dtheta*dz                             at constant r
+A_theta = (r_b - r_a)*dz                      at constant theta
+A_z = 1/2*(r_b^2 - r_a^2)*dtheta              at constant z
+</pre>
+<p>Distance between the two faces of a volume (<code>dlengths</code>), along the arc at its middle radius:</p>
+<pre>
+l_theta = 1/2*(r_a + r_b)*dtheta
+</pre>
+<p>Side 2 is the inner surface (<code>surfaceAreas_2a</code>) and the outer surface (<code>surfaceAreas_2b</code>). Side 3 is the pair of end faces at constant z.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>The path around the axis is the arc at the middle radius. In a thick ring the inner part conducts better than that: use <code>Cylinder_2D_r_theta</code>.</li>
+</ul>
 <h4>Use</h4>
 <ul>
 <li>In a full ring, connect <code>port_a1</code> and <code>port_b1</code> of the conduction model to each other. With both ports open, no heat flows between the last node and the first.</li>
+<li><code>PartialGeometry_1D</code> has the rules that all geometries share: node sizes given as arrays, angles, and sides a and b.</li>
 </ul>
 </html>"));
 end Cylinder_1D_theta;

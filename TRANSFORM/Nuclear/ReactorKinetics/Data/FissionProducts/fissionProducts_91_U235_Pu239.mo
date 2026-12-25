@@ -24,7 +24,7 @@ record fissionProducts_91_U235_Pu239 "91 fission products of U-235 and Pu-239 | 
         1.2528949294159802e-07,1.081995503725622e-12,2.292742937337145e-07,2.2223093662150703e-06,
         0.0,0.0,0.0,0.0,2.9183473306789393e-06,1.040478859575089e-13,0.0,2.0441146615120656e-07,
         2.1577560010856383e-08,0.0,0.02305112007183057,0.0,7.123229133883598e-06,
-        5.00330494889069e-10,0.0,2.945347239898819e-06,1.332647310969502e-07,6.495981224320975e-07,
+        5.00330494889069e-10,0.0,2.945347239898819e-06,1.332647310969502e-07,7.958155335373235e-09,
         0.0,0.0,0.0,2.503912862683022e-06,1.3990132946261228e-15,9.996681468419982e-07,
         8.389580979907351e-05,9.24344135808323e-06,2.926153244511758e-05,0.0,0.0,
         0.0,0.0,6.775791226382098e-07,0.0,1.5288302643232786e-06,3.6499257561585098e-06,
@@ -532,5 +532,11 @@ record fissionProducts_91_U235_Pu239 "91 fission products of U-235 and Pu-239 | 
     Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
 <p>Fission product data with thermal and fast fission and with U-235 and Pu-239 as fissile sources. Set <code>fissionSources_start</code> and <code>fissionTypes_start</code> of the kinetics model to the fuel and spectrum; otherwise the fissions are split evenly. The absorption cross-sections are the thermal ones; for a fast spectrum, extend the record with <code>sigmasA=sigmasA_f</code>.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>For most of the nuclides the decay energies are too large. <code>w_far_decay</code> is the whole energy of a decay, with the neutrino and the electron, not that of the gamma rays, and <code>w_near_decay</code> counts the electron once more: 1470 keV for Xe-135, of which 568 keV stay in a reactor. Set both before you use the decay heat.</li>
+<li>The yields are cumulative: they contain what arrives by the decay of other products. <code>parents</code> repeats only a few of those decays, so its products count them twice, Kr-85 for example. Some end products have neither a yield nor a parent.</li>
+<li>There is no decay from I-135 to Xe-135: the yield of Xe-135 already contains it. The xenon is right at steady power, but it has no peak after a shutdown and does not follow a change of power. For that, use <a href=\"modelica://TRANSFORM.Nuclear.ReactorKinetics.Data.FissionProducts.fissionProducts_TeIXe_U235\">fissionProducts_TeIXe_U235</a>.</li>
+</ul>
 </html>"));
 end fissionProducts_91_U235_Pu239;

@@ -9,6 +9,8 @@ partial model PartialGeometry_2D "Base geometry model divided in two dimensions"
   final parameter Integer n_total=ns[1]*ns[2] "Total # of nodes";
   parameter Boolean closedDim_1[ns[2]](each fixed=false) "= true if the conduction path of dimension 1 is closed on itself" annotation(Dialog(tab="Internal Interface"));
   parameter Boolean closedDim_2[ns[1]](each fixed=false) "= true if the conduction path of dimension 2 is closed on itself" annotation(Dialog(tab="Internal Interface"));
+  parameter Boolean hasPoles_1=false "= true if a closed path of dimension 1 runs from pole to pole of a sphere instead of around the axis" annotation(Dialog(tab="Internal Interface"));
+  parameter Boolean hasPoles_2=false "= true if a closed path of dimension 2 runs from pole to pole of a sphere instead of around the axis" annotation(Dialog(tab="Internal Interface"));
   output SI.Volume Vs[ns[1],ns[2]] "Unit volumes" annotation (Dialog(
       tab="Internal Interface",
       group="Outputs",
@@ -53,5 +55,15 @@ partial model PartialGeometry_2D "Base geometry model divided in two dimensions"
     Icon(coordinateSystem(preserveAspectRatio=false), graphics={Bitmap(extent={
               {-116,-100},{116,100}}, fileName=
               "modelica://TRANSFORM/Resources/Images/Icons/Geometry_genericVolume.jpg")}),
-    Diagram(coordinateSystem(preserveAspectRatio=false)));
+    Diagram(coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Volumes, faces and outer areas of a body divided into nodes along two dimensions. The first index of an array counts the nodes of dimension 1, the second those of dimension 2.</p>
+<h4>Use</h4>
+<ul>
+<li><code>PartialGeometry_1D</code> has the rules that all geometries share: node sizes given as arrays, angles, sides a and b and the faces between nodes.</li>
+<li>A class that extends this one gives the volumes, the face areas and node lengths of both dimensions, the areas of the two sides of the dimension that is not divided, and the centers.</li>
+<li>A closed path is one that returns to its start, such as a full circle. A class that extends this one has to set every element of <code>closedDim_1</code> and the like, to true or false, and sets <code>hasPoles_1</code> and the like where the closed path runs over the poles of a sphere.</li>
+<li><code>surfaceArea_total</code> has only the two sides of the dimension that is not divided.</li>
+</ul>
+</html>"));
 end PartialGeometry_2D;

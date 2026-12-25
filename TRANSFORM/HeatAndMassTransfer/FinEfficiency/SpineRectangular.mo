@@ -9,7 +9,8 @@ model SpineRectangular "Round pin fin efficiency model"
   input SItf.NonDim mL = sqrt(4*alpha/(lambda*D))*L "Non-dimensional fin parameter" annotation(Dialog(group="Inputs",enable=use_NonDimensional));
   SI.Area surfaceArea= Modelica.Constants.pi*D*L "Fin surface area that eta refers to";
 equation
-  eta = Modelica.Math.tanh(mL)/mL;
+  // Near mL = 0 the formula is 0/0: first terms of its series
+  eta = noEvent(if mL > 1e-3 then Modelica.Math.tanh(mL)/mL else 1 - mL^2/3);
   annotation (defaultComponentName="finEfficiency",Icon(coordinateSystem(preserveAspectRatio=false), graphics={
           Bitmap(extent={{-100,-100},{100,100}}, fileName=
               "modelica://TRANSFORM/Resources/Images/Icons/SpineRectangular.jpg")}),

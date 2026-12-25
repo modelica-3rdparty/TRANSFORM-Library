@@ -148,7 +148,7 @@ equation
         Line(points={{60,-40},{60,-20}}, color={0,0,127})}),
     Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Battery without losses that takes up or supplies the power <code>W_setpoint</code> as far as its limits allow: a positive set point charges it, a negative one discharges it.</p>
+<p>Battery without losses that takes up or supplies the power <code>W_setpoint</code> as far as its limits allow: a positive set point charges it, a negative one discharges it. The stored energy <code>E</code> is the integral of the power at the port.</p>
 <h4>Assumptions and limits</h4>
 <ul>
 <li>A set point above a maximum power gives the maximum; one that is not above the minimum power gives zero, not the minimum.</li>

@@ -2,7 +2,7 @@ within TRANSFORM.Units.Conversions.Functions.Activity_Bq.Examples;
 model check_Ci
   extends TRANSFORM.Icons.Example;
   parameter SI.Length u=1;
-  final parameter Real x_reference[unitTests.n]={1/3.7e-10,3.7e-10};
+  final parameter Real x_reference[unitTests.n]={1/3.7e10,3.7e10};
   Real x[unitTests.n];
   Utilities.ErrorAnalysis.UnitTests unitTests(n=2,x=x, x_reference=x_reference)
     annotation (Placement(transformation(extent={{80,80},{100,100}})));

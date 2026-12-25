@@ -39,7 +39,7 @@ import TRANSFORM.Math.linspaceRepeat_1D;
         group="Start Value: Absolute Pressure"));
   parameter SI.AbsolutePressure p_a_start_1=Medium_1.p_default
     "Pressure at port a" annotation (Dialog(tab="Initialization: Fluid 1", group="Start Value: Absolute Pressure"));
-  parameter SI.AbsolutePressure p_b_start_1= p_a_start_1 + (if m_flow_start_1 > 0 then -1e3 elseif m_flow_start_1 < 0 then -1e3 else 0)
+  parameter SI.AbsolutePressure p_b_start_1= p_a_start_1 + (if m_flow_start_1 > 0 then -1e3 elseif m_flow_start_1 < 0 then 1e3 else 0)
     "Pressure at port b" annotation (Dialog(tab="Initialization: Fluid 1", group="Start Value: Absolute Pressure"));
   parameter Boolean use_Ts_start_1=true
     "Use T_start if true, otherwise h_start" annotation (Evaluate=true, Dialog(
@@ -128,7 +128,7 @@ import TRANSFORM.Math.linspaceRepeat_1D;
         group="Start Value: Absolute Pressure"));
   parameter SI.AbsolutePressure p_a_start_2=Medium_2.p_default
     "Pressure at port a" annotation (Dialog(tab="Initialization: Fluid 2", group="Start Value: Absolute Pressure"));
-  parameter SI.AbsolutePressure p_b_start_2= p_a_start_2 + (if m_flow_start_2 > 0 then -2e3 elseif m_flow_start_2 < 0 then -2e3 else 0)
+  parameter SI.AbsolutePressure p_b_start_2= p_a_start_2 + (if m_flow_start_2 > 0 then -2e3 elseif m_flow_start_2 < 0 then 2e3 else 0)
     "Pressure at port b" annotation (Dialog(tab="Initialization: Fluid 2", group="Start Value: Absolute Pressure"));
   parameter Boolean use_Ts_start_2=true
     "Use T_start if true, otherwise h_start" annotation (Evaluate=true, Dialog(
@@ -281,9 +281,9 @@ import TRANSFORM.Math.linspaceRepeat_1D;
   HeatAndMassTransfer.Resistances.Heat.Specified_Resistance heatTransfer[nV](
       R_val=R_val) "Thermal resistance between each pair of volumes"
                   annotation (Placement(transformation(extent={{-10,-10},{10,10}})));
-  input SItf.HydraulicResistance R_1=(p_a_start_1-p_b_start_1)/m_flow_start_1 "Hydraulic resistance of fluid 1"
+  input SItf.HydraulicResistance R_1=if abs(m_flow_start_1) > 0 then (p_a_start_1-p_b_start_1)/m_flow_start_1 else 1e3 "Hydraulic resistance of fluid 1"
     annotation (Dialog(group="Inputs"));
-  input SItf.HydraulicResistance R_2=(p_a_start_2-p_b_start_2)/m_flow_start_2  "Hydraulic resistance of fluid 2"
+  input SItf.HydraulicResistance R_2=if abs(m_flow_start_2) > 0 then (p_a_start_2-p_b_start_2)/m_flow_start_2 else 2e3 "Hydraulic resistance of fluid 2"
     annotation (Dialog(group="Inputs"));
 
   SI.Power Q_flow = sum(heatTransfer.port_a.Q_flow) "Heat flow rate from fluid 1 to fluid 2";
@@ -297,6 +297,7 @@ import TRANSFORM.Math.linspaceRepeat_1D;
   input SI.ThermalResistance R_val[nV]={(1/(alpha_1*surfaceArea/nV) + 1/(alpha_2*surfaceArea/nV))/CFs[i] for i in 1:nV} "Thermal resistance between each pair of volumes"
     annotation (Dialog(group="Inputs"));
 
+  parameter Boolean showName=true "= true to show the component name on the icon" annotation (Dialog(tab="Visualization"));
 equation
 
   connect(heatTransfer.port_a, volume_1.heatPort);

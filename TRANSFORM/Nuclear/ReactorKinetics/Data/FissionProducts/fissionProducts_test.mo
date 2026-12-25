@@ -20,5 +20,7 @@ record fissionProducts_test "Fission product record for testing only"
   annotation (defaultComponentName="data",
     Icon(coordinateSystem(preserveAspectRatio=false)),
     Diagram(coordinateSystem(preserveAspectRatio=false)),
-    Documentation(info=""));
+    Documentation(info="<html>
+<p>Three invented products of two sources with thermal and fast fission, to test models that use every part of the record. The values do not belong to real substances; do not use them for a reactor.</p>
+</html>"));
 end fissionProducts_test;

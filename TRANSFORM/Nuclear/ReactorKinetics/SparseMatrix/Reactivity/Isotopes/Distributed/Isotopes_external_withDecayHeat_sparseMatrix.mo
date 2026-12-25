@@ -32,5 +32,16 @@ equation
 
   annotation (defaultComponentName="reactivity",
   Icon(coordinateSystem(preserveAspectRatio=false, extent={{-100,-100},
-            {100,100}})));
+            {100,100}})),
+    Documentation(info="<html>
+<p><a href=\"modelica://TRANSFORM.Nuclear.ReactorKinetics.SparseMatrix.Reactivity.Isotopes.Distributed.Isotopes_external_sparseMatrix\">Isotopes_external_sparseMatrix</a> with the decay heat of the isotopes in each volume. The near-field part, such as that of beta rays, stays in the volume; the far-field part, such as that of gamma rays, may be absorbed elsewhere.</p>
+<h4>Equations</h4>
+<pre>Qs_near[i] = sum(w_near_decay*lambdas*mCs[i,:])
+Qs_far[i] = sum(w_far_decay*lambdas*mCs[i,:])</pre>
+<h4>Use</h4>
+<ul>
+<li>With <code>includeDH = true</code> the kinetics model adds <code>Qs_near</code> to its power. Add <code>Qs_far</code> yourself where the gamma rays are absorbed.</li>
+<li>Leave the decay energy of the isotopes out of <code>w_f</code> of the data, or it counts twice.</li>
+</ul>
+</html>"));
 end Isotopes_external_withDecayHeat_sparseMatrix;

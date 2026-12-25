@@ -36,24 +36,50 @@ function Initial_FissionProducts "Equilibrium fission product atoms at a constan
   input SI.Volume Vs_start=0.1
     "Fuel volume that holds the fission products"
     annotation (Dialog(tab="Initialization"));
-    output SItf.ExtraPropertyExtrinsic mCs[nC] "# of atoms of each fission product in the fuel volume at equilibrium";
+    output SItf.ExtraPropertyExtrinsic mCs[nC] "# of atoms of each fission product in the fuel volume at equilibrium; 0 for a product that neither decays nor absorbs neutrons, as it has none";
 protected
   SItf.ExtraPropertyExtrinsic mCs_start[nC] = mCs_guess;
+  Real loss "Decay and absorption per atom";
   Real it = 0;
-  Real itmax = 10;
+  Real itmax = max(10, nC + 1) "One pass per product of a chain, and one that confirms";
   Real error = 100;
-  Real error_min = 0.001;
+  Real error_min = 1e-10;
 algorithm
   while it<itmax and error > error_min loop
  for j in 1:nC loop
+ loss :=lambdas_start[j] + sigmasA_start[j]*Qs_fission_start/(w_f_start*SigmaF_start)/Vs_start;
+ // Statements, not one expression: Dymola cannot translate an if-expression around these sums
+ if loss > 0 then
  mCs[j] :=(Qs_fission_start/w_f_start*sum({fissionSources_start[k]*sum({
       fissionTypes_start[k, m]*fissionYields_start[j, k, m] for m in 1:nT})
       for k in 1:nFS}) + sum({if i == j then 0 else lambdas_start[i]*mCs_start[
-      i]*parents[j, i] for i in 1:nC}))/(lambdas_start[j] + sigmasA_start[j]*
-      Qs_fission_start/(w_f_start*SigmaF_start)/Vs_start);
+      i]*parents[j, i] for i in 1:nC}))/loss;
+ else
+ mCs[j] :=0;
+ end if;
       end for;
- error :=sum(abs(mCs_start - mCs)./mCs);
+ error :=0;
+ for j in 1:nC loop
+ if mCs[j] > 0 then
+ error :=error + abs(mCs_start[j] - mCs[j])/mCs[j];
+ else
+ error :=error + abs(mCs_start[j]);
+ end if;
+ end for;
  mCs_start := mCs;
       it :=it + 1;
  end while;
+  annotation (Documentation(info="<html>
+<p>Amounts of fission products after long operation at constant power, when each product is lost as fast as it is made. The kinetics models use it for their default start values.</p>
+<h4>Equations</h4>
+<pre>F = Qs_fission_start/w_f_start
+phi = F/(SigmaF_start*Vs_start)
+mCs[j] = (F*yield[j] + sum(lambda[i]*parents[j,i]*mCs[i]))/(lambda[j] + sigmaA[j]*phi)</pre>
+<p>with the fission rate <code>F</code>, the neutron flux <code>phi</code>, the atoms <code>yield</code> made per fission over all fissile sources and types, the decay constant <code>lambda</code> and the absorption cross-section <code>sigmaA</code>.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>A product that neither decays nor absorbs neutrons has no equilibrium: the result is 0.</li>
+<li>Atoms lost by absorption do not become another product.</li>
+</ul>
+</html>"));
 end Initial_FissionProducts;

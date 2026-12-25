@@ -33,5 +33,13 @@ equation
           textString="%{unitLabel}",
           horizontalAlignment=TextAlignment.Left)}),
     Diagram(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,
-            100}})));
+            100}})),
+    Documentation(info="<html>
+<p>Shows a number in the diagram, with a unit behind it. No result of the model depends on it.</p>
+<h4>Use</h4>
+<ul>
+<li>Give <code>val</code>, or set <code>use_port = true</code> and connect <code>u</code>.</li>
+<li><code>unitLabel</code> is only text: the number is shown in the unit in which it is given, so a pressure in Pa needs a factor to be shown in bar.</li>
+</ul>
+</html>"));
 end displayReal;

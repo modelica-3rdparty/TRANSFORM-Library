@@ -27,5 +27,14 @@ algorithm
           extent={{-80,92},{200,52}},
           textString="%name",
           textColor={0,0,255})}),                    Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Time constant of a body with one temperature that exchanges heat through the resistance <code>R</code>, <code>tau = R*C</code>. After this time a step in the surroundings has made 63 % of its change in the body.</p>
+<h4>Equations</h4>
+<pre>C = d*cp*V</pre>
+<h4>Use</h4>
+<ul>
+<li>With <code>use_C = true</code> set <code>C</code>. The inputs <code>d</code>, <code>cp</code> and <code>V</code> still need a value, which is not used.</li>
+</ul>
+</html>"));
 end LumpedHeatTimeConstant;

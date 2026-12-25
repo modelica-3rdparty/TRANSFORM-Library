@@ -14,11 +14,13 @@ protected
   Modelica.Blocks.Tables.CombiTable2Ds C_1a(table=[0.0,1.25,1.50,2.00,
         3.00; 1.25,0.348,0.275,0.100,0.0633; 1.50,0.367,0.250,0.101,
         0.0678; 2.00,0.418,0.299,0.229,0.198; 3.00,0.290,0.357,0.374,
-        0.286]) "Constant C_1 of aligned tubes" annotation (Placement(
+        0.286],
+    extrapolation=Modelica.Blocks.Types.Extrapolation.HoldLastPoint) "Constant C_1 of aligned tubes" annotation (Placement(
         transformation(extent={{-40,0},{-20,20}})));
   Modelica.Blocks.Tables.CombiTable2Ds m_a(table=[0.0,1.25,1.50,2.00,
         3.00; 1.25,0.592,0.608,0.704,0.752; 1.50,0.586,0.620,0.702,0.744;
-        2.00,0.570,0.602,0.632,0.648; 3.00,0.601,0.584,0.581,0.608])
+        2.00,0.570,0.602,0.632,0.648; 3.00,0.601,0.584,0.581,0.608],
+    extrapolation=Modelica.Blocks.Types.Extrapolation.HoldLastPoint)
     "Exponent m of aligned tubes" annotation (Placement(transformation(extent={
             {-40,-26},{-20,-6}})));
   Modelica.Blocks.Tables.CombiTable2Ds m_s(table=[0.0,1.25,1.50,2.00,
@@ -26,14 +28,16 @@ protected
         0.581; 1.000,0.556,0.558,0.568,0.571; 1.125,0.556,0.556,0.565,
         0.560; 1.250,0.556,0.554,0.556,0.562; 1.500,0.568,0.562,0.568,
         0.568; 2.000,0.572,0.568,0.556,0.570; 3.000,0.592,0.580,0.562,
-        0.574]) "Exponent m of staggered tubes" annotation (Placement(
+        0.574],
+    extrapolation=Modelica.Blocks.Types.Extrapolation.HoldLastPoint) "Exponent m of staggered tubes" annotation (Placement(
         transformation(extent={{-40,-80},{-20,-60}})));
   Modelica.Blocks.Tables.CombiTable2Ds C_1s(table=[0.0,1.25,1.50,2.00,
         3.00; 0.600,0.518,0.497,0.446,0.213; 0.900,0.518,0.497,0.446,
         0.401; 1.000,0.518,0.497,0.462,0.460; 1.125,0.518,0.501,0.478,
         0.518; 1.250,0.518,0.505,0.519,0.522; 1.500,0.451,0.460,0.452,
         0.488; 2.000,0.404,0.416,0.482,0.449; 3.000,0.310,0.356,0.440,
-        0.428]) "Constant C_1 of staggered tubes" annotation (Placement(
+        0.428],
+    extrapolation=Modelica.Blocks.Types.Extrapolation.HoldLastPoint) "Constant C_1 of staggered tubes" annotation (Placement(
         transformation(extent={{-40,-54},{-20,-34}})));
   // S1:Table 7.6
   Real[10] N_L={1,2,3,4,5,6,7,8,9,10};
@@ -46,10 +50,14 @@ protected
   SItf.NonDim C_2 "Correction for the number of tube rows";
   SI.ReynoldsNumber[nHT] Res_Dmax "Reynolds number at the maximum velocity, based on tube diameter";
 equation
+  // Where the pitches are wrong, A is 1 so that the run reaches this message
+  assert(S_T > D and (tubesAligned or S_D > D), "The tubes of the bank touch or overlap: set S_T and S_L so that the pitches are larger than the tube diameter D.");
+  assert(not tubesAligned or S_L > D, "The aligned tubes of the bank touch in the direction of flow: the correlation is used at the edge of its table, S_L = 1.25*D. Set S_L.",
+    level=AssertionLevel.warning);
   if tubesAligned or S_D >= 0.5*(S_T+D) then
-    A = S_T/(S_T - D);
+    A = noEvent(if S_T > D then S_T/(S_T - D) else 1);
   else
-    A = 0.5*S_T/(S_D - D);
+    A = noEvent(if S_D > D then 0.5*S_T/(S_D - D) else 1);
   end if;
   if tubesAligned then
     C_1 = C_1a.y;
@@ -69,7 +77,7 @@ equation
       useBound=true);
   end if;
   for i in 1:nHT loop
-    Res_Dmax[i] = A*Res[i];
+    Res_Dmax[i] = A*Res[i]*D/dimensions[i];
     Nus[i] = 1.13*C_1*C_2*Res_Dmax[i]^m*Prs[i]^(1/3);
     alphas[i] =Nus[i]*mediaProps[i].lambda/D;
   end for;
@@ -90,5 +98,13 @@ equation
   connect(C_1s.u2, m_s.u2) annotation (Line(points={{-42,-50},{-56,-50},{-56,-76},
           {-42,-76}}, color={0,0,127}));
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>As <a href=\"modelica://TRANSFORM.Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface.FlowAcrossTubeBundles_Grimison\">FlowAcrossTubeBundles_Grimison</a> of <code>DistributedPipe_1D_MultiTransferSurface</code>, for one surface: flow across a bank of round tubes from Grimison's correlation. The limits and the reference are on that page.</p>
+<h4>Use</h4>
+<ul>
+<li>Set the tube diameter <code>D</code> and the pitches <code>S_T</code> and <code>S_L</code>; they have no default.</li>
+<li>The flow area of the geometry has to be the frontal area without tubes: the model scales the velocity up to the gap between the tubes.</li>
+</ul>
+</html>"));
 end FlowAcrossTubeBundles_Grimison;

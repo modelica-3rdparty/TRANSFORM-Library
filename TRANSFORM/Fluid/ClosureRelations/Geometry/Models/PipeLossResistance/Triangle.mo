@@ -16,7 +16,7 @@ model Triangle "Isosceles triangle"
   SI.Length c = h/cos(beta) "Length of each of the two equal sides";
 protected
    Real data_deg[8]=Modelica.Units.Conversions.from_deg(  {0,10,20,30,40,60,80,90});
-   Real data_lam[size(data_deg, 1)]={0.75,0.81,0.82,0.83,0.82,0.80,0.75,0.78} "Re < 2000";
+   Real data_lam[size(data_deg, 1)]={0.75,0.81,0.82,0.83,0.82,0.80,0.76,0.75} "Re < 2000";
    Real data_turb[size(data_deg, 1)]={0.75,0.84,0.89,0.93,0.96,0.98,0.90,1.0};
 equation
   ks[1] = Math.interpolate_wLimit(
@@ -32,6 +32,7 @@ equation
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
+<p>Pipe whose section is a triangle with two equal sides. The factors on the friction factor of a round pipe with the same hydraulic diameter are interpolated in a table over <code>beta</code>, the angle between the height and one of the equal sides.</p>
 <p><img src=\"modelica://TRANSFORM/Resources/Images/Information/Resistences_ Geometry_PipeLoss_Triangle.jpg\"/></p>
 </html>"));
 end Triangle;

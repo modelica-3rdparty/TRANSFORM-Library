@@ -4,7 +4,7 @@ model PerformanceCurve_table
   extends PartialFlowChar;
   parameter Real table[:,2] = [0,1.5*V_flow_nominal; head_nominal,V_flow_nominal;
         2*head_nominal,0] "Head [m] in column 1, volume flow rate [m3/s] in column 2";
-  final parameter SI.Height head_curve[size(table, 1)]=table[:,1] "Head at each point, increasing";
+  final parameter SI.Length head_curve[size(table, 1)]=table[:,1] "Head at each point, increasing";
   final parameter SI.VolumeFlowRate V_flow_curve[size(table, 1)]=table[:,2]
     "Volume flow rate at each point (single pump)";
   final parameter Real d_curve[size(table, 1)]=

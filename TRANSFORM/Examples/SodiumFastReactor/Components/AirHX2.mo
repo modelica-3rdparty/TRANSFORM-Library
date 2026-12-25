@@ -71,6 +71,7 @@ replaceable package Medium =
         TRANSFORM.Fluid.ClosureRelations.Geometry.Models.DistributedVolume_1D.StraightPipe (
          dimension=data.D_pipes_IHTStofromHXs, length=0.5*data.length_pipes_IHTStofromHXs))
     annotation (Placement(transformation(extent={{-20,-70},{-40,-50}})));
+  parameter Boolean showName=true "= true to show the component name on the icon" annotation (Dialog(tab="Visualization"));
 equation
   connect(resistance_toAHX.port_a, port_a) annotation (Line(points={{-25,26},{-62,
           26},{-62,-20},{-100,-20}},

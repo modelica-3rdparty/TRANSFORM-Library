@@ -16,7 +16,7 @@ protected
  //CISE-GE correlation
   Real A1 = 1.0;
   Real B1 = (1.048*10^(-8)*G^(1.6)*D_htd^(1.4)*h_lv)/hp;
-  Real A2 = fp/G^(1/6);
+  Real A2 = 1.468*fp/G^(1/6);
   Real B2 = 5.707*10^(-8)*G^(7/6)*D_htd^(1.4)*h_lv;
   Real x_CHF_1;
   Real x_CHF_2;
@@ -28,8 +28,8 @@ algorithm
       x_CHF_1 :=0.75;
       x_CHF_2 :=0.75;
   end if;
-  // Biasi Prediction is the maximum of the two quality regions
-  x_CHF :=max(x_CHF_1, x_CHF_2);
+  // The larger of the two, but below 300 kg/(m2.s) the relation for high quality alone
+  x_CHF :=if G < 300 then x_CHF_1 else max(x_CHF_1, x_CHF_2);
   annotation (Documentation(info="<html>
 <p>Quality at which the heat flux becomes critical at the end of the boiling length <code>L_B</code>, from the correlation of Biasi for uniformly heated round tubes [Jauregui2022].</p>
 <h4>Assumptions and limits</h4>
@@ -46,9 +46,12 @@ algorithm
 </table>
 <ul>
 <li>The exponent 1.4 of the diameter is the one for tubes of 10 mm or more. Smaller tubes need another exponent [Jauregui2022, Eq. 7].</li>
+<li>Below 300 kg/(m2.s) the relation for high quality is used alone [Jauregui2017, Eq. 1], above it the larger of the two results. The result can jump at this mass flux.</li>
+<li>A result above 1 means that no critical quality is reached in this length.</li>
 <li>For <code>L_B</code> of zero or less, the result is 0.75. This is a fixed number, not a value of the correlation.</li>
 </ul>
 <h4>References</h4>
+<p>[Jauregui2017] Jauregui Chavez, V., Imke, U., Jimenez, J. and Sanchez-Espinoza, V. <i>Implementation and validation of CHF models in the two-phase flow porous media code TWOPORFLOW</i>. 17th International Topical Meeting on Nuclear Reactor Thermal Hydraulics (NURETH-17), 2017. https://publikationen.bibliothek.kit.edu/1000079291</p>
 <p>[Jauregui2022] Jauregui Chavez, V., Imke, U. and Sanchez-Espinoza, V. H. <i>Implementation and validation of CHF-models in the two-phase porous-media code TWOPORFLOW</i>. Nuclear Engineering and Design 388, 111631, 2022. https://doi.org/10.1016/j.nucengdes.2021.111631</p>
 </html>"));
 end Biasi_quality;

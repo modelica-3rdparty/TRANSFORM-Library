@@ -137,17 +137,17 @@ partial model PartialTwoVolume_wlevel "Base model of a liquid and a vapor region
   SI.InternalEnergy U_liquid "Liquid region internal energy";
   SI.Mass mXi_liquid[Medium.nXi] "Species mass";
   SItf.ExtraPropertyExtrinsic mC_liquid[Medium.nC] "Trace substance extrinsic value";
-  SI.Mass[Medium.nC] mC_scaled_liquid "Trace substance extrinsic value over Medium.C_nominal";
+  SI.Mass[Medium.nC] mC_scaled_liquid(start=m_liquid_start*C_liquid_start ./ Medium.C_nominal) "Trace substance extrinsic value over Medium.C_nominal";
   SI.Mass m_vapor "Vapor region mass";
   SI.InternalEnergy U_vapor "Vapor region internal energy";
   SI.Mass mXi_vapor[Medium.nXi] "Species mass";
   SItf.ExtraPropertyExtrinsic mC_vapor[Medium.nC] "Trace substance extrinsic value";
-  SItf.ExtraPropertyExtrinsic[Medium.nC] mC_scaled_vapor "Trace substance extrinsic value over Medium.C_nominal";
+  SItf.ExtraPropertyExtrinsic[Medium.nC] mC_scaled_vapor(start=m_vapor_start*C_vapor_start ./ Medium.C_nominal) "Trace substance extrinsic value over Medium.C_nominal";
   // C has the additional parameter because it is not included in the medium
   // i.e.,Xi has medium[:].Xi but there is no variable medium[:].C
-  SItf.ExtraProperty C_liquid[Medium.nC](nominal={min(1, Medium.C_nominal[j]) for j in 1:Medium.nC}, each stateSelect=if traceDynamics == Dynamics.SteadyState then StateSelect.default else StateSelect.prefer, start=C_liquid_start)
+  SItf.ExtraProperty C_liquid[Medium.nC](nominal={min(1, Medium.C_nominal[j]) for j in 1:Medium.nC}, each stateSelect=if traceDynamics == Dynamics.SteadyState and massDynamics == Dynamics.SteadyState then StateSelect.default else StateSelect.prefer, start=C_liquid_start)
     "Trace substance mass-specific value";
-  SItf.ExtraProperty C_vapor[Medium.nC](nominal={min(1, Medium.C_nominal[j]) for j in 1:Medium.nC}, each stateSelect=if traceDynamics == Dynamics.SteadyState then StateSelect.default else StateSelect.prefer, start=C_vapor_start)
+  SItf.ExtraProperty C_vapor[Medium.nC](nominal={min(1, Medium.C_nominal[j]) for j in 1:Medium.nC}, each stateSelect=if traceDynamics == Dynamics.SteadyState and massDynamics == Dynamics.SteadyState then StateSelect.default else StateSelect.prefer, start=C_vapor_start)
     "Trace substance mass-specific value";
   // Mass Balance
   SI.MassFlowRate mb_liquid "Net mass flow rate into the liquid region";
@@ -170,6 +170,10 @@ partial model PartialTwoVolume_wlevel "Base model of a liquid and a vapor region
 protected
   parameter Boolean initialize_p=not Medium.singleState
     "= true to set up initial equations for pressure";
+  final parameter SI.Mass m_liquid_start(fixed=false)
+    "Liquid mass at the start if mC_scaled_liquid can become the state, else 0";
+  final parameter SI.Mass m_vapor_start(fixed=false)
+    "Vapor mass at the start if mC_scaled_vapor can become the state, else 0";
 initial equation
   // Mass Balance
   if massDynamics == Dynamics.FixedInitial then
@@ -198,9 +202,12 @@ initial equation
          == IndependentVariables.phX then
       medium_liquid.h = h_liquid_start;
       medium_vapor.h = h_vapor_start;
-    else
+    elseif use_T_start then
       medium_liquid.T = T_liquid_start;
       medium_vapor.T = T_vapor_start;
+    else
+      medium_liquid.h = h_liquid_start;
+      medium_vapor.h = h_vapor_start;
     end if;
   elseif energyDynamics == Dynamics.SteadyStateInitial then
     /*
@@ -235,6 +242,8 @@ initial equation
     der(mC_liquid) = zeros(Medium.nC);
     der(mC_vapor) = zeros(Medium.nC);
   end if;
+  m_liquid_start = if (massDynamics == Dynamics.SteadyState and traceDynamics == Dynamics.DynamicFreeInitial) or (massDynamics <> Dynamics.SteadyState and traceDynamics == Dynamics.SteadyState) then m_liquid else 0;
+  m_vapor_start = if (massDynamics == Dynamics.SteadyState and traceDynamics == Dynamics.DynamicFreeInitial) or (massDynamics <> Dynamics.SteadyState and traceDynamics == Dynamics.SteadyState) then m_vapor else 0;
 equation
   assert(not (energyDynamics <> Dynamics.SteadyState and massDynamics ==
     Dynamics.SteadyState) or Medium.singleState,
@@ -257,23 +266,24 @@ equation
     der(m_vapor) = mb_vapor;
   end if;
   // Energy Balance
-  if energyDynamics == Dynamics.SteadyState then
+  if energyDynamics == Dynamics.SteadyState and massDynamics == Dynamics.SteadyState then
     0 = Ub_liquid;
     0 = Ub_vapor;
   else
+    // Also with a steady energy balance: see PartialVolume
     der(U_liquid) = Ub_liquid;
     der(U_vapor) = Ub_vapor;
   end if;
-  // Species Balance
-  if substanceDynamics == Dynamics.SteadyState then
+  // Species Balance. Steady only with a steady mass: see PartialVolume
+  if substanceDynamics == Dynamics.SteadyState and massDynamics == Dynamics.SteadyState then
     zeros(Medium.nXi) = mXib_liquid;
     zeros(Medium.nXi) = mXib_vapor;
   else
     der(mXi_liquid) = mXib_liquid;
     der(mXi_vapor) = mXib_vapor;
   end if;
-  // Trace Balance
-  if traceDynamics == Dynamics.SteadyState then
+  // Trace Balance. Steady only with a steady mass: see PartialVolume
+  if traceDynamics == Dynamics.SteadyState and massDynamics == Dynamics.SteadyState then
     zeros(Medium.nC) = mCb_liquid;
     zeros(Medium.nC) = mCb_vapor;
     mC_liquid = mC_scaled_liquid.*Medium.C_nominal;

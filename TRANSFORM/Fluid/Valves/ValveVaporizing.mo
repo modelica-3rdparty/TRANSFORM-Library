@@ -4,6 +4,8 @@ model ValveVaporizing
   import TRANSFORM.Fluid.Types.CvTypes;
   import Modelica.Constants.pi;
   extends BaseClasses.PartialValve(
+    CvData=Modelica.Fluid.Types.CvTypes.Av,
+    Av(start=0),
     redeclare replaceable package Medium =
         Modelica.Media.Water.WaterIF97_ph                                    constrainedby
       Modelica.Media.Interfaces.PartialTwoPhaseMedium);
@@ -25,10 +27,12 @@ model ValveVaporizing
     "= true, if turbulent region is defined by Re, otherwise by m_flow_small"
     annotation(Dialog(tab="Advanced"), Evaluate=true);
   //SI.Diameter diameter = Utilities.regRoot(4/pi*valveCharacteristic(opening_actual)*Av, 0.04/pi*valveCharacteristic(opening_nominal)*Av);
-  SI.AbsolutePressure dp_turbulent = if not use_Re then dp_small else
+  SI.AbsolutePressure dp_turbulent = if not use_Re or noEvent(abs(Av) <= Modelica.Constants.small) then dp_small else
     max(dp_small, (Medium.dynamicViscosity(state_a) + Medium.dynamicViscosity(state_b))^2*pi/8*Re_turbulent^2
                   /(valveCharacteristic(opening_actual)*Av*(Medium.density(state_a) + Medium.density(state_b)))) "Pressure drop below which the flow curve is regularized";
 initial equation
+  // An Av that is not given takes its start value, 0. Negative values pass: they occur while an Av is solved for at the start
+  assert(abs(Av) > Modelica.Constants.small, "The flow coefficient of the vaporizing valve is not given: set Av, or Kv or Cv with CvData set to it");
   assert(not CvData == CvTypes.OpPoint, "OpPoint option not supported for vaporizing valve");
 equation
   p_in = port_a.p;
@@ -82,11 +86,15 @@ equation
 <ul>
 <li>Choking is calculated for flow from <code>port_a</code> to <code>port_b</code> only.</li>
 </ul>
+<h4>Use</h4>
+<ul>
+<li>Give the flow coefficient: <code>Av</code>, or <code>Kv</code> or <code>Cv</code> with <code>CvData</code> set to it. It cannot be calculated from the operating point, so the simulation stops if it is missing.</li>
+</ul>
 </html>",
       revisions="<html>
 <ul>
 <li><i>2 Nov 2005</i>
-    by <a href=\"mailto:francesco.casella@polimi.it\">Francesco Casella</a>:<br>
+    by Francesco Casella:<br>
        Adapted from the ThermoPower library.</li>
 </ul>
 </html>"));

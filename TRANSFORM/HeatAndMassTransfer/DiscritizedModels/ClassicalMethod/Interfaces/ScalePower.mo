@@ -48,5 +48,18 @@ equation
           textColor={0,0,0},
           textString="P -> nElem*P
 
-T -> T")}));
+T -> T")}),
+    Documentation(info="<html>
+<p>Joins the nodes of one modeled element, such as a fuel rod, to a component that all <code>nParallel</code> equal elements heat. Both sides have the same temperatures.</p>
+<h4>Equations</h4>
+<p>The nodes <code>j</code> are the same as <code>i</code>, or run in the reversed order, <code>j = nNodes + 1 - i</code>, with <code>counterCurrent = true</code>:</p>
+<pre>
+heatPorts_b[j].Q_flow = -nParallel*heatPorts_a[i].Q_flow
+heatPorts_b[j].T = heatPorts_a[i].T
+</pre>
+<h4>Use</h4>
+<ul>
+<li>Connect the modeled element to <code>heatPorts_a</code>. For new models, <code>HeatAndMassTransfer.BoundaryConditions.Heat.ParallelFlow</code> scales a single port and <code>CounterFlow</code> reverses the order.</li>
+</ul>
+</html>"));
 end ScalePower;

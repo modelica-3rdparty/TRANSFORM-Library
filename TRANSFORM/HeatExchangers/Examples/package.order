@@ -7,6 +7,8 @@ UAdT_lm_Example_11_1
 WaterWater_STHX_withMass
 OilWater_PCHX
 WaterWater_STHX_wallR
+WaterWater_STHX_baffledShell
 IncroperaAndDeWitt
 check_LMTD_HX
+EffectivenessNTU_HX_Test
 OilWater_Simple_HX

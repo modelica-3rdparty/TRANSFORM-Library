@@ -59,7 +59,7 @@ algorithm
     end for;
   end if;
   annotation (smoothOrder=2, Documentation(info="<html>
-<p>For example:</p>
+<p>Matrix with given corner values in which rows and columns are spaced linearly. With one row or one column its values are the means of the two edges it replaces.</p>
 <p>For x1=0, x2=10, x3=-5, x4 = 5, n1=5, and n2=3.</p>
 <p>The returned matrix is y[5,3]</p>
 <table cellspacing=\"2\" cellpadding=\"0\" border=\"0\"><tr>

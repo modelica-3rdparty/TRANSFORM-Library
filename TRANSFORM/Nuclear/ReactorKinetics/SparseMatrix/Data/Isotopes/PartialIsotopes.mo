@@ -37,5 +37,16 @@ partial record PartialIsotopes "Base class for isotope records with sparse chain
   constant Integer transitionMT[size(f_sigmasA_col,1)] "ENDF MT reaction number of each f_sigmasA entry" annotation(Evaluate=true, HideArray=true);
 
   annotation (defaultComponentName="data",Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Base class for the data of many isotopes in which only the reactions that exist are stored. For a chain of hundreds of isotopes this is much smaller than full matrices.</p>
+<p>The production of isotope <code>i</code> is given by three arrays:</p>
+<ul>
+<li><code>l_lambdas_count[i]</code>: number of parents that decay to it.</li>
+<li><code>l_lambdas_col</code>: index of each parent, first all parents of isotope 1, then those of isotope 2, and so on.</li>
+<li><code>l_lambdas</code>: decay constant of that parent times atoms of the daughter per decay.</li>
+</ul>
+<p><code>f_sigmasA_count</code>, <code>f_sigmasA_col</code> and <code>f_sigmasA</code> hold the production by neutrons in the same way, with cross-sections, fission included. The losses follow from <code>lambdas</code> and <code>sigmasA</code>; <code>sigmasA</code> must contain the fission cross-section.</p>
+<p><code>actinideIndex</code> lists the isotopes that can be split, in the order of <code>sigmasF</code> and <code>w_f</code>.</p>
+</html>"));
 end PartialIsotopes;

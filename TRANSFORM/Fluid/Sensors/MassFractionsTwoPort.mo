@@ -18,12 +18,12 @@ protected
     "Index of species in vector of independent mass fractions";
 initial algorithm
   ind:= -1;
-  for i in 1:Medium.nC loop
+  for i in 1:Medium.nXi loop
     if ( Modelica.Utilities.Strings.isEqual(Medium.substanceNames[i], substanceName)) then
       ind := i;
     end if;
   end for;
-  assert(ind > 0, "Mass-Specific value '" + substanceName + "' is not present in medium '"
+  assert(ind > 0, "Mass fraction '" + substanceName + "' is not present in medium '"
          + Medium.mediumName + "'.\n"
          + "Check sensor parameter and medium model.");
 equation

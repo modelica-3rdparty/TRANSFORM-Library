@@ -44,7 +44,7 @@ equation
         Text(
           extent={{-60,100},{60,60}},
           textColor={0,0,0},
-          textString=DynamicSelect("0.0", String(iconUnit(dp_display), format="1." + String(precision) + "f")),
+          textString=DynamicSelect("0.0", String(dp_display, format="1." + String(precision) + "f")),
           visible=showDP)}), Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>

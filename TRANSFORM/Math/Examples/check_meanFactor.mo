@@ -13,13 +13,13 @@ model check_meanFactor "Factors that average a fixed mesh over a varying one, ag
                                0,0,1,0,0;
                                0,0,0.2,0.8,0;
                                0,0,0,0,1];
-  constant Real[8] variable_3 = {0.1,0.05,0.2,0.2,0.2,0.2,0.2,0.05};
+  constant Real[8] variable_3 = {0.1,0.05,0.2,0.2,0.2,0.2,0.04,0.01};
   constant Real[3] fixed_3 = {0.3,0.3,0.4};
   constant Real[8,3] fA_3ans = [1,0,0;
                                1,0,0;
                                0.75,0.25,0;
                                0,1,0;
-                               0,0.2,0.8;
+                               0,0.25,0.75;
                                0,0,1;
                                0,0,1;
                                0,0,1];

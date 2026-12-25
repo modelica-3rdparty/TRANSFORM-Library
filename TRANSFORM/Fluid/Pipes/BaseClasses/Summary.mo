@@ -9,5 +9,8 @@ record Summary "Summary of a pipe's temperatures and positions"
   annotation (
     defaultComponentName="summary",
     Icon(coordinateSystem(preserveAspectRatio=false)),
-    Diagram(coordinateSystem(preserveAspectRatio=false)));
+    Diagram(coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Quantities of a pipe collected for plots: mean temperature of the fluid by mass, highest temperature and the positions of the volumes. The pipe model fills it as <code>summary</code>; it adds nothing to the equations.</p>
+</html>"));
 end Summary;

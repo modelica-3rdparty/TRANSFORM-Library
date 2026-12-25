@@ -21,5 +21,13 @@ model Westinghouse "Westinghouse | TRACE manual"
   tCCF = table_BAN[end,2],
   hCCF = table_HAN[end,2]);
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>The set <code>NondimensionalCurves.Westinghouse</code> as homologous curves, for <code>TurboPump_homologouscurves</code>: the Westinghouse pump of the TRACE manual, which gives the curves as figures. The source is given there.</p>
+<h4>Use</h4>
+<ul>
+<li>The tables are coarse: between their points the head and torque of this form and of the Suter form can differ by more than a tenth of the rated values.</li>
+<li>In reverse rotation (forward flow at negative speed) the tables hold their two end points only, with zero head and torque where flow and speed are equal in size. Do not use the set there.</li>
+</ul>
+</html>"));
 end Westinghouse;

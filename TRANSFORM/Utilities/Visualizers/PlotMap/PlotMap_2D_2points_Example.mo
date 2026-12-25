@@ -8,5 +8,8 @@ model PlotMap_2D_2points_Example "PlotMap_2D_2points with an image of the librar
     upperRight={80,80});
 
   annotation (defaultComponentName="map",Icon(coordinateSystem(grid={1,1})), Diagram(coordinateSystem(grid=
-           {1,1})));
+           {1,1})),
+    Documentation(info="<html>
+<p><a href=\"modelica://TRANSFORM.Utilities.Visualizers.PlotMap.PlotMap_2D_2points\">PlotMap_2D_2points</a> set up for an image that is part of the library, as a pattern for a map of your own with two dots.</p>
+</html>"));
 end PlotMap_2D_2points_Example;

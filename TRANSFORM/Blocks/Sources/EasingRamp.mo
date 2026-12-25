@@ -1,8 +1,8 @@
 within TRANSFORM.Blocks.Sources;
 block EasingRamp "Ramp with rounded corners"
-  parameter Real height=1 "Height of the ramp" annotation (Evaluate=false,Dialog(groupImage="modelica://Modelica/Resources/Images/Blocks/Sources/Ramp.png"));
+  parameter Real height=1 "Height of the ramp, negative to go down" annotation (Evaluate=false,Dialog(groupImage="modelica://Modelica/Resources/Images/Blocks/Sources/Ramp.png"));
   parameter Modelica.Units.SI.Time duration(min=0.0, start=2)
-    "Duration of the ramp" annotation (Evaluate=false);
+    "Duration of the ramp, 0 for a step" annotation (Evaluate=false);
   extends Modelica.Blocks.Interfaces.SignalSource;
 
   parameter Real curvature = 0.5 "Rounding from 0 (none) to < 1, or more with use_RampSlope";
@@ -11,64 +11,46 @@ block EasingRamp "Ramp with rounded corners"
     "= true to keep slope height/duration, false to keep the times";
 
 protected
-  final parameter Real xi(fixed=false, start=0.5*radius);
-  final parameter Real m(fixed=false, start=height/duration);
-
-  final parameter Real b(fixed=false, start=0);
-  final parameter Real radius(fixed=false);
-
-  final parameter Real s(fixed=false, start=-0.25*radius);
-
-initial equation
-
-  // This bounding was determined by setting the circle equation y(x=d/2)=h/2 and solving for r for h<=d. h>d was found by inspection
-  if height > duration then
-    radius = curvature*0.5*(duration);
-  else
-    radius = curvature*((0.5*duration)^2/height + 0.25*height);
-  end if;
-
-  if radius < Modelica.Constants.eps then
-    m = height/duration;
-    xi = 0;
-    b = 0;
-    s = 0;
-
-  elseif use_RampSlope then
-    b = 0;
-    m = height/duration;
-
-    // BC 1 | dy1/dx(x=xi) = dy2/dx(x=xi)
-    m = (xi - s)/sqrt(radius^2 - (xi - s)^2);
-
-    // BC 2 | y1(x=xi) = y2(x=xi)
-    m*xi + b = -sqrt(radius^2 - (xi - s)^2) + radius;
-
-  else
-    s = 0;
-
-    // BC 1 | dy1/dx(x=xi) = dy2/dx(x=xi)
-    m = xi/sqrt(radius^2 - xi^2);
-
-    // BC 2 | y1(x=xi) = y2(x=xi)
-    m*xi + b = -sqrt(radius^2 - xi^2) + radius;
-
-    // BC 3 | y1(x=duration/2) = height/2
-    0.5*height = m*0.5*duration + b;
-  end if;
+  final parameter Real h=abs(height) "Height of the ramp before its sign";
+  // For h <= duration the radius follows from the arc that ends in the middle of the ramp; for h > duration the arc may
+  // take half of the duration at most.
+  // With use_RampSlope the two arcs meet in the middle of the ramp at the largest radius.
+  final parameter Real m_ramp=if duration > 0 then h/duration else 0 "Slope with use_RampSlope";
+  final parameter Real radius_max=if use_RampSlope and m_ramp > 0 then duration*sqrt(1 + m_ramp^2)*(1 + sqrt(1 + m_ramp^2))/(2*m_ramp)
+       else Modelica.Constants.inf "Largest radius";
+  final parameter Real radius=min(radius_max, if h > duration then curvature*0.5*duration elseif h > 0 then curvature*((0.5*duration)^2/h +
+      0.25*h) else 0) "Radius of the arcs";
+  final parameter Boolean rounded=radius >= Modelica.Constants.eps "= false for the ramp of Modelica.Blocks.Sources.Ramp";
+  final parameter Boolean valid=not rounded or use_RampSlope or curvature < 1 or curvature <= 1 and h < duration
+    "= false if the straight part would have to be vertical";
+  // Slope of the line through the middle of the ramp that touches the circle with its center at (0, radius): the root of
+  // (duration^2/4 - radius^2)*m^2 + duration*(radius - h/2)*m + h*(h/4 - radius) = 0, written without a difference of
+  // nearly equal numbers. With use_RampSlope the circle moves instead of the line.
+  final parameter Real root=if rounded and not use_RampSlope then sqrt(max(0, duration^2 + h^2 - 4*radius*h)) else 0;
+  final parameter Real m=if not rounded or not valid then 0 elseif use_RampSlope then m_ramp elseif radius <= 0.5*h then (
+      duration*(0.5*h - radius) + radius*root)/(2*(0.25*duration^2 - radius^2)) else h*(2*radius - 0.5*h)/(duration*(
+      radius - 0.5*h) + radius*root) "Slope of the straight part";
+  final parameter Real q=sqrt(1 + m^2) "Length of the straight part per time";
+  final parameter Real s=if use_RampSlope then -radius*m/(1 + q) else 0 "Start of the first arc";
+  final parameter Real xi=s + radius*m/q "End of the first arc";
+  final parameter Real b=if use_RampSlope then 0 else -radius*m^2/(1 + q) "Straight part at startTime";
+  Real x1=time - startTime - s "Time since the start of the first arc";
+  Real x2=startTime - s + duration - time "Time to the end of the last arc";
 
 equation
+  assert(valid,
+    "EasingRamp: curvature must be below 1, or the straight part would have to be vertical");
 
-  if radius < Modelica.Constants.eps then
+  if not rounded then
     // Identical to Modelica.Blocks.Sources.Ramp
     y = offset + (if time < startTime then 0 else if time < (startTime +
       duration) then (time - startTime)*height/duration else height);
   else
-    y = offset + (if time <= startTime + s then 0 elseif time <= startTime + xi
-       then -sqrt(radius^2 - (time - startTime - s)^2) + radius elseif time <=
+    // Arc: radius - sqrt(radius^2 - x^2) = x^2/(radius + sqrt(radius^2 - x^2))
+    y = offset + sign(height)*(if time <= startTime + s then 0 elseif time <= startTime + xi
+       then x1^2/(radius + sqrt(max(0, radius^2 - x1^2))) elseif time <=
       startTime + duration - xi then m*(time - startTime) + b elseif time <=
-      startTime - s + duration then sqrt(radius^2 - (time - startTime + s -
-      duration)^2) + (height - radius) else height);
+      startTime - s + duration then h - x2^2/(radius + sqrt(max(0, radius^2 - x2^2))) else h);
   end if;
 
   annotation (

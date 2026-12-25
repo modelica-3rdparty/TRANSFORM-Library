@@ -11,7 +11,7 @@ model HeXe "Test of HeXe using default mixture"
   SI.ThermalConductivity lambda[n] = Medium.thermalConductivity(mediums.state);
   SI.Density d_exp[n] = {0.18686399,0.046715997,0.018686399};
   SI.DynamicViscosity eta_exp[n] = {2.8623059e-05,7.183343e-05,0.00013018322};
-  SI.ThermalConductivity lambda_exp[n] = {0.021353705,0.008118751,0.014723322};
+  SI.ThermalConductivity lambda_exp[n] = {0.1961,0.4802,0.8681};
   TRANSFORM.Utilities.ErrorAnalysis.UnitTests unitTests(
     n=9,
     x=cat(

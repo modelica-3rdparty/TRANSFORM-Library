@@ -1,3 +1,3 @@
 within TRANSFORM.Nuclear.ReactorKinetics.SparseMatrix;
-package Functions "Start value functions, under construction"
+package Functions "Functions of the kinetics models with an isotope list"
 end Functions;

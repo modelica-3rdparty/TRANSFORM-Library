@@ -5,7 +5,7 @@ model PerformanceCurve
   parameter SI.VolumeFlowRate V_flow_curve[:]={0,V_flow_nominal,1.5*
       V_flow_nominal}
     "Volume flow rate at each point (single pump)";
-  parameter SI.Height head_curve[size(V_flow_curve, 1)]={2*head_nominal,
+  parameter SI.Length head_curve[size(V_flow_curve, 1)]={2*head_nominal,
       head_nominal,0} "Head at each point";
   final parameter Real d_curve[size(V_flow_curve, 1)]=
       TRANSFORM.Math.splineDerivatives(
@@ -15,7 +15,7 @@ model PerformanceCurve
     "Spline slope at each point";
   Real s(start=V_flow_start/unit_V_flow)
     "Curvilinear abscissa for the flow curve in parametric form (either volume flow rate or head)";
-  final parameter SI.Height head_start=
+  final parameter SI.Length head_start=
       TRANSFORM.Math.PerformanceCurve(
       V_flow_start,
       V_flow_curve,

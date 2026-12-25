@@ -171,6 +171,7 @@ equation
 <h4>Use</h4>
 <ul>
 <li>The ports are at the temperatures of the nodes. A node at a corner belongs to the port arrays of both faces that meet there, so the temperature can be fixed on only one of them; give the other one a heat flow rate, for example through a convection resistance.</li>
+<li>The nodes store the heat of a fixed mass: their size at the start of the run times the density at <code>Material.T_reference</code>. Give the radii and the length of the cold part. A size that changes during the run neither adds nor removes material.</li>
 <li>The elements of <code>q_ppp_input[nR, nZ]</code> and <code>Ts_start[nR, nZ]</code> count from the inner radius outward and from the bottom up.</li>
 </ul>
 </html>"));

@@ -9,5 +9,8 @@ record Ts1D "Start temperatures of a 1-D discretized solid"
          "Start temperature of each volume, from port_a1 to port_b1"
     annotation(Evaluate=true, Dialog(tab = "Initialization",group="Start Value: Temperature"));
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Adds the start temperatures of a solid divided in one direction. By default every volume starts at the mean of the two port temperatures. For a profile, set <code>Ts_start</code>.</p>
+</html>"));
 end Ts1D;

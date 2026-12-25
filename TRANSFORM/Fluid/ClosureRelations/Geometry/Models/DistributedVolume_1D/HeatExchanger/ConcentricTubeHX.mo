@@ -21,5 +21,16 @@ protected
 equation
   assert(crossAreaNew_shell > 0, "Cross flow area of tubes is greater than the area of the empty shell");
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>One tube inside another. The tube side is the inner tube, the shell side the ring between its outer wall and the outer tube. Both sides have the length <code>length_tube</code>.</p>
+<h4>Equations</h4>
+<pre>crossArea_shell = crossAreaEmpty_shell - pi/4*D_o_tube^2
+perimeter_shell = perimeterEmpty_shell + pi*D_o_tube</pre>
+<h4>Use</h4>
+<ul>
+<li><code>D_o_shell</code> is the inner diameter of the outer tube.</li>
+<li>Heat passes only through the wall of the inner tube. The wall of the outer tube wets the shell-side flow but is not part of the heat exchanger.</li>
+</ul>
+</html>"));
 end ConcentricTubeHX;

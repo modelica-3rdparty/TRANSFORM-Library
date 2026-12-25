@@ -26,10 +26,22 @@ model VariableArea
 algorithm
     (fA,f) :=Math.meanFactor(surfaceAreas_Var, surfaceAreas_Fixed);
 equation
-  assert(abs(sum(surfaceAreas_Var)-sum(surfaceAreas_Fixed)) < Modelica.Constants.eps, "Total variable and fixed surface areas must be equal");
+  assert(abs(sum(surfaceAreas_Var)-sum(surfaceAreas_Fixed)) <= 1e-9*sum(surfaceAreas_Fixed), "Total variable and fixed surface areas must be equal");
+  // fA has to be the overlap of the two divisions: otherwise heat gets lost or goes to the wrong fixed area
   for i in 1:nVar loop
-    heatPorts_Var[i].Q_flow + f[i,:]*heatPorts_Fixed[:].Q_flow = 0;
+    assert(abs(sum(fA[i,:]) - 1) <= 1e-6 or surfaceAreas_Var[i] <= 1e-9*sum(surfaceAreas_Fixed),
+      "The shares fA of a variable area in the fixed areas do not add up to 1: heat would be lost");
+  end for;
+  for j in 1:nFixed loop
+    assert(abs(fA[:,j]*surfaceAreas_Var - surfaceAreas_Fixed[j]) <= 1e-6*sum(surfaceAreas_Fixed),
+      "The shares fA of the variable areas in a fixed area do not add up to its size: they are not the overlap of the two divisions");
+  end for;
+  for i in 1:nVar loop
     heatPorts_Var[i].T = fA[i,:]*heatPorts_Fixed[:].T;
+  end for;
+  // The same shares spread the heat of a variable area over its fixed areas
+  for j in 1:nFixed loop
+    heatPorts_Fixed[j].Q_flow = -fA[:,j]*heatPorts_Var[:].Q_flow;
   end for;
   annotation (defaultComponentName="variableArea",
   Diagram(coordinateSystem(preserveAspectRatio=false, extent={{-100,
@@ -81,5 +93,19 @@ equation
           extent={{46,-66},{54,-74}},
           fillColor={199,0,0},
           fillPattern=FillPattern.Solid,
-          pattern=LinePattern.None)}));
+          pattern=LinePattern.None)}),
+    Documentation(info="<html>
+<p>Lays zones whose size changes, such as the liquid and the vapor in a tank, along the fixed areas of a wall. The zones and the wall areas each lie in order, and both start at the same end.</p>
+<h4>Equations</h4>
+<p><code>fA[i, j]</code> is the part of zone <code>i</code> that lies on wall area <code>j</code>:</p>
+<pre>
+heatPorts_Var[i].T = sum(fA[i, j]*heatPorts_Fixed[j].T for j in 1:nFixed)
+heatPorts_Fixed[j].Q_flow = -sum(fA[i, j]*heatPorts_Var[i].Q_flow for i in 1:nVar)
+</pre>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>A zone sees the mean temperature of the wall it covers, and its heat is spread evenly over its area.</li>
+<li>Zones and wall areas must have the same total area; otherwise the run stops with a message. A zone may be empty.</li>
+</ul>
+</html>"));
 end VariableArea;

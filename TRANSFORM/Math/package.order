@@ -32,6 +32,7 @@ regExponent_cinterp
 regExponent_cinterp_der
 quadraticCoefficients
 quadraticCurve
+quadraticCurveMaximum
 variableFactor
 meanFactor
 interpolate_wLimit
@@ -65,6 +66,7 @@ max_len_seq_ternary
 xor
 max_len_seq_sine
 max_len_seq__sine_time
+cosineSum_signChanges
 diff
 regFun3
 clamp

@@ -22,5 +22,12 @@ Icon(coordinateSystem(preserveAspectRatio=false), graphics={
           textColor={238,46,47},
           textString="%name"), Bitmap(extent={{-100,-100},{100,100}}, fileName="modelica://TRANSFORM/Resources/Images/Icons/FrequencySource.jpg")}),
                                                                   Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Boundary at a given frequency that takes up or delivers any amount of power, as a very large grid does. <code>port.W</code> is positive while the boundary receives power.</p>
+<h4>Use</h4>
+<ul>
+<li>Connect it to components that set the power, not to a second component that sets the frequency.</li>
+</ul>
+</html>"));
 end FrequencySource;

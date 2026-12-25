@@ -2,8 +2,8 @@ within TRANSFORM.Math.Examples;
 model check_regExponent "Power function with a cubic near zero, next to the exact power"
   extends TRANSFORM.Icons.Example;
   parameter Real deltax=1;
-  parameter Real z = 1;
-  Real y_act=x.y^z;
+  parameter Real z = 0.5;
+  Real y_act=sign(x.y)*abs(x.y)^z "Exact power";
   Real y;
   Real dy;
   Utilities.ErrorAnalysis.UnitTests unitTests(n=2, x={y,dy})
@@ -20,7 +20,7 @@ equation
   dy = der(y);
 
   annotation (experiment(StopTime=2), Documentation(info="<html>
-<p>With the default <code>z</code> = 1 the function returns its argument. Set another exponent to see the cubic that replaces the power for arguments smaller than <code>deltax</code>.</p>
+<p>For arguments smaller than <code>deltax</code> a cubic replaces the power, so that the slope at zero stays finite. From <code>deltax</code> on, <code>y</code> is the exact power <code>y_act</code>.</p>
 <p>Adapted from Buildings Library</p>
 </html>"));
 end check_regExponent;

@@ -1,13 +1,13 @@
 within TRANSFORM.Media.Interfaces.Fluids;
-partial package PartialSimpleMedium_other "Medium model with linear dependency of u, h from temperature."
+partial package PartialSimpleMedium_other "Medium model with properties that are straight lines in temperature"
   extends Modelica.Media.Interfaces.PartialPureSubstance(final ThermoStates=
         Modelica.Media.Interfaces.Choices.IndependentVariables.pT, final
       singleState=true);
   // Coefficents are of form y = c[1]*x + c[2] where x is value specified (e.g., T - cp_T_coef)
   constant Real cp_T_coef[2]={0,cp_const}
     "Specific heat capacity at constant pressure coefficients";
-  constant Real cp_h_coef[2]={0,cp_const}
-    "Specific heat capacity at constant pressure coefficients as a function of enthalpy";
+  constant Real cp_h_coef[2]={cp_T_coef[1]/(cp_T_coef[1]*T0 + cp_T_coef[2]),cp_T_coef[1]*T0 + cp_T_coef[2]}
+    "Specific heat capacity at constant pressure coefficients as a function of enthalpy, by default the tangent to cp_T at T0";
   constant Real cv_T_coef[2]={0,cv_const}
     "Specific heat capacity at constant volume coefficients";
   constant Real d_T_coef[2]={0,d_const} "Density coefficients";
@@ -66,15 +66,23 @@ required from medium model \"" + mediumName + "\".
     //       p,
     //       T,
     //       Region);
+    // Without - p/d: the volumes leave out the work p*der(V) for media with singleState = true,
+    // so filling at equal temperature keeps the temperature only if u = h.
     u = h;
-    // - p/d;
     annotation (Documentation(info="<html>
 <p>
-This is the most simple incompressible medium model, where
-specific enthalpy h and specific internal energy u are only
-a function of temperature T and all other provided medium
-quantities are assumed to be constant.
-Note that the (small) influence of the pressure term p/d is neglected.
+A simple incompressible liquid. Density, heat capacity, viscosity, conductivity and velocity of sound are straight lines in
+temperature, or constant if the medium sets no coefficients. Enthalpy, entropy and internal energy follow from the
+heat capacity cp and depend on the temperature only:
+</p>
+<blockquote><pre>
+h = integral of cp dT from T0
+s = integral of cp/T dT from T0
+u = h
+</pre></blockquote>
+<p>
+The temperature from the enthalpy or from the entropy is the inverse of these. The (small) influence of the pressure on the
+enthalpy and the term p/d of the internal energy are neglected.
 </p>
 </html>"));
   end BaseProperties;
@@ -99,8 +107,9 @@ Note that the (small) influence of the pressure term p/d is neglected.
     input MassFraction X[:]=reference_X "Mass fractions";
     output ThermodynamicState state "Thermodynamic state record";
   algorithm
-    state := ThermodynamicState(p=p, T=T0 + h/specificHeatCapacityCp_h(h));
-    // state := ThermodynamicState(p=p, T=T0 + h/cp_const);
+    // Exact inverse of specificEnthalpy_pTX
+    state := ThermodynamicState(p=p, T=T0 + 2*h/(cp_T_coef[1]*T0 + cp_T_coef[2] +
+      sqrt((cp_T_coef[1]*T0 + cp_T_coef[2])^2 + 2*cp_T_coef[1]*h)));
     annotation (Inline=true);
   end setState_phX;
 
@@ -112,8 +121,7 @@ Note that the (small) influence of the pressure term p/d is neglected.
     input MassFraction X[:]=reference_X "Mass fractions";
     output ThermodynamicState state "Thermodynamic state record";
   algorithm
-    state := ThermodynamicState(p=p, T=Modelica.Math.exp(s/cp_const +
-      Modelica.Math.log(reference_T)))
+    state := ThermodynamicState(p=p, T=temperature_s(s))
       "Here the incompressible limit is used, with cp as heat capacity";
     annotation (Inline=true);
   end setState_psX;
@@ -183,8 +191,8 @@ Note that the (small) influence of the pressure term p/d is neglected.
   redeclare function extends specificEnthalpy
     "Return specific enthalpy"
   algorithm
-    h := specificHeatCapacityCp_T(state.T)*(state.T - T0);
-    //h := cp_const*(state.T - T0);
+    // Integral of specificHeatCapacityCp_T from T0
+    h := cp_T_coef[1]/2*(state.T^2 - T0^2) + cp_T_coef[2]*(state.T - T0);
     annotation (Inline=true);
   end specificEnthalpy;
 
@@ -228,8 +236,8 @@ Note that the (small) influence of the pressure term p/d is neglected.
     input MassFraction X[nX] "Mass fractions";
     output SpecificEnthalpy h "Specific enthalpy";
   algorithm
-    h := specificHeatCapacityCp_T(T)*(T - T0);
-    //h := cp_const*(T - T0);
+    // Integral of specificHeatCapacityCp_T from T0
+    h := cp_T_coef[1]/2*(T^2 - T0^2) + cp_T_coef[2]*(T - T0);
     annotation (Inline=true);
   end specificEnthalpy_pTX;
 
@@ -241,8 +249,9 @@ Note that the (small) influence of the pressure term p/d is neglected.
     input MassFraction X[nX] "Mass fractions";
     output Temperature T "Temperature";
   algorithm
-    T := T0 + h/specificHeatCapacityCp_h(h);
-    // T := T0 + h/cp_const;
+    // Exact inverse of specificEnthalpy_pTX
+    T := T0 + 2*h/(cp_T_coef[1]*T0 + cp_T_coef[2] +
+      sqrt((cp_T_coef[1]*T0 + cp_T_coef[2])^2 + 2*cp_T_coef[1]*h));
     annotation (Inline=true);
   end temperature_phX;
 
@@ -265,9 +274,8 @@ Note that the (small) influence of the pressure term p/d is neglected.
     "Return specific internal energy"
     extends Modelica.Icons.Function;
   algorithm
-    //  u := cv_const*(state.T - T0) - reference_p/d_const;
-    u := specificHeatCapacityCv_T(state.T)*(state.T - T0);
-    //u := cv_const*(state.T - T0);
+    // As in BaseProperties
+    u := specificEnthalpy(state);
     annotation (Inline=true);
   end specificInternalEnergy;
 
@@ -275,8 +283,8 @@ Note that the (small) influence of the pressure term p/d is neglected.
     "Return specific entropy"
     extends Modelica.Icons.Function;
   algorithm
-    s := specificHeatCapacityCv_T(state.T)*Modelica.Math.log(state.T/T0);
-    //     s := cv_const*Modelica.Math.log(state.T/T0);
+    // Integral of specificHeatCapacityCp_T/T from T0
+    s := cp_T_coef[1]*(state.T - T0) + cp_T_coef[2]*Modelica.Math.log(state.T/T0);
     annotation (Inline=true);
   end specificEntropy;
 
@@ -299,8 +307,7 @@ Note that the (small) influence of the pressure term p/d is neglected.
   redeclare function extends isentropicEnthalpy
     "Return isentropic enthalpy"
   algorithm
-    h_is := specificHeatCapacityCp_T(temperature(refState))*(temperature(
-      refState) - T0);
+    h_is := specificEnthalpy(refState);
     annotation (Inline=true);
   end isentropicEnthalpy;
 

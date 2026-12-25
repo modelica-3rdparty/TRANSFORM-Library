@@ -3,14 +3,14 @@ function V_flow_quadraticCurve
   "Quadratic flow characteristic curve, including linear extrapolation"
   extends Icons.Function;
   import getCoeffs = TRANSFORM.Math.quadraticCoefficients;
-  input SI.Height head "Pressure head";
+  input SI.Length head "Pressure head";
   input SI.VolumeFlowRate[3] V_flow_curve "Volume flow rate for three operating points (single pump)";
-  input SI.Height[3] head_curve "Pump head for three operating points";
+  input SI.Length[3] head_curve "Pump head for three operating points";
   output SI.VolumeFlowRate V_flow "Volume flow rate";
 protected
   Real[3] c = getCoeffs(head_curve,V_flow_curve) "Coefficients of quadratic head curve";
-  SI.Height head_min = min(head_curve);
-  SI.Height head_max = max(head_curve);
+  SI.Length head_min = min(head_curve);
+  SI.Length head_max = max(head_curve);
 algorithm
   assert(max(c[2].+2*c[3].*head_curve) <= -Modelica.Constants.small,
          "Wrong pump curve -- V_flow_curve must be monotonically decreasing with increasing head_curve",

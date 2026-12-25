@@ -12,5 +12,9 @@ partial record PartialCorrosionProduct "Base class for corrosion product records
   parameter SI.Energy w_far_decay[nC]=fill(0, nC)
     "Far-field energy released per decay (e.g., gamma)";
   annotation (defaultComponentName="data",Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Base class for the data of corrosion products carried by the coolant: names, decay constants, the energy released per decay near the place of decay (beta) and farther away (gamma), and which substance decays into which (<code>parents</code>).</p>
+<p>By default the substances do not decay and release no energy. To use other substances, extend this record. <code>C_nominal</code> is described in <a href=\"modelica://TRANSFORM.Nuclear.ReactorKinetics.Data\">Data</a>.</p>
+</html>"));
 end PartialCorrosionProduct;

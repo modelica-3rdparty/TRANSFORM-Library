@@ -58,5 +58,14 @@ protected
     defaultComponentName="heatTransfer",
     Icon(coordinateSystem(preserveAspectRatio=false), graphics={Bitmap(extent={{
               -124,-100},{124,100}}, fileName="modelica://TRANSFORM/Resources/Images/Icons/HeatTransfer_alphas.jpg")}),
-    Diagram(coordinateSystem(preserveAspectRatio=false)));
+    Diagram(coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Base of the heat transfer models between a volume with one state and its walls: the fluid state, the size of the volume and one heat port for each wall surface. It has no relation between the heat flow and the temperatures.</p>
+<h4>Use</h4>
+<ul>
+<li>A class that extends this one gives <code>m_flow</code>, <code>Re</code>, <code>Pr</code>, <code>alphas</code>, <code>Nus</code> and, for each surface, one relation between <code>Q_flows</code>, <code>Ts_wall</code> and <code>T_fluid</code>. <code>PartialHeatTransfer_setQ_flows</code> already has the relation for convection.</li>
+<li><code>Q_flows</code> is positive into the fluid and is that of one parallel component; the heat flow rate of <code>heatPorts</code> is that of all of them.</li>
+<li><code>CF</code> and <code>CFs</code> act only where the class that extends this one uses them.</li>
+</ul>
+</html>"));
 end PartialHeatTransfer_setT;

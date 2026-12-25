@@ -7,6 +7,7 @@ function parabolicFluxMatrix "Matrix G of a line of volumes: the flow rates are 
   input Boolean exposeState_a "= true if the state of volume [1] is at face 1";
   input Boolean exposeState_b "= true if the state of volume [end] is at face [end]";
   input Boolean isClosed "= true if the line is closed on itself";
+  input Boolean poles=false "= true if the line runs from pole to pole of a sphere: no flow crosses its ends and all states are averages";
   output Real G[size(faceAreas, 1) - (if exposeState_a then 1 else 0) - (if exposeState_b then 1 else 0),size(faceAreas, 1) - (if exposeState_a then 1 else 0) - (if exposeState_b then 1 else 0)](each unit="m")
     "Conductance per conductivity";
 protected
@@ -15,6 +16,8 @@ protected
   SI.Volume vf[size(faceAreas, 1)] "Volume below each face";
   Real J[size(Vs, 1),4](each unit="1/m") "Moments of each volume";
   Real M[size(G, 1),size(G, 1)](each unit="1/m") "Conductivity*temperature difference per flow rate";
+  Integer iF=if exposeState_a then 1 else 0 "Face of step k is k + iF";
+  Real w[size(faceAreas, 1)](each unit="1/m") "Row of M for a line from pole to pole, by face";
 algorithm
   for i in 1:n loop
     assert(Vs[i] > 0 and dlengths[i] > 0,
@@ -33,15 +36,34 @@ algorithm
       dlengths[i]);
   end for;
   for k in 1:nFM loop
-    M[k, :] := parabolicFluxWeights(
-      vf,
-      J,
-      k + (if exposeState_a then 1 else 0),
-      exposeState_a,
-      exposeState_b,
-      isClosed,
-      faceAreas[1] <= 0,
-      faceAreas[n + 1] <= 0);
+    if poles and (k + iF == 1 or k + iF == n + 1) then
+      // Practically no flow, but a port that nothing is connected to still gets a temperature
+      M[k, :] := zeros(nFM);
+      M[k, k] := 1e12*dlengths[if k + iF == 1 then 1 else n]^2/Vs[if k + iF == 1 then 1 else n];
+    elseif poles then
+      // No flow at either pole: both are points of the parabola with the same flow, as the seam of a ring is
+      w[1] := 0;
+      w[2:n + 1] := parabolicFluxWeights(
+        vf,
+        J,
+        k + iF,
+        true,
+        false,
+        true,
+        true,
+        true);
+      M[k, :] := w[1 + iF:nFM + iF];
+    else
+      M[k, :] := parabolicFluxWeights(
+        vf,
+        J,
+        k + iF,
+        exposeState_a,
+        exposeState_b,
+        isClosed,
+        faceAreas[1] <= 1e-9*Vs[1]/dlengths[1],
+        faceAreas[n + 1] <= 1e-9*Vs[n]/dlengths[n]);
+    end if;
   end for;
   G := Modelica.Math.Matrices.inv(M);
   annotation (Inline=false, Documentation(info="<html>
@@ -55,6 +77,7 @@ Q[k] = sum(G[k, j]*lambda[j]*(T[j] - T[j + 1]) for j in 1:nFM)
 <ul>
 <li><code>faceAreas[n + 1]</code> [m2], <code>Vs[n]</code> [m3], <code>dlengths[n]</code> [m]: areas of the faces, volumes, and lengths of the volumes along the line.</li>
 <li><code>exposeState_a</code>, <code>exposeState_b</code>, <code>isClosed</code>: as in <code>parabolicFluxWeights</code>.</li>
+<li><code>poles</code>: true for a line from pole to pole of a sphere. Then practically no flow crosses its ends, whatever is connected there, and the exposed states are averages like the others. The rows of the inner steps are those of a closed line, with no flow at its seam.</li>
 <li><code>G[nFM,nFM]</code> [m]: conductance per conductivity.</li>
 </ul>
 <p>Step <code>k</code> crosses face <code>k</code>, or face <code>k + 1</code> if <code>exposeState_a</code> is true:</p>
@@ -75,7 +98,7 @@ Q[k] = sum(G[k, j]*lambda[j]*(T[j] - T[j + 1]) for j in 1:nFM)
 <h4>Assumptions and limits</h4>
 <ul>
 <li>The run stops if a volume or a length is not positive or a face area is negative (with a message, or with a division by zero for a volume of exactly zero), and if <code>M</code> has no inverse.</li>
-<li>An end face with an area of exactly zero, such as the axis of a solid rod, is treated as a face that no heat crosses. Any other area is not, however small it is. So <code>G</code> jumps between an inner radius of exactly zero and a very small one. Use exactly 0 for a solid rod.</li>
+<li>An end face with an area of zero (less than 1e-9 of the mean area of its volume), such as the axis of a solid rod, is treated as a face that no heat crosses. Any larger area is not, however small it is. So <code>G</code> jumps between an inner radius of zero and a very small one. Use exactly 0 for a solid rod.</li>
 <li>The cost of the inverse grows with the cube of <code>nFM</code>. <code>ParabolicFluxLine</code> pays it once, at the start.</li>
 <li>The function has no derivative. None is needed where <code>G</code> is a parameter, as in <code>ParabolicFluxLine</code>: the flow rates are then linear in the temperature differences.</li>
 </ul>

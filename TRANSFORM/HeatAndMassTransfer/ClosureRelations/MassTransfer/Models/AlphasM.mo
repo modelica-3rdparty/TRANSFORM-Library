@@ -15,5 +15,17 @@ equation
   annotation (
     defaultComponentName="heatTransfer",
     Icon(coordinateSystem(preserveAspectRatio=false)),
-    Diagram(coordinateSystem(preserveAspectRatio=false)));
+    Diagram(coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Mass transfer coefficients given by the user for each substance, in m/s, the same for all segments or one set for each. Choose it where the coefficients are known; the flow does not change them.</p>
+<h4>Equations</h4>
+<p>The Sherwood number is only reported:</p>
+<pre>
+Sh = alphaM*dimension/D_ab
+</pre>
+<h4>Use</h4>
+<ul>
+<li>Set the diffusion coefficients of the substances in the fluid, <code>Ds_ab</code> [m2/s], in the redeclaration: the medium does not provide them. Here they only affect the reported Sherwood and Schmidt numbers.</li>
+</ul>
+</html>"));
 end AlphasM;

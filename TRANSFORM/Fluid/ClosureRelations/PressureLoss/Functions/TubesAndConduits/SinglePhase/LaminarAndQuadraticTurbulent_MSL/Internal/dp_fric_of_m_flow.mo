@@ -88,5 +88,11 @@ Laminar region:
       ddp_fric_dm_flow_laminar,
       2*k/rho*abs(m_flow_turbulent));
   end if;
-  annotation (smoothOrder=1);
+  annotation (smoothOrder=1, Documentation(info="<html>
+<p>Friction pressure loss of a circular pipe and its derivative with respect to the mass flow rate: the inside of <code>dp_DP_staticHead</code>. It is laminar below <code>Re1</code>, quadratic above <code>Re2</code> and a cubic polynomial in between, which differs from <code>dp_DP</code>.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>In smooth pipes the pressure loss falls over a part of the transition, so that several flows have the same loss: below a relative roughness of about 7e-5 with <code>Re2 = 4000</code> and of about 3e-3 with 2300. Set a higher <code>Re2</code> there, or use <code>LaminarTurbulent_MSLDetailed</code>.</li>
+</ul>
+</html>"));
 end dp_fric_of_m_flow;

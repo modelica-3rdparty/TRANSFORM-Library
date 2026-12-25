@@ -71,6 +71,14 @@ model GenericHX "Generic heat exchanger | Values for each volume"
     annotation (Dialog(tab="Tube Side",group="Inputs: Tube Wall"));
   input SI.Length drs[nR,nV](each min=0) = fillArray_1D(ths_wall/nR, nR) "Radial thickness of each tube wall node"
     annotation (Dialog(tab="Tube Side", group="Inputs: Tube Wall"));
+  parameter Boolean use_flatWall=false "= true if the wall is flat, not a round tube"
+    annotation (Dialog(tab="Tube Side", group="Inputs: Tube Wall"));
+  input SI.Length widths_wall[nV]=perimeters_tube "Flat wall width of one tube in each volume"
+    annotation (Dialog(tab="Tube Side", group="Inputs: Tube Wall", enable=use_flatWall));
+  // A flat wall is a narrow sector (less than 1 rad) of a cylinder at least 100 times as wide as the wall is thick.
+  SI.Length r_inner_wall = if use_flatWall then sum(widths_wall)/nV + 99.5*sum(drs)/nV else 0.5*sum(dimensions_tube)/nV "Inner radius of the wall, average";
+  SI.Length r_outer_wall = if use_flatWall then sum(widths_wall)/nV + 100.5*sum(drs)/nV else 0.5*sum(dimensions_tube_outer)/nV "Outer radius of the wall, average";
+  SI.Angle angles_wall[nV] = if use_flatWall then 2*widths_wall/(r_inner_wall + r_outer_wall) else fill(2*pi, nV) "Angle of the wall around its axis";
   SI.Length dimensions_tube_outer[nV] = {dimensions_tube[i] + 2*sum(drs[:,i]) for i in 1:nV} "Tube outer diameter in each volume";
   SI.Length D_o_tube = sum(dimensions_tube_outer)/nV "Average outer diameter of the tubes";
 equation

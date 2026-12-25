@@ -27,5 +27,17 @@ model StraightPipe "Straight pipe | Constant cross section"
     final dheights=fill(dheight/nNodes, nNodes));
   annotation (defaultComponentName="geometry",
     Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p><a href=\"modelica://TRANSFORM.Fluid.Volumes.ClosureModels.Geometry.Models.Flow.Generic\">Generic</a> with one cross section, divided into <code>nNodes</code> segments of equal length.</p>
+<h4>Equations</h4>
+<pre>crossArea = pi/4*dimension^2       (use_Dimension = true)
+dimension = 4*crossArea/perimeter  (use_Dimension = false)
+lengths = length/nNodes
+dheights = dheight/nNodes</pre>
+<h4>Use</h4>
+<ul>
+<li>For a round pipe give <code>dimension</code>, the diameter. For another section set <code>use_Dimension = false</code> and give <code>crossArea</code> and <code>perimeter</code>.</li>
+</ul>
+</html>"));
 end StraightPipe;

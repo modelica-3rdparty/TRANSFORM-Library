@@ -26,7 +26,7 @@ package Beryllium "Pure natural Beryllium"
   algorithm
     h_lo := A[1]*t+B[1]/2*t^2+C[1]/3*t^3+D[1]/4*t^4-E[1]/t+F[1]-H[1];
     h_hi := A[2]*t+B[2]/2*t^2+C[2]/3*t^3+D[2]/4*t^4-E[2]/t+F[2]-H[2];
-    h := h_reference + TRANSFORM.Math.spliceTanh(h_hi,h_lo,state.T-trans,100)/MM_const;
+    h := h_reference + TRANSFORM.Math.spliceTanh(h_hi,h_lo,state.T-trans,100)*1000/MM_const; // h_lo and h_hi are in kJ/mol
   end specificEnthalpy;
 
   redeclare function extends density
@@ -51,4 +51,23 @@ package Beryllium "Pure natural Beryllium"
     cp_hi :=A[2] + B[2]*t + C[2]*t^2 + D[2]*t^3 + E[2]/t^2;
     cp := TRANSFORM.Math.spliceTanh(cp_hi,cp_lo,state.T-trans,100)/MM_const;
   end specificHeatCapacityCp;
+  annotation (Documentation(info="<html>
+<p>Solid beryllium. With <code>t = T/1000</code>, <code>T</code> in K, and the constants <code>A</code> to <code>F</code> of the package:</p>
+<ul>
+<li><code>d = 1850</code> kg/m3</li>
+<li><code>cp = (A + B*t + C*t^2 + D*t^3 + E/t^2)/MM</code> [NIST]</li>
+<li><code>h = 1000*(A*t + B*t^2/2 + C*t^3/3 + D*t^4/4 - E/t + F)/MM</code> J/kg [NIST]</li>
+<li><code>lambda = 120</code> W/(m.K)</li>
+</ul>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>The conductivity is an estimate without a source. Measured values fall with temperature: 146 W/(m.K) at 100 &deg;C, 102 at 500 &deg;C and 72 at 1000 &deg;C [IAEA2008, Eq. 4.9].</li>
+<li>The heat capacity is stated from 298 K. Below about 165 K the formula is negative, although the package starts near 0 K.</li>
+<li>At 1527 K beryllium changes its crystal structure. The heat this takes, 760 kJ/kg, is spread over 100 K to both sides of it in the enthalpy; the heat capacity does not contain it.</li>
+<li>Enthalpy: zero at 298.15 K, below 1427 K the integral of the heat capacity.</li>
+</ul>
+<h4>References</h4>
+<p>[NIST] <i>NIST Chemistry WebBook, SRD 69: Beryllium, condensed phase thermochemistry data</i>, from the NIST-JANAF tables. https://webbook.nist.gov</p>
+<p>[IAEA2008] <i>Thermophysical Properties of Materials for Nuclear Engineering: A Tutorial and Collection of Data</i>. IAEA-THPH, 2008.</p>
+</html>"));
 end Beryllium;

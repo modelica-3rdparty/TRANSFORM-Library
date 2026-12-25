@@ -25,12 +25,29 @@ protected
   Real Y;
   Real epsilon_hom "Void fraction in the homogenous flow";
   Real status_p=if rho_lsat/rho_vsat > 6 then 1 else 0 "Pressure status";
-  Real status_G=if m_flow/crossArea < 2000 then 10 else 0 "Mass flux status";
+  Real status_G=if abs(m_flow)/crossArea < 2000 then 10 else 0 "Mass flux status";
 algorithm
   status := status_p + status_G;
   Re := D_hyd*abs(m_flow)/(crossArea*mu_vsat);
   epsilon_hom := x_abs/(x_abs + (rho_vsat/rho_lsat)*(1 - x_abs));
+  // Above 0.5 in the range of the correlation; at low pressure it falls below 0, where the power has no meaning: held at 0.25
   Y := 1 - 0.1*((rho_lsat/rho_vsat - 1)*(1 - x_abs))^0.4;
-  Nu := A*(Re*x_abs/max(epsilon_hom, Modelica.Constants.eps))^B*Pr_vw^C*max(Modelica.Constants.eps,Y)^D;
+  Nu := A*(Re*x_abs/max(epsilon_hom, Modelica.Constants.eps))^B*Pr_vw^C*max(0.25,Y)^D;
   alpha := Nu*lambda_vsat/D_hyd;
+  annotation (Documentation(info="<html>
+<p>Heat transfer coefficient past the critical heat flux, where droplets flow in vapor that wets the wall, for upward flow in vertical tubes and annular gaps [VDI2010, H3.6; IAEA2001, Eq. 25]. Vapor and droplets are taken as in thermal equilibrium: the heat flux is <code>alpha</code> times the difference between wall and saturation temperature.</p>
+<h4>Equations</h4>
+<pre>alpha*D_hyd/lambda_vsat = 0.00327*(G*D_hyd/mu_vsat*(x_abs + rho_vsat/rho_lsat*(1 - x_abs)))^0.9*Pr_vw^1.32*Y^(-1.5)
+Y = 1 - 0.1*((rho_lsat/rho_vsat - 1)*(1 - x_abs))^0.4,  G = abs(m_flow)/crossArea</pre>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>For water at 34 to 215 bar, a mass flux of 700 to 5300 kg/(m2.s) and a quality of 0.1 to 0.9 [IAEA2001, Table 4.7].</li>
+<li><code>status</code> shows where equilibrium is doubtful, because the density ratio or the mass flux is outside its limit. The coefficient is calculated all the same, and is then too high if the vapor is superheated.</li>
+<li>At low pressure <code>Y</code> would fall below zero. It is held at 0.25, so results there are no more than an extrapolation.</li>
+<li>The exponent 0.9 is 0.901 in [IAEA2001], which gives a coefficient about 1 % higher.</li>
+</ul>
+<h4>References</h4>
+<p>[VDI2010] <i>VDI Heat Atlas</i>, 2nd edition, 2010.</p>
+<p>[IAEA2001] <i>Thermohydraulic Relationships for Advanced Water Cooled Reactors</i>. IAEA-TECDOC-1203, International Atomic Energy Agency, 2001.</p>
+</html>"));
 end alpha_Groeneveld;

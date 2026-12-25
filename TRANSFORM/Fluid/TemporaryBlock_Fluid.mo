@@ -40,5 +40,16 @@ equation
           points={{-60,0},{60,0}},
           color={28,108,200},
           thickness=1)}),    Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Placeholder for a fluid component that is not chosen yet. It keeps the place and the connections in a diagram, so that the rest of the model can be built and run before.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>The fluid passes through unchanged, in both directions: no pressure loss, no static head, no heat and no storage.</li>
+</ul>
+<h4>Use</h4>
+<ul>
+<li>It joins the pressures on both sides. Between two components that both define a pressure, such as volumes, use a flow resistance instead.</li>
+</ul>
+</html>"));
 end TemporaryBlock_Fluid;

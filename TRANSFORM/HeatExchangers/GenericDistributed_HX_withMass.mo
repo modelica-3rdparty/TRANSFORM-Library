@@ -87,7 +87,7 @@ model GenericDistributed_HX_withMass
   parameter SI.AbsolutePressure p_a_start_shell=Medium_shell.p_default
     "Pressure at port a" annotation (Dialog(tab="Shell Initialization", group="Start Value: Absolute Pressure"));
   parameter SI.AbsolutePressure p_b_start_shell=p_a_start_shell + (if
-      m_flow_a_start_shell > 0 then -1e3 elseif m_flow_a_start_shell < 0 then -1e3
+      m_flow_a_start_shell > 0 then -1e3 elseif m_flow_a_start_shell < 0 then 1e3
        else 0) "Pressure at port b" annotation (Dialog(tab="Shell Initialization",
         group="Start Value: Absolute Pressure"));
   parameter Boolean use_Ts_start_shell=true
@@ -185,7 +185,7 @@ model GenericDistributed_HX_withMass
   parameter SI.AbsolutePressure p_a_start_tube=Medium_tube.p_default
     "Pressure at port a" annotation (Dialog(tab="Tube Initialization", group="Start Value: Absolute Pressure"));
   parameter SI.AbsolutePressure p_b_start_tube=p_a_start_tube + (if
-      m_flow_a_start_tube > 0 then -1e3 elseif m_flow_a_start_tube < 0 then -1e3
+      m_flow_a_start_tube > 0 then -1e3 elseif m_flow_a_start_tube < 0 then 1e3
        else 0) "Pressure at port b" annotation (Dialog(tab="Tube Initialization",
         group="Start Value: Absolute Pressure"));
   parameter Boolean use_Ts_start_tube=true
@@ -481,8 +481,9 @@ model GenericDistributed_HX_withMass
     exposeState_b2=exposeState_b_tube,
     redeclare model Geometry =
         TRANSFORM.HeatAndMassTransfer.ClosureRelations.Geometry.Models.Cylinder_2D_r_z (
-        r_inner=0.5*sum(geometry.dimensions_tube)/geometry.nV,
-        r_outer=0.5*sum(geometry.dimensions_tube_outer)/geometry.nV,
+        r_inner=geometry.r_inner_wall,
+        r_outer=geometry.r_outer_wall,
+        dthetas=fill(geometry.angles_wall, geometry.nR),
         length_z=sum(geometry.dlengths_tube),
         drs=geometry.drs,
         nR=geometry.nR,
@@ -510,14 +511,12 @@ model GenericDistributed_HX_withMass
         rotation=90,
         origin={0,-34})));
   TRANSFORM.HeatExchangers.BaseClasses.Summary summary(
-    R_shell=if shell.heatTransfer.flagIdeal == 1 then 0 else 1/(sum({shell.heatTransfer.alphas[
-        i, 1]*shell.geometry.surfaceAreas[i, 1] for i in 1:shell.nV})*shell.nParallel
-        /shell.nV),
-    R_tubeWall=log(tubeWall.geometry.r_outer/tubeWall.geometry.r_inner)/(2*
-        Modelica.Constants.pi*geometry.length_tube*tubeWall.summary.lambda_effective),
-    R_tube=if tube.heatTransfer.flagIdeal == 1 then 0 else 1/(sum({tube.heatTransfer.alphas[
-        i, 1]*tube.geometry.surfaceAreas[i, 1] for i in 1:tube.nV})*tube.nParallel
-        /tube.nV)) "Convenience quantities for analysis and visualization"
+    R_shell=if shell.heatTransfer.flagIdeal == 1 then 0 else 1/(sum({shell.heatTransfer.CFs[i, 1]*shell.heatTransfer.alphas[
+        i, 1]*shell.geometry.surfaceAreas[i, 1] for i in 1:shell.nV})*shell.nParallel),
+    R_tubeWall=log(tubeWall.geometry.r_outer/tubeWall.geometry.r_inner)/(sum(tubeWall.geometry.dthetas[
+        1, :] .* tubeWall.geometry.dzs[1, :])*tubeWall.summary.lambda_effective*tube.nParallel),
+    R_tube=if tube.heatTransfer.flagIdeal == 1 then 0 else 1/(sum({tube.heatTransfer.CFs[i, 1]*tube.heatTransfer.alphas[
+        i, 1]*tube.geometry.surfaceAreas[i, 1] for i in 1:tube.nV})*tube.nParallel)) "Convenience quantities for analysis and visualization"
     annotation (Placement(transformation(extent={{80,-100},{100,-80}})));
   parameter Integer nC=0 "# of trace substances transferred through the wall, at most the number in either medium" annotation(Dialog(tab="Trace Mass Transfer"),Evaluate=true);
   parameter Boolean use_TraceMassTransfer_shell=false
@@ -662,9 +661,11 @@ model GenericDistributed_HX_withMass
   Real dynColor_tube[3] = TRANSFORM.Utilities.Visualizers.Functions.scalarToColor(val_tube, val_min, val_max, colorMapData_)
     "Color of the tube side, computed as dynColor";
 
-  parameter SI.Density ds_reference[geometry.nR,geometry.nV]=Material_wall.density(
-      Material_wall.setState_T(Ts_start_wall))
-    "Reference density of mass reference for constant volumes"
+  parameter SI.Density ds_reference[geometry.nR,geometry.nV]=fill(
+      Material_wall.density(Material_wall.setState_T(Material_wall.T_reference)),
+      geometry.nR,
+      geometry.nV)
+    "Density of the wall at the size its geometry gives, which sets the mass of its volumes"
     annotation (Dialog(tab="Advanced", group="Wall"));
   parameter Boolean use_nCs_scaled=false
     "= true to scale the concentration states of the wall by C_nominal_wall"
@@ -754,7 +755,7 @@ equation
     annotation (Line(points={{-4,-55},{-4,-44}}, color={0,140,72}));
   connect(adiabaticM_tubeSide.port, tubeWall.portM_a1)
     annotation (Line(points={{-40,-52},{-4,-52},{-4,-44}}, color={0,140,72}));
-  connect(adiabatic_tubeSide.port, tube.heatPorts[:, 1])
+  connect(adiabatic_tubeSide.port, tubeWall.port_a1)
     annotation (Line(points={{40,-52},{0,-52},{0,-75}}, color={191,0,0}));
   connect(adiabatic_a.port, tubeWall.port_a2)
     annotation (Line(points={{-40,-34},{-10,-34}}, color={191,0,0}));

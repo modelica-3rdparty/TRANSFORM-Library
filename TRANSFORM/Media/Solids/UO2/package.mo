@@ -68,4 +68,22 @@ h => pg 18 eq 4.1
       *c2*state.T + c3*Ea*exp(-Ea/state.T)/state.T^2;
         annotation(smoothOrder=1);
   end specificHeatCapacityCp;
+  annotation (Documentation(info="<html>
+<p>Unirradiated uranium dioxide with 5 % porosity, for fuel pellets. With <code>t = T/1000</code> and <code>T</code> in K, all from [Popov2000]:</p>
+<ul>
+<li><code>d = 0.95*10970/f(T)^3</code> kg/m3. <code>f</code> is the thermal expansion in length, one polynomial below 923 K and one above.</li>
+<li><code>cp = c1*(theta/T)^2*exp(theta/T)/(exp(theta/T) - 1)^2 + 2*c2*T + c3*Ea*exp(-Ea/T)/T^2</code> J/(kg.K), Eq. 4.2, with <code>theta = 548.68</code> K and <code>Ea = 18531.7</code> K</li>
+<li><code>lambda = (115.8/(7.5408 + 17.692*t + 3.6142*t^2) + 7410.5*t^(-5/2)*exp(-16.35/t))*0.95/1.10</code> W/(m.K), Eq. 6.2 with the porosity factor <code>(1 - p)/(1 + 2*p)</code></li>
+</ul>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>For solid fuel from 298 to 3120 K, the melting point.</li>
+<li>Uncertainty stated in the source: conductivity 10 % up to 2000 K and 20 % above, heat capacity 2 % up to 1800 K and 13 % above.</li>
+<li>Burnup is not included. It lowers the conductivity.</li>
+<li>A porosity other than 0.05 needs a package that extends this one with another value of <code>porosity</code>.</li>
+<li>Enthalpy: Eq. 4.1 of the source, from 298 K.</li>
+</ul>
+<h4>References</h4>
+<p>[Popov2000] Popov, S. G., Carbajo, J. J., Ivanov, V. K. and Yoder, G. L. <i>Thermophysical Properties of MOX and UO2 Fuels Including the Effects of Irradiation</i>. ORNL/TM-2000/351, 2000.</p>
+</html>"));
 end UO2;

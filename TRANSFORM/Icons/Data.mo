@@ -23,8 +23,6 @@ partial record Data "Icon for data models"
           origin={0.0,-25.0},
           points={{0.0,75.0},{0.0,-75.0}},
           color={64,64,64})}),                        Documentation(info="<html>
-<p>
-This icon is indicates a record.
-</p>
+<p>Icon of a data record. Extend it to give a class this icon; it adds nothing else.</p>
 </html>"));
 end Data;

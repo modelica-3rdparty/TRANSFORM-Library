@@ -16,5 +16,8 @@ record Option2 "Calculate: m_flow_1, Q_flow, surfaceArea, epsilon, NTU"
   SItf.NonDim epsilon "Effectiveness" annotation(Dialog(group="Overall",enable=false));
   SItf.NonDim NTU "Number of transfer units" annotation(Dialog(group="Overall",enable=false));
   annotation (defaultComponentName="calcType",Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Choice for <a href=\"modelica://TRANSFORM.HeatExchangers.Sizing.Sizing_EffectivenessNTU\">Sizing_EffectivenessNTU</a> when the area is sought: given are all four temperatures, the mass flow rate of stream 2 and the heat transfer coefficient; calculated are the mass flow rate of stream 1, the heat flow rate, the area, the effectiveness and NTU. Which temperatures are the inlets depends on <code>hotStream1</code>.</p>
+</html>"));
 end Option2;

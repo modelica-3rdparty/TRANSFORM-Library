@@ -182,10 +182,10 @@ equation
 </html>", revisions="<html>
 <ul>
 <li><i>20 Apr 2005</i>
-    by <a href=\"mailto:francesco.casella@polimi.it\">Francesco Casella</a>:<br>
+    by Francesco Casella:<br>
        First release.</li>
 <li><i>5 Oct 2011</i>
-    by <a href=\"mailto:francesco.casella@polimi.it\">Francesco Casella</a>:<br>
+    by Francesco Casella:<br>
        Small changes in alias variables.</li>
 </ul>
 </html>"));

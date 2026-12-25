@@ -29,7 +29,7 @@ model Bingham "Bingham | TRACE manual"
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Head and torque of the Bingham pump in the TRACE manual [NRC2007, Figs. 2-61 and 2-63].</p>
+<p>Head and torque of the Bingham pump in the TRACE manual [NRC2007, Figs. 2-61 and 2-63]. The head at zero flow in reverse rotation (angle 0 and 2*pi) is -0.1 here and 0 in the figure.</p>
 <h4>References</h4>
 <p>[NRC2007] U.S. Nuclear Regulatory Commission. <i>TRACE V5.0 User's Manual, Volume 2: Modeling Guidelines</i>. ML071720510, 2007. https://www.nrc.gov/docs/ML0717/ML071720510.pdf</p>
 </html>"));

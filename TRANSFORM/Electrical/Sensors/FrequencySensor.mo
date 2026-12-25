@@ -17,7 +17,10 @@ model FrequencySensor "Frequency sensor"
 equation
   port.W = 0;
   f = port.f;
-  annotation (Icon(graphics={
+  annotation (Documentation(info="<html>
+<p>Frequency at an electrical port. The sensor takes no power and does not set the frequency: another component connected to the port must do so.</p>
+</html>"),
+    Icon(graphics={
         Line(points={{70,0},{100,0}}, color={0,0,127}),
         Line(points={{0,-70},{0,-100}}, color={255,0,0}),
                                                        Text(extent={{-148,72},{

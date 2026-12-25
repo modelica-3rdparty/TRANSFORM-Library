@@ -20,5 +20,14 @@ partial record PartialFissionProduct "Base class for fission product records"
     "Microscopic absorption cross-section";
   constant Real[nC,nC] parents = fill(0,nC,nC) "# of atoms of the row substance per decay of the column one";
   annotation (defaultComponentName="data",Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Base class for the data of fission products: names, yields, decay constants, absorption cross-sections, energy per decay and which product decays into which.</p>
+<ul>
+<li><code>fissionYields[i,j,k]</code>: atoms of product <code>i</code> per fission of source <code>j</code> (U-235, Pu-239, ...) by fission type <code>k</code> (thermal, fast). Give direct yields, not cumulative ones, for a product whose parent is also in the record. Otherwise it is counted twice.</li>
+<li><code>parents[i,j]</code>: atoms of product <code>i</code> per decay of product <code>j</code>.</li>
+<li><code>w_near_decay</code>, <code>w_far_decay</code>: energy per decay that stays near the place of decay (mean energy of the beta particle, not its maximum) and that travels farther (all gamma rays together). The energy of the neutrinos leaves the reactor and is not part of either.</li>
+</ul>
+<p><code>C_nominal</code> is described in <a href=\"modelica://TRANSFORM.Nuclear.ReactorKinetics.Data\">Data</a>.</p>
+</html>"));
 end PartialFissionProduct;

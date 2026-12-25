@@ -72,5 +72,14 @@ model StraightPipeHX "Generic heat exchanger | Constant cross sections"
     annotation (Dialog(tab="Tube Side",group="Inputs: Tube Wall"));
   SI.Length dimension_tube_outer = sum(dimensions_tube_outer)/nV "Tube outer diameter";
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>As <code>GenericHX</code>, for sides whose cross sections do not change along the length. Each side is divided into <code>nV</code> volumes of equal length.</p>
+<h4>Use</h4>
+<ul>
+<li>The shell-side area and perimeter are those left for the fluid, with the tubes in place. <code>ShellAndTubeHX</code> and <code>ConcentricTubeHX</code> calculate them from an empty shell.</li>
+<li>For each side give the dimension alone if the section is round, else the area together with the perimeter or the dimension.</li>
+<li>Give the thickness of the tube wall as <code>th_wall</code>. For radial nodes of unequal thickness set <code>drs</code>; the wall is then as thick as their sum.</li>
+</ul>
+</html>"));
 end StraightPipeHX;

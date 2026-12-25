@@ -3,14 +3,14 @@ model Alphas_TwoPhase_5Region
   "User specified alpha | Two phase | 5 regions: laminar and turbulent liquid, boiling, laminar and turbulent vapor"
   extends PartialTwoPhase;
   input SI.CoefficientOfHeatTransfer[nHT,nSurfaces] alpha_SinglePhaseLiquid_lam=
-     {{mediaProps[i].lambda/dimensions[i]*4.36 for j in 1:nSurfaces} for i in 1:nHT}
+     {{lambdas_liquid[i]/dimensions[i]*4.36 for j in 1:nSurfaces} for i in 1:nHT}
     "Laminar coefficient of heat transfer in the liquid region"
     annotation (Dialog(group="Inputs"));
   input SI.CoefficientOfHeatTransfer[nHT,nSurfaces]
-    alpha_SinglePhaseLiquid_turb={{mediaProps[i].lambda/dimensions[i]*
+    alpha_SinglePhaseLiquid_turb={{lambdas_liquid[i]/dimensions[i]*
       TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.SinglePhase.InternalFlow.Nu_DittusBoelter(
-      Res[i],
-      Prs[i]) for j in 1:nSurfaces} for i in 1:nHT}
+      Res_liquid[i],
+      Prs_liquid[i]) for j in 1:nSurfaces} for i in 1:nHT}
     "Turbulent coefficient of heat transfer in the liquid region"
     annotation (Dialog(group="Inputs"));
   input SI.CoefficientOfHeatTransfer[nHT,nSurfaces] alpha_TwoPhaseSaturated={{
@@ -32,14 +32,14 @@ model Alphas_TwoPhase_5Region
     "Coefficient of heat transfer in the boiling region"
     annotation (Dialog(group="Inputs"));
   input SI.CoefficientOfHeatTransfer[nHT,nSurfaces] alpha_SinglePhaseVapor_lam=
-      {{mediaProps[i].lambda/dimensions[i]*4.36 for j in 1:nSurfaces} for i in 1:nHT}
+      {{lambdas_vapor[i]/dimensions[i]*4.36 for j in 1:nSurfaces} for i in 1:nHT}
     "Laminar coefficient of heat transfer in the vapor region"
     annotation (Dialog(group="Inputs"));
   input SI.CoefficientOfHeatTransfer[nHT,nSurfaces] alpha_SinglePhaseVapor_turb=
-     {{mediaProps[i].lambda/dimensions[i]*
+     {{lambdas_vapor[i]/dimensions[i]*
       TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.SinglePhase.InternalFlow.Nu_DittusBoelter(
-      Res[i],
-      Prs[i]) for j in 1:nSurfaces} for i in 1:nHT}
+      Res_vapor[i],
+      Prs_vapor[i]) for j in 1:nSurfaces} for i in 1:nHT}
     "Turbulent coefficient of heat transfer in the vapor region"
     annotation (Dialog(group="Inputs"));
   input SI.Length[nHT,nSurfaces] L_char=transpose({dimensions for i in 1:nSurfaces})
@@ -48,36 +48,59 @@ model Alphas_TwoPhase_5Region
   input SI.ThermalConductivity[nHT,nSurfaces] lambda=transpose({mediaProps.lambda
       for i in 1:nSurfaces}) "Thermal conductivity for calculation of Nu"
     annotation (Dialog(group="Inputs"));
+  input SI.HeatFlux q_CHF=5e5 "Heat flux used for the default of x_CHF"
+    annotation (Dialog(group="Inputs"));
+  input SItf.NonDim x_CHF[nHT]={noEvent(min(0.9, TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.TwoPhase.CHF.Konkov_quality(
+      mediaProps[i].p,
+      m_flows[i]/crossAreas[i],
+      dimensions[i],
+      q_CHF))) for i in 1:nHT} "Steam quality at dryout, where boiling ends; a cooled wall stays wet up to 0.9"
+    annotation (Dialog(group="Inputs"));
+  parameter SItf.NonDim dx_CHF(min=0.001, max=0.5)=0.1 "Half width of the change at x_CHF, in steam quality"
+    annotation (Dialog(tab="Advanced",group="Inputs"));
   input Real HT_width[2]={0.02,0.02}
-   "Half width of each transition, in units of Var_smooth"
+   "Half width of the change to boiling, in units of Var_smooth; only [1] has an effect"
    annotation (Dialog(tab="Advanced",group="Inputs"));
-  input Real HT_smooth[2]={0,0.9}
-   "Value of Var_smooth at each transition between regions"
+  input Real HT_smooth[2]={-HT_width[1],0.9}
+   "Value of Var_smooth at the middle of the change to boiling; only [1] has an effect"
    annotation (Dialog(tab="Advanced",group="Inputs"));
-  input Real Var_smooth[nHT]=mediaProps.alphaV
-    "Variable that decides the region"
+  input Real Var_smooth[nHT]={noEvent(if mediaProps[i].x_abs > 0 then mediaProps[i].alphaV else mediaProps[i].x_th) for i in 1:nHT}
+    "Variable that decides between liquid and boiling: by default the thermodynamic quality below saturation, the void fraction above"
     annotation (Dialog(tab="Advanced",group="Inputs"));
 protected
+  SItf.NonDim x_dry[nHT,nSurfaces] "Quality at the end of boiling, with the effect of a cooled wall";
   SI.CoefficientOfHeatTransfer[nHT,nSurfaces] alpha_SinglePhase_Liquid;
   SI.CoefficientOfHeatTransfer[nHT,nSurfaces] alpha_SinglePhase_Vapor;
   SI.CoefficientOfHeatTransfer[nHT,nSurfaces]
     alpha_SinglePhase_Liquid_To_TwoPhaseSaturated;
+initial equation
+  assert(abs(HT_smooth[2] - 0.9) < 1e-6 and abs(HT_width[2] - 0.02) < 1e-6,
+    "HT_smooth[2] and HT_width[2] no longer have an effect: set the end of boiling with x_CHF and dx_CHF, in steam quality.",
+    level=AssertionLevel.warning);
 equation
   for i in 1:nHT loop
     for j in 1:nSurfaces loop
+      // Vapor that condenses on a colder wall keeps it wet: no dryout
+      // Boiling has ended at a quality of 1, whatever x_CHF and dx_CHF are (a kink in x_dry, like the limit 0.9 of the default)
+      x_dry[i, j] = noEvent(min(1 - dx_CHF, max(dx_CHF, TRANSFORM.Math.spliceTanh(
+        max(0.9, x_CHF[i]),
+        x_CHF[i],
+        Ts_fluid[i] - Ts_wall[i, j] - 1,
+        deltax=1))));
     alpha_SinglePhase_Liquid[i,j] = TRANSFORM.Math.spliceTanh(
       alpha_SinglePhaseLiquid_turb[i,j],
       alpha_SinglePhaseLiquid_lam[i,j],
-      Res[i] - Re_center,
+      Res_liquid[i] - Re_center,
       Re_width);
     alpha_SinglePhase_Vapor[i,j] = TRANSFORM.Math.spliceTanh(
       alpha_SinglePhaseVapor_turb[i,j],
       alpha_SinglePhaseVapor_lam[i,j],
-      Res[i] - Re_center,
+      Res_vapor[i] - Re_center,
       Re_width);
+    // Without flow the boiling coefficient can go to 0: at least the laminar one of the liquid
     alpha_SinglePhase_Liquid_To_TwoPhaseSaturated[i,j] =
         TRANSFORM.Math.spliceTanh(
-        alpha_TwoPhaseSaturated[i, j],
+        noEvent(max(alpha_TwoPhaseSaturated[i, j], alpha_SinglePhaseLiquid_lam[i, j])),
         alpha_SinglePhase_Liquid[i, j],
         Var_smooth[i] - HT_smooth[1],
         deltax=HT_width[1]);
@@ -85,14 +108,14 @@ equation
       TRANSFORM.Math.spliceTanh(
       alpha_SinglePhase_Vapor[i, j],
       alpha_SinglePhase_Liquid_To_TwoPhaseSaturated[i, j],
-      Var_smooth[i] - HT_smooth[2],
-      deltax=HT_width[2]);
+      mediaProps[i].x_abs - x_dry[i, j],
+      deltax=dx_CHF);
     end for;
   end for;
   Nus = alphas .* L_char ./ lambda;
   annotation (defaultComponentName="heatTransfer",Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>As <code>Alphas_TwoPhase_3Region</code>, with a laminar and a turbulent coefficient for both liquid and vapor, so heat still flows between wall and fluid when the flow stops. The limits given there for the critical heat flux and for Chen's correlation hold here too.</p>
+<p>As <code>Alphas_TwoPhase_3Region</code>, with a laminar and a turbulent coefficient for both liquid and vapor, so heat still flows between wall and fluid when the flow stops. The boiling coefficient is at least the laminar one of the liquid. What is said there about liquid below saturation, dryout, a cooled wall, the vapor coefficient after dryout and Chen's correlation holds here too.</p>
 </html>"));
 end Alphas_TwoPhase_5Region;

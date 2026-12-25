@@ -3,10 +3,10 @@ model Alphas_TwoPhase_3Region_CHFtransition
   "User specified alpha | Two phase | 3 regions: liquid, boiling, vapor past CHF"
   extends PartialTwoPhase;
   input SI.CoefficientOfHeatTransfer[nHT,nSurfaces] alpha_SinglePhaseLiquid={{
-      mediaProps[i].lambda/dimensions[i]*
+      lambdas_liquid[i]/dimensions[i]*
       TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.SinglePhase.InternalFlow.Nu_DittusBoelter(
-      Res[i],
-      Prs[i]) for j in 1:nSurfaces} for i in 1:nHT}
+      Res_liquid[i],
+      Prs_liquid[i]) for j in 1:nSurfaces} for i in 1:nHT}
     "Coefficient of heat transfer in the liquid region"
     annotation (Dialog(group="Inputs"));
   input SI.CoefficientOfHeatTransfer[nHT,nSurfaces] alpha_TwoPhaseSaturated={{
@@ -28,10 +28,10 @@ model Alphas_TwoPhase_3Region_CHFtransition
     "Coefficient of heat transfer in the boiling region"
     annotation (Dialog(group="Inputs"));
   input SI.CoefficientOfHeatTransfer[nHT,nSurfaces] alpha_SinglePhaseVapor={{
-      mediaProps[i].lambda/dimensions[i]*
+      lambdas_vapor[i]/dimensions[i]*
       TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.SinglePhase.InternalFlow.Nu_DittusBoelter(
-      Res[i],
-      Prs[i]) for j in 1:nSurfaces} for i in 1:nHT}
+      Res_vapor[i],
+      Prs_vapor[i]) for j in 1:nSurfaces} for i in 1:nHT}
     "Coefficient of heat transfer in the vapor region"
     annotation (Dialog(group="Inputs"));
   input SI.Length[nHT,nSurfaces] L_char=transpose({dimensions for i in 1:
@@ -41,10 +41,10 @@ model Alphas_TwoPhase_3Region_CHFtransition
       for i in 1:nSurfaces}) "Thermal conductivity for calculation of Nu"
     annotation (Dialog(group="Inputs"));
   input Real HT_width[3]={0.02,0.02,0.02}
-   "Half width of the transition from liquid to boiling, in units of Var_smooth"
+   "Half width of the change from liquid to boiling, in units of Var_smooth; only [1] has an effect"
    annotation (Dialog(tab="Advanced",group="Inputs"));
   input Real Var_smooth[nHT]=mediaProps.x_th
-    "Variable that decides between liquid and boiling"
+    "Variable that decides between liquid and boiling, which is complete at 0"
     annotation (Dialog(tab="Advanced",group="Inputs"));
 //   input Real HT_smooth[nHT]={
 //       HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.TwoPhase.CHF.EPRI_quality(
@@ -84,13 +84,13 @@ equation
         TRANSFORM.Math.spliceTanh(
         alpha_TwoPhaseSaturated[i, j],
         alpha_SinglePhaseLiquid[i, j],
-        Var_smooth[i] - 0,
+        Var_smooth[i] + HT_width[1],
         deltax=HT_width[1]);
       alphas[i, j] =
         TRANSFORM.Math.spliceTanh(
         alpha_SinglePhaseVapor[i, j],
         alpha_SinglePhase_Liquid_To_TwoPhaseSaturated[i, j],
-        Q_flows[i,1]/surfaceAreas[i,1] - q[i].y,
+        Q_flows[i, j]/max(surfaceAreas[i, j], Modelica.Constants.eps) - q[i].y,
         deltax=100);
     end for;
   end for;
@@ -104,11 +104,12 @@ equation
   annotation (defaultComponentName="heatTransfer",Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>As <code>Alphas_TwoPhase_3Region</code>, but a segment changes to the vapor coefficient when its heat flux exceeds the critical heat flux of the 2006 look-up table, and the thermodynamic quality decides between liquid and boiling.</p>
+<p>As <code>Alphas_TwoPhase_3Region</code>, but each surface of a segment changes to the vapor coefficient when its own heat flux exceeds the critical heat flux of the 2006 look-up table, and the thermodynamic quality decides between liquid and boiling.</p>
 <h4>Assumptions and limits</h4>
 <ul>
 <li>The table is for water in a vertical tube of 8 mm diameter [Groeneveld2007]. No correction for another diameter or channel shape is applied.</li>
-<li>The heat flux of surface 1 decides for all surfaces of a segment.</li>
+<li>The change from liquid to boiling takes place at qualities of <code>-2*HT_width[1]</code> to 0, by default -0.04 to 0, as in <code>Alphas_TwoPhase_3Region</code>. The change ends where <code>Var_smooth</code> is 0.</li>
+<li>The vapor coefficient past the critical heat flux is that of <code>Alphas_TwoPhase_3Region</code> after dryout, with the same limit.</li>
 <li>For heated walls only: a wall that cools vapor gets the boiling coefficient.</li>
 </ul>
 <h4>References</h4>

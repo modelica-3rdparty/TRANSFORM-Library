@@ -16,5 +16,9 @@ partial record PartialTritium "Base class for records of substances that form tr
   parameter SI.Energy w_far_decay[nC]=fill(0, nC)
     "Far-field energy released per decay (e.g., gamma)";
   annotation (defaultComponentName="data",Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Base class for the substances in a coolant from which neutrons make tritium: names, decay constants, and two cross-sections of each, <code>sigmasT</code> for reactions that make tritium and <code>sigmasA</code> for all other absorption. The loss of a substance follows from their sum.</p>
+<p><code>parents</code> and the energies per decay have the same meaning as in <a href=\"modelica://TRANSFORM.Nuclear.ReactorKinetics.Data.FissionProducts.PartialFissionProduct\">PartialFissionProduct</a>; <code>C_nominal</code> is described in <a href=\"modelica://TRANSFORM.Nuclear.ReactorKinetics.Data\">Data</a>.</p>
+</html>"));
 end PartialTritium;

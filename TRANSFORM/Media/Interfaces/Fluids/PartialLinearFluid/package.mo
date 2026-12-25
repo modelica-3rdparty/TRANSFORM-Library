@@ -204,8 +204,8 @@ one, which would require a numeric solution.
     "Return specific heat capacity at constant volume from the thermodynamic state"
   algorithm
     cv := if constantJacobian then cp_const - reference_T*beta_const*
-      beta_const/(kappa_const*reference_d) else state.T*beta_const*beta_const
-      /(kappa_const*reference_d);
+      beta_const/(kappa_const*reference_d) else cp_const - state.T*beta_const*
+      beta_const/(kappa_const*reference_d);
   end specificHeatCapacityCv;
 
   redeclare function extends isothermalCompressibility
@@ -318,13 +318,11 @@ to the above list of assumptions</li>
     Politecnico di Milano<br>
     Via Ponzio 34/5<br>
     I-20133 Milano, Italy<br>
-    email: <A HREF=\"mailto:casella@elet.polimi.it\">casella@elet.polimi.it</A><br>
     and <br>
     Hubertus Tummescheit<br>
     Modelon AB<br>
     Ideon Science Park<br>
-    SE-22730 Lund, Sweden<br>
-    email: <A HREF=\"mailto:Hubertus.Tummescheit@Modelon.se\">Hubertus.Tummescheit@Modelon.se</A>
+    SE-22730 Lund, Sweden
 </dd>
 </dl>
 </html>"));

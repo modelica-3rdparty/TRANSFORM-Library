@@ -7,13 +7,13 @@ model Generator_Basic "Generator that holds a shaft at a fixed speed"
   SI.AngularVelocity omega_m "Angular velocity of the shaft";
   SI.AngularAcceleration a
     "Angular acceleration of the shaft, 0";
-  parameter Real efficiency=0.99 "Electrical power per mechanical power";
+  parameter Real efficiency=0.99 "Power given out per power taken in, in both directions; with 0 there is no electrical power";
   parameter SI.AngularVelocity omega_nominal=50*2*3.14
     "Fixed speed of the shaft";
-  Modelica.Units.SI.Power power "Electrical power generated";
+  Modelica.Units.SI.Power power "Electrical power generated, negative if taken";
 equation
   // Assumes that the rotational inertia rotates with a fixed speed, i.e. the acceleration is 0
-  power =shaft.tau*omega_m*efficiency;
+  power = smooth(0, noEvent(if shaft.tau*omega_m >= 0 or efficiency <= 0 then shaft.tau*omega_m*efficiency else shaft.tau*omega_m/efficiency));
   phi =shaft.phi;
   der(phi) = omega_m;
   omega_m = omega_nominal;

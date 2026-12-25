@@ -43,6 +43,16 @@ package Tungsten "W: Tungsten"
      2800.0,92.4; 3000.0,91.3; 3500.0,89.8; 3653.0,89.5]);
 
   annotation (Documentation(info="<html>
-<p>Source: http://www.specialmetals.com/assets/documents/alloys/inconel/inconel-alloy-690.pdf</p>
+<p>Tungsten from 4 to 3100 K. Heat capacity and conductivity are splines through tables from [TPRC], volumes 4 and 1; the density is constant, 19300 kg/m3.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>Heat capacity: within 1 % of [Chase1998] from 300 to 2500 K, 9 % lower at 3000 K.</li>
+<li>Conductivity: within 3 % of [IAEA2008] from 300 to 3000 K.</li>
+<li>Enthalpy: integral of the heat capacity by the trapezoidal rule over the table, zero at <code>T_reference = 1</code> K, not at 25 &deg;C.</li>
+</ul>
+<h4>References</h4>
+<p>[TPRC] Touloukian, Y. S. et al. <i>Thermophysical Properties of Matter, The TPRC Data Series</i>, 1970-1971.</p>
+<p>[Chase1998] Chase, M. W. <i>NIST-JANAF Thermochemical Tables</i>, 4th edition. J. Phys. Chem. Ref. Data, Monograph 9, 1998.</p>
+<p>[IAEA2008] <i>Thermophysical Properties of Materials for Nuclear Engineering: A Tutorial and Collection of Data</i>. IAEA-THPH, 2008.</p>
 </html>"));
 end Tungsten;

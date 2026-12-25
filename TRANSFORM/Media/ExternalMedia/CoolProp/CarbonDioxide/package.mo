@@ -5,4 +5,7 @@ package CarbonDioxide "Carbon Dioxide | Two Phase | Cool Prop"
     substanceNames = {"CO2"},
     ThermoStates = Modelica.Media.Interfaces.Choices.IndependentVariables.ph,
     SpecificEnthalpy(start=2e5));
+  annotation (Documentation(info="<html>
+<p>Carbon dioxide with liquid and vapor from the property program CoolProp. It needs the Modelica library ExternalMedia. The state variables are pressure and specific enthalpy.</p>
+</html>"));
 end CarbonDioxide;

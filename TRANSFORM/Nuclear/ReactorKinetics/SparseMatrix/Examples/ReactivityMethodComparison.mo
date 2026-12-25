@@ -12,7 +12,9 @@ model ReactivityMethodComparison
   //Comment/Uncomment as a block - SMALL DATA
   record Data =
       TRANSFORM.Nuclear.ReactorKinetics.SparseMatrix.Data.Isotopes.Isotopes_TeIXeU;
-  parameter Real mCs_start[4]={0,0,0,1.43e1};
+  // U-235 with the fission cross-section of the fuel volume in fissionProducts, for the same neutron flux
+  parameter Real mCs_start[4]={0,0,0,fissionProducts.SigmaF_start*fissionProducts.V_start/
+      fissionProducts_sparseMatrix.data.sigmasF[1]};
 
 
   TRANSFORM.Nuclear.ReactorKinetics.Reactivity.FissionProducts_withDecayHeat
@@ -41,5 +43,9 @@ model ReactivityMethodComparison
   annotation (Documentation(info="<html>
 <p><b>Under construction.</b> This class is still being developed: any release may change, move or remove it without a deprecation period.</p>
 </html>"), Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    experiment(
+      StopTime=400000,
+      __Dymola_NumberOfIntervals=1000,
+      __Dymola_Algorithm="Dassl"));
 end ReactivityMethodComparison;

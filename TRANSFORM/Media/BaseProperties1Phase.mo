@@ -24,6 +24,9 @@ equation
      lambda=Medium.thermalConductivity(state);
      cp=Medium.specificHeatCapacityCp(state);
   annotation (defaultComponentName="mediaProps",
+    Documentation(info="<html>
+<p>Properties of a fluid from its state, collected in one place for models that need several of them, such as heat transfer and friction correlations. For the saturated states of a fluid that boils or condenses, use <a href=\"modelica://TRANSFORM.Media.BaseProperties2Phase\">BaseProperties2Phase</a>.</p>
+</html>"),
     Icon(coordinateSystem(preserveAspectRatio=false), graphics={Ellipse(
           extent={{-100,100},{100,-100}},
           lineColor={0,0,0},

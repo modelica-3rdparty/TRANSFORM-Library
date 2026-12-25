@@ -10,6 +10,6 @@ equation
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
 <p>There is no assumed constraint between the variables dimension, crossArea, and perimeter nor fixed equations for laminar or turbulent geometric correction coefficients (ks).</p>
-<p>This model can therefore be used for any shape desired but it is upon the user to ensure that calculations using this geometry are applicable.</p>
+<p>This model can therefore be used for any shape desired but it is upon the user to ensure that calculations using this geometry are applicable. For a section that is not round give all three: with <code>dimension</code> and <code>perimeter</code> alone <code>crossArea</code> is that of a circle, and a warning says so.</p>
 </html>"));
 end Generic;

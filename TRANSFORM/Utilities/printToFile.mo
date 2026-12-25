@@ -4,16 +4,18 @@ model printToFile "Writes a variable to a text file at fixed intervals"
   parameter Real dtime "Time between two lines [s]";
   parameter String fileName = "" "File name, such as myfile.txt; empty for the message window";
 equation
- if rem(time,dtime) == 0 then
+  when sample(0, dtime) then
     Modelica.Utilities.Streams.print(String(time) + "," + String(x), fileName);
- end if;
+  end when;
   annotation (defaultComponentName="print",
   Documentation(info="<html>
-<p>Writes the time and <code>x</code>, separated by a comma, to a text file every <code>dtime</code>.</p>
+<p>Writes the time and <code>x</code>, separated by a comma, to a text file every <code>dtime</code>, from time zero.</p>
+<h4>Use</h4>
 <ul>
-<li>A line is written only where an output point of the simulation is a whole multiple of <code>dtime</code>. With <code>dtime = 60</code>, a stop time of 500 s works with 500 intervals; with 490 intervals most lines are missing.</li>
-<li>Choose a <code>dtime</code> such as 1 or 0.5: a multiple of 0.1 is not exact in the computer, so lines can be missing.</li>
+<li>The lines do not depend on the output interval of the simulation. The solver stops at each of them, so results of the model change slightly, within its tolerance.</li>
+<li>If the run ends at a multiple of <code>dtime</code>, OpenModelica can leave out the last line or write one after the end.</li>
 <li>Lines are added to an existing file: delete it before a new run.</li>
+<li>Time and <code>x</code> are written with six significant digits.</li>
 </ul>
 </html>"), Icon(graphics={Ellipse(
           extent={{-100,100},{100,-100}},

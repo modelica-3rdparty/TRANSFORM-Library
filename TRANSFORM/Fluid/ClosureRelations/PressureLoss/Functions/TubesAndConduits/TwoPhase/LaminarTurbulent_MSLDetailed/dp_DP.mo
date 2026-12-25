@@ -78,6 +78,20 @@ algorithm
   DP :=IN_con.length*mu*mu/(2*rho*diameter*diameter*diameter)*
        (if m_flow >= 0 then lambda2 else -lambda2);
           annotation (smoothOrder=1, Documentation(info="<html>
-
+<p>Friction pressure loss of a pipe from the mass flow rate, for laminar and turbulent flow in smooth and rough pipes, without static head. Homogeneous two-phase flow: the same calculation as <code>SinglePhase.LaminarTurbulent_MSLDetailed</code> with the density and viscosity of the mixture, so the density counts once and no two-phase multiplier belongs to the result. <code>dp_MFLOW</code> gives the flow from the pressure loss.</p>
+<h4>Equations</h4>
+<pre>DP = lambda*length/D*m_flow*abs(m_flow)/(2*rho*A^2)
+Re = abs(m_flow)*D/(A*mu)
+lambda = 64/Re                                                 laminar
+lambda = 0.25/log10(roughness/(3.7*D) + 5.74/Re^0.9)^2         turbulent [Swamee1976]</pre>
+<p><code>rho</code> and <code>mu</code> are the density and viscosity of the mixture at the port the fluid comes from. Flow is laminar up to <code>Re = 745*exp(min(1, 0.0065*D/roughness))</code> and turbulent from <code>Re_turbulent</code> on. In between, a cubic polynomial in the logarithms joins the two.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>The mixture properties are <code>rho_a</code>, <code>rho_b</code>, <code>mu_a</code> and <code>mu_b</code>; the saturation properties and the qualities are not used.</li>
+<li>The turbulent friction factor is within about 3 % of the Colebrook-White equation for a relative roughness of up to 0.05.</li>
+<li>The laminar factor of 64 is that of a circular pipe. For other sections, a hydraulic diameter with the true area gives turbulent friction only.</li>
+</ul>
+<h4>References</h4>
+<p>[Swamee1976] Swamee, P. K. and Jain, A. K. <i>Explicit equations for pipe-flow problems</i>. Journal of the Hydraulics Division, ASCE 102(5), 657-664, 1976.</p>
 </html>"));
 end dp_DP;

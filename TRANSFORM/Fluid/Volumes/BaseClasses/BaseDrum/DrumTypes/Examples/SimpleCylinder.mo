@@ -19,9 +19,6 @@ model SimpleCylinder "Vessel shape with a varying liquid volume"
     offset=0.05) annotation (Placement(transformation(extent={{-10,
             20},{10,40}})));
   annotation (Documentation(info="<html>
-<p>The various volumes and areas should balance the total volumes and total areas.</p>
-<p>One thing that has be found was that depending on where the fraction of liquid starts, there is a potential</p>
-<p>for the incorrect solution to be found due to the nonlinear behavior of the equations in some regions (e.g., spherical cap).</p>
-<p><br>Also, behavior at fractional liquid volume of 0 causes potential problems (see level variable) and until fixed liquid volumes of 0 or 1 should be avoided.</p>
+<p>The liquid and vapor volumes add up to the volume of the vessel, and the wetted and dry wall areas to its wall area.</p>
 </html>"));
 end SimpleCylinder;

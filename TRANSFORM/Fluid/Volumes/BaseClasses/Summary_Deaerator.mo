@@ -36,5 +36,8 @@ record Summary_Deaerator "Summary variables of a deaerator"
   Real x "Mass fraction of vapor in the fluid volume"
     annotation (Dialog);
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Quantities of a deaerator collected for plots and checks: temperatures, pressure, enthalpies, mass flow rates, levels, fluid mass and heat loss. The model fills it as <code>summary</code>; it adds nothing to the equations.</p>
+</html>"));
 end Summary_Deaerator;

@@ -21,10 +21,11 @@ model RectangleAnnular "Annular fin efficiency model"
   SI.Efficiency eta_overall "Efficiency of fin and open tube, for surfaceArea_total";
 
 algorithm
-  eta :=2*mr_inner/(mr_outer^2 - mr_inner^2)*(besselK(1, mr_inner)*
+  // Near mr_outer = 0 the formula is 0/0: its limit, which it misses by less than 1e-7 there
+  eta :=noEvent(if mr_outer > 1e-4 then 2*mr_inner/(mr_outer^2 - mr_inner^2)*(besselK(1, mr_inner)*
     besselI(1, mr_outer) - besselI(1, mr_inner)*besselK(1,
     mr_outer))/(besselI(0, mr_inner)*besselK(1, mr_outer) +
-    besselK(0, mr_inner)*besselI(1, mr_outer));
+    besselK(0, mr_inner)*besselI(1, mr_outer)) else 1);
   eta_overall :=1 - surfaceArea/surfaceArea_total*(1 - eta);
 
   annotation (defaultComponentName="finEfficiency",Icon(coordinateSystem(preserveAspectRatio=false), graphics={

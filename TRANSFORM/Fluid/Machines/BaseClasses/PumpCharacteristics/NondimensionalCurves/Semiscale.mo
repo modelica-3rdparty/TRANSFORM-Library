@@ -1,6 +1,6 @@
 within TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.NondimensionalCurves;
-model Semiscale "Semiscale | RELAP4 manual"
-  //https://www.osti.gov/servlets/purl/7349779 Fig 27 pg 197
+model Semiscale "Semiscale | TRACE manual"
+  //https://www.nrc.gov/docs/ML0717/ML071720510.pdf figures 2-51 and 2-54
   extends PartialNonDimCurve(table_h=[0.000000, 0.9750; 0.463648, 1.0800;
   0.785398, 0.9750; 1.030377, 0.7537; 1.190290, 0.6897; 1.373401, 0.6971;
   1.570796, 0.7250; 1.768192, 0.7452; 1.951303, 0.7155; 2.111216, 0.6985;
@@ -28,8 +28,8 @@ model Semiscale "Semiscale | RELAP4 manual"
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Head of the Semiscale MOD-1 pump [ANC1976, Fig. 27]. The source of the torque table is not recorded.</p>
+<p>Head and torque of the pump of the Semiscale MOD-1 loop in the TRACE manual [NRC2007, Figs. 2-51 and 2-54].</p>
 <h4>References</h4>
-<p>[ANC1976] Aerojet Nuclear Company. <i>RELAP4/MOD5: A Computer Program for Transient Thermal-Hydraulic Analysis of Nuclear Reactors and Related Systems. User's Manual, Volume I</i>. ANCR-NUREG-1335, 1976. doi:10.2172/7349779</p>
+<p>[NRC2007] U.S. Nuclear Regulatory Commission. <i>TRACE V5.0 User's Manual, Volume 2: Modeling Guidelines</i>. ML071720510, 2007. https://www.nrc.gov/docs/ML0717/ML071720510.pdf</p>
 </html>"));
 end Semiscale;

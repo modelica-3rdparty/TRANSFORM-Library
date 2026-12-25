@@ -9,13 +9,19 @@ model Condenser "Shell-and-tube condenser model with a liquid level"
       TRANSFORM.Fluid.ClosureRelations.Geometry.Models.TwoVolume_withLevel.withInternals.Cylinder_wInternalPipe
     constrainedby TRANSFORM.Fluid.ClosureRelations.Geometry.Models.TwoVolume_withLevel.withInternals.PartialInternal
     "Shape and dimensions" annotation (Dialog(group="Geometry"), choicesAllMatching=true);
-  Geometry geometry(V_liquid=V) "Shape and dimensions"
+  Geometry geometry(V_liquid=V, level_start=level_start) "Shape and dimensions"
     annotation (Placement(transformation(extent={{-78,82},{-62,98}})));
   extends TRANSFORM.Fluid.Volumes.BaseClasses.PartialVolume_wlevel(
     redeclare replaceable package Medium =
         Modelica.Media.Water.StandardWater
       constrainedby Modelica.Media.Interfaces.PartialTwoPhaseMedium,
     final level=geometry.level,
+    V_total=geometry.V - geometry.V_internals,
+    m(start=geometry.V_liquid_start*Medium.bubbleDensity(Medium.setSat_p(p_start)) + (if use_VaporMass then geometry.V_vapor_start*
+          Medium.dewDensity(Medium.setSat_p(p_start)) else 0)),
+    U(start=geometry.V_liquid_start*(Medium.bubbleDensity(Medium.setSat_p(p_start))*Medium.bubbleEnthalpy(Medium.setSat_p(p_start)) - p_start)
+           + (if use_VaporMass then geometry.V_vapor_start*(Medium.dewDensity(Medium.setSat_p(p_start))*Medium.dewEnthalpy(
+          Medium.setSat_p(p_start)) - p_start) else 0)),
     level_start=geometry.level_0,
     T_start=Medium.saturationTemperature(p_start),
     h_start=Medium.bubbleEnthalpy(Medium.setSat_p(p_start)),
@@ -48,7 +54,7 @@ model Condenser "Shell-and-tube condenser model with a liquid level"
   parameter SI.Temperature T_start_coolant=T_start_wall - 5
     "Coolant start temperature"
     annotation (Dialog(tab="Initialization", group="Coolant"));
-  parameter SI.Temperature X_start_coolant[Medium_coolant.nX] = Medium_coolant.X_default "Coolant start mass fractions" annotation(Dialog(tab="Initialization",group="Coolant"));
+  parameter SI.MassFraction X_start_coolant[Medium_coolant.nX] = Medium_coolant.X_default "Coolant start mass fractions" annotation(Dialog(tab="Initialization",group="Coolant"));
   parameter SItf.ExtraProperty C_start_coolant[Medium_coolant.nC]=fill(0, Medium_coolant.nC)
     "Mass-specific value" annotation (Dialog(
       tab="Initialization",
@@ -155,18 +161,18 @@ equation
   V = (1 - mediaProps.x_abs)*m/mediaProps.rho_lsat;
   // Boundary Conditions
   portSteamFeed.p = medium.p;
-  // steamSpaceOutflow (opt-in, Entergy_BOP P24 2026-09-02): reverse flow out of the steam
+  // steamSpaceOutflow (opt-in): reverse flow out of the steam
   // port leaves from the STEAM SPACE: saturated vapour
   // while any liquid is present, the bulk state once superheated (x_abs -> 1). The bulk
   // mixture h (mostly liquid in a condenser) used to be handed to whatever drew from
-  // this port, which filled a dead turbine train with liquid enthalpy after a trip
-  // (Entergy_BOP P24, 2026-09-01). Inflow (the design case) is unaffected.
+  // this port, which filled a dead turbine train with liquid enthalpy after a trip.
+  // Inflow (the design case) is unaffected.
   // Known limit: a shell whose bulk state is SUBCOOLED (x_abs clamps to 0) also delivers
   // h_vsat. That is deliberate — a condenser's hotwell is subcooled by its cooling water
   // while its steam space persists (x_th ~ -1e-4 at design), so x_abs = 0 cannot be read
   // as "no steam space" here; a draw from a genuinely liquid-full vessel is then
-  // energy-conserving but unphysical (a refinement on x_th was tried 2026-09-02 and
-  // re-created the liquid-enthalpy artifact on the main condenser).
+  // energy-conserving but unphysical (a refinement on x_th was tried and brought the
+  // liquid enthalpy back).
   portSteamFeed.h_outflow = if steamSpaceOutflow then TRANSFORM.Math.spliceTanh(
     medium.h,
     mediaProps.h_vsat,
@@ -268,12 +274,15 @@ equation
 <p>Shell-and-tube condenser with a liquid level: steam that enters at <code>portSteamFeed</code> condenses on tubes with coolant inside and leaves as liquid at <code>portFluidDrain</code>. The pressure follows from the heat that the coolant takes out; <code>IdealCondenser</code> fixes the pressure and has no coolant.</p>
 <h4>Assumptions and limits</h4>
 <ul>
+<li>The vapor above the liquid holds no mass or energy unless <code>use_VaporMass=true</code>. Without it, steady states are right, but with little liquid the pressure changes too fast.</li>
+<li>With <code>use_VaporMass=true</code> the tubes are taken as above the liquid: their volume is not filled with vapor. The level does not depend on them.</li>
 <li>The coolant in the tubes is one mixed volume: its outlet temperature drives the heat transfer, not a log mean temperature difference. This gives too little heat transfer when the coolant warms up much.</li>
 </ul>
 <h4>Use</h4>
 <ul>
 <li>Always set <code>alphaInt_WExt</code>. No correlation computes it, and its default is only a placeholder that lets almost nothing condense.</li>
 <li>Set <code>steamSpaceOutflow=true</code> if the flow at <code>portSteamFeed</code> can reverse, as after a turbine trip. Otherwise the fluid drawn there has the enthalpy of saturated liquid.</li>
+<li>Give the coolant outlet a realistic flow resistance, with <code>R_b_coolant</code> or in the pipe that follows. The default is next to none: the coolant pressure then follows every change at once, and OpenModelica can take thousands of extra steps.</li>
 <li><code>BaseClasses.PartialVolume_wlevel</code> says what the start options fix.</li>
 </ul>
 </html>"),

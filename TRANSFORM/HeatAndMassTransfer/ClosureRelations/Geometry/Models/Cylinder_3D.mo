@@ -19,7 +19,7 @@ initial equation
   closedDim_1 = fill(false,nTheta,nZ);
   for i in 1:nR loop
     for j in 1:nZ loop
-      if abs(sum(dthetas[i, :, j]) - 2*Modelica.Constants.pi) < Modelica.Constants.eps then
+      if abs(sum(dthetas[i, :, j]) - 2*Modelica.Constants.pi) < 1e-6 then
         closedDim_2[i,j] = true;
       else
         closedDim_2[i,j] = false;
@@ -120,5 +120,28 @@ equation
   annotation (
     defaultComponentName="geometry",
     Icon(coordinateSystem(preserveAspectRatio=false)),
-    Diagram(coordinateSystem(preserveAspectRatio=false)));
+    Diagram(coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Solid or hollow cylinder, or a sector of one, divided along its radius, around its axis and along it, which are dimensions 1, 2 and 3.</p>
+<h4>Equations</h4>
+<p>For a volume between the radii <code>r_a</code> and <code>r_b</code>, with the angle <code>dtheta</code> and the length <code>dz</code>, all exact:</p>
+<pre>
+V = 1/2*(r_b^2 - r_a^2)*dtheta*dz
+A_r = r*dtheta*dz                             at constant r
+A_theta = (r_b - r_a)*dz                      at constant theta
+A_z = 1/2*(r_b^2 - r_a^2)*dtheta              at constant z
+</pre>
+<p>Distance between the two faces of a volume (<code>dlengths</code>), along the arc at its middle radius:</p>
+<pre>
+l_r = r_b - r_a
+l_theta = 1/2*(r_a + r_b)*dtheta
+l_z = dz
+</pre>
+<h4>Use</h4>
+<ul>
+<li>In a whole circle, connect <code>port_a2</code> to <code>port_b2</code>, volume by volume. With these ports open, no heat flows between the last sector and the first.</li>
+<li>In a body without a hole (<code>r_inner</code> = 0) the face at <code>port_a1</code> has no area. Hide the state there (<code>exposeState_a1 = false</code>) and use <code>ParabolicFlux</code>, for trace substances <code>ParabolicFluxMass</code>: it finds the value at the axis itself and is exact for steady, uniform heating at constant conductivity. With <code>ForwardDifference_1O</code> or <code>ForwardDifferenceMass_1O</code> expose the state, because otherwise nothing sets the value at the port. That costs accuracy: the innermost volume then has the value of its axis.</li>
+<li><code>PartialGeometry_1D</code> has the rules that all geometries share: node sizes given as arrays, angles, and sides a and b.</li>
+</ul>
+</html>"));
 end Cylinder_3D;

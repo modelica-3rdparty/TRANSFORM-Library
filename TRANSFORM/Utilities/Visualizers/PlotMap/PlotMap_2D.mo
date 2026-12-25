@@ -47,8 +47,11 @@ equation
 
 // Normalize input to give values between 0 and 1 when within nominal range
   if log_scale[1] then
-    x_scaled = (log10(x + 1) - log10(x_scale[1] + 1))/(log10(x_scale[2] + 1) -
-      log10(x_scale[1] + 1));
+    // An axis from 0 or below has no logarithm at its start: log10(x + 1) then. The limit on x only
+    // keeps a value of 0 off the left end of the image.
+    x_scaled = if x_scale[1] > 0 then
+      log10(max(x, Modelica.Constants.eps*x_scale[1])/x_scale[1])/log10(x_scale[2]/x_scale[1])
+      else (log10(x + 1) - log10(x_scale[1] + 1))/(log10(x_scale[2] + 1) - log10(x_scale[1] + 1));
   else
     x_scaled = (x - x_scale[1])/(x_scale[2] - x_scale[1]);
   end if;
@@ -118,6 +121,7 @@ equation
 <ul>
 <li><code>lowerLeft</code> and <code>upperRight</code> give the corners of the diagram inside the image, on a scale from 0 to 100 over the whole image in both directions. Set them so that the yellow anchor dots lie on the corners of the axes.</li>
 <li><code>x_scale</code> and <code>y_scale</code> are the values of the axes at these corners.</li>
+<li>A logarithmic x-axis that starts at 0 is drawn as <code>log10(x + 1)</code>, which is close to a logarithmic axis only for values far above 1. A logarithmic y-axis must start above 0.</li>
 </ul>
 </html>"));
 end PlotMap_2D;

@@ -38,5 +38,15 @@ equation
   Nus = Nus0;
   alphas = Nus.*lambdas./L_char;
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Heat transfer with a Nusselt number that you give, one for all or one for each segment. It does not depend on the flow.</p>
+<h4>Equations</h4>
+<pre>alphas = Nus*lambdas/L_char</pre>
+<h4>Use</h4>
+<ul>
+<li>The default 7.54 is for developed laminar flow between wide parallel plates of one temperature. For a round tube, developed laminar flow has 3.66 at a uniform wall temperature and 4.36 at a uniform heat flux.</li>
+<li>With <code>use_DefaultDimension = false</code> set <code>dimension0</code>, and with <code>use_LambdaState = false</code> set <code>lambda0</code>: both are zero by default.</li>
+</ul>
+</html>"));
 end Nus;

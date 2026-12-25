@@ -20,8 +20,8 @@ extends TRANSFORM.Icons.UnderConstruction;
   input SI.SpecificVolume K[Medium.nC]=fill(1e3, Medium.nC)
     "Dynamic adsorption coefficient"
     annotation (Dialog(group="Inputs"));
-  input SI.Energy Qs_decay[Medium.nC]=fill(0, Medium.nC)
-    "Energy released per decay" annotation (Dialog(group="Inputs"));
+  input SI.Energy Qs_decay[Medium.nC]=cat(1, data_PG.w_near_decay + data_PG.w_far_decay, data_ISO.w_near_decay + data_ISO.w_far_decay)
+    "Energy released per decay, near and far" annotation (Dialog(group="Inputs"));
   parameter Boolean use_tau=true
     "= true to enter tau_res in the dialog, false to enter mAdsorber; a given mAdsorber always counts";
   parameter Integer iC=1
@@ -37,7 +37,7 @@ extends TRANSFORM.Icons.UnderConstruction;
 //   input SI.PressureDifference dp=1
 //     "Pressure drop across adsorber bed (dp = port_a.p - port_b.p)"
 //     annotation (Dialog(group="Inputs"));
-  input SI.Density d_adsorber=500 "Density of adsorber bed"
+  input SI.Density d_adsorber=500 "Density of adsorber bed, not used"
     annotation (Dialog(group="Inputs"));
   input SI.SpecificHeatCapacity cp_adsorber=1000
     "Specific heat capacity of adsorber bed"
@@ -74,6 +74,7 @@ extends TRANSFORM.Icons.UnderConstruction;
   SI.EnthalpyFlowRate H_flows[nV + 1]
     "Enthalpy flow rate across volumes due to fluid flow";
   SI.Pressure ps[nV] "Pressure of volumes";
+  parameter Boolean showDesignFlowDirection=true "= false to hide the flow direction arrow" annotation (Dialog(tab="Visualization"));
   parameter Boolean showName = true "= true to show the component name on the icon" annotation(Dialog(tab="Visualization"));
   parameter Boolean use_HeatPort = false "= true to add a heat port" annotation(Dialog(tab="Advanced"),Evaluate=true);
   HeatAndMassTransfer.Interfaces.HeatPort_State[nV] heatPorts(T=Ts_adsorber, Q_flow=
@@ -201,6 +202,9 @@ equation
 The daughters that form in a volume leave it with the flow and decay in the volumes after it. Use several volumes where
 the decay of daughters matters: with <code>nV = 1</code> the daughters that form in the bed do not decay there.</p>
 <p>The bed stores no trace substances: a change at the inlet reaches the outlet at once.</p>
+<p>The decay heat stays in the bed. By default <code>Qs_decay</code> is the near and the far energy per decay of <code>Data_PG</code> and
+<code>Data_ISO</code>. If part of the gamma rays leaves the bed, give a smaller <code>Qs_decay</code>.</p>
+<p><code>d_adsorber</code> has no effect: <code>taus</code> follows from the mass of the bed.</p>
 </html>"), 
     defaultComponentName="adsorberBed",
     Icon(coordinateSystem(preserveAspectRatio=false), graphics={

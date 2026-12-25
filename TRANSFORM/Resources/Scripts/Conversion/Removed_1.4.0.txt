@@ -6,4 +6,5 @@ TRANSFORM.Math.Interpolation
 TRANSFORM.Media.LookupTableMedia
 TRANSFORM.Media.LookupTableMedianew
 TRANSFORM.Obsolete.Math
-TRANSFORM.Obsolete.Media
+TRANSFORM.Obsolete.Media.LookupTableMedia
+TRANSFORM.Obsolete.Media.LookupTableMedianew

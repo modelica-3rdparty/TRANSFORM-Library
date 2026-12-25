@@ -114,6 +114,7 @@ partial model SteamTurbineBase "Base model for steam turbines"
   Modelica.Blocks.Interfaces.RealInput partialArc "Partial arc admission fraction, 1 if not connected" annotation (Placement(
         transformation(extent={{-60,-50},{-40,-30}}, rotation=0),
         iconTransformation(extent={{-60,-50},{-40,-30}})));
+  parameter Boolean showName=true "= true to show the component name on the icon" annotation (Dialog(tab="Visualization"));
 initial equation
   if energyDynamics == Dynamics.FixedInitial then
     Q_units = Q_units_start;
@@ -221,10 +222,10 @@ equation
       revisions="<html>
 <ul>
 <li><i>20 Apr 2005</i>
-    by <a href=\"mailto:francesco.casella@polimi.it\">Francesco Casella</a>:<br>
+    by Francesco Casella:<br>
        First release.</li>
 <li><i>5 Oct 2011</i>
-    by <a href=\"mailto:francesco.casella@polimi.it\">Francesco Casella</a>:<br>
+    by Francesco Casella:<br>
        Small changes in alias variables.</li>
 </ul>
 </html>"));

@@ -2,7 +2,7 @@ within TRANSFORM.HeatAndMassTransfer.Interfaces;
 connector MolePorts_State
   "Mole port array that sets C; add its size after dragging"
   extends MolePort;
-  annotation (defaultComponentName="heatPorts_b",
+  annotation (defaultComponentName="molePorts_b",
        Icon(coordinateSystem(
         preserveAspectRatio=false,
         extent={{-50,-200},{50,200}}), graphics={

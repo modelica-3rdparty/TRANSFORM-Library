@@ -88,5 +88,13 @@ algorithm
             dm_flow_ddp_fric_zero);
       end if;
     end if;
-    annotation (smoothOrder=1);
+    annotation (smoothOrder=1, Documentation(info="<html>
+<p>Mass flow rate from the pressure difference over a pipe: the flow whose friction by <code>dp_MFLOW</code> is the pressure difference less the static head. For homogeneous two-phase flow, with the density of the mixture in both parts.</p>
+<p>The static head is <code>g_times_height_ab*rho</code> with the density at the port the fluid comes from. It is positive when <code>port_b</code> is the higher one.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>For pressure differences between the static heads of the two directions, and up to <code>dp_small</code> beyond them, a smooth curve replaces the law, also with equal densities and no height. The two agree if the static heads of the two directions are equal and the loss there is proportional to the flow, as in laminar flow; if the loss rises faster than the flow, the curve gives a smaller flow near zero. Keep <code>dp_small</code> well below the losses that matter. The flow is zero at the mean of the two heads.</li>
+<li>There it is in general not the inverse of <code>dp_DP_staticHead</code>.</li>
+</ul>
+</html>"));
 end dp_MFLOW_staticHead;

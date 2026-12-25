@@ -6,5 +6,7 @@ record corrosionProduct_0 "No corrosion products"
   annotation (defaultComponentName="data",
     Icon(coordinateSystem(preserveAspectRatio=false)),
     Diagram(coordinateSystem(preserveAspectRatio=false)),
-    Documentation(info=""));
+    Documentation(info="<html>
+<p>No corrosion products: all arrays have size zero. The default of the kinetics models.</p>
+</html>"));
 end corrosionProduct_0;

@@ -2,6 +2,9 @@ within TRANSFORM.Units.Conversions.Functions.ThermalConductivity_W_mK.BaseClasse
 partial function from
   import TRANSFORM;
   extends SItf.Conversions.Functions.BaseClasses.PartialConversion;
-  annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
+  annotation (Documentation(info="<html>
+<p>Base of the functions that convert a thermal conductivity from another unit to W/(m.K).</p>
+</html>"),
+    Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)));
 end from;

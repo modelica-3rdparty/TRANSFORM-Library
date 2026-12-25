@@ -17,7 +17,7 @@ block PI_Control "PI controller: y = yb + Kc*e + Kc/Ti*integral(e)"
   parameter Real x_start=0 "Start or guess value of the integral of e"
     annotation (Dialog(group="Initialization"));
   parameter Real y_start=0 "Start value of the output with initType = InitialOutput" annotation (Dialog(enable=
-          initType == Init.SteadyState or initType == Init.InitialOutput, group=
+          initType == Init.InitialOutput, group=
          "Initialization"));
   Real x(start=x_start) "Integral of the control error";
   Real Kc=k*(if directActing then +1 else -1) "Controller gain with its sign";
@@ -64,7 +64,7 @@ equation
         Text(
           extent={{-150,-150},{150,-110}},
           textColor={0,0,0},
-          textString="T=%T")}),
+          textString="Ti=%Ti")}),
     Diagram(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,
             100}})));
 end PI_Control;

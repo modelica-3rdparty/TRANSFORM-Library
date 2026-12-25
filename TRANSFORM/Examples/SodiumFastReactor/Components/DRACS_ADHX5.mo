@@ -125,6 +125,7 @@ replaceable package Medium =
     k=-10) annotation (Placement(transformation(extent={{128,-62},{108,-42}})));
   Modelica.Blocks.Sources.Constant setpoint(k=data.T_inlet_DRACSsec)
     annotation (Placement(transformation(extent={{108,-30},{128,-10}})));
+  parameter Boolean showName=true "= true to show the component name on the icon" annotation (Dialog(tab="Visualization"));
 equation
   connect(pump.port_b, pipe_toDRACS.port_a)
     annotation (Line(points={{-40,-60},{-50,-60}}, color={0,127,255}));

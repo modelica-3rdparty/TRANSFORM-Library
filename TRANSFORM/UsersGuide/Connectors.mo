@@ -1,5 +1,5 @@
 within TRANSFORM.UsersGuide;
-model Connectors
+model Connectors "Look and use of the ports"
   extends Modelica.Icons.Information;
   annotation (Documentation(info="<html>
 <p>For connectors which contain both flow and non-flow components, the TRANSFORM library adopts a default GUI structure to help guide the user on what, generally, should and should not be connected.</p>
@@ -30,10 +30,10 @@ model Connectors
 <td><p>N/A</p></td>
 </tr>
 </table>
-<p><br><br>Figure 1 shows the adopted GUI visual ques and recommended connection method. For components which define a non-flow variable at the connection to have a connector symbol filled solid white with the connector color as an outline and those which define a flow variable to be solid filled with the connector color. Where a parameter can switch a port to define the non-flow variable (for example <code>exposeState_a</code>), the component draws an oval filled white, with a border the color of the connector, behind the connection point while the switch is on. Discretized models are the most common case. This method is required based on current limitations to Modelica/IDEs and may be simplified in the future if possible. </p>
-<p>NOTE 1: Discritized models which have a connection along the discritized dimension do not generally have a visual que indicating that it is an array/matrix. However, attempting to connect the IDE should provide a dialog that is self-evident. The user can then define the connection there or in the text layer.</p>
-<p>NOTE 2: Recommended connections are guidelines and not as strict requirements as. However, typically the restriction on connecting non-flow connectors together is fairly strict and will cause models to fail and introduce non-linearities into the solution. Connection of flow connectors is not as restrictive due to the equations auto-generated with the connect() statements.</p>
+<p><br><br>Figure 1 shows the look of the ports and the recommended connections. A component that defines a non-flow variable at a port draws it filled white, with the connector color as the outline. A component that defines the flow variable draws it filled with the connector color. Where a parameter can switch a port to define the non-flow variable (for example <code>exposeState_a</code>), the component draws an oval filled white, with a border the color of the connector, behind the connection point while the switch is on. Discretized models are the most common case.</p>
+<p>NOTE 1: A port of a discretized model that is an array or a matrix usually looks like a single port. When you draw a connection to it, the tool asks which elements to connect. You can also write the connection in the text of the model.</p>
+<p>NOTE 2: The recommended connections are guidelines. Take the first of them seriously: two white ports joined directly both define the same non-flow variable, so the model may not translate or the tool has to couple the two states. Two filled ports joined directly are less of a problem: the variable at the connection then follows from the balance of the flows, which can add an equation system to solve.</p>
 <p><br><img src=\"modelica://TRANSFORM/Resources/Images/Information/Connectors_flowAndnonflow.jpg\"/></p>
-<h4>Figure 1. GUI visual que to help guide the user on proper connections</h4>
+<h4>Figure 1. The look of the ports and the recommended connections</h4>
 </html>"));
 end Connectors;

@@ -37,5 +37,16 @@ equation
     end for;
   end for;
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Transfer of trace substances between fluid and wall with a Sherwood number that you give, one for each substance or one for each segment, surface and substance. It does not depend on the flow.</p>
+<h4>Equations</h4>
+<pre>alphasM = Shs*D_abs/L_char</pre>
+<h4>Use</h4>
+<ul>
+<li>Choose a <code>DiffusionCoeff</code>: with the default, practically nothing passes.</li>
+<li>The default 7.54 is for developed laminar flow between wide parallel plates of one concentration.</li>
+<li>With <code>use_DefaultDimension = false</code> set <code>dimension0</code>: it is zero by default.</li>
+</ul>
+</html>"));
 end Shs;

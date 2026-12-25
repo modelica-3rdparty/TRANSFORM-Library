@@ -1,7 +1,6 @@
 within TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.HomologousSets;
-model Semiscale "Semiscale | RELAP4 manual"
-  //https://www.osti.gov/servlets/purl/7349779 Fig 27 pg 197
-  //DOI: 10.2172/7349779
+model Semiscale "Semiscale | TRACE manual"
+  //https://www.nrc.gov/docs/ML0717/ML071720510.pdf figures 2-51 and 2-54
   extends PartialHomoSet(
   table_BAN=[ 0.00, 0.540; 0.20, 0.590; 0.40, 0.650; 0.60, 0.770; 0.800, 0.950; 0.90, 0.980; 0.95, 0.96; 1.00, 0.87],
   table_BAD=[-1.00, 0.620;-0.80, 0.680;-0.60, 0.530;-0.40, 0.460;-0.200, 0.490; 0.00, 0.540],
@@ -22,5 +21,12 @@ model Semiscale "Semiscale | RELAP4 manual"
   tCCF = table_BAN[end,2],
   hCCF = table_HAN[end,2]);
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>The set <code>NondimensionalCurves.Semiscale</code> as homologous curves, for <code>TurboPump_homologouscurves</code>: the pump of the Semiscale MOD-1 loop in the TRACE manual, which gives the curves as figures. The source is given there.</p>
+<h4>Use</h4>
+<ul>
+<li>The torque table gives 0.87 at the rated point. <code>tCCF</code> divides it out, so the pump takes its rated torque there.</li>
+</ul>
+</html>"));
 end Semiscale;

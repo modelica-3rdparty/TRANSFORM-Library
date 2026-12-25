@@ -39,6 +39,7 @@ equation
     experiment(
       StopTime=100,
       __Dymola_NumberOfIntervals=100,
+      Tolerance=1e-06,
       __Dymola_Algorithm="Esdirk45a"),
     __Dymola_experimentSetupOutput);
 end IRIS_Default_Teststandalone;

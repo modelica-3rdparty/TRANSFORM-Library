@@ -17,5 +17,22 @@ model PlateHX "Plate heat exchanger | One rectangular gap"
     final surfaceArea=surfaceAreap);
   annotation (defaultComponentName="geometry",
     Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>One fluid of a plate heat exchanger: <code>nParallel</code> gaps between flat plates. A <a href=\"modelica://TRANSFORM.Fluid.Volumes.ClosureModels.Geometry.Models.Volume.StraightPipe\">StraightPipe</a> with a rectangular section.</p>
+<h4>Equations</h4>
+<pre>crossArea = H*W
+perimeter = 2*H + 2*W
+dimension = 4*crossArea/perimeter
+surfaceArea_total = L*W*(2*nParallel - nAreas_NoHT)</pre>
+<h4>Use</h4>
+<ul>
+<li>Set <code>nAreas_NoHT</code> to the number of plate faces of this fluid that pass no heat: 2 if both outer gaps of the stack hold this fluid, 1 if one does.</li>
+<li>The heated area counts the two broad faces of a gap, not its narrow sides. The area without heat transfer is spread evenly over all gaps.</li>
+</ul>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>The plates are flat: chevrons and other patterns, which enlarge the area, are not included.</li>
+</ul>
+</html>"));
 end PlateHX;

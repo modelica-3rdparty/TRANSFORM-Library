@@ -60,10 +60,12 @@ equation
           textColor={0,0,0},
           textString="C")}),
     Documentation(info="<html>
-<p>
-This model defines a fixed temperature T at its port in Kelvin,
-i.e., it defines a fixed temperature as a boundary condition.
-</p>
+<p>Sets the concentration of each of <code>nC</code> trace substances at each of <code>nPorts</code> ports, from a parameter or from an input signal in mol/m3. It supplies or takes up whatever molar flow rates that needs.</p>
+<h4>Use</h4>
+<ul>
+<li>Row <code>i</code> of the values belongs to port <code>i</code>, column <code>ic</code> to substance <code>ic</code>.</li>
+<li>Element <code>i</code> has to be the same substance here and in the connected component.</li>
+</ul>
 </html>"),
     Diagram(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{100,
             100}})));

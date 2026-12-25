@@ -17,6 +17,14 @@ package EngineOilUnused "Engine Oil: Generic | Unused"
     tableVaporPressure=[160,3; 180,10; 200,40; 220,100; 240,300;
                   260,600; 280,1600; 300,3e3; 320,5.5e3]);
 //tableVaporPressure is a dummy for now to suppress warnings. Replace with real values.
+
+  redeclare replaceable function massFraction "Return independent mass fractions (if any)"
+    extends Modelica.Icons.Function;
+    input ThermodynamicState state "Thermodynamic state record";
+    output MassFraction Xi[nXi] "Independent mass fractions";
+  algorithm
+    Xi := fill(0,0);
+  end massFraction;
     annotation (Documentation(info="<html>
 <p>Table units:</p>
 <p>Temperature: K</p>
@@ -24,6 +32,7 @@ package EngineOilUnused "Engine Oil: Generic | Unused"
 <p>Constant Pressure Specific Heat Capacity: J/(kg-K)</p>
 <p>Dynamic Viscosity: N-s/m^2</p>
 <p>Thermal Conductivity: W/(m-K)</p>
+<p>The oil is a mixture without a set composition, so it has no molar mass: a component that calls <code>molarMass</code> cannot use it.</p>
 <p><br><br>Source:</p>
 <p>Thermal-Fluids Central: Engine Oil, Unused</p>
 <p>URL:https://www.thermalfluidscentral.org/encyclopedia/index.php/Thermophysical_Properties:_Engine_Oil,_Unused</p>

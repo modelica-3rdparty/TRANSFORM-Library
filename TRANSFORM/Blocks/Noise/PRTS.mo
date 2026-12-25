@@ -30,11 +30,17 @@ model PRTS "Pseudo random ternary sequence"
       TRANSFORM.Math.max_len_seq_ternary(seed, generator, bias) "Levels of one sequence with bias";
 protected
   Real dy;
-  Real i(start=1);
+  Integer count "Number of the current step, -1 before startTime";
+initial algorithm
+  // 1e-9: a step that begins with the run is not taken for the end of the one before
+  count := max(integer((time - startTime)*freqHz + 1e-9), -1);
+  dy := amplitude*mls[mod(max(count, 0), size(mls, 1)) + 1];
 algorithm
-  when sample(startTime, 1/freqHz) then
-    dy := amplitude*mls[integer(i)];
-    i := if i + 1 > integer(3^nBits - 1) then 1 else i + 1;
+  // Not sample(startTime, ...), which does not work for a run that begins after startTime. With
+  // integer() and not time >= ... the step is a state event: Dymola stops at two time events with only rounding between them
+  when integer((time - startTime)*freqHz) > pre(count) then
+    count := pre(count) + 1;
+    dy := amplitude*mls[mod(count, size(mls, 1)) + 1];
   end when;
 equation
   assert(sum(generator) > 0, "Unsupported nBits and/or generator sequence specified");

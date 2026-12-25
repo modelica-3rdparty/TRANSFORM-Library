@@ -8,9 +8,12 @@ model AxVolCentered_1DRadial
     "Radial nodal spacing";
   SI.Length[nZ] dz={if i == 1 then 2*zs[i] else 2*(zs[i] - zs[i - 1]) -
       dz[i - 1] for i in 1:nZ} "Height of each axial volume";
-  Real beta_max = max(dr)/min(dz) "Maximum skewness of dr/dz";
+  // noEvent: without it, a wrong zs stops the run with a division by zero before the message below
+  Real beta_max = noEvent(if min(dz) > 0 then max(dr)/min(dz) else 0) "Maximum skewness of dr/dz";
   Real beta_min = min(dr)/max(dz) "Minimum skewness of dr/dz";
 equation
+  assert(min(dz) > 0,
+    "zs must be the centers of the axial volumes, the first at half a volume height above the bottom. The default of zs, nodes from 0 to length, does not fit this method.");
   /* 
 
   Energy Equations with Boundary Conditions specified externally.
@@ -266,6 +269,12 @@ end if;
   annotation (Icon(coordinateSystem(preserveAspectRatio=false, extent={{-100,
             -100},{100,100}})), Documentation(info="<html>
 <p><code>AxVolCentered_2D</code> without conduction in the axial direction; its other properties, limits and the choice of <code>zs</code> are the same. The figure shows the nodes of the 2-D method; here only the neighbors in the radial direction exchange heat.</p>
+<h4>Equations</h4>
+<p>For a node with the area <code>A_a</code> halfway to the node inside of it at the distance <code>dr_a</code>, and <code>A_b</code> halfway to the node outside at <code>dr_b</code>:</p>
+<pre>
+d*cp*V*der(T) = lambda*A_a*(T_inside - T)/dr_a + lambda*A_b*(T_outside - T)/dr_b + q_ppp*V
+</pre>
+<p>The conductivity between two nodes is the mean of the two.</p>
 <p><img src=\"modelica://TRANSFORM/Resources/Images/NonPowerPoint/FiniteDifference/FD_AxVolCentered_2DCyl.PNG\" alt=\"Finite-difference stencil for a 2-D cylinder, volume-centered in the axial direction\"/></p>
 </html>"));
 end AxVolCentered_1DRadial;

@@ -13,7 +13,7 @@ equation
 annotation (
 defaultComponentName="check",
 Documentation(info="<html>
-<p>Block that outputs <i>0</i> if the difference <i>|u1-u2| &lt; threshold</i>, or else it outputs <i>u2-u1</i>. </p>
+<p>Shows by how much two signals differ: the output is 0 where <code>abs(u1 - u2) &lt; threshold</code>, otherwise <code>u2 - u1</code>. To stop the simulation instead, use <a href=\"modelica://TRANSFORM.Utilities.Diagnostics.AssertEquality\">AssertEquality</a>.</p>
 </html>",
 revisions="<html>
 </html>"),

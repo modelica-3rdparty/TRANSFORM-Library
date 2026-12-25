@@ -14,11 +14,11 @@ model QuadraticCurve_Test "Spline flow curve over pressure rise, speed and diame
   parameter NonSI.AngularVelocity_rpm N_nominal = N.offset "Pump speed";
   parameter SI.Length diameter_nominal = diameter.offset "Impeller diameter";
 
-  parameter SI.VolumeFlowRate V_flow_start=dp.offset;
-  parameter SI.VolumeFlowRate V_flow_nominal=dp.offset;
+  parameter SI.VolumeFlowRate V_flow_start=V_flow_nominal;
+  parameter SI.VolumeFlowRate V_flow_nominal=0.005;
 
-  parameter SI.Height head_start = 1;
-  parameter SI.Height head_nominal = 1;
+  parameter SI.Height head_start = head_nominal;
+  parameter SI.Height head_nominal = dp.offset/(Medium.density(state)*Modelica.Constants.g_n);
 
   TRANSFORM.Fluid.Machines.BaseClasses.PumpCharacteristics.Flow.PerformanceCurve
     quadraticCurve(

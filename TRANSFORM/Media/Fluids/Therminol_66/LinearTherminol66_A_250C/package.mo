@@ -1,5 +1,5 @@
 within TRANSFORM.Media.Fluids.Therminol_66;
-package LinearTherminol66_A_250C "Therminol A | cp @ 250 C"
+package LinearTherminol66_A_250C "Therminol 66 | cp @ 250 C"
 // beta_const adjusted till density matched. kappa left alone
 // assumed specific enthalpy at 273.15 is zero
   extends TRANSFORM.Media.Interfaces.Fluids.PartialLinearFluid(
@@ -28,4 +28,16 @@ algorithm
   lambda :=Utilities_Therminol_66.lambda_T(state.T);
   annotation(Inline=true);
 end thermalConductivity;
+  annotation (Documentation(info="<html>
+<p>Therminol 66, a heat transfer oil, for use near 250 &deg;C.</p>
+<p>The density is linear in temperature and pressure and the heat capacity is constant (<a href=\"modelica://TRANSFORM.Media.Interfaces.Fluids.PartialLinearFluid\">PartialLinearFluid</a>). Both are taken at 250 &deg;C and 1 bar from the functions of <a href=\"modelica://TRANSFORM.Media.Fluids.Therminol_66.Utilities_Therminol_66\">Utilities_Therminol_66</a>. Viscosity and conductivity follow the temperature. The pages of those functions give the equations and the sources.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>The functions cover 0 to 380 &deg;C.</li>
+<li>Heat capacity: 2380 J/(kg.K). It rises by 3.8 J/(kg.K) per kelvin, so at 150 &deg;C the constant value is 18 % high.</li>
+<li>Density: <code>beta_const</code> is 4 % smaller than the slope of the function. The density is within 1.3 % of it from 0 to 380 &deg;C.</li>
+<li>The compressibility <code>kappa_const</code> is an assumed value, not data of this liquid.</li>
+<li>Specific enthalpy: zero at 273.15 K.</li>
+</ul>
+</html>"));
 end LinearTherminol66_A_250C;

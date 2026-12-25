@@ -12,21 +12,31 @@ model Cylinder "Cylinder | Vertical or horizontal"
   final parameter SI.Length r_outer = r_inner + th_wall "Outer radius of cylinder";
 equation
    assert(level_meas > level_meas_min, "Empty cylinder: liquid measured level is too low.");
+   assert(V_liquid <= V*(1 + 1e-6), "Full cylinder: more liquid than the vessel holds");
   V = pi*r_inner^2*length;
   surfaceArea = 2*pi*r_inner*length + 2*pi*r_inner^2;
   if orientation == "Vertical" then
-    V =pi*r_inner^2*level;
+    V_liquid = pi*r_inner^2*level;
     surfaceArea_WL = 2*pi*r_inner*level + pi*r_inner^2;
     surfaceArea_VL = pi*r_inner^2;
   elseif orientation == "Horizontal" then
-    V = length*(r_inner^2*acos((r_inner-level)/r_inner) - (r_inner-level)*sqrt(level*(2*r_inner-level)));
-    surfaceArea_WL = 2*V/length + noEvent(if level<=r_inner then 2*r_inner*acos((r_inner-level)/r_inner) else 2*r_inner*(pi - acos((level-r_inner)/r_inner)))*length;
+    V_liquid = length*(r_inner^2*acos((r_inner-level)/r_inner) - (r_inner-level)*sqrt(level*(2*r_inner-level)));
+    surfaceArea_WL = 2*V_liquid/length + noEvent(if level<=r_inner then 2*r_inner*acos((r_inner-level)/r_inner) else 2*r_inner*(pi - acos((level-r_inner)/r_inner)))*length;
     surfaceArea_VL = 2*sqrt(r_inner^2-abs(r_inner-level)^2)*length;
   else
     assert(false,"Unknown cylinder orientation");
   end if;
   V_wall = pi*(r_outer^2-r_inner^2)*length + 2*pi*r_outer^2*th_wall;
-  surfaceArea_outer = 2*pi*r_outer*length + 2*pi*r_outer^2;
+  surfaceArea_outer = 2*pi*r_outer*(length + 2*th_wall) + 2*pi*r_outer^2;
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Closed cylinder with flat ends, standing or lying, that finds the level and the areas from the liquid volume <code>V_liquid</code>. <a href=\"modelica://TRANSFORM.Fluid.ClosureRelations.Geometry.Models.TwoVolume_withLevel.Cylinder\">TwoVolume_withLevel.Cylinder</a> is the same vessel for a liquid and a vapor volume.</p>
+<ul>
+<li><code>level</code> is counted from the bottom, <code>level_meas</code> from <code>level_0</code>, which is the mid-height of the cylinder unless given: <code>level_meas</code> is then zero in a half-full vessel and negative below that.</li>
+<li>An empty vessel and one with more liquid than it holds stop the run.</li>
+<li><code>surfaceArea_WL</code> is the part of the inner wall below the level, with the ends. <code>surfaceArea_VL</code> is the free surface.</li>
+<li><code>surfaceArea_outer</code> is the whole outer surface: the end plates have the thickness <code>th_wall</code> of the shell, so the outer length is <code>length + 2*th_wall</code>.</li>
+</ul>
+</html>"));
 end Cylinder;

@@ -45,5 +45,15 @@ equation
   Nus = Nus0;
   alphas = Nus .* lambdas ./ L_char;
   annotation (defaultComponentName="heatTransfer",Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Heat transfer between a volume and its walls with a Nusselt number that you give, one for all or one for each surface. It does not depend on the flow.</p>
+<h4>Equations</h4>
+<pre>alphas = Nus*lambdas/L_char</pre>
+<h4>Use</h4>
+<ul>
+<li>The default 7.54 is for developed laminar flow between wide parallel plates of one temperature. Set <code>Nu0</code> for the shape of your volume.</li>
+<li>With <code>use_DefaultDimension = false</code> set <code>dimension0</code>, and with <code>use_LambdaState = false</code> set <code>lambda0</code>: both are zero by default.</li>
+</ul>
+</html>"));
 end Nus;

@@ -13,7 +13,7 @@ protected
   SI.ReynoldsNumber Re_int=max(Re, 1.0) "Guarded Reynolds number";
   SItf.NonDim Cv_eq=3.5 + 73.14/Re_int^0.264 + 2.79e10/Re_int^2.79
     "Schikorr-Bubelis modified drag coefficient";
-  SItf.NonDim Cv=min(Cv_eq, 2.0/epsilon) "Drag coefficient (capped at 2/epsilon)";
+  SItf.NonDim Cv=min(Cv_eq, 2.0/epsilon^2) "Drag coefficient (capped at 2/epsilon^2, so that K <= 2)";
 algorithm
   K := Cv*epsilon^2;
   annotation (Documentation(info="<html>
@@ -24,7 +24,7 @@ algorithm
 and <code>C<sub>v</sub></code> is the modified drag coefficient. Rehme gives <code>C<sub>v</sub></code> as a chart vs
 Reynolds number; here the semi-empirical fit of that chart (Cigarini &amp; Dalle Donne 1988; Schikorr et&nbsp;al. 2010) is
 used:</p>
-<blockquote><code>C<sub>v</sub> = 3.5 + 73.14/Re^0.264 + 2.79&times;10&sup1;&#8304;/Re^2.79</code>, capped at <code>2/&epsilon;</code></blockquote>
+<blockquote><code>C<sub>v</sub> = 3.5 + 73.14/Re^0.264 + 2.79&times;10&sup1;&#8304;/Re^2.79</code>, capped at <code>2/&epsilon;&sup2;</code>, so that <code>K</code> does not exceed 2</blockquote>
 <p>(e.g. <code>C<sub>v</sub>&asymp;10</code> at Re=10&#8308;, <code>&asymp;5.8</code> at Re=5&times;10&#8309;).</p>
 <h4>References</h4>
 <p>Rehme, K. <i>Pressure Drop Correlations for Fuel Element Spacers</i>, Nuclear Technology <b>17</b> (1973) 15&ndash;23.</p>

@@ -82,6 +82,7 @@ region = integer(a_tan*4/Modelica.Constants.pi)+1;
 </ul>
 <h4>Use</h4>
 <ul>
+<li>Set <code>dp_nominal</code>, <code>m_flow_nominal</code> and <code>d_nominal</code>: by default they follow the start values, so a new start value would change the pump.</li>
 <li>Choose the set whose specific speed is nearest to the pump's.</li>
 </ul>
 </html>"));

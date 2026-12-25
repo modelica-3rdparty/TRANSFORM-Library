@@ -9,15 +9,15 @@ protected
   Integer k "Index of the current term";
 algorithm
   assert(n >= 0, "besselI: the order n must be >= 0");
-  term := if n == 0 then 1 else (abs(x)/2)^n;
+  term := 1;
   for j in 1:n loop
-    term := term/j;
+    term := term*(abs(x)/2)/j;
   end for;
   y := term;
   k := 0;
   while abs(term) > 1e-17*abs(y) loop
     k := k + 1;
-    term := term*(x/2)^2/(k*(k + n));
+    term := term*((x/2)^2/(k*(k + n)));
     y := y + term;
   end while;
   // I_n(-x) = (-1)^n*I_n(x)

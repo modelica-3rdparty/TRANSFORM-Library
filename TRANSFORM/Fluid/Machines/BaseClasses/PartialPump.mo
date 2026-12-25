@@ -54,7 +54,7 @@ partial model PartialPump "Base model for centrifugal pumps"
   SI.MassFlowRate m_flow(start=m_flow_start/nParallel) "Mass flow rate of one pump";
   NonSI.AngularVelocity_rpm N(start=N_nominal) "Shaft rotational speed";
   // Variables defined by closure models
-  SI.Height head "Pump head";
+  SI.Length head "Pump head (SI.Length, not SI.Height: Height has min = 0 and the head is negative past the end of the head curve and with flow forward through a slow pump)";
   SI.Power W "Shaft power of one pump";
   SI.Power W_total=nParallel*W
     "Shaft power of all nParallel pumps";
@@ -156,7 +156,7 @@ partial model PartialPump "Base model for centrifugal pumps"
   parameter SI.Density d_nominal=Medium.density_phX(
       p_b_start,
       h_start,
-      X_start) "Density"
+      X_start) "Density at the nominal point; by default that of the start values, so set it"
     annotation (Dialog(group="Nominal Conditions: Single pump basis"));
   final parameter SI.VolumeFlowRate V_flow_nominal=m_flow_nominal/d_nominal "Nominal volume flow rate";
   final parameter SI.Power W_nominal=dp_nominal*V_flow_nominal "Nominal hydraulic power";
@@ -177,6 +177,8 @@ partial model PartialPump "Base model for centrifugal pumps"
     annotation (Placement(transformation(extent={{30,-50},{50,-30}}),
         iconTransformation(extent={{30,-50},{50,-30}})));
 protected
+  parameter Boolean torqueFromEfficiency=false
+    "= true where the shaft torque comes from an efficiency; the shaft-driven classes set it";
   SI.HeatFlowRate Q_flow_internal;
   SItf.ExtraPropertyFlowRate mC_flow_internal[Medium.nC];
   // Without storage (V = 0) the balances are algebraic and at zero flow do not fix the pump's
@@ -209,16 +211,35 @@ equation
   if not use_TraceMassPort then
     mC_flow_internal = zeros(Medium.nC);
   end if;
+  // Warnings, without events: normal running does not notice them. 5 % is the relative speed below which
+  // the curves no longer follow the affinity laws (delta of Math.PerformanceCurve)
+  assert(noEvent(N >= 0.05*N_nominal and m_flow >= -m_flow_small and (not torqueFromEfficiency
+    or m_flow > m_flow_small)),
+    "The pump is outside normal running (N = " + String(N) + " rpm, m_flow = " + String(m_flow)
+      + " kg/s): its speed is below 5 % of N_nominal (at rest, almost at rest or turning backwards), "
+      + "its flow is reversed, or it is driven by a shaft, takes its power from an efficiency and has "
+      + "no flow. Its head, flow, power and torque are then not those of a real pump. Use "
+      + "Fluid.Machines.Pump_FourQuadrant, which covers these cases.",
+    AssertionLevel.warning);
   W_ideal = m_flow/d_b*dp;
   if use_powerCharacteristic then
     W = powerChar.W;
+    // 1 %: a curve that is exact at the nominal point follows the density. A power of 0 W, the
+    // default of Power.Constant, is a pump whose power is not asked for.
+    assert(noEvent(not (N >= 0.05*N_nominal and m_flow > m_flow_small and dp > 0 and abs(W) >
+      W_small and W_ideal > 1.01*W)),
+      "The power characteristic gives a shaft power W = " + String(W) + " W below the hydraulic power "
+        + "of " + String(W_ideal) + " W, an efficiency above 1. Check the power curve against the head "
+        + "curve, and d_nominal. For a fluid denser than d_nominal set useDensityScaling = true in "
+        + "Power.PerformanceCurve.",
+      AssertionLevel.warning);
     eta = noEvent(if abs(W) > W_small then W_ideal/W else 0);
   else
     eta = efficiencyChar.eta;
     assert(eta > 0, "The efficiency characteristic gives no positive efficiency at this flow (eta = "
       + String(eta) + ", for example at zero or reverse flow), and the shaft power follows from it. "
       + "Use a power characteristic (use_powerCharacteristic = true) or an efficiency curve with "
-      + "positive values at these flows.");
+      + "positive values at these flows, or the pump Fluid.Machines.Pump_FourQuadrant.");
     W = W_ideal/eta;
   end if;
   head = flowChar.head;
@@ -284,12 +305,14 @@ equation
 <p>Base of <code>Pump</code> and <code>Pump_wShaft</code>: a centrifugal pump that holds one fluid state. Each characteristic describes one pump at <code>N_nominal</code> and <code>diameter_nominal</code>, and is scaled to other speeds and impeller diameters by the affinity laws.</p>
 <h4>Assumptions and limits</h4>
 <ul>
+<li>The pump is for normal running; the range, and the pump for all other cases, are on the page of <a href=\"modelica://TRANSFORM.Fluid.Machines\">Fluid.Machines</a>.</li>
 <li><code>impellerScaling = Similar</code> is a geometrically similar pump (flow ~ D<sup>3</sup>, head ~ D<sup>2</sup>, power ~ D<sup>5</sup>); <code>Trimmed</code> is the same pump with its impeller cut down (flow ~ D, head ~ D<sup>2</sup>, power ~ D<sup>3</sup>, same efficiency). The trimming law is an approximation for small cuts; a manufacturer's curve for the trimmed diameter is more accurate.</li>
-<li>Without a volume (<code>V = 0</code>) the outlet temperature is not physical below <code>m_flow_small</code>, where <code>W_lost</code> shows the power the flow does not carry. Set <code>V</code> to the pump's fluid volume when the flow can stop or reverse and that matters. With <code>m_flow_small = 0</code> the pump needs a volume to pass zero flow.</li>
+<li>Without a volume (<code>V = 0</code>) the outlet temperature is not physical below <code>m_flow_small</code>, where <code>W_lost</code> shows the power the flow does not carry. Set <code>V</code> to the pump's fluid volume when the flow can stop and that matters. With <code>m_flow_small = 0</code> the pump needs a volume to pass zero flow.</li>
 </ul>
 <h4>Use</h4>
 <ul>
 <li>With <code>use_powerCharacteristic = true</code>, choose a <code>PowerChar</code> too: the default draws no power.</li>
+<li>Set <code>d_nominal</code>, the density at the nominal point. By default it is that of the start values, so a new start value would change the nominal volume flow rate and head, and with them the pump.</li>
 </ul>
 <h4>References</h4>
 <p>Adapted from <code>Modelica.Fluid.Machines.BaseClasses.PartialPump</code> in the Modelica Standard Library.</p>

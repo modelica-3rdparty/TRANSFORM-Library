@@ -86,10 +86,11 @@ equation
   end if;
 
   // Energy Balance
-  if energyDynamics == Dynamics.SteadyState then
+  if energyDynamics == Dynamics.SteadyState and massDynamics == Dynamics.SteadyState then
     0 = port_spray.m_flow*actualStream(port_spray.h_outflow) + port_surge.m_flow*actualStream(port_surge.h_outflow) +
       Q_heaters;
   else
+    // Also with a steady energy balance: see BaseClasses.PartialVolume
     V_total*der(d*u) = port_spray.m_flow*actualStream(port_spray.h_outflow) + port_surge.m_flow*actualStream(
       port_surge.h_outflow) + Q_heaters;
   end if;

@@ -10,5 +10,9 @@ equation
     annotation (Dialog(group="Inputs"),
               defaultComponentName="sievertsLawCoeff",
 Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Sieverts' law coefficients given by the user, in mol/(m3.Pa^0.5): <code>kS0</code> for all substances, or <code>kSs0</code> for each. Both are inputs and may change in time, for example with <code>T</code>.</p>
+<p>The default is zero: the gas does not dissolve.</p>
+</html>"));
 end GenericCoefficient;

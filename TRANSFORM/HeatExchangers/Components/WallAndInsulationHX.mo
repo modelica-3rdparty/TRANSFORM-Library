@@ -131,6 +131,15 @@ equation
           textString="T")}),
     Documentation(info="<html>
 <p>Shell wall of a <a href=\"modelica://TRANSFORM.HeatExchangers.GenericDistributed_HX\">GenericDistributed_HX</a> with insulation that loses heat to the ambient by convection. Along each shell volume, wall and insulation have one temperature each, and no heat flows along them.</p>
+<h4>Equations</h4>
+<p>For a shell volume of length <code>L</code>, with the radii <code>r_1</code> inside the wall, <code>r_2</code> between wall and insulation and <code>r_3</code> outside:</p>
+<pre>
+r_1 = surfaceArea/(2*pi*L)
+R_wall = ln(r_2/r_1)/(2*pi*lambda_wall*L)                    port to insulation
+R_insulation = ln(r_3/r_2)/(2*pi*lambda_insulation*L)
+R_ambient = 1/(alpha_ambient*2*pi*r_3*L)
+</pre>
+<p><code>port</code> has the temperature of the wall. The temperature of the insulation is that at <code>r_2</code>.</p>
 <h4>Use</h4>
 <ul>
 <li>Connect <code>port</code> to <code>heatPorts_addShell</code> of the exchanger and give <code>surfaceAreas</code> and <code>dlengths</code> of the shell: they set the radius of the wall.</li>

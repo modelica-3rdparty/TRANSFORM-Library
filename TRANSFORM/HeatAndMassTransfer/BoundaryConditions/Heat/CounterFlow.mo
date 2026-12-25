@@ -38,5 +38,17 @@ equation
           extent={{-136,100},{144,60}},
           textString="%name",
           textColor={0,0,255},
-          visible=showName)}));
+          visible=showName)}),
+    Documentation(info="<html>
+<p>Connects two arrays of <code>n</code> heat ports in the same or in reversed order. It joins a wall to a stream whose volumes are numbered against the wall's, as in a counterflow heat exchanger. It has no resistance and stores no heat.</p>
+<h4>Equations</h4>
+<pre>
+port_a[i]         joined to port_b[i]       counterCurrent = false
+port_a[n + 1 - i] joined to port_b[i]       counterCurrent = true
+</pre>
+<h4>Use</h4>
+<ul>
+<li>Set <code>n</code> to the number of volumes; it does not follow from the connections.</li>
+</ul>
+</html>"));
 end CounterFlow;

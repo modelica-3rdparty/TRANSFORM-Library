@@ -29,6 +29,11 @@ algorithm
     1,
     useBound);
   annotation (Documentation(info="<html>
-<p>2-D interpolation with option for hard limit on the dimensions.</p>
+<p>Linear interpolation in a table of two variables, first along <code>y</code> in every row, then along <code>x</code>.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>Outside the table the result goes on along the straight line of the last interval. With <code>useBound = true</code> it keeps the value at the edge.</li>
+<li>The second output, <code>temp</code>, holds the values at <code>yi</code> for each <code>x</code> of the table.</li>
+</ul>
 </html>"));
 end interpolate2D;

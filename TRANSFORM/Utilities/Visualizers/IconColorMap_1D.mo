@@ -22,5 +22,8 @@ equation
      dynColor[i,:] = TRANSFORM.Utilities.Visualizers.Functions.scalarToColor(val[i], val_min, val_max, colorMapData_);
    end for;
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>To be extended by a model whose icon shows an array of variables as colors, such as the temperatures along a pipe: bind <code>val</code> and its range, and use <code>dynColor[i,:]</code> in the graphics of the icon where <code>showColors</code> is true. On its own it changes no color. <a href=\"modelica://TRANSFORM.Utilities.Visualizers.IconColorMap\">IconColorMap</a> does this for one variable.</p>
+</html>"));
 end IconColorMap_1D;

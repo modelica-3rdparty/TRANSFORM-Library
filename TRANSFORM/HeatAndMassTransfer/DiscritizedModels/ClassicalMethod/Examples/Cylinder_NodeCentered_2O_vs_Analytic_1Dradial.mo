@@ -39,9 +39,10 @@ model Cylinder_NodeCentered_2O_vs_Analytic_1Dradial
     cylinder.nZ](each T=T_surface)
     annotation (Placement(transformation(extent={{70,-20},{50,0}})));
 equation
+  // The conductivity of SS316 is linear in temperature: its mean between two temperatures is the value at their mean.
   for i in 1:nRadial loop
     T_analytic[i] =q_ppp*r_o^2/(4*
-      TRANSFORM.Media.Solids.SS316.thermalConductivity_T(T=T_analytic[i]))*(1
+      TRANSFORM.Media.Solids.SS316.thermalConductivity_T(T=0.5*(T_analytic[i] + T_surface)))*(1
        - r[i]^2/r_o^2) + T_surface;
   end for;
   connect(adiabatic_bottom.port, cylinder.heatPorts_bottom)
@@ -60,6 +61,7 @@ equation
     __Dymola_experimentSetupOutput,
     Documentation(info="<html>
 <p>Comparison of the Cylindrical node centered 2O solution to the exact 1-D radial conduction solution.</p>
-<p><img src=\"modelica://TRANSFORM/Resources/Images/equations/equation-vVDvxiHp.png\" alt=\"T(r) = q_ppp*r_o^2/(4*lambda)*(1-r^2/r_o^2) + T_surface\"/></p>
+<p><code>T(r) = q_ppp*r_o^2/(4*lambda)*(1 - r^2/r_o^2) + T_surface</code></p>
+<p>The conductivity <code>lambda</code> depends on temperature. The formula is exact with its mean between the temperature at <code>r</code> and that of the surface.</p>
 </html>"));
 end Cylinder_NodeCentered_2O_vs_Analytic_1Dradial;

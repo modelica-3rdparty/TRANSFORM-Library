@@ -9,9 +9,9 @@ model PowerLawTemperature "Mass diffusion | Power law | D_ab0*T^n"
     annotation (Dialog(enable=not use_RecordData));
   parameter SI.DiffusionCoefficient D_abs0[nC]=fill(D_ab0, nC)
     "Factor on T^n for each substance" annotation (Dialog(enable=not use_RecordData));
-  parameter SI.MolarEnergy n=0 "Exponent of the temperature"
+  parameter Real n=0 "Exponent of the temperature"
     annotation (Dialog(enable=not use_RecordData));
-  parameter SI.MolarEnergy ns[nC]=fill(n, nC) "Exponent of the temperature for each substance"
+  parameter Real ns[nC]=fill(n, nC) "Exponent of the temperature for each substance"
     annotation (Dialog(enable=not use_RecordData));
   TRANSFORM.Blocks.DataTable data(table=[6.4854e-26,5.7227])
     "Coefficients, column 1 = D_ab0, column 2 = n"
@@ -30,9 +30,9 @@ equation
     Icon(coordinateSystem(preserveAspectRatio=false)),
     Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Diffusion coefficient that depends on temperature by <code>D_abs = D_ab0*T^n</code>, with <code>T</code> in K. With <code>use_RecordData = true</code>, <code>iTable</code> picks a row of the table below for each substance. The temperature range of the data is not checked.</p>
+<p>Diffusion coefficient that depends on temperature by <code>D_abs = D_abs0*T^ns</code>, with <code>T</code> in K. With <code>use_RecordData = true</code>, <code>iTable</code> picks a row of the table below for each substance. The temperature range of the data is not checked.</p>
 <table border=\"1\" cellspacing=\"0\" cellpadding=\"2\">
-<tr><th>Index</th><th>Substance and material</th><th>D_ab0 [m2/s]</th><th>n</th><th>Source</th></tr>
+<tr><th>Index</th><th>Substance and material</th><th>D_abs0 [m2/s]</th><th>ns</th><th>Source</th></tr>
 <tr><td>1</td><td>TF_LiFBeF2</td><td>6.4854e-26</td><td>5.7227</td><td>[Stempien2015, Eq. 2.15, p. 74]</td></tr>
 </table>
 <h4>References</h4>

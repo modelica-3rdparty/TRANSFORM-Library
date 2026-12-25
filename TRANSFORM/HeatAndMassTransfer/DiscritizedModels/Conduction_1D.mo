@@ -105,19 +105,20 @@ equation
   port_a1.Q_flow = nParallel*(Q_flows_1[1] + H_flows_1[1]);
   port_b1.Q_flow = nParallel*(-Q_flows_1[nVs[1] + 1] - H_flows_1[nVs[1] + 1]);
   port_external.T = materials.T;
-  // Distributed flow quantities, upwind discretization
+  // Distributed flow quantities, upwind discretization. The density is that of the masses ms, so that
+  // as much material leaves a volume as enters it at any temperature.
   H_flows_1[1] = semiLinear(
-    velocity_1*materials[1].d*geometry.crossAreas_1[1],
+    velocity_1*ds_reference[1]*geometry.crossAreas_1[1],
     Material.specificEnthalpy(state_a1),
     materials[1].h);
   for i in 2:nVs[1] loop
     H_flows_1[i] = semiLinear(
-      velocity_1*materials[i - 1].d*geometry.crossAreas_1[i],
+      velocity_1*ds_reference[i - 1]*geometry.crossAreas_1[i],
       materials[i - 1].h,
       materials[i].h);
   end for;
   H_flows_1[nVs[1] + 1] = semiLinear(
-    velocity_1*materials[nVs[1]].d*geometry.crossAreas_1[nVs[1] + 1],
+    velocity_1*ds_reference[nVs[1]]*geometry.crossAreas_1[nVs[1] + 1],
     materials[nVs[1]].h,
     Material.specificEnthalpy(state_b1));
   state_a1 = Material.setState_T(port_a1.T);
@@ -297,7 +298,7 @@ equation
 <p>Heat conduction along one dimension of a solid that is divided into volumes in series. <code>Conduction_2D</code> and <code>Conduction_3D</code> divide two and three dimensions into volumes, and <code>HMTransfer_1D</code> adds the diffusion of trace substances. Behavior shared by the discretized models is in <code>UsersGuide.DiscretizedModels</code>. The replaceable <code>ConductionModel</code> sets how heat flows between volumes; the choices are described there.</p>
 <h4>Use</h4>
 <ul>
-<li><code>velocity_1</code> is for a solid that moves through the component, such as a wire being drawn. A positive <code>velocity_1</code> moves material from <code>port_a1</code> toward <code>port_b1</code>. Material that enters at a port has the enthalpy of the material at that port's temperature, and the enthalpy it carries is part of the port's heat flow rate. The volumes keep their mass, so the cross-section and the density must be the same along dimension 1; otherwise more material enters a volume than leaves it, or less.</li>
+<li><code>velocity_1</code> is for a solid that moves through the component, such as a wire being drawn. A positive <code>velocity_1</code> moves material from <code>port_a1</code> toward <code>port_b1</code>. Material that enters at a port has the enthalpy of the material at that port's temperature, and the enthalpy it carries is part of the port's heat flow rate. Its mass flow rate is <code>velocity_1*ds_reference*crossAreas_1</code>. The volumes keep their mass, so the size must not change in time, and the cross-section and <code>ds_reference</code> must be the same along dimension 1; otherwise more material enters a volume than leaves it, or less.</li>
 </ul>
 </html>"));
 end Conduction_1D;

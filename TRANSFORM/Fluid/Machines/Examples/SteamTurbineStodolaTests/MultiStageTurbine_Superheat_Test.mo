@@ -84,6 +84,7 @@ model MultiStageTurbine_Superheat_Test
     x_reference=fill(1.0, 2*nStages - 1),
     errorCalcs=true,
     errorExpected=0.005,
+    t_check=50,
     name="MultiStageTurbine_Superheat_Test")
     annotation (Placement(transformation(extent={{80,80},{100,100}})));
 
@@ -132,7 +133,7 @@ sizing gave {641.9, 458.5}&nbsp;K, then 637.0/451.0 &rarr; 623.7/478.3 &rarr;
 624.7/474.8, with the RMS falling 0.016 &rarr; 0.00186 &rarr; 0.00022. At the fixed
 point <code>T_nominal</code> and the temperatures the stages actually see agree to
 under 0.1&nbsp;% (624.6 / 475.2&nbsp;K), and every asserted quantity is within
-0.05&nbsp;%.</p>
+0.05&nbsp;%. The check counts from 50&nbsp;s on (<code>t_check</code>), after the start transient.</p>
 
 <p><strong>The two tests carry different thresholds on purpose.</strong> This one
 is 0.005 because a correctly-sized machine reproduces its own ladder almost

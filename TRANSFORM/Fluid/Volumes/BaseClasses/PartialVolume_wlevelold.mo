@@ -64,10 +64,10 @@ partial model PartialVolume_wlevelold "Base fluid volume model with a level and 
   SI.InternalEnergy U "Internal energy";
   SI.Mass mXi[Medium.nXi] "Species mass";
   SItf.ExtraPropertyExtrinsic mC[Medium.nC] "Trace substance extrinsic value";
-  SI.Mass[Medium.nC] mC_scaled "Trace substance extrinsic value over Medium.C_nominal";
+  SI.Mass[Medium.nC] mC_scaled(start=m_start*C_start ./ Medium.C_nominal) "Trace substance extrinsic value over Medium.C_nominal";
   // C has the additional parameter because it is not included in the medium
   // i.e.,Xi has medium[:].Xi but there is no variable medium[:].C
-  SItf.ExtraProperty C[Medium.nC](nominal={min(1, Medium.C_nominal[j]) for j in 1:Medium.nC}, each stateSelect=if traceDynamics == Dynamics.SteadyState then StateSelect.default else StateSelect.prefer, start=C_start)
+  SItf.ExtraProperty C[Medium.nC](nominal={min(1, Medium.C_nominal[j]) for j in 1:Medium.nC}, each stateSelect=if traceDynamics == Dynamics.SteadyState and massDynamics == Dynamics.SteadyState then StateSelect.default else StateSelect.prefer, start=C_start)
     "Trace substance mass-specific value";
   // Mass Balance
   SI.MassFlowRate mb "Net mass flow rate into the volume";
@@ -83,6 +83,8 @@ partial model PartialVolume_wlevelold "Base fluid volume model with a level and 
 protected
   parameter Boolean initialize_p=not Medium.singleState
     "= true to set up initial equations for pressure";
+  final parameter SI.Mass m_start(fixed=false)
+    "Mass at the start if mC_scaled can become the state, else 0";
 initial equation
   // Mass Balance
   if massDynamics == Dynamics.FixedInitial then
@@ -124,6 +126,7 @@ initial equation
   elseif traceDynamics == Dynamics.SteadyStateInitial then
     der(mC) = zeros(Medium.nC);
   end if;
+  m_start = if (massDynamics == Dynamics.SteadyState and traceDynamics == Dynamics.DynamicFreeInitial) or (massDynamics <> Dynamics.SteadyState and traceDynamics == Dynamics.SteadyState) then m else 0;
 equation
   assert(not (energyDynamics <> Dynamics.SteadyState and massDynamics ==
     Dynamics.SteadyState) or Medium.singleState,
@@ -140,9 +143,10 @@ equation
     der(m) = mb;
   end if;
   // Energy Balance
-  if energyDynamics == Dynamics.SteadyState then
+  if energyDynamics == Dynamics.SteadyState and massDynamics == Dynamics.SteadyState then
     0 = Ub;
   else
+    // Also with a steady energy balance: see PartialVolume
     der(U) = Ub;
   end if;
   // Species Balance
@@ -151,8 +155,8 @@ equation
   else
     der(mXi) = mXib;
   end if;
-  // Trace Balance
-  if traceDynamics == Dynamics.SteadyState then
+  // Trace Balance. Steady only with a steady mass: see PartialVolume
+  if traceDynamics == Dynamics.SteadyState and massDynamics == Dynamics.SteadyState then
     zeros(Medium.nC) = mCb;
     mC = mC_scaled.*Medium.C_nominal;
   elseif massDynamics == Dynamics.SteadyState then

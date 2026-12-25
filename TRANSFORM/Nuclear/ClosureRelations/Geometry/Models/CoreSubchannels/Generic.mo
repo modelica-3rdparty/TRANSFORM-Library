@@ -27,12 +27,14 @@ model Generic "Generic | Channel and pin dimensions"
     annotation (Dialog(group="Inputs Solid Media"));
 equation
   assert(dimension > 0, "Characteristic dimension must be > 0");
+  assert(abs(perimeter - pi*dimension) <= 0.01*pi*dimension or abs(crossArea - pi*dimension^2/4) > 1e-6*crossArea, "crossArea is the area of a circle, but perimeter is not the circumference of that circle. With dimension and perimeter alone the area is that of a circle: give crossArea and one of the two.",
+    AssertionLevel.warning);
   annotation (Icon(coordinateSystem(preserveAspectRatio=false), graphics={
           Bitmap(extent={{-100,-100},{100,100}}, fileName="modelica://TRANSFORM/Resources/Images/Icons/Geometry_genericVolume.jpg")}),
                                                                  Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Dimensions of one coolant channel and of the pins it cools. Give <code>crossArea</code> and one of <code>perimeter</code> and <code>dimension</code>; only a circular channel needs no more than <code>dimension</code>.</p>
+<p>Dimensions of one coolant channel and of the pins it cools. Give <code>crossArea</code> and one of <code>perimeter</code> and <code>dimension</code>; only a circular channel needs no more than <code>dimension</code>. Do not give <code>dimension</code> and <code>perimeter</code> alone: <code>crossArea</code> would be that of a circle, and a warning says so.</p>
 <ul>
 <li><code>surfaceArea</code> is the heated surface, that of the fuel pins; <code>perimeter</code> is the wetted one and includes the unheated pins and walls.</li>
 </ul>

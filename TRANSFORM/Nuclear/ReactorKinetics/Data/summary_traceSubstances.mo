@@ -91,5 +91,22 @@ model summary_traceSubstances "Names and decay data of all trace substances in o
       p_CP) "# of atoms of the row substance per decay of the column one";
   annotation (defaultComponentName="summary_data",
   Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Joins the data records of precursor groups, fission products, tritium contributors and corrosion products into arrays over all trace substances, in this order. <code>PointKinetics_L1_atomBased_external</code> contains one as <code>summary_data</code>.</p>
+<h4>Contents</h4>
+<ul>
+<li><code>extraPropertiesNames</code>, <code>C_nominal</code>, <code>lambdas</code>, <code>w_near_decay</code> and <code>w_far_decay</code> have one entry for each of the <code>nC</code> substances.</li>
+<li><code>iPG</code>, <code>iFP</code>, <code>iTR</code> and <code>iCP</code> give the first and the last index of each group, <code>iH3</code> the index of tritium.</li>
+<li><code>parents[i, j]</code> is the number of atoms of substance <code>i</code> that one decay of substance <code>j</code> makes. With the amounts <code>mCs</code>, the source from decay is <code>parents*(lambdas .* mCs)</code>.</li>
+</ul>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>A decay makes substances of its own group only: the records hold no data for other pairs, which are zero in <code>parents</code>.</li>
+</ul>
+<h4>Use</h4>
+<ul>
+<li>Choose the records with <code>Data_PG</code>, <code>Data_FP</code>, <code>Data_TR</code> and <code>Data_CP</code>. A medium that carries the substances takes the same names in the same order.</li>
+</ul>
+</html>"));
 end summary_traceSubstances;

@@ -15,4 +15,7 @@ algorithm
       x2[i],
       n);
   end for;
+  annotation (Documentation(info="<html>
+<p>Matrix of evenly spaced values: column <code>j</code> goes from <code>x1[j]</code> in the first row to <code>x2[j]</code> in row <code>n</code>, for example the start mass fractions of each substance along a pipe. With <code>n = 1</code> the row holds the means.</p>
+</html>"));
 end linspaceRepeat_1D;

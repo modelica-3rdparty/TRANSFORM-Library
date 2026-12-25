@@ -34,6 +34,6 @@ block IntegerTable "Table of integer parameters for use by other components"
     Diagram(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{
             100,100}})),
     Documentation(info="<html>
-<p>The same as <a href=\"modelica://TRANSFORM.Blocks.DataTable\">DataTable</a>, for integers.</p>
+<p>Table of integers entered in the parameter window, for example indices or numbers of components, for other components to read as <code>data.table</code> when the block is named <code>data</code>. The values are parameters and do not change during a run. <a href=\"modelica://TRANSFORM.Blocks.DataTable\">DataTable</a> is the same for real numbers.</p>
 </html>"));
 end IntegerTable;

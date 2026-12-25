@@ -4,7 +4,7 @@ model BOP2 "Steam cycle heated by coolant salt, with a makeup connection"
   extraPropertiesNames={"Tritium"},
   C_nominal={1e6}) "Primary coolant loop medium";
 package Medium_BOP = Modelica.Media.Water.StandardWater;
-  parameter Integer toggleStaticHead = 0 "=1 to turn on, =0 to turn off";
+  parameter Integer toggleStaticHead = 0 "Not used: this model has no static head";
   HeatExchangers.GenericDistributed_HX    SHX(
     redeclare package Medium_shell = Medium_PCL,
     redeclare package Material_tubeWall = Media.Solids.AlloyN,
@@ -32,8 +32,7 @@ package Medium_BOP = Modelica.Media.Water.StandardWater;
         Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface.FlowAcrossTubeBundles_Grimison (
         D=data_SHX.D_tube_outer,
         S_T=data_SHX.pitch_tube,
-        S_L=data_SHX.pitch_tube,
-        CF=0.44),
+        S_L=data_SHX.pitch_tube),
     redeclare model HeatTransfer_tube =
         Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface.Nus_SinglePhase_2Region)
                                                 annotation (Placement(

@@ -69,6 +69,13 @@ Laminar region:
   M_FLOW := Modelica.Fluid.Utilities.regRoot2(dp, dp_turbulent, IN_var.rho_a*k_inv, IN_var.rho_b*k_inv,
                                               use_yd0=true, yd0=yd0);
   annotation (smoothOrder=1, Documentation(info="<html>
-
+<p>Mass flow rate of a circular pipe from its friction pressure loss by the quadratic law of <code>dp_DP</code>, without static head. The calculation is that of <code>Modelica.Fluid.Pipes.BaseClasses.WallFriction.LaminarAndQuadraticTurbulent.massFlowRate_dp</code>, with the mean of the dimensions at the two ports.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>The friction factor is that of an infinite Reynolds number. At moderate Reynolds numbers, above all in smooth pipes, true friction is higher.</li>
+<li>Below the loss at <code>Re_turbulent</code>, and below <code>dp_small</code> if that is larger, only the slope at zero flow is that of laminar flow, with the mean density and viscosity of the two ports. A smooth curve leads from there to the quadratic law.</li>
+<li>It is the inverse of <code>dp_DP</code> only where both follow the quadratic law: above <code>Re_turbulent</code>, with a loss above <code>dp_small</code> and a flow above <code>m_flow_small</code>.</li>
+<li>For circular pipes only: friction follows from the diameter, and the cross-sectional areas in <code>IN_con</code> are not used.</li>
+</ul>
 </html>"));
 end dp_MFLOW;

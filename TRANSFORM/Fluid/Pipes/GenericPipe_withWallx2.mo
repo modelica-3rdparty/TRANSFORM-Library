@@ -151,7 +151,7 @@ model GenericPipe_withWallx2 "Pipe model with two concentric walls, 2-D conducti
         HeatAndMassTransfer.ClosureRelations.Geometry.Models.Cylinder_2D_r_z (
         nR=geometry.nR,
         nZ=geometry.nZ,
-        r_outer=wall.geometry.r_inner + sum(geometry.ths_wall)/geometry.nV,
+        r_outer=wall.geometry.r_inner + sum(geometry.drs)/geometry.nZ,
         length_z=sum(geometry.dlengths),
         drs=geometry.drs,
         dzs=geometry.dzs,
@@ -214,7 +214,7 @@ model GenericPipe_withWallx2 "Pipe model with two concentric walls, 2-D conducti
         nZ=geometry.nZ,
         length_z=sum(geometry.dlengths),
         nR=geometry.nR_2,
-        r_outer=wall_2.geometry.r_inner + sum(geometry.ths_wall_2)/geometry.nV,
+        r_outer=wall_2.geometry.r_inner + sum(geometry.drs_2)/geometry.nZ,
         drs=geometry.drs_2,
         dzs=geometry.dzs_2,
         r_inner=wall.geometry.r_outer),

@@ -39,5 +39,17 @@ equation
           extent={{-136,100},{144,60}},
           textString="%name",
           textColor={0,0,255},
-          visible=showName)}));
+          visible=showName)}),
+    Documentation(info="<html>
+<p>Connects two arrays of <code>n</code> mole ports in the same or in reversed order, for each of <code>nC</code> substances. It joins a wall to a stream whose volumes are numbered against the wall's. It has no resistance and stores no substance.</p>
+<h4>Equations</h4>
+<pre>
+port_a[i]         joined to port_b[i]       counterCurrent = false
+port_a[n + 1 - i] joined to port_b[i]       counterCurrent = true
+</pre>
+<h4>Use</h4>
+<ul>
+<li>Set <code>n</code> to the number of volumes and <code>nC</code> to the number of substances; they do not follow from the connections. The order of the substances is never changed.</li>
+</ul>
+</html>"));
 end CounterFlow;

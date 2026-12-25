@@ -21,7 +21,7 @@ model BoilerDrum "Boiler drum model with separate liquid and vapor states"
     T_liquid_start=Medium.saturationTemperature(p_liquid_start),
     T_vapor_start=Medium.saturationTemperature(p_vapor_start),
     h_liquid_start=Medium.bubbleEnthalpy(Medium.setSat_p(p_liquid_start)),
-    h_vapor_start=Medium.bubbleEnthalpy(Medium.setSat_p(p_vapor_start)),
+    h_vapor_start=Medium.dewEnthalpy(Medium.setSat_p(p_vapor_start)),
     medium_liquid(phase(start=if (h_liquid_start < Medium.bubbleEnthalpy(
             Medium.setSat_p(p_liquid_start)) or h_liquid_start >
             Medium.dewEnthalpy(Medium.setSat_p(p_liquid_start)) or
@@ -268,6 +268,10 @@ equation
 <li>Species carried through the ports are ignored, so the medium has to be a single species.</li>
 <li>Trace substances move with the mass between the regions, also by evaporation and with the steam separated from the riser flow: a substance that stays in the liquid, such as boron, is carried into the vapor too.</li>
 <li><code>feedwaterPort</code> and <code>blowdownPort</code> are at the vapor pressure: the liquid head is not added there.</li>
+</ul>
+<h4>Use</h4>
+<ul>
+<li>Give the wall a heat capacity with <code>d_wall</code>, <code>cp_wall</code> and the wall thickness of the geometry. The defaults give none; the start then fails, unless <code>energyDynamics=SteadyState</code> with another <code>massDynamics</code> leaves only the wall without storage.</li>
 </ul>
 </html>"));
 end BoilerDrum;

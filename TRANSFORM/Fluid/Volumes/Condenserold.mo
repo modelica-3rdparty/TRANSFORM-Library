@@ -120,6 +120,7 @@ model Condenserold "Condenser model with a hotwell and built-in dimensions"
   Media.BaseProperties2Phase mediaProps(redeclare package Medium = Medium,
       state=medium.state) "Two-phase properties of the shell fluid"
     annotation (Placement(transformation(extent={{-100,-100},{-80,-80}})));
+  parameter Boolean showName=true "= true to show the component name on the icon" annotation (Dialog(tab="Visualization"));
 equation
   assert(medium.p > 1000, "Condenser pressure is too low, check liquid level.");
   assert(level < 0.99*level_max, "Condenser is full of liquid, invalid condition.");
@@ -201,9 +202,19 @@ equation
           textColor={0,0,255},
           textString="%name",
           visible=DynamicSelect(true,showName))}),
-    Documentation(info="<html><ul>
+    Documentation(info="<html>
+<p>Condenser with a cylinder of built-in dimensions above a hotwell, kept for models that need them. For new models use <code>Condenser</code>, which takes a geometry model.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>The state fills the whole vessel: the vapor above the liquid holds mass and energy. The volume of the tubes is not subtracted.</li>
+<li>The coolant stores nothing and drives the heat transfer with its logarithmic mean temperature difference to the tube wall. The model needs a coolant flow at all times, in either direction.</li>
 <li>As the liquid level goes to zero, the drain enthalpy will approach the mixed volume enthalpy. This will most often result in too low pressure, and is protected with an assert(p&GT;1000 Pa).</li>
 <li>The drum liquid level should not be too large, an assert is triggered when the condenser gets full.</li>
+</ul>
+<h4>Use</h4>
+<ul>
+<li>Set <code>alpha</code>, the heat transfer coefficient at the outside of the tubes: its default is only a placeholder.</li>
+<li><code>level</code> and <code>level_start</code> count from the bottom of the cylinder and are negative while the liquid stays in the hotwell.</li>
 </ul>
 </html>"),
     Diagram(coordinateSystem(

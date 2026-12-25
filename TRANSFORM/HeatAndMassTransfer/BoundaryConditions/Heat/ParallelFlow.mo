@@ -23,5 +23,17 @@ equation
           textColor={0,0,255},
           textString="%name",
           visible=DynamicSelect(true,showName))}),            Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Joins one heat port to <code>nParallel</code> equal components of which only one is modeled. <code>port_1</code> carries the heat of all of them, <code>port_n</code> the heat of one, at the same temperature.</p>
+<h4>Equations</h4>
+<pre>
+0 = port_1.Q_flow + nParallel*port_n.Q_flow
+port_1.T = port_n.T
+</pre>
+<h4>Use</h4>
+<ul>
+<li>A component whose own <code>nParallel</code> has the same value belongs at <code>port_1</code>, because its ports carry the heat of all, and never at <code>port_n</code>, where that heat would be multiplied by <code>nParallel</code> again.</li>
+</ul>
+</html>"));
 end ParallelFlow;

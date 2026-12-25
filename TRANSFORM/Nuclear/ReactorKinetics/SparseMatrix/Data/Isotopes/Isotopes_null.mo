@@ -21,5 +21,7 @@ record Isotopes_null "Placeholder isotope to be replaced"
     f_sigmasA_count=fill(0, nC),
     f_sigmasA=fill(0,size(f_sigmasA_col,1)),
     transitionMT=fill(0,size(f_sigmasA_col,1)));
-
+  annotation (Documentation(info="<html>
+<p>One isotope without a name, decay or absorption, as default of the models. Replace it with a record of real isotopes; the molar mass of zero and the cross-section for fission of 1 m2 are placeholders.</p>
+</html>"));
 end Isotopes_null;

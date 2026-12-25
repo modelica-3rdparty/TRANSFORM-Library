@@ -11,7 +11,9 @@ package Alumina "Alumina Al2-O3"
   redeclare function extends specificEnthalpy
     "Specific enthalpy"
   algorithm
-    h := h_reference + 577.7784*(state.T - T_reference); //Doesn't matter
+    // Integral of the heat capacity below
+    h := h_reference + 1117*(state.T - T_reference) + 0.07*((state.T-273.15)^2 - (T_reference-273.15)^2)
+      + 411/0.006*(exp(-0.006*(state.T-273.15)) - exp(-0.006*(T_reference-273.15)));
   end specificEnthalpy;
 
   redeclare function extends density
@@ -35,6 +37,18 @@ package Alumina "Alumina Al2-O3"
     cp := 1117+0.14*(state.T-273.15)-411*exp(-0.006*(state.T-273.15)); //(J/kg*k)
   end specificHeatCapacityCp;
 annotation (Documentation(info="<html>
-<p>Properties for a Sintered alpha-alumina product. </p>
+<p>Sintered alpha alumina, <code>Al2O3</code>. <code>t</code> in &deg;C:</p>
+<ul>
+<li><code>d = 3950</code> kg/m3</li>
+<li><code>cp = 1117 + 0.14*t - 411*exp(-0.006*t)</code> J/(kg.K)</li>
+<li><code>lambda = 5.85 + 15360*exp(-0.002*t)/(t + 516)</code> W/(m.K)</li>
+</ul>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>The source of the formulas is not known. From 25 to 1000 &deg;C the heat capacity is within 4 % and the conductivity within 14 % of [Auerkari1996].</li>
+<li>Enthalpy: integral of the heat capacity, zero at <code>T_reference</code>, 25 &deg;C.</li>
+</ul>
+<h4>References</h4>
+<p>[Auerkari1996] Auerkari, P. <i>Mechanical and Physical Properties of Engineering Alumina Ceramics</i>. VTT Research Notes 1792, 1996, Eqs. 3 and 5.</p>
 </html>"));
 end Alumina;

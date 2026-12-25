@@ -1,5 +1,5 @@
 within TRANSFORM.HeatAndMassTransfer.BoundaryConditions.Mass;
-model AdiabaticMass "Adiabatic boundary condition"
+model AdiabaticMass "Boundary condition without mass flow"
   parameter Integer nC = 1 "# of substances";
   parameter Boolean showName = true "= true to show the component name on the icon" annotation(Dialog(tab="Visualization"));
   Interfaces.MolePort_Flow port(nC=nC) annotation (Placement(transformation(
@@ -33,7 +33,7 @@ equation
           textColor={0,0,255},
           visible=showName)}),
     Documentation(info="<html>
-<p>This model defines an adiabatic boundary condition (Q_flow = 0) for all nodes.</p>
+<p>Closed boundary: no trace substance flows through its port (<code>n_flow</code> = 0 for each).</p>
 </html>"), Diagram(coordinateSystem(preserveAspectRatio=true, extent={{-100,-100},{
             100,100}})));
 end AdiabaticMass;

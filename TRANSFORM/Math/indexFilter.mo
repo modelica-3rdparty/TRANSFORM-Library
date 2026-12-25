@@ -26,14 +26,12 @@ algorithm
     end if;
   end for;
   annotation (Documentation(info="<html>
-<p>The return array is the size of the target array (if contained=true) or size of the difference of the arrays (if contained=false).</p>
-<p>If a return value is 0 that means there was no match for that array value.</p>
-<p><br>For example:</p>
-<p><span style=\"font-family: Courier New;\">source[:]&nbsp;=&nbsp;{1,2,4,8,3};</span></p>
-<p><span style=\"font-family: Courier New;\">target[3]&nbsp;=&nbsp;{3,1,8};</span></p>
-<p><br><span style=\"font-family: MS Shell Dlg 2;\">If </span><span style=\"font-family: Courier New;\">contained&nbsp;=&nbsp;true; then:</span></p>
-<p><br><span style=\"font-family: Courier New;\">y = {1,8,3}</span></p>
-<p><br><span style=\"font-family: Courier New;\">If contained = false; then:</span></p>
-<p><span style=\"font-family: Courier New;\">y = {2,4}</span></p>
+<p>Elements of <code>source</code> that are in <code>target</code>, or with <code>contained = false</code> those that are not, in the order of <code>source</code>.</p>
+<p>For <code>source = {1,2,4,8,3}</code> and <code>target = {3,1,8}</code> the result is <code>{1,8,3}</code>, and <code>{2,4}</code> with <code>contained = false</code>.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>Every element of <code>target</code> must be in <code>source</code>, and none may be there twice: the length of the result follows from the lengths of the two lists alone.</li>
+<li><code>source</code> must be longer than <code>target</code>.</li>
+</ul>
 </html>"));
 end indexFilter;

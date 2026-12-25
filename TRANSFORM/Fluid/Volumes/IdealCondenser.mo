@@ -51,7 +51,7 @@ equation
   m_vapor = V_vapor*rho_gsat;
   V_total = V_vapor + V_liquid;
   m_total = m_liquid + m_vapor;
-  E = m_liquid*h_fsat + m_vapor*inStream(port_a.h_outflow) - p*V_total;
+  E = m_liquid*h_fsat + m_vapor*h_gsat - p*V_total;
   //Energy and Mass Balances
   der(m_total) = port_a.m_flow + port_b.m_flow;
   der(E) = port_a.m_flow*actualStream(port_a.h_outflow) + port_b.m_flow*actualStream(port_b.h_outflow) + Q_total;
@@ -141,6 +141,6 @@ equation
           visible=set_m_flow)}),
     Documentation(revisions="<html>
 </html>", info="<html>
-<p>Condenser that stays at the pressure <code>p</code> and turns the steam that enters at <code>port_a</code> into saturated liquid at <code>port_b</code>, whatever heat flow that takes. That heat flow rate is <code>Q_total</code>, which is negative when heat is removed; it is not passed to any port. <code>Condenser</code> has coolant tubes and computes its pressure.</p>
+<p>Condenser that stays at the pressure <code>p</code> and turns the steam that enters at <code>port_a</code> into saturated liquid at <code>port_b</code>, whatever heat flow that takes. That heat flow rate is <code>Q_total</code>, which is negative when heat is removed; it is not passed to any port. The vapor in the vessel is saturated; steam that enters superheated gives off its superheat at once. <code>Condenser</code> has coolant tubes and computes its pressure.</p>
 </html>"));
 end IdealCondenser;

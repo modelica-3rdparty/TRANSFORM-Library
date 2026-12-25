@@ -30,7 +30,7 @@ protected
       data_B,
       R_d0d1,
       useBound=true);
-  Real CF_e_lam=1/(1 + B*e_bar)^2 "Laminar eccentricity correction factor";
+  Real CF_e_lam=1/(1 + B*e_bar^2) "Laminar eccentricity correction factor";
   Real CF_e_turb=1 - 0.9*(1 - 2/3*e_bar)*e_bar^2
     "Turbulent eccentricity correction factor";
 equation
@@ -50,5 +50,6 @@ equation
     Diagram(coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
 <p><img src=\"modelica://TRANSFORM/Resources/Images/Information/Resistences_ Geometry_PipeLoss_Annulus.jpg\"/></p><p>The flow area is <code>0.25*pi*(d1^2 - d0^2)</code>; the figure leaves out the factor 0.25.</p>
+<p>The turbulent factor for an inner tube off center does not depend on <code>d0/d1</code>. For a very thin inner tube, which hardly acts, it is too low by up to 30 %.</p>
 </html>"));
 end Annulus;

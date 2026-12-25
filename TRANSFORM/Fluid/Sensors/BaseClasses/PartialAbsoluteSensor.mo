@@ -3,13 +3,16 @@ partial model PartialAbsoluteSensor
   "Base model of a one port sensor"
   extends TRANSFORM.Fluid.Interfaces.Records.Medium_fluid;
   parameter Boolean allowFlowReversal=true
-    "= true to allow flow reversal, false restricts to design direction (port_a -> port_b)"
+    "Not used: no fluid passes a port of this sensor"
     annotation (Dialog(tab="Assumptions"), Evaluate=true);
   parameter Boolean showName=true "= true to show the component name on the icon"
     annotation (Dialog(tab="Visualization"));
+  // min=0 leaves a port out of the mixing at a node. It is right here, where the flow is always zero:
+  // without it the default values below enter the mixture that others see when no fluid flows.
+  // A port that carries flow must not have it, or fluid that comes out of the port is not mixed.
   TRANSFORM.Fluid.Interfaces.FluidPort_Flow port(
     redeclare package Medium = Medium,
-    m_flow(min=if allowFlowReversal then -Modelica.Constants.inf else 0),
+    m_flow(min=0),
     h_outflow(start=Medium.h_default))
     "Fluid connector"
     annotation (Placement(transformation(extent={{-10,-110},{10,-90}}, rotation=

@@ -9,5 +9,10 @@ partial record PartialDecayHeat_powerBased "Base class for decay heat group reco
   parameter SItf.NonDim efs[nC]
     "Fraction of fission power into each decay heat group";
   annotation (defaultComponentName="data",Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Base class for decay heat described by groups that take their energy from the fission power. Each group stores energy <code>E</code>:</p>
+<p><code>der(E) = efs*Q_fission - lambdas*E</code></p>
+<p>and gives off the power <code>lambdas*E</code>. After long operation at constant power the groups together give <code>sum(efs)*Q_fission</code>.</p>
+</html>"));
 end PartialDecayHeat_powerBased;

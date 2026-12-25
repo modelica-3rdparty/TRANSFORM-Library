@@ -53,7 +53,7 @@ model DumpTank "Tank model with cover gas, filled at the liquid surface"
       tab="Initialization",
       group="Start Value: Trace Substances",
       enable=Medium.nC > 0));
-  SI.Length level(start=level_start, stateSelect=StateSelect.prefer)
+  SI.Length level(start=level_start, stateSelect=if massDynamics == Dynamics.SteadyState then StateSelect.avoid else StateSelect.prefer)
     "Liquid level";
   SI.Volume V "Liquid volume";
   SI.Mass m "Liquid mass";
@@ -66,10 +66,10 @@ model DumpTank "Tank model with cover gas, filled at the liquid surface"
   Medium.Density d=Medium.density(state) "Density";
   Medium.Temperature T = Medium.temperature(state) "Temperature";
   SI.Mass mXi[Medium.nXi] "Species mass";
-  SI.MassFraction Xi[Medium.nXi](start=Medium.reference_X[1:Medium.nXi])
+  SI.MassFraction Xi[Medium.nXi](each stateSelect=StateSelect.prefer, start=Medium.reference_X[1:Medium.nXi])
     "Structurally independent mass fractions";
   SItf.ExtraPropertyExtrinsic mC[Medium.nC] "Trace substance extrinsic value";
-  SItf.ExtraProperty C[Medium.nC](nominal={min(1, Medium.C_nominal[j]) for j in 1:Medium.nC}, each stateSelect=if traceDynamics == Dynamics.SteadyState then StateSelect.default else StateSelect.prefer, start=
+  SItf.ExtraProperty C[Medium.nC](nominal={min(1, Medium.C_nominal[j]) for j in 1:Medium.nC}, each stateSelect=if traceDynamics == Dynamics.SteadyState and massDynamics == Dynamics.SteadyState then StateSelect.default else StateSelect.prefer, start=
         C_start) "Trace substance mass-specific value";
   // Mass Balance
   SI.MassFlowRate mb=port_a.m_flow + port_b.m_flow
@@ -152,6 +152,7 @@ equation
   m = V*d;
   U = m*Medium.specificInternalEnergy(state);
   p = p_surface + d*g_n*0.5*level;
+  mXi = m*Xi;
   mC = m*C;
   // Mass Balance
   if massDynamics == Dynamics.SteadyState then
@@ -160,19 +161,24 @@ equation
     der(m) = mb;
   end if;
   // Energy Balance
-  if massDynamics == Dynamics.SteadyState then
+  if energyDynamics == Dynamics.SteadyState and massDynamics == Dynamics.SteadyState then
     0 = Ub;
+  elseif massDynamics == Dynamics.SteadyState then
+    // Not der(U): the level can change with the pressures, although the balance of the mass is steady
+    m*der(h) = Ub + (if Medium.singleState then 0 else V*der(p_surface));
   else
-    der(U) = Ub;
+    // Also with a steady energy balance: a tank whose mass changes stores energy.
+    // Work of the liquid surface. A medium with singleState leaves p/d out of its energies.
+    der(U) = Ub - (if Medium.singleState then 0 else p_surface*der(V));
   end if;
   // Species Balance
-  if massDynamics == Dynamics.SteadyState then
+  if substanceDynamics == Dynamics.SteadyState then
     zeros(Medium.nXi) = mXib;
   else
     der(mXi) = mXib;
   end if;
-  // Trace Balance
-  if traceDynamics == Dynamics.SteadyState then
+  // Trace Balance. Steady only with a steady mass: see BaseClasses.PartialVolume
+  if traceDynamics == Dynamics.SteadyState and massDynamics == Dynamics.SteadyState then
     zeros(Medium.nC) = mCb;
   elseif massDynamics == Dynamics.SteadyState then
     der(mC) = mCb;
@@ -220,6 +226,8 @@ equation
 <h4>Use</h4>
 <ul>
 <li>When <code>port_b</code> connects directly to a component that holds a pressure, start the tank as the page of <code>ExpansionTank</code> says, but with <code>energyDynamics=FixedInitial</code>: here <code>massDynamics</code> alone fixes the level and not the temperature.</li>
+<li>The energy balance is steady only when both <code>energyDynamics</code> and <code>massDynamics</code> are <code>SteadyState</code>. A tank whose mass can change stores energy also with <code>energyDynamics=SteadyState</code>, which then only leaves the start temperature free. The same holds for <code>traceDynamics</code> and the trace substances.</li>
+<li>With <code>massDynamics=SteadyState</code> the flows balance and the level follows from the pressure at <code>port_b</code>.</li>
 </ul>
 </html>"));
 end DumpTank;

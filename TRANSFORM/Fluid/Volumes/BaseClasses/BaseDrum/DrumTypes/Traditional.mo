@@ -16,23 +16,14 @@ protected
   SI.Area A_3w = 0.5*4*pi*r_3^2 "Region 3 total wall surface area";
 algorithm
   V_total :=V_1 + V_2 + V_3;
+  // Level in a cap: the root of the cubic V = pi*(r^2*z - z^3/3), written for the whole cap. The limit of 1
+  // is for rounding in an empty or full cap.
+  assert(noEvent(V_liquid >= -1e-6*V_total and V_liquid <= (1 + 1e-6)*V_total), "The liquid volume is below 0 or larger than the vessel");
   A_surfaceWTotal :=A_1w + A_2w + A_3w;
   level := smooth(1, noEvent(if V_liquid < V_1 then
-    TRANSFORM.Math.cubicRoots_SingleReal(
-                a=-pi/3,
-                b=pi*r_1,
-                c=0,
-                d=-V_liquid,
-                u_min=-0.1,
-                u_max=r_1 + 0.1) elseif (V_liquid >= V_1 and
+    r_1 - 2*r_1*sin(asin(min(1, (V_1 - V_liquid)/V_1))/3) elseif (V_liquid >= V_1 and
     V_liquid <= V_1 + V_2) then (V_liquid - V_1)/A_2c + r_1 else
-    h_2 + r_1 + TRANSFORM.Math.cubicRoots_SingleReal(
-                a=-pi/3,
-                b=0,
-                c=pi*r_3^2,
-                d=V_1 + V_2 - V_liquid,
-                u_min=-0.1,
-                u_max=r_3 + 0.1)));
+    h_2 + r_1 + 2*r_3*sin(asin(min(1, (V_liquid - V_1 - V_2)/V_3))/3)));
   A_surfaceVL := smooth(1,noEvent(
              if V_liquid < V_1 then
                pi*(r_1^2 - (r_1 - level)^2)

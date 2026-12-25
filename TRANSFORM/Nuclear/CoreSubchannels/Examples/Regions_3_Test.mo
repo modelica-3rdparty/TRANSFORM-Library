@@ -2,22 +2,10 @@ within TRANSFORM.Nuclear.CoreSubchannels.Examples;
 model Regions_3_Test "Reactor core with fuel, gap and cladding after two reactivity steps"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
+  parameter SItf.NonDim rho_start(fixed=false, start=0)
+    "Reactivity that holds the core at its nominal power until the control rod moves";
   TRANSFORM.Nuclear.CoreSubchannels.Regions_3 coreSubchannel(
-    Ts_start_1(each displayUnit="K") = [817.624633789063,829.4697265625,
-      840.789428710938,851.702392578125; 776.643981933594,788.022216796875,
-      798.894226074219,809.374206542969; 663.184448242188,673.302185058594,
-      682.965942382813,692.277893066406],
     nParallel=23496,
-    Ts_start_2=[{coreSubchannel.Ts_start_1[end, 1]},{coreSubchannel.Ts_start_1[
-        end, 2]},{coreSubchannel.Ts_start_1[end, 3]},{coreSubchannel.Ts_start_1
-        [end, 4]}; 553.68194580078,564.57482910156,574.96258544922,
-        584.95745849609; 548.8427734375,559.76531982422,570.18103027344,
-        580.20251464844],
-    Ts_start_3=[{coreSubchannel.Ts_start_2[end, 1]},{coreSubchannel.Ts_start_2[
-        end, 2]},{coreSubchannel.Ts_start_2[end, 3]},{coreSubchannel.Ts_start_2
-        [end, 4]}; 611.67974853516,622.14379882812,632.13140869141,
-        641.74914550781; 558.82666015625,569.68823242187,580.04644775391,
-        590.01318359375],
     p_a_start=P_boundary.p + 100,
     p_b_start=P_boundary.p,
     T_a_start=m_boundary.T,
@@ -31,14 +19,14 @@ model Regions_3_Test "Reactor core with fuel, gap and cladding after two reactiv
     redeclare package Medium = Modelica.Media.Water.StandardWater,
     redeclare model Geometry =
         ClosureRelations.Geometry.Models.CoreSubchannels.Generic (
-        nPins=23496,
+        nPins=1,
         crossArea=2.726627/23496,
         perimeter=767.6466/23496,
         length=4.27,
         rs_outer={0.5*0.0081915,0.5*0.0083566,0.5*0.0095}),
     redeclare model HeatTransfer =
         Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface.Nus_SinglePhase_2Region,
-    rho_input=ControlRod_Reactivity.y + Other_Reactivity.y,
+    rho_input=rho_start + ControlRod_Reactivity.y + Other_Reactivity.y,
     Q_nominal=1e9,
     Teffref_fuel=745.394,
     Teffref_coolant=547.25,
@@ -62,7 +50,7 @@ model Regions_3_Test "Reactor core with fuel, gap and cladding after two reactiv
     m_flow_start=m_boundary.m_flow,
     p_start=P_boundary.p,
     T_start=0.5*(m_boundary.T + P_boundary.T),
-    energyDynamics=Modelica.Fluid.Types.Dynamics.FixedInitial)
+    energyDynamics=Modelica.Fluid.Types.Dynamics.SteadyStateInitial)
     annotation (Placement(transformation(extent={{80,80},{100,100}})));
   Modelica.Blocks.Sources.Step     ControlRod_Reactivity(
       startTime=100, height=0.001)
@@ -70,6 +58,8 @@ model Regions_3_Test "Reactor core with fuel, gap and cladding after two reactiv
   Modelica.Blocks.Sources.Step     Other_Reactivity(                startTime=
         250, height=-0.001)
     annotation (Placement(transformation(extent={{-60,40},{-40,60}})));
+initial equation
+  coreSubchannel.kinetics.Q_total = coreSubchannel.Q_nominal;
 equation
   connect(coreSubchannel.port_b, P_boundary.ports[1])
     annotation (Line(points={{10,0},{50,0},{90,0}}, color={0,127,255}));
@@ -81,5 +71,9 @@ equation
       StopTime=1000,
       __Dymola_NumberOfIntervals=1000,
       __Dymola_Algorithm="Dassl"),
+    Documentation(info="<html>
+<p>A core whose fuel pins have a gap of helium and a cladding, cooled by water at its nominal power of 1 GW. At 100 s a control rod adds a reactivity of 0.001, which is taken back at 250 s; the power rises until the feedback balances it, and then returns.</p>
+<p>The temperatures at nominal power give a feedback that is not zero, so a steady start with the rods alone would end at another power, or at zero. The initial equation asks for the nominal power, and <code>rho_start</code> becomes the reactivity that balances the feedback, as boron or other rods would.</p>
+</html>"),
     __Dymola_experimentSetupOutput);
 end Regions_3_Test;

@@ -122,12 +122,13 @@ model FissionProducts "Fission product balance and reactivity model"
     "Net generation rate of each fission product";
   SItf.ExtraPropertyExtrinsic mCs[nC](each stateSelect=StateSelect.prefer,
       start=mCs_start) "# of atoms of each fission product in the fuel volume";
-  SItf.ExtraPropertyExtrinsic mCs_scaled[nC]
+  // Either mCs or mCs_scaled can become the state, so both have the start value
+  SItf.ExtraPropertyExtrinsic mCs_scaled[nC](start=mCs_start ./ mC_nominal)
     "mCs scaled by mC_nominal";
   input SItf.ExtraPropertyExtrinsic mCs_add[nC_add]=fill(0, nC_add)
     "# of atoms of each additional substance" annotation (Dialog(group="Inputs: Additional Reactivity"));
-  input SI.Volume Vs_add=0.1 "Volume that holds the additional substances"
-    annotation (Dialog(group="Inputs: Additional Reactivity"));
+  input SI.Volume Vs_add=0.1 "Deprecated: not used, removed in 2.0.0"
+    annotation (Dialog(tab="Advanced", group="Deprecated"));
   parameter SI.Area sigmasA_add_start[nC_add]=fill(0, nC_add)
     "Microscopic absorption cross-section"
     annotation (Dialog(group="Additional Reactivity", tab="Initialization"));
@@ -175,10 +176,10 @@ equation
       Q_fission/(w_f*SigmaF)/V;
     rhos[j] =-sigmasA[j]*mCs[j]/(nu_bar*SigmaF)/V;
   end for;
-  // Additional substances from another source
+  // Additional substances from another source, at the neutron flux of the fuel: SigmaF belongs to the volume V
   for j in 1:nC_add loop
-    mC_gens_add[j] =-sigmasA_add[j]*mCs_add[j]*Q_fission/(w_f*SigmaF)/Vs_add;
-    rhos_add[j] = -sigmasA_add[j]*mCs_add[j]/(nu_bar*SigmaF)/Vs_add;
+    mC_gens_add[j] =-sigmasA_add[j]*mCs_add[j]*Q_fission/(w_f*SigmaF)/V;
+    rhos_add[j] = -sigmasA_add[j]*mCs_add[j]/(nu_bar*SigmaF)/V;
   end for;
   annotation (defaultComponentName="fissionProducts", Icon(coordinateSystem(
           preserveAspectRatio=false, extent={{-100,-100},{100,100}}), graphics={
@@ -188,5 +189,6 @@ equation
 <p>Balance and reactivity of fission products that stay in the fuel, all in one volume <code>V</code> at one neutron flux. When fluid volumes hold the products, use <a href=\"modelica://TRANSFORM.Nuclear.ReactorKinetics.Reactivity.FissionProducts_externalBalance_withTritium\">FissionProducts_externalBalance_withTritium</a>; for substances that only absorb neutrons, such as boron, use <a href=\"modelica://TRANSFORM.Nuclear.ReactorKinetics.Reactivity.TraceSubstances\">TraceSubstances</a>.</p>
 <h4>Equations</h4>
 <p>The reactivity of a product is <code>-sigmasA*mCs/(nu_bar*SigmaF*V)</code>: its absorption relative to the neutrons from fission, for small amounts of absorber.</p>
+<p>The model gives the additional substances, such as boron in the coolant beside the fuel, the neutron flux of the fuel. Their reactivity is <code>-sigmasA_add*mCs_add/(nu_bar*SigmaF*V)</code>, with the same fuel volume <code>V</code>: it depends on the number of atoms, not on the volume that holds them.</p>
 </html>"));
 end FissionProducts;

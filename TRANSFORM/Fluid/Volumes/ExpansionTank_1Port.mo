@@ -50,9 +50,9 @@ model ExpansionTank_1Port "Expansion tank model with cover gas and one port"
   Medium.AbsolutePressure p(start=p_start) "Bottom pressure";
   SI.Mass mXi[Medium.nXi] "Species mass";
   SItf.ExtraPropertyExtrinsic mC[Medium.nC] "Trace substance extrinsic value";
-  SI.MassFraction Xi[Medium.nXi](start=Medium.reference_X[1:Medium.nXi])
+  SI.MassFraction Xi[Medium.nXi](each stateSelect=StateSelect.prefer, start=Medium.reference_X[1:Medium.nXi])
     "Structurally independent mass fractions";
-  SItf.ExtraProperty C[Medium.nC](nominal={min(1, Medium.C_nominal[j]) for j in 1:Medium.nC}, each stateSelect=if traceDynamics == Dynamics.SteadyState then StateSelect.default else StateSelect.prefer, start=C_start)
+  SItf.ExtraProperty C[Medium.nC](nominal={min(1, Medium.C_nominal[j]) for j in 1:Medium.nC}, each stateSelect=if traceDynamics == Dynamics.SteadyState and massDynamics == Dynamics.SteadyState then StateSelect.default else StateSelect.prefer, start=C_start)
     "Trace substance mass-specific value";
   // Species Balance
   SI.MassFlowRate mXib[Medium.nXi]
@@ -126,18 +126,21 @@ equation
     mC_flow_internal = zeros(Medium.nC);
   end if;
   // Set liquid properties
-  state_liquid = Medium.setState_phX(p_surface, h);
+  state_liquid = Medium.setState_phX(p_surface, h, Xi);
   V = V0 + A*level;
   m = V*Medium.density(state_liquid);
   U = m*Medium.specificInternalEnergy(state_liquid);
   p - p_surface = Medium.density(state_liquid)*g_n*level;
+  mXi = m*Xi;
   mC = m*C;
   if massDynamics == Dynamics.SteadyState then
     der(m) = 0;
     der(U) = 0;
   else
     der(m) =port.m_flow;
-    der(U) =port.m_flow*actualStream(port.h_outflow) + Q_flow_internal + Q_gen;
+    // Work of the liquid surface. A medium with singleState leaves p/d out of its energies.
+    der(U) =port.m_flow*actualStream(port.h_outflow) + Q_flow_internal + Q_gen
+      - (if Medium.singleState then 0 else p_surface*der(V));
   end if;
   // Species Balance
   if massDynamics == Dynamics.SteadyState then
@@ -145,8 +148,8 @@ equation
   else
     der(mXi) = mXib;
   end if;
-  // Trace Balance
-  if traceDynamics == Dynamics.SteadyState then
+  // Trace Balance. Steady only with a steady mass: see BaseClasses.PartialVolume
+  if traceDynamics == Dynamics.SteadyState and massDynamics == Dynamics.SteadyState then
     zeros(Medium.nC) = mCb;
   else
     // C is the state: see BaseClasses.PartialVolume

@@ -39,5 +39,22 @@ equation
   annotation (
     defaultComponentName="heatTransfer",
     Icon(coordinateSystem(preserveAspectRatio=false)),
-    Diagram(coordinateSystem(preserveAspectRatio=false)));
+    Diagram(coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Heat transfer coefficient from a Nusselt number given by the user, one for all segments or one for each.</p>
+<h4>Equations</h4>
+<pre>
+alpha = Nu*lambda/L
+</pre>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>The Nusselt number does not change with the flow. A constant value fits developed laminar flow, where it depends on the shape of the channel.</li>
+<li>With a two-phase medium, <code>lambda</code> stays that of the phase of the fluid when the film temperature, the mean of wall and fluid, passes saturation. The limits near the critical pressure are on the page of <code>PartialHeatTransfer</code>.</li>
+</ul>
+<h4>Use</h4>
+<ul>
+<li>The length <code>L</code> has to be the one the Nusselt number was defined with. It is the dimension of the geometry, for a channel its hydraulic diameter, unless <code>use_DefaultDimension = false</code>.</li>
+<li><code>lambda</code> is the conductivity of the fluid at the film temperature, unless <code>use_LambdaState = false</code>.</li>
+</ul>
+</html>"));
 end Nus;

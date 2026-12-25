@@ -25,7 +25,7 @@ package TableBased "Incompressible medium properties based on tables"
   constant Temperature T0=273.15 "Reference Temperature";
   constant SpecificEnthalpy h0=0 "Reference enthalpy at T0, reference_p";
   constant SpecificEntropy s0=0 "Reference entropy at T0, reference_p";
-  constant SI.MolarMass MM_const=0.1 "Molar mass";
+  constant SI.MolarMass MM_const=0.1 "Molar mass; the default is a placeholder, set it in every medium";
   constant Integer npol=2 "Degree of polynomial used for fitting";
   constant Integer npolDensity=npol
     "Degree of polynomial used for fitting rho(T)";
@@ -270,6 +270,11 @@ which is only exactly true for a fluid with constant density d=d0.
   algorithm
     Xi := fill(0,0);
   end massFraction;
+
+  redeclare function extends molarMass "Return the molar mass of the medium"
+  algorithm
+    MM := MM_const;
+  end molarMass;
 protected
 
   function specificEnthalpyOfT

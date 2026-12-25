@@ -61,6 +61,7 @@ model Regions_2_FD2DCyl
     nZ=nZ,
     redeclare package Material = Material_1,
     energyDynamics=energyDynamics,
+    r_inner=r_1_inner,
     r_outer=r_1_outer,
     rs=rs_1,
     zs=zs,
@@ -135,7 +136,11 @@ model Regions_2_FD2DCyl
         extent={{-5,-4},{5,4}},
         rotation=90,
         origin={-1,-22})));
+  SI.Length dzs[nZ]={if i == 1 then 2*zs[i] else 2*(zs[i] - zs[i - 1]) - dzs[i - 1] for i in 1:nZ}
+    "Height of each axial volume, as in region_1";
 equation
+  // PtoQConv spreads each power over the height length/nZ: scale it to the height of the volume
+  PtoQConv.Power_in = {Power_in[i]*length/(nZ*dzs[i]) for i in 1:nZ};
   connect(adiabatic_FD6.port, region_1.heatPorts_inner)
     annotation (Line(points={{-52,0},{-46.44,0}}, color={191,0,0}));
   connect(adiabatic_FD.port, region_1.heatPorts_top)
@@ -144,8 +149,6 @@ equation
     annotation (Line(points={{-37,-17},{-37,-10.03}}, color={191,0,0}));
   connect(PtoQConv.q_ppp, region_1.q_ppp_input)
     annotation (Line(points={{-56.5,30},{-43.4,6.8}}, color={0,0,127}));
-  connect(Power_in, PtoQConv.Power_in)
-    annotation (Line(points={{-120,30},{-91,30}}, color={0,0,127}));
   connect(scalePower.heatPorts_b, heatPorts_b)
     annotation (Line(points={{80,8.88178e-016},{90,8.88178e-016},{90,0},{100,0}},
                                               color={127,0,0}));

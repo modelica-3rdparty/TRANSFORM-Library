@@ -7,8 +7,8 @@ model check_MeV
   Utilities.ErrorAnalysis.UnitTests unitTests(n=2,x=x, x_reference=x_reference)
     annotation (Placement(transformation(extent={{80,80},{100,100}})));
 equation
-  x[1] = to_btu(u);
-  x[2] = from_btu(u);
+  x[1] = to_MeV(u);
+  x[2] = from_MeV(u);
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)));
 end check_MeV;

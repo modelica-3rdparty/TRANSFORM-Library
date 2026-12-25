@@ -32,7 +32,7 @@ algorithm
 <h4>Assumptions and limits</h4>
 <ul>
 <li>For Reynolds numbers of 2300 to 1000000 and Prandtl numbers of 0.1 to 1000, so not for liquid metals.</li>
-<li>A <code>roughness</code> of 0.1 mm divides the two, with a smooth change from 0.09 to 0.11 mm. Below 0.09 mm, also with the default, neither <code>roughness</code> nor <code>x</code> changes the result.</li>
+<li>A <code>roughness</code> of 0.1 mm divides the two, with a smooth change from 0.09 to 0.11 mm. Below 0.09 mm, also with the default, neither <code>roughness</code> nor <code>x</code> changes the result: the equation for smooth pipes has no factor for the entrance length, where the heat transfer is higher. The one for rough pipes has the factor <code>1 + (dimension/x)^(2/3)/3</code>.</li>
 <li>Below a Reynolds number of 2300 the result stays at the value for 2300, also at zero flow. Join it with a laminar Nusselt number, as <code>Nu_Overall_Local_Developed_Circular</code> does.</li>
 </ul>
 <h4>References</h4>

@@ -282,6 +282,12 @@ end if;
   annotation (Icon(coordinateSystem(preserveAspectRatio=false, extent={{-100,
             -100},{100,100}})), Documentation(info="<html>
 <p><code>NodeCentered_2D</code> without conduction in the radial direction; its other properties, limits and the choice of <code>zs</code> are the same. The figure shows the nodes of the 2-D method; here only the neighbors in the axial direction exchange heat.</p>
+<h4>Equations</h4>
+<p>For a node with the cross section <code>A</code>, with the nodes below and above at the distances <code>dz_a</code> and <code>dz_b</code>:</p>
+<pre>
+d*cp*V*der(T) = lambda*A*(T_below - T)/dz_a + lambda*A*(T_above - T)/dz_b + q_ppp*V
+</pre>
+<p>The conductivity between two nodes is the mean of the two.</p>
 <p><img src=\"modelica://TRANSFORM/Resources/Images/NonPowerPoint/FiniteDifference/FD_NodeCentered_2DCyl.PNG\" alt=\"Finite-difference stencil for a 2-D cylinder, node-centered\"/></p>
 </html>"));
 end NodeCentered_1DAxial;

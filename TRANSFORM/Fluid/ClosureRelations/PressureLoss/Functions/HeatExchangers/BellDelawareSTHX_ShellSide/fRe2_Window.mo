@@ -18,21 +18,16 @@ function fRe2_Window "f*Re^2 | Shell side | One baffle window"
   input SI.DynamicViscosity mu_w "Viscosity of fluid at average wall temperature";
   input SI.MassFlowRate m_flow "Mass flow rate";
   output SItf.NonDim fRe2 "Modified friction coefficient (= f*Re^2)";
+  output Real dfRe2_dm_flow(unit="s/kg") "Derivative of fRe2 with respect to abs(m_flow)";
 protected
   Real a = s1/d_o;
   Real b = s2/d_o;
-  Real c = ((a/2)^2 + b^2)^(0.5);
-  SI.Length e = (if toggleStaggered then
-                  (if b >= 0.5*(2*a+1)^(0.5) then (a - 1)*d_o else (c - 1)*d_o)
-               else (a - 1)*d_o);
-  SI.Length L_E = 2*e1 + e*nes;
-  SI.Area A_E = S*L_E;
+  SI.Length e = TRANSFORM.Fluid.ClosureRelations.Geometry.Functions.gap_TubeRow(toggleStaggered, d_o, s1, s2);
+  SI.Area A_E = TRANSFORM.Fluid.ClosureRelations.Geometry.Functions.crossArea_TubeBundle(S, e1, nes, e);
   Real gamma = 2*Modelica.Math.acos(1 - 2*H/D_l)*180/pi;
   Real n_MRWtemp = 0.8*H/s2;
   Real n_MRW = if n_MRWtemp > 2*n_RW then 2*n_RW else n_MRWtemp;
-  SI.Area A_WT = pi/4*D_i^2*gamma/360 - (D_l-2*H)*D_l/4*Modelica.Math.sin(gamma/2*pi/180);
-  SI.Area A_T = pi/4*d_o^2*n_W/2;
-  SI.Area A_W = A_WT-A_T;
+  SI.Area A_W = TRANSFORM.Fluid.ClosureRelations.Geometry.Functions.crossArea_BaffleWindow(d_o, D_i, D_l, H, n_W);
   SI.Length U_W = pi*D_i*gamma/360+pi*d_o*n_W/2;
   SI.Length d_g = 4*A_W/U_W;
   Real f_L=
@@ -50,18 +45,33 @@ protected
   Real f_z;
   Real f_lam;
   Real f_turb;
+  Real f;
   SI.ReynoldsNumber Re "Reynolds number";
+  SI.ReynoldsNumber Re_pos "Reynolds number above zero: below 1e-9 fRe2 is linear in the flow";
+  Real dRe(unit="s/kg") "Derivative of Re with respect to abs(m_flow)";
+  Real df_zL, df_zt, df_z, df "Derivatives with respect to abs(m_flow)";
 algorithm
-  Re := d_o*abs(m_flow)/(mu*sqrt(A_E*A_W));
-  (f_zL,f_zt) :=
+  dRe := d_o/(mu*sqrt(A_E*A_W));
+  Re := dRe*abs(m_flow);
+  Re_pos := max(Re, 1e-9);
+  (f_zL,f_zt,df_zL,df_zt) :=
     Internal.f_LeakFactors(
-    Re,
+    Re_pos,
     a,
     b,
     mu,
-    mu_w);
-  f_z :=if Re < 100 then f_zL else f_zt;
-  f_lam :=56*d_o/(e*Re)*n_MRW + 52*d_o/(d_g*Re)*(S/d_g) + 2;
+    mu_w,
+    dRe);
+  // f_z jumps at Re = 100: without the blend the loss has no unique inverse there
+  f_z :=TRANSFORM.Math.spliceTanh(f_zt, f_zL, Re - 100, 20);
+  df_z :=TRANSFORM.Math.spliceTanh_der(f_zt, f_zL, Re - 100, 20, df_zt, df_zL, dRe);
+  f_lam :=56*d_o/(e*Re_pos)*n_MRW + 52*d_o/(d_g*Re_pos)*(S/d_g) + 2;
   f_turb :=0.6*n_MRW + 2;
-  fRe2 := Re*Re*sqrt(f_lam*f_lam+f_turb*f_turb)*f_z*f_L;
+  f :=sqrt(f_lam*f_lam + f_turb*f_turb);
+  df :=-f_lam*(f_lam - 2)/(f*Re_pos)*dRe;
+  fRe2 := Re*Re_pos*f*f_z*f_L;
+  dfRe2_dm_flow := (if Re > 1e-9 then 2*Re*dRe*f*f_z + Re*Re*(df*f_z + f*df_z) else dRe*Re_pos*f*f_z)*f_L;
+  annotation (Documentation(info="<html>
+<p>Friction of the flow through one baffle window, by the Bell-Delaware method in the form of the VDI Heat Atlas. The equations, their range and the meaning of the dimensions are on the page of the package.</p>
+</html>"));
 end fRe2_Window;

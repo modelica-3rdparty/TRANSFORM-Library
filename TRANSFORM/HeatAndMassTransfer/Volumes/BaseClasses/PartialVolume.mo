@@ -11,15 +11,20 @@ partial model PartialVolume "Base class for lumped solid volumes"
     annotation (Dialog(tab="Initialization", group="Dynamics"));
   parameter SI.Temperature T_start=298.15 "Start temperature"
     annotation (Dialog(tab="Initialization", group="Start Value: Temperature"));
+  // The mass must not depend on a start value: the density is that of Material.T_reference.
+  parameter SI.Density d_reference=Material.density(Material.setState_T(Material.T_reference))
+    "Density of the solid at the size V gives, which sets the mass m"
+    annotation (Dialog(tab="Advanced"));
   Material.BaseProperties material(T(stateSelect=(if energyDynamics == Dynamics.SteadyState then StateSelect.default else StateSelect.prefer), start=
           T_start)) "Material properties of the volume";
   // Total quantities
-  SI.Mass m "Mass";
+  final parameter SI.Mass m(fixed=false) "Mass, that of V at the start";
   SI.InternalEnergy U "Internal energy";
   // Energy Balance
   SI.HeatFlowRate Ub
     "Net heat flow rate into the volume";
 initial equation
+  m = V*d_reference;
   if energyDynamics == Dynamics.SteadyStateInitial then
     der(U) = 0;
     //der(T)=0;
@@ -28,7 +33,6 @@ initial equation
   end if;
 equation
   // Total Quantities
-  m = V*material.d;
   U = m*material.u;
   // Energy Balance
   if energyDynamics == Dynamics.SteadyState then

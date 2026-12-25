@@ -49,15 +49,14 @@ model PipeLoss "Pipe pressure loss model without a fluid volume"
   SI.Density db=Medium.density(state_b) "Density at port_b";
   SI.Density da=Medium.density(state_a) "Density at port_a";
 equation
-  Re = 4.0*abs(m_flow)/(Modelica.Constants.pi*geometry.dimension*
-    Medium.dynamicViscosity(state));
+  Re = abs(m_flow)*geometry.dimension/(geometry.crossArea*Medium.dynamicViscosity(state));
   K = noEvent(if m_flow >= 0 then K_ab else -K_ba);
   dp = dp_f + dp_K - dp_g;
   dp_K = K*m_flow^2/(2*Medium.density(state)*geometry.crossArea^2);
-  fRe2_lam =
+  fRe2_lam = CFs[1]*geometry.ks[1]*
     TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.TubesAndConduits.SinglePhase.fRe2_Laminar_Local_Developed_Circular(
     Re);
-  fRe2_turb =
+  fRe2_turb = CFs[2]*geometry.ks[2]*
     TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.TubesAndConduits.SinglePhase.fRe2_Turbulent_Local_Developed_SwameeJain(
     Re,
     geometry.dimension,
@@ -70,10 +69,8 @@ equation
   dp_f = 0.5*fRe2*geometry.dlength*Medium.dynamicViscosity(state)^2/(geometry.dimension*
     geometry.dimension*geometry.dimension*Medium.density(state))*noEvent(if m_flow >= 0 then +1 else -1);
   dp_g = g_n*geometry.dheight*(Medium.density(state_b)-Medium.density(state_a));
-  v_a = abs(m_flow)/(Medium.density(state)*0.25*Modelica.Constants.pi*
-    geometry.dimension^2);
-  v_b = abs(m_flow)/(Medium.density(state)*0.25*Modelica.Constants.pi*
-    geometry.dimension^2);
+  v_a = abs(m_flow)/(Medium.density(state)*geometry.crossArea);
+  v_b = abs(m_flow)/(Medium.density(state)*geometry.crossArea);
   annotation (Documentation(info="<html>
 <p><b>Under construction.</b> This class is still being developed: any release may change, move or remove it without a deprecation period.</p>
 </html>"), Icon(coordinateSystem(preserveAspectRatio=false), graphics={

@@ -36,6 +36,6 @@ equation
           visible=DynamicSelect(true,showName))}),               Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Steady log mean heat exchanger that calculates the <code>UA</code> needed for a given heat flow. Which side is the hot one and where the log mean fails is on <a href=\"modelica://TRANSFORM.HeatExchangers.BaseClasses.Partial_LMTD_HX\">Partial_LMTD_HX</a>.</p>
+<p>Steady log mean heat exchanger that calculates the <code>UA</code> needed for a given heat flow, <code>UA = Q_flow/dT_LM</code>. Which side is the hot one and where the log mean fails is on <a href=\"modelica://TRANSFORM.HeatExchangers.BaseClasses.Partial_LMTD_HX\">Partial_LMTD_HX</a>.</p>
 </html>"));
 end LMTD_HX_UA;

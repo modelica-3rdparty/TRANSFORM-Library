@@ -6,7 +6,8 @@ partial model PartialTurboPump "Base model for shaft-driven four-quadrant pumps"
         transformation(extent={{-10,50},{10,70}}, rotation=0),
         iconTransformation(extent={{-10,50},{10,70}})));
 
-  parameter SI.AngularVelocity omega_nominal=1500 "Pump speed"
+  parameter SI.AngularVelocity omega_nominal=Modelica.Units.Conversions.from_rpm(1500)
+    "Pump speed"
     annotation (Dialog(group="Nominal Conditions: Single pump basis"));
   parameter SI.Length diameter_nominal=0.1524 "Impeller diameter"
     annotation (Dialog(group="Nominal Conditions: Single pump basis"));
@@ -15,7 +16,7 @@ partial model PartialTurboPump "Base model for shaft-driven four-quadrant pumps"
     annotation (Dialog(group="Nominal Conditions: Single pump basis"));
   parameter SI.MassFlowRate m_flow_nominal=m_flow_start/nParallel "Mass flow rate"
     annotation (Dialog(group="Nominal Conditions: Single pump basis"));
-  parameter SI.Density d_nominal=d_start "Density"
+  parameter SI.Density d_nominal=d_start "Density at the nominal point; by default that of the start values, so set it"
     annotation (Dialog(group="Nominal Conditions: Single pump basis"));
 
   final parameter SI.VolumeFlowRate V_flow_nominal=m_flow_nominal/d_nominal "Nominal volume flow rate";
@@ -27,8 +28,8 @@ partial model PartialTurboPump "Base model for shaft-driven four-quadrant pumps"
       X_start) "Start density";
   final parameter SI.Power W_nominal = V_flow_nominal*dp_nominal "Nominal hydraulic power";
 
-  final parameter SI.VolumeFlowRate V_flow_start=m_flow_start/d_start "Start volume flow rate";
-  final parameter SI.Height head_start=(p_b_start - p_a_start)/Modelica.Constants.g_n
+  final parameter SI.VolumeFlowRate V_flow_start=m_flow_start/nParallel/d_start "Start volume flow rate of one pump";
+  final parameter SI.Length head_start=(p_b_start - p_a_start)/Modelica.Constants.g_n
       /d_start "Start head";
 
   SI.AngularVelocity omega(start=omega_nominal) "Shaft rotational speed";
@@ -42,7 +43,8 @@ partial model PartialTurboPump "Base model for shaft-driven four-quadrant pumps"
 
   SI.VolumeFlowRate V_flow_a "Volume flow rate of one pump at d_a";
   //SI.VolumeFlowRate V_flow_b;
-  SI.Height head "Pump head";
+  SI.Length head
+    "Pump head (SI.Length, not SI.Height: Height has min = 0 and the head is negative with flow forward through a slow or stopped pump)";
 
   SI.Power Q_mech "Shaft power of one pump";
   SI.Angle phi(start=0) "Shaft rotation angle";
@@ -81,4 +83,19 @@ equation
   // Efficiency, an output only
   eta_is = noEvent(if abs(dh) > dh_small then dh_ideal/dh else 0);
 
+  annotation (Documentation(info="<html>
+<p>Base of <code>TurboPump</code> and <code>TurboPump_homologouscurves</code>: a pump driven through a shaft, whose head and torque come from the extending model. The ports, the volume and the behavior at zero flow are described in <code>PartialPump_Simple</code>.</p>
+<h4>Equations</h4>
+<pre>m_flow = d_a*V_flow_a
+dp = d_a*g_n*head
+W = omega*tau</pre>
+<p><code>d_a</code> is the density of the fluid arriving at <code>port_a</code>. Flow, head, power and torque are those of one pump.</p>
+<h4>Use</h4>
+<ul>
+<li>An extending model adds two equations, one for <code>head</code> and one for <code>tau</code>, that hold for either sign of the flow and the speed.</li>
+<li>Set <code>omega_nominal</code>. It is in rad/s; the default is 1500 rpm, 157.08 rad/s.</li>
+<li>Set <code>dp_nominal</code>, <code>m_flow_nominal</code> and <code>d_nominal</code>: by default they follow the start values, so a new start value would change the pump.</li>
+<li>The model has no inertia: connect one to <code>shaft</code>. The shaft carries the torque of one pump, not of all <code>nParallel</code>.</li>
+</ul>
+</html>"));
 end PartialTurboPump;

@@ -88,6 +88,7 @@ replaceable package Medium =
            annotation (Placement(transformation(extent={{90,-62},{70,-42}})));
   Modelica.Blocks.Sources.Constant setpoint(k=data.T_IHX_inletIHTS)
     annotation (Placement(transformation(extent={{70,-30},{90,-10}})));
+  parameter Boolean showName=true "= true to show the component name on the icon" annotation (Dialog(tab="Visualization"));
 equation
   connect(resistance_toAHX.port_a, port_a) annotation (Line(points={{-25,26},{-62,
           26},{-62,-20},{-100,-20}},

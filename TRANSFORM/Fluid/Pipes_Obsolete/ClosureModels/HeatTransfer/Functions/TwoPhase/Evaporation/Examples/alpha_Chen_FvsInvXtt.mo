@@ -22,8 +22,8 @@ model alpha_Chen_FvsInvXtt
   Medium.SaturationProperties sat "Properties of saturated fluid";
   Medium.ThermodynamicState bubble "Bubble point state";
   Medium.ThermodynamicState dew "Dew point state";
-  Medium.SpecificEnthalpy h_fsat "Saturated liquid temperature";
-  Medium.SpecificEnthalpy h_gsat "Saturated vapour temperature";
+  Medium.SpecificEnthalpy h_fsat "Saturated liquid specific enthalpy";
+  Medium.SpecificEnthalpy h_gsat "Saturated vapour specific enthalpy";
   SI.Density rho_fsat "Saturated liquid density";
   Medium.DynamicViscosity mu_fsat "Dynamic viscosity at bubble point";
   Medium.ThermalConductivity lambda_fsat "Thermal conductivity at bubble point";

@@ -1,11 +1,11 @@
 within TRANSFORM.Math;
-function regExponent_cinterp_der
+function regExponent_cinterp_der "Derivative of regExponent_cinterp"
   extends TRANSFORM.Icons.Function;
-  input Real x "Root argument";
+  input Real x "Base of the power";
   input Real deltax=0.01 "Interpolation interval near 0";
-  input Real z(max=3) = 0.5 "non-Integer exponent";
-  input Real dx "Derivative of argument";
-  output Real dy "Derivative of root";
+  input Real z(max=3) = 0.5 "Exponent";
+  input Real dx "Derivative of x";
+  output Real dy "Derivative of the power";
 protected
   Real C3;
   Real C1;
@@ -22,4 +22,7 @@ algorithm
     C3 := deltax_abs^(z - 3)*(z - 1)/2;
     dy := dx*(C1 + 3*C3*x*x);
   end if;
+  annotation (Documentation(info="<html>
+<p>Time derivative of <a href=\"modelica://TRANSFORM.Math.regExponent_cinterp\">regExponent_cinterp</a> for a constant <code>deltax</code> and <code>z</code>. A tool uses it by itself where it needs the derivative.</p>
+</html>"));
 end regExponent_cinterp_der;

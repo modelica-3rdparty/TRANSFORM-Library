@@ -21,4 +21,9 @@ package Hydrogen "Hydrogen | Two Phase | Cool Prop"
     sigma := sum(s[i]*(1-t)^n[i] for i in 1:3);
     annotation (Inline=true);
     end surfaceTension;
+  annotation (Documentation(info="<html>
+<p>Normal hydrogen with liquid and vapor from the property program CoolProp. It needs the Modelica library ExternalMedia. The state variables are pressure and specific enthalpy. The surface tension is calculated here, from the equation of [Mulero2012] with a critical temperature of 33.145 K.</p>
+<h4>References</h4>
+<p>[Mulero2012] Mulero, A., Cachadi&ntilde;a, I. and Parra, M. I. <i>Recommended Correlations for the Surface Tension of Common Fluids</i>. J. Phys. Chem. Ref. Data 41, 043105, 2012.</p>
+</html>"));
 end Hydrogen;

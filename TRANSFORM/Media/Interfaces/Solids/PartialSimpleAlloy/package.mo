@@ -13,7 +13,7 @@ partial package PartialSimpleAlloy "Material properties based on tables"
     Temperature T "Temperature";
   end ThermodynamicState;
 
-  redeclare model extends BaseProperties(T(stateSelect=if preferredMediumStates
+  redeclare replaceable model extends BaseProperties(T(stateSelect=if preferredMediumStates
            then StateSelect.prefer else StateSelect.default))
     "Base properties of T dependent medium"
   equation

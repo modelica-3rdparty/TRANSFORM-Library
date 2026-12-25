@@ -4,13 +4,13 @@ partial model PartialPump_Simple "Base model for pumps with a flow connector at 
   import Modelica.Media.Interfaces.Choices.IndependentVariables;
   Interfaces.FluidPort_Flow  port_a(
     redeclare package Medium = Medium,
-    m_flow(min=if allowFlowReversal then -Modelica.Constants.inf else -m_flow_start),
+    m_flow(min=if allowFlowReversal then -Modelica.Constants.inf else 0),
     h_outflow(start=h_a_start)) "Inlet (suction) port" annotation (Placement(
         transformation(extent={{-120,-20},{-80,20}},rotation=0),
         iconTransformation(extent={{-110,-10},{-90,10}})));
   Interfaces.FluidPort_Flow port_b(
     redeclare package Medium = Medium,
-    m_flow(max=if allowFlowReversal then +Modelica.Constants.inf else m_flow_start),
+    m_flow(max=if allowFlowReversal then +Modelica.Constants.inf else 0),
     p(start=p_b_start)) "Outlet (discharge) port" annotation (Placement(
         transformation(extent={{80,-20},{120,20}},rotation=0),
         iconTransformation(extent={{90,-10},{110,10}})));
@@ -72,7 +72,7 @@ partial model PartialPump_Simple "Base model for pumps with a flow connector at 
   Medium.ThermodynamicState state_a "State of the fluid arriving at port_a";
   Medium.ThermodynamicState state_b "State of the fluid arriving at port_b";
   SI.PressureDifference dp(start=p_b_start-p_a_start) "Pressure rise";
-  SI.MassFlowRate m_flow(start=m_flow_start) "Mass flow rate of one pump";
+  SI.MassFlowRate m_flow(start=m_flow_start/nParallel) "Mass flow rate of one pump";
   Medium.SpecificEnthalpy dh_ideal "Ideal enthalpy rise";
   Medium.SpecificEnthalpy dh
     "Enthalpy rise without that from the optional ports";
@@ -343,9 +343,10 @@ equation
     actualStream(port_b.h_outflow) + W*nParallel + Q_flow_internal - Q_lost +
     H_flow_fluidPorts;
   if V > 0 then
-    if energyDynamics == Dynamics.SteadyState then
+    if energyDynamics == Dynamics.SteadyState and massDynamics == Dynamics.SteadyState then
       0 = Ub;
     else
+      // Also with a steady energy balance: see TRANSFORM.Fluid.Volumes.BaseClasses.PartialVolume
       der(U) = Ub;
     end if;
     W_lost = 0;
@@ -426,16 +427,17 @@ equation
 <ul>
 <li>Set <code>V</code> to the pump's fluid volume when the flow can stop or reverse and the temperature matters.</li>
 <li>With a volume, the <code>port_b</code> pressure becomes a state: connect <code>port_b</code> to a flow element, not directly to a volume.</li>
+<li>With a volume, the energy balance is steady only when both <code>energyDynamics</code> and <code>massDynamics</code> are <code>SteadyState</code>.</li>
 <li>Connect each of the extra fluid ports to one component only.</li>
 <li>Set <code>dp_nominal</code>, <code>m_flow_nominal</code> and <code>d_nominal</code>. Their defaults follow the start values (in <code>Pump_FourQuadrant</code> only that of <code>d_nominal</code>), so a new start value would change the pump.</li>
 </ul>
 </html>", revisions="<html>
 <ul>
 <li><i>20 Apr 2005</i>
-    by <a href=\"mailto:francesco.casella@polimi.it\">Francesco Casella</a>:<br>
+    by Francesco Casella:<br>
        First release.</li>
 <li><i>5 Oct 2011</i>
-    by <a href=\"mailto:francesco.casella@polimi.it\">Francesco Casella</a>:<br>
+    by Francesco Casella:<br>
        Small changes in alias variables.</li>
 </ul>
 </html>"));

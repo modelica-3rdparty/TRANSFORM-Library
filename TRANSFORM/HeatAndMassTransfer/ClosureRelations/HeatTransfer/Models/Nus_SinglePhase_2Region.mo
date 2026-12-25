@@ -37,6 +37,7 @@ end for;
 <h4>Assumptions and limits</h4>
 <ul>
 <li>The laminar default is for a round pipe with constant wall temperature. For other cases, set <code>Nus_lam</code>, for example with <code>Nu_Laminar_Local_Developed_Rectangular</code> or with <code>constantTwall = false</code>.</li>
+<li>For smooth pipes, with a roughness below 0.09 mm, the turbulent Nusselt number has no factor for the entrance length, where the heat transfer is higher; <code>Nu_Turbulent_Local_Developed</code> has one only for rough pipes. The laminar one has an inlet effect.</li>
 <li>Limits of the default Nusselt numbers are on the pages of <code>Nu_Laminar_Local_Developed_Circular</code> and <code>Nu_Turbulent_Local_Developed</code>.</li>
 </ul>
 </html>"));

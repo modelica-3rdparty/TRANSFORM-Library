@@ -32,21 +32,25 @@ model DynamicGraph "Graph of one variable over time in the diagram"
   Modelica.Blocks.Interfaces.RealInput u = u_aux if use_port
     "Variable to plot with use_port = true" annotation (Placement(transformation(extent={{-70,30},{-30,70}}),
         iconTransformation(extent={{-42,44},{-30,56}})));
-protected
-  final parameter Integer nPoints=integer((t_end - t_start)/dt + 1)
-    "Number of points";
-  final parameter Real x[nPoints]=linspace(
-      1,
-      100,
-      nPoints) "x-positions of line points";
+  // Drawn by the icon, so not protected: tools do not store protected variables, and the graph stayed empty.
+  final parameter Real x[nPoints]={1 + 99*(i - 1)*dt/(t_end - t_start) for i in 1:nPoints}
+    "x-positions of line points";
   Real y[nPoints] "y-positions of line points";
   Real f "Horizontal position of the cover-rectangle";
+protected
+  final parameter Integer nPoints=integer((t_end - t_start)/dt + 1 + 1e-6)
+    "Number of points";
+  Integer iPoint(start=0, fixed=true) "Number of the present point";
   Real u_int "Value to be displayed";
   Real u_aux "Auxilliary variable";
+  Real y_int "y-position of the displayed value";
 initial equation
   if tau > 0 then
     u_int = u_aux;
   end if;
+  for i in 1:nPoints loop
+    pre(y[i]) = y_int;
+  end for;
 equation
   assert(y_max > y_min, "Error: y_max must be greater than y_min.");
   assert(t_end > t_start, "Error: t_end must be greater than t_start");
@@ -58,14 +62,14 @@ equation
   else
     u_int = u_aux;
   end if;
-  for i in 1:nPoints loop
-    when time < (i)*dt + t_start and time >= (i - 1)*dt + t_start and sample(
-        t_start, dt) then
-      y[i] = if u_int < y_min then (1 - (y_max - y_min)/(y_max - y_min))*100
-         else if u_int > y_max then (1 - (y_max - y_max)/(y_max - y_min))*100
-         else (1 - (y_max - u_int)/(y_max - y_min))*100;
-    end when;
-  end for;
+  y_int = noEvent(min(max(u_int, y_min), y_max) - y_min)*100/(y_max - y_min);
+  when sample(t_start, dt) then
+    iPoint = integer((time - t_start)/dt + 0.5) + 1;
+    // Points to come hold the present value, so that the line ends there.
+    for i in 1:nPoints loop
+      y[i] = if i < iPoint then pre(y[i]) else y_int;
+    end for;
+  end when;
   f = if time <= t_start then 0 else if time >= (t_end - t_start) + t_start
      then 100 else (time - dt - t_start)*100/(t_end - t_start);
   annotation (
@@ -131,5 +135,14 @@ equation
         preserveAspectRatio=false,
         extent={{-30,-10},{110,120}},
         grid={2,2},
-        initialScale=0.1)));
+        initialScale=0.1)),
+    Documentation(info="<html>
+<p>Shows in the diagram, during a simulation, the curve of one variable over the time from <code>t_start</code> to <code>t_end</code>. The variable is <code>y_var</code>, or the signal at the connector with <code>use_port = true</code>.</p>
+<h4>Use</h4>
+<ul>
+<li>The curve has a point every <code>dt</code>. Values below <code>y_min</code> or above <code>y_max</code> are drawn at the edge.</li>
+<li><code>tau</code> is the time constant of a filter on the curve, which adds a state. With <code>tau = 0</code> the curve shows the variable itself.</li>
+<li>The solver stops at every point, so it takes more steps than without the graph, and results of the model change slightly, within its tolerance. For a run whose results count, leave the graph out or choose a larger <code>dt</code>.</li>
+</ul>
+</html>"));
 end DynamicGraph;

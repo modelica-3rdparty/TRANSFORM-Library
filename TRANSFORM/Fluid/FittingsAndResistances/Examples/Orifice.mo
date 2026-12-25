@@ -5,7 +5,7 @@ model Orifice "Reversing air flow through an orifice in a pipe"
   TRANSFORM.Fluid.FittingsAndResistances.Orifice from_dp(
     redeclare package Medium = Modelica.Media.Air.DryAirNasa,
     dimension=0.05,
-    diameter_orifice=0.025) "area ratio 0.25 -> K ~ 14"
+    diameter_orifice=0.025) "area ratio 0.25 -> K = 29.7"
     annotation (Placement(transformation(extent={{-10,10},{10,30}})));
   Modelica.Fluid.Sources.FixedBoundary OUT_dp(
     p=system.p_ambient,

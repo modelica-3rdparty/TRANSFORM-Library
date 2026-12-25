@@ -16,7 +16,15 @@ equation
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
+<p>Pipe with an elliptic section. <code>a0</code> and <code>b0</code> are half the axes; either one may be the longer.</p>
+<h4>Equations</h4>
+<pre>crossArea = pi*a0*b0
+perimeter = pi*(a0 + b0)*(1 + 3*h/(10 + sqrt(4 - 3*h))),   h = ((a0 - b0)/(a0 + b0))^2
+ks[1] = dimension^2/8*(1/a0^2 + 1/b0^2)
+ks[2] = 1</pre>
+<p>The perimeter is the second approximation of Ramanujan. The laminar factor <code>ks[1]</code> is the exact solution of laminar flow in an ellipse. In turbulent flow the friction factor is that of a round pipe with the same hydraulic diameter.</p>
 <p><img src=\"modelica://TRANSFORM/Resources/Images/Information/Resistences_ Geometry_PipeLoss_Ellipse.jpg\"/></p>
-<p>Source: perimeter definition: Approximation 3 - https://www.mathsisfun.com/geometry/ellipse-perimeter.html</p>
+<h4>References</h4>
+<p>Idelchik, I. E. and Ginevskii, A. S. <i>Handbook of Hydraulic Resistance</i>, diagram 2.6. Begell House, 2007.</p>
 </html>"));
 end Ellipse;

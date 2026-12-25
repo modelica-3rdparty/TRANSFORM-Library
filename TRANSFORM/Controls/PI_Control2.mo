@@ -12,10 +12,10 @@ model PI_Control2 "PI controller from blocks: y = yb + Kc*(e + integral(e)/Ti)"
   parameter Modelica.Blocks.Types.Init initType=Modelica.Blocks.Types.Init.NoInit
     "Type of initialization (1: no init, 2: steady state, 3: initial state, 4: initial output)"
     annotation (Evaluate=true, Dialog(group="Initialization"));
-  parameter Real xi_start=0 "Start or guess value of integral(e)/Ti"
+  parameter Real xi_start=0 "Start or guess value of integral(e)/Ti, not used with initType = InitialOutput"
     annotation (Dialog(group="Initialization"));
   parameter Real y_start=0 "Start value of the output with initType = InitialOutput" annotation (Dialog(enable=
-          initType == Modelica.Blocks.Types.Init.SteadyState or initType == Modelica.Blocks.Types.Init.InitialOutput, group=
+          initType == Modelica.Blocks.Types.Init.InitialOutput, group=
          "Initialization"));
   constant SI.Time unitTime=1 "Unit of time that keeps the gains without a unit"  annotation(HideResult=true);
   final parameter Real Kc = k*(if directActing then +1 else -1) "Controller gain with its sign";
@@ -37,11 +37,15 @@ model PI_Control2 "PI controller from blocks: y = yb + Kc*(e + integral(e)/Ti)"
   Modelica.Blocks.Continuous.Integrator I(
     k=unitTime/Ti,
     y_start=xi_start,
-    initType=initType)
+    initType=if initType == Modelica.Blocks.Types.Init.InitialOutput then Modelica.Blocks.Types.Init.NoInit else initType)
     "Integral part before the gain"
     annotation (Placement(transformation(extent={{0,-20},{20,0}})));
   Modelica.Blocks.Math.Gain gain_I(k=Kc) "Gain of the integral part"
     annotation (Placement(transformation(extent={{28,-20},{48,0}})));
+initial equation
+  if initType == Modelica.Blocks.Types.Init.InitialOutput then
+    y = y_start;
+  end if;
 equation
   connect(u_s, gain_u_s.u)
     annotation (Line(points={{-120,0},{-92,0}}, color={0,0,127}));
@@ -68,5 +72,9 @@ equation
   connect(P.y, add.u2)
     annotation (Line(points={{23,40},{48,40},{48,0},{58,0}}, color={0,0,127}));
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>PI controller built from blocks, without limits on the output and without anti-windup compensation; <a href=\"modelica://TRANSFORM.Controls.LimPID\">LimPID</a> has both.</p>
+<p>With <code>initType = InitialOutput</code> the output starts at <code>y_start</code>, 0 by default, and the integral part follows from it: <code>xi_start</code> is not used. To start from <code>xi_start</code>, use <code>InitialState</code>.</p>
+</html>"));
 end PI_Control2;

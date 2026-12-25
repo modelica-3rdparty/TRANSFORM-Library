@@ -78,7 +78,7 @@ tables:
     <td> <b>der</b>(T)=0 or <b>der</b>(h)=0 </td></tr>
 
 <tr><td> SteadyState</td>
-    <td> <b>der</b>(U)=0  </td>
+    <td> <b>der</b>(U)=0 if <b>der</b>(m)=0, else no restrictions </td>
     <td> no initial conditions </td></tr>
 </table>
 
@@ -110,6 +110,11 @@ tables:
 <p>
 In the tables above, the equations are given for one-substance fluids. For multiple-substance
 fluids and for trace substances, equivalent equations hold.
+</p>
+
+<p>
+The energy, the substances and the trace substances are steady only when the mass balance is SteadyState too.
+A fluid volume whose mass can change stores them also with SteadyState, without an initial condition.
 </p>
 
 <p>

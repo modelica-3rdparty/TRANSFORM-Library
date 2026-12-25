@@ -103,6 +103,14 @@ equation
         Line(points={{54,14},{74,24}}, color={191,0,0}),
         Line(points={{54,34},{74,24}}, color={191,0,0})}),
     Documentation(info="<html>
-<p>Set <code>Areas</code> to the area that belongs to each node, not to the area of the whole surface. A <code>Cylinder_FD</code> calculates these areas, for example <code>solutionMethod.A_outer</code> for its outer surface.</p>
+<p>Convection between the nodes of a surface and a fluid, for a given heat transfer coefficient and area of each node.</p>
+<h4>Equations</h4>
+<pre>
+port_a[i].Q_flow = alphas[i]*Areas[i]*(port_a[i].T - port_b[i].T)
+</pre>
+<h4>Use</h4>
+<ul>
+<li>Set <code>Areas</code> to the area that belongs to each node, not to the area of the whole surface. A <code>Cylinder_FD</code> calculates these areas, for example <code>solutionMethod.A_outer</code> for its outer surface.</li>
+</ul>
 </html>"));
 end Convection_FD;

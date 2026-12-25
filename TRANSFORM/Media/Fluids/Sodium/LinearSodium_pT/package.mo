@@ -28,4 +28,18 @@ algorithm
   lambda := Utilities.lambda_T(state.T);
   annotation(Inline=true);
 end thermalConductivity;
+  annotation (Documentation(info="<html>
+<p>Liquid sodium.</p>
+<p>The density is linear in temperature and pressure and the heat capacity is constant (<a href=\"modelica://TRANSFORM.Media.Interfaces.Fluids.PartialLinearFluid\">PartialLinearFluid</a>). Both are taken at 800 K and 1 bar from the functions of <a href=\"modelica://TRANSFORM.Media.Fluids.Sodium.Utilities\">Utilities</a>. Viscosity and conductivity follow the temperature. The pages of those functions give the equations and the sources.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>The functions were compared with published data from 500 to 1200 K.</li>
+<li>Heat capacity: 1293 J/(kg.K), which is 3 % above published data at 800 K.</li>
+<li>Density: <code>beta_const</code> is 3 % smaller than the slope of the function; the density is within 0.5 % of it from 500 to 1200 K.</li>
+<li>Specific enthalpy: 755.8 kJ/kg at 800 K. The heat of melting is part of it, but its zero is not exactly that of solid sodium at 25 &deg;C, for which 769 kJ/kg is published. Only differences matter.</li>
+<li>The compressibility <code>kappa_const</code> is an assumed value, not data of this liquid.</li>
+</ul>
+<h4>References</h4>
+<p>[Fink1995] Fink, J. K. and Leibowitz, L. <i>Thermodynamic and Transport Properties of Sodium Liquid and Vapor</i>. ANL/RE-95/2, 1995.</p>
+</html>"));
 end LinearSodium_pT;

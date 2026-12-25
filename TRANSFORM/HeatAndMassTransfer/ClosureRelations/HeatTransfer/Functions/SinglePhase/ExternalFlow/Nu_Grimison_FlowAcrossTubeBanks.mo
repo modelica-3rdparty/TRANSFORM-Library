@@ -86,10 +86,20 @@ algorithm
   Nu := 1.13*C_1*C_2*Re_Dmax^m*Pr^(1/3);
   annotation (Documentation(info="<html>
 <p>Nusselt number of round tubes in cross flow, as the average over the whole bank, from the correlation of Grimison [Grimison1937] with the constants tabulated in [Incropera2007].</p>
+<h4>Equations</h4>
+<p><code>C_1</code> and <code>m</code> depend on the two pitches, <code>C_2</code> on the number of tube rows:</p>
+<pre>
+Nu = 1.13*C_1*C_2*Re_Dmax^m*Pr^(1/3)
+Re_Dmax = Re*S_T/(S_T - D)                 narrowest gap in the row
+Re_Dmax = Re*S_T/(2*(S_D - D))             narrowest gap on the diagonal, staggered only
+S_D = sqrt(S_L^2 + (S_T/2)^2)
+</pre>
+<p>The narrowest gap is on the diagonal if <code>2*(S_D - D)</code> is smaller than <code>S_T - D</code>.</p>
 <h4>Assumptions and limits</h4>
 <ul>
 <li>For Prandtl numbers above 0.7 and 2000 &lt; <code>Re_Dmax</code> &lt; 40000. <code>Re_Dmax</code> belongs to the velocity in the narrowest gap. The function computes it from <code>Re</code>, which belongs to the velocity in front of the bank.</li>
 <li>The constants are tabulated for <code>S_T/D</code> from 1.25 to 3 and for <code>S_L/D</code> from 1.25 to 3 (aligned) or 0.6 to 3 (staggered). Outside, the value at the edge of the table is used.</li>
+<li>For some staggered pitches the source has no constants: <code>S_L/D</code> of 0.6 with <code>S_T/D</code> of 1.25, 1.5 and 2; 0.9 with 1.25 and 1.5; 1 with 1.25, 2 and 3; 1.125 with 1.25 and 1.5. The function fills these from the neighboring <code>S_L/D</code> at the same <code>S_T/D</code>, so there and between them its values do not rest on measurements.</li>
 </ul>
 <p><img src=\"modelica://TRANSFORM/Resources/Images/Information/Grimison_tubeArrangement.jpg\" alt=\"Aligned and staggered tube arrangements with pitches S_L, S_T, S_D and diameter D\"/></p>
 <h4>References</h4>

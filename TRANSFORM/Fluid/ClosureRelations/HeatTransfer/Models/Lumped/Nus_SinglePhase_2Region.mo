@@ -23,5 +23,16 @@ equation
   end for;
   alphas = Nus .* lambda ./ L_char;
   annotation (defaultComponentName="heatTransfer",Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Heat transfer between a volume and its walls from a laminar and a turbulent Nusselt number, joined smoothly between the Reynolds numbers <code>Re_lam</code> and <code>Re_turb</code>.</p>
+<h4>Equations</h4>
+<pre>Nus_lam = 4.36
+Nus_turb = 0.023*Re^0.8*Pr^0.4
+alphas = Nus*lambda/L_char</pre>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>The defaults are for developed flow in a round tube, with the velocity, flow area and dimension that the volume passes on. In a vessel without flow through a tube, set <code>Nus_lam</code> and <code>Nus_turb</code>.</li>
+</ul>
+</html>"));
 end Nus_SinglePhase_2Region;

@@ -18,4 +18,7 @@ record dp_IN_con "Geometry and constants, input record of dp_DP and dp_MFLOW"
 //
 //   SI.ReynoldsNumber Re_turbulent=4000
 //     "Turbulent transition point if Re >= Re_turbulent";
+  annotation (Documentation(info="<html>
+<p>Input of <a href=\"modelica://TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.TubesAndConduits.SinglePhase.LaminarTurbulent_ReynoldsRelation.dp_DP\">dp_DP</a> and <a href=\"modelica://TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.TubesAndConduits.SinglePhase.LaminarTurbulent_ReynoldsRelation.dp_MFLOW\">dp_MFLOW</a>: diameters and flow areas at both ends of the pipe and the coefficients of the loss relation <code>fL/D + K = A + B*Re^(-C)</code>. For the ends of a pipe with constant area, enter the same value twice.</p>
+</html>"));
 end dp_IN_con;

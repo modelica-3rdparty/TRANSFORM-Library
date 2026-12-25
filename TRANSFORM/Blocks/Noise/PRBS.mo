@@ -46,11 +46,17 @@ model PRBS "Pseudo random binary sequence"
       TRANSFORM.Math.max_len_seq(seed,generator, bias) "Levels of one sequence with bias";
 protected
   Real dy;
-  Real i(start=1);
+  Integer count "Number of the current step, -1 before startTime";
+initial algorithm
+  // 1e-9: a step that begins with the run is not taken for the end of the one before
+  count := max(integer((time - startTime)*freqHz + 1e-9), -1);
+  dy := amplitude*mls[mod(max(count, 0), size(mls, 1)) + 1];
 algorithm
-  when sample(startTime, 1/freqHz) then
-    dy := amplitude*mls[integer(i)];
-    i := if i + 1 > integer(2^nBits - 1) then 1 else i + 1;
+  // Not sample(startTime, ...), which does not work for a run that begins after startTime. With
+  // integer() and not time >= ... the step is a state event: Dymola stops at two time events with only rounding between them
+  when integer((time - startTime)*freqHz) > pre(count) then
+    count := pre(count) + 1;
+    dy := amplitude*mls[mod(count, size(mls, 1)) + 1];
   end when;
 equation
   assert(sum(generator) > 0, "Unsupported nBits and/or generator sequence specified");
@@ -78,6 +84,7 @@ equation
 <ul>
 <li>Each level lasts <code>1/freqHz</code> or a multiple of it, and the sequence repeats after <code>(2^nBits - 1)/freqHz</code>.</li>
 <li>The levels are <code>offset + amplitude*bias</code> and <code>offset + amplitude*(1 + bias)</code>: with the default bias the signal lies on one side of <code>offset</code>, with <code>bias = -0.5</code> it is centered on it.</li>
+<li><code>startTime</code> may lie before the start of the run. The run then begins at the step that belongs to this time.</li>
 <li>The default generators give the longest sequence for each <code>nBits</code> [WikipediaLFSR]. Another generator can repeat sooner.</li>
 </ul>
 <h4>References</h4>

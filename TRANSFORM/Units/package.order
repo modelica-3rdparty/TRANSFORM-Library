@@ -18,6 +18,7 @@ MolePerMass
 FissionEnergy
 ExtraProperty
 ExtraPropertyFlowRate
+ExtraPropertyFlowRatePerVolume
 ExtraPropertyConcentration
 ExtraPropertyExtrinsic
 NeutronFlux

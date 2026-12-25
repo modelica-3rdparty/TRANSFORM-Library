@@ -29,10 +29,11 @@ replaceable package Medium =
     redeclare package Medium = Medium,
     p_a_start=300000)
     annotation (Placement(transformation(extent={{-70,30},{-50,50}})));
+  parameter SI.PressureDifference dp_connection=1 "Nominal pressure loss of each connection at the expansion tank and the pump";
   Data.SFR_PHS data
     annotation (Placement(transformation(extent={{40,80},{60,100}})));
   Fluid.FittingsAndResistances.SpecifiedResistance resistance_toExpTank(
-      redeclare package Medium = Medium, R=1/data.m_flow_IHX_IHTS) annotation (
+      redeclare package Medium = Medium, R=dp_connection/data.m_flow_IHX_IHTS) annotation (
       Placement(transformation(
         extent={{10,-10},{-10,10}},
         rotation=270,
@@ -47,7 +48,7 @@ replaceable package Medium =
     p_start=150000,
     T_start=data.T_IHX_inletIHTS)
     annotation (Placement(transformation(extent={{46,-70},{26,-50}})));
-  Fluid.FittingsAndResistances.SpecifiedResistance resistance_toPump(R=1/data.m_flow_IHX_IHTS,
+  Fluid.FittingsAndResistances.SpecifiedResistance resistance_toPump(R=dp_connection/data.m_flow_IHX_IHTS,
       redeclare package Medium = Medium)
     annotation (Placement(transformation(extent={{0,-70},{20,-50}})));
   Fluid.Interfaces.FluidPort_Flow port_a(redeclare package Medium = Medium)
@@ -74,6 +75,7 @@ replaceable package Medium =
     h_start=data.h_start_IHTS_cold,
     redeclare package Medium = Medium)
     annotation (Placement(transformation(extent={{12,-16},{32,4}})));
+  parameter Boolean showName=true "= true to show the component name on the icon" annotation (Dialog(tab="Visualization"));
 equation
   connect(pump.port_b, pipe_toIHX.port_a)
     annotation (Line(points={{-40,-60},{-50,-60}}, color={0,127,255}));

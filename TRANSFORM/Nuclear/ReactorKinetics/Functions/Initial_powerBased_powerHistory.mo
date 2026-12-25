@@ -117,4 +117,17 @@ algorithm
       Es[j] := max(0, Es[j]*elamdt + efs[j]/lambdas_dh[j]*(P0*f1 + (P1 - P0)*q));
     end for;
   end for;
+  annotation (Documentation(info="<html>
+<p>Precursor amounts and decay heat energy at the end of a given power history, to start a run after changes of power instead of from a steady state. Between two points of the history the power is linear, and the result is the exact solution for it.</p>
+<h4>Equations</h4>
+<pre>der(Cs) = alphas*Beta/Lambda*P - lambdas*Cs
+der(Es) = efs*P - lambdas_dh*Es</pre>
+<p>with the fission power <code>P</code>. The decay heat is <code>lambdas_dh*Es</code>.</p>
+<h4>Use</h4>
+<ul>
+<li>The times must not fall. For a step in power give two rows with the same time.</li>
+<li>The history starts from <code>Cs_0</code> and <code>Es_0</code>. If these are zero, let it begin long before the time of interest, compared with the slowest group.</li>
+<li>With <code>includeDH = true</code> the power of the history is fission power and decay heat together. A power below the decay heat stops the run with a message.</li>
+</ul>
+</html>"));
 end Initial_powerBased_powerHistory;

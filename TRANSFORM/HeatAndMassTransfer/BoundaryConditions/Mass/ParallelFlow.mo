@@ -18,5 +18,17 @@ equation
         Icon(coordinateSystem(preserveAspectRatio=false), graphics={Bitmap(
             extent={{-100,-100},{100,100}}, fileName="modelica://TRANSFORM/Resources/Images/Icons/nParallel_mass.jpg")}),
                                                                  Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Joins one mole port to <code>nParallel</code> equal components of which only one is modeled. <code>port_1</code> carries the molar flow rates of all of them, <code>port_n</code> those of one, at the same concentrations.</p>
+<h4>Equations</h4>
+<pre>
+0 = port_1.n_flow + nParallel*port_n.n_flow
+port_1.C = port_n.C
+</pre>
+<h4>Use</h4>
+<ul>
+<li>A component whose own <code>nParallel</code> has the same value belongs at <code>port_1</code>, because its ports carry the flow of all, and never at <code>port_n</code>, where that flow would be multiplied by <code>nParallel</code> again.</li>
+</ul>
+</html>"));
 end ParallelFlow;

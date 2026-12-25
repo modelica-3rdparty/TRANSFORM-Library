@@ -4,6 +4,7 @@ package Sodium_Incompressible "Sodium | Incompressible"
   T_default=673.15,
   npol=1,
     mediumName="Sodium: Incompressible",
+    MM_const=0.02298976928,
     T_min=273.15,
     T_max=1600,
     TinK=true,
@@ -29,20 +30,27 @@ package Sodium_Incompressible "Sodium | Incompressible"
         1060,39682.7097921993; 1170,116203.15925603; 1280,281833.767938015; 1390,
         592225.167743765; 1500,1113019.69603523]);
 
+  redeclare function extends molarMass "Return the molar mass of the medium"
+  algorithm
+    MM := MM_const;
+  end molarMass;
+
+  redeclare replaceable function massFraction "Return independent mass fractions (if any)"
+    extends Modelica.Icons.Function;
+    input ThermodynamicState state "Thermodynamic state record";
+    output MassFraction Xi[nXi] "Independent mass fractions";
+  algorithm
+    Xi := fill(0,0);
+  end massFraction;
+
     annotation (Documentation(info="<html>
 <p>Table units:</p>
 <p>Temperature: K</p>
-<p>Density: kg/m^2</p>
+<p>Density: kg/m^3</p>
 <p>Constant Pressure Specific Heat Capacity: J/(kg-K)</p>
 <p>Dynamic Viscosity: N-s/m^2</p>
 <p>Thermal Conductivity: W/(m-K)</p>
-<p><br><br>Source:</p>
-<p>Thermal-Fluids Central: Engine Oil, Unused</p>
-<p>URL:https://www.thermalfluidscentral.org/encyclopedia/index.php/Thermophysical_Properties:_Engine_Oil,_Unused</p>
-<p>Data references:</p>
-<ol>
-<li><span style=\"font-family: sans-serif; background-color: #ffffff;\">Bejan, A., 2004, Convection Heat Transfer, 3rd ed., John Wiley &AMP; Sons, New York, NY.</span></li>
-<li><span style=\"font-family: sans-serif; background-color: #ffffff;\">Faghri Amir , Zhang Yuwen , Howell John, 2010, Advanced Heat and Mass Transfer, Global Digital Press, Columbia, MO</span></li>
-</ol>
+<h4>References</h4>
+<p>[Fink1995] Fink, J. K. and Leibowitz, L. <i>Thermodynamic and Transport Properties of Sodium Liquid and Vapor</i>. ANL/RE-95/2, 1995.</p>
 </html>"));
 end Sodium_Incompressible;

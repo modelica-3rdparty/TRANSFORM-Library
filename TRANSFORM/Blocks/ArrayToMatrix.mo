@@ -12,7 +12,7 @@ block ArrayToMatrix "Arranges a vector as a matrix, row by row"
 equation
   for ii in 1:nrows loop
     for jj in 1:ncolumns loop
-      y[ii, jj] = u[nrows*(ii - 1) + jj];
+      y[ii, jj] = u[ncolumns*(ii - 1) + jj];
     end for;
   end for;
   annotation (Icon(coordinateSystem(preserveAspectRatio=false),
@@ -24,5 +24,14 @@ equation
           extent={{-100,20},{100,-20}},
           textColor={28,108,200},
           textString="[] -> [ , ]")}), Diagram(coordinateSystem(
-          preserveAspectRatio=false)));
+          preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Arranges the elements of a vector as a matrix, one row after the other.</p>
+<h4>Equations</h4>
+<pre>y[i,j] = u[(i - 1)*ncolumns + j]</pre>
+<h4>Use</h4>
+<ul>
+<li>Set <code>n</code>, <code>nrows</code> and <code>ncolumns</code> together, with <code>n = nrows*ncolumns</code>. Elements of a longer vector are left out without a message.</li>
+</ul>
+</html>"));
 end ArrayToMatrix;

@@ -40,5 +40,12 @@ equation
           fillColor={192,192,192},
           fillPattern=FillPattern.Solid),
         Line(points={{-80,-80},{82,-80}}, color={192,192,192}),
-        Line(points={{-80,58},{-80,-80}}, color={192,192,192})}));
+        Line(points={{-80,58},{-80,-80}}, color={192,192,192})}),
+    Documentation(info="<html>
+<p>Splits a total power over volumes by constant shares: volume <code>i</code> gets <code>Q_shape[i]*Q_total</code>.</p>
+<h4>Use</h4>
+<ul>
+<li>The shares must add up to 1. The model does not check it: with another sum the volumes together make more or less than the total power.</li>
+</ul>
+</html>"));
 end GenericPowerProfile;

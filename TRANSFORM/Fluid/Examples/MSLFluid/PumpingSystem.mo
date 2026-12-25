@@ -154,10 +154,10 @@ If using Dymola, turn off \"Equidistant time grid\" to avoid numerical errors.
     by R&uuml;diger Franke:<br>
        Reduce diameters of pipe and reservoir ports; use separate port for measurement of reservoirPressure, avoiding disturbances due to pressure losses.</li>
 <li><i>1 Oct 2007</i>
-    by <a href=\"mailto:francesco.casella@polimi.it\">Francesco Casella</a>:<br>
+    by Francesco Casella:<br>
        Parameters updated.</li>
 <li><i>2 Nov 2005</i>
-    by <a href=\"mailto:francesco.casella@polimi.it\">Francesco Casella</a>:<br>
+    by Francesco Casella:<br>
        Created.</li>
 </ul>
 </html>"),

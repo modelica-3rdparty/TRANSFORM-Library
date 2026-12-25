@@ -27,5 +27,15 @@ Icon(coordinateSystem(preserveAspectRatio=false), graphics={
           extent={{-80,92},{200,52}},
           textString="%name",
           textColor={0,0,255})}),                                Diagram(
-        coordinateSystem(preserveAspectRatio=false)));
+        coordinateSystem(preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Biot number from thermal resistances, <code>Bi = R_cond_int/R_conv</code>. Use it when the surface resistance is known as a whole, for example with radiation or fins; <a href=\"modelica://TRANSFORM.Utilities.CharacteristicNumbers.Models.BiotNumber\">BiotNumber</a> takes a heat transfer coefficient.</p>
+<h4>Equations</h4>
+<pre>R_cond_int = L/(lambda*surfaceArea)</pre>
+<h4>Use</h4>
+<ul>
+<li>Both resistances must belong to the same area.</li>
+<li>With <code>use_R_cond_int = true</code> set <code>R_cond_int</code>. The inputs <code>L</code>, <code>lambda</code> and <code>surfaceArea</code> still need a value, which is not used.</li>
+</ul>
+</html>"));
 end BiotNumber_general;

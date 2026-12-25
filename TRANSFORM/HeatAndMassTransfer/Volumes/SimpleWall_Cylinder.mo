@@ -74,7 +74,7 @@ equation
 <p>Cylindrical wall with one temperature, between two heat ports. <code>SimpleWall</code> is the same model for a plane wall, and <code>Conduction_1D</code> with a cylindrical geometry divides a wall into several volumes.</p>
 <h4>Assumptions and limits</h4>
 <ul>
-<li>The energy balance has no term for the mass that a change of <code>length</code>, <code>r_inner</code> or <code>r_outer</code> adds or removes during a run.</li>
+<li>The mass of the wall is fixed: its size at the start of the run times <code>d_reference</code>. A <code>length</code>, <code>r_inner</code> or <code>r_outer</code> that changes during the run neither adds nor removes material.</li>
 </ul>
 <h4>Use</h4>
 <ul>

@@ -67,7 +67,7 @@ model GenericDistributed_HX_Rwall
         group="Start Value: Absolute Pressure"));
   parameter SI.AbsolutePressure p_a_start_shell=Medium_shell.p_default
     "Pressure at port a" annotation (Dialog(tab="Shell Initialization", group="Start Value: Absolute Pressure"));
-  parameter SI.AbsolutePressure p_b_start_shell= p_a_start_shell + (if m_flow_a_start_shell > 0 then -1e3 elseif m_flow_a_start_shell < 0 then -1e3 else 0)
+  parameter SI.AbsolutePressure p_b_start_shell= p_a_start_shell + (if m_flow_a_start_shell > 0 then -1e3 elseif m_flow_a_start_shell < 0 then 1e3 else 0)
     "Pressure at port b" annotation (Dialog(tab="Shell Initialization", group="Start Value: Absolute Pressure"));
   parameter Boolean use_Ts_start_shell=true
     "Use T_start if true, otherwise h_start" annotation (Evaluate=true, Dialog(
@@ -163,7 +163,7 @@ model GenericDistributed_HX_Rwall
         group="Start Value: Absolute Pressure"));
   parameter SI.AbsolutePressure p_a_start_tube=Medium_tube.p_default
     "Pressure at port a" annotation (Dialog(tab="Tube Initialization", group="Start Value: Absolute Pressure"));
-  parameter SI.AbsolutePressure p_b_start_tube= p_a_start_tube + (if m_flow_a_start_tube > 0 then -1e3 elseif m_flow_a_start_tube < 0 then -1e3 else 0)
+  parameter SI.AbsolutePressure p_b_start_tube= p_a_start_tube + (if m_flow_a_start_tube > 0 then -1e3 elseif m_flow_a_start_tube < 0 then 1e3 else 0)
     "Pressure at port b" annotation (Dialog(tab="Tube Initialization", group="Start Value: Absolute Pressure"));
   parameter Boolean use_Ts_start_tube=true
     "Use T_start if true, otherwise h_start" annotation (Evaluate=true, Dialog(
@@ -272,7 +272,7 @@ model GenericDistributed_HX_Rwall
   // Advanced
   parameter Modelica.Fluid.Types.Dynamics energyDynamics[3]={Dynamics.DynamicFreeInitial,
       Dynamics.DynamicFreeInitial,Dynamics.DynamicFreeInitial}
-    "Formulation of energy balances {shell,tube,tubeWall}"
+    "Formulation of energy balances {shell,tube,not used}"
     annotation (Dialog(tab="Advanced", group="Dynamics"));
   parameter Modelica.Fluid.Types.Dynamics massDynamics[2]=energyDynamics[1:2]
     "Formulation of mass balances {shell,tube}"
@@ -319,7 +319,7 @@ model GenericDistributed_HX_Rwall
     "Location of pressure for flow calculations" annotation (Dialog(
       tab="Advanced",
       group="Tube Side",
-      enable=if useLumpedPressure_tube and exposeState_a_tube and not exposeState_b_tube then true else false), Evaluate=true);
+      enable=if useLumpedPressure_tube and not exposeState_a_tube and not exposeState_b_tube then true else false), Evaluate=true);
   parameter Boolean useInnerPortProperties_tube=false
     "= true to take port properties for flow models from the volumes"
     annotation (Dialog(tab="Advanced", group="Tube Side"), Evaluate=true);
@@ -449,13 +449,11 @@ model GenericDistributed_HX_Rwall
         rotation=90,
         origin={0,-30})));
   TRANSFORM.HeatExchangers.BaseClasses.Summary summary(
-    R_shell=if shell.heatTransfer.flagIdeal == 1 then 0 else 1/(sum({shell.heatTransfer.alphas[
-        i, 1]*shell.geometry.surfaceAreas[i, 1] for i in 1:shell.nV})*shell.nParallel
-        /shell.nV),
-    R_tube=if tube.heatTransfer.flagIdeal == 1 then 0 else 1/(sum({tube.heatTransfer.alphas[
-        i, 1]*tube.geometry.surfaceAreas[i, 1] for i in 1:tube.nV})*tube.nParallel
-        /tube.nV),
-    R_tubeWall=sum(R_tubeWall)/geometry.nV) "Convenience quantities for analysis and visualization"
+    R_shell=if shell.heatTransfer.flagIdeal == 1 then 0 else 1/(sum({shell.heatTransfer.CFs[i, 1]*shell.heatTransfer.alphas[
+        i, 1]*shell.geometry.surfaceAreas[i, 1] for i in 1:shell.nV})*shell.nParallel),
+    R_tube=if tube.heatTransfer.flagIdeal == 1 then 0 else 1/(sum({tube.heatTransfer.CFs[i, 1]*tube.heatTransfer.alphas[
+        i, 1]*tube.geometry.surfaceAreas[i, 1] for i in 1:tube.nV})*tube.nParallel),
+    R_tubeWall=1/(sum({1/max(R_tubeWall[i], Modelica.Constants.eps) for i in 1:geometry.nV})*tube.nParallel)) "Convenience quantities for analysis and visualization"
     annotation (Placement(transformation(extent={{80,-100},{100,-80}})));
   replaceable model InternalTraceGen_tube =
       Fluid.ClosureRelations.InternalTraceGeneration.Models.DistributedVolume_Trace_1D.GenericTraceGeneration "Tube side internal trace substance generation"
@@ -487,8 +485,8 @@ model GenericDistributed_HX_Rwall
         extent={{10,-10},{-10,10}},
         rotation=90,
         origin={0,-4})));
-  SI.ThermalConductivity lambdas_tubeWall[geometry.nV] = {if counterCurrent then Material_tubeWall.thermalConductivity_T(0.5*(tube.mediums[i].T + tube.mediums[geometry.nV-i+1].T)) else Material_tubeWall.thermalConductivity_T(0.5*(tube.mediums[i].T + tube.mediums[geometry.nV-i+1].T)) for i in 1:geometry.nV} "Average thermal conductivity per wall node";
-  input SI.ThermalResistance R_tubeWall[geometry.nV]={log(geometry.dimensions_tube_outer[i]/geometry.dimensions_tube[i])/(2*Modelica.Constants.pi*geometry.dlengths_tube[i]*lambdas_tubeWall[i]) for i in 1:geometry.nV} "Wall resistance of one tube in each volume" annotation(Dialog(group="Inputs"));
+  SI.ThermalConductivity lambdas_tubeWall[geometry.nV] = {Material_tubeWall.thermalConductivity_T(0.5*(tube.mediums[i].T + (if counterCurrent then shell.mediums[geometry.nV-i+1].T else shell.mediums[i].T))) for i in 1:geometry.nV} "Average thermal conductivity per wall node";
+  input SI.ThermalResistance R_tubeWall[geometry.nV]={(if geometry.use_flatWall then sum(geometry.drs[:,i])/geometry.widths_wall[i] else log(geometry.dimensions_tube_outer[i]/geometry.dimensions_tube[i])/(2*Modelica.Constants.pi))/(geometry.dlengths_tube[i]*lambdas_tubeWall[i]) for i in 1:geometry.nV} "Wall resistance of one tube in each volume" annotation(Dialog(group="Inputs"));
   HeatAndMassTransfer.Interfaces.HeatPort_Flow heatPorts_addShell[geometry.nV,
     geometry.nSurfaces_shell - 1] if geometry.nSurfaces_shell > 1
     "Heat ports of the further shell side surfaces, e.g. the shell wall" annotation (Placement(
@@ -684,6 +682,7 @@ equation
 <h4>Use</h4>
 <ul>
 <li>For fouling or a wall of several layers, set <code>R_tubeWall</code>. It is the resistance of one tube in each volume, not that of all tubes.</li>
+<li>The wall has no balance, so <code>energyDynamics[3]</code> and <code>adiabaticDims</code> have no effect.</li>
 </ul>
 </html>"));
 end GenericDistributed_HX_Rwall;

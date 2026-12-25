@@ -107,5 +107,7 @@ algorithm
        (if m_flow >= 0 then lambda2 else -lambda2);
   // Compute derivative from dlambda2/dm_flow
   ddp_fric_dm_flow := (IN_con.length*mu^2)/(2*diameter^3*rho)*dlambda2_dm_flow;
-  annotation(smoothOrder=1);
+  annotation (smoothOrder=1, Documentation(info="<html>
+<p>Friction pressure loss by the equations of <code>dp_DP</code> and its derivative with respect to the mass flow rate: the inside of <code>dp_DP_staticHead</code>, which needs the slope where it joins the two flow directions.</p>
+</html>"));
 end dp_fric_of_m_flow;

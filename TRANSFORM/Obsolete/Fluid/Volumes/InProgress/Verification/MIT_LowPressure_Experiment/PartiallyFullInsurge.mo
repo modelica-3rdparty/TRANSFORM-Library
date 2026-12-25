@@ -67,7 +67,7 @@ model PartiallyFullInsurge
          Ac=pressurizer.drum2Phase.drumType.crossArea_liquid),
     redeclare model BulkCondensation =
         TRANSFORM.Fluid.Volumes.ClosureModels.MassTransfer.Condensation.PhaseSeparation_TerminalVelocity (
-         V_fluid=pressurizer.drum2Phase.V_vapor, L_c=0.5*pressurizer.drum2Phase.drumType.level_vapor),
+         V_fluid=pressurizer.drum2Phase.V_vapor, L_c=pressurizer.drum2Phase.drumType.level_vapor),
     redeclare model HeatTransfer_VL =
         TRANSFORM.Fluid.Volumes.ClosureModels.MassTransfer.PhaseInterface.ConstantHeatTransferCoefficient,
     redeclare model MassTransfer_VL =

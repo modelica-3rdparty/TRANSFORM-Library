@@ -26,7 +26,7 @@ package HeXe "Helium xenon mixture (Change reference_X to customize)"
 <h4>Assumptions and limits</h4>
 <table border=\"1\" cellspacing=\"0\" cellpadding=\"2\">
 <tr><th>Quantity</th><th>Range</th><th>Source</th></tr>
-<tr><td>Thermal conductivity</td><td>300 to 1300 K, within 5 %</td><td><code>TRANSFORM.Media.IdealGases.Common.Functions.thermalConductivity_HeXe</code></td></tr>
+<tr><td>Thermal conductivity</td><td>300 to 1300 K, within 5 %, the pure gases within 7 %</td><td><code>TRANSFORM.Media.IdealGases.Common.Functions.thermalConductivity_HeXe</code></td></tr>
 <tr><td>Viscosity</td><td>400 to 1200 K, within 5 % for mixtures of 20 to 84 g/mol</td><td><code>Modelica.Media.IdealGases</code>, compared with [Johnson2006]</td></tr>
 </table>
 <h4>References</h4>

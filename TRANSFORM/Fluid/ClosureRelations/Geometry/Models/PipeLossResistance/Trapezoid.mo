@@ -37,6 +37,6 @@ equation
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
 <p><img src=\"modelica://TRANSFORM/Resources/Images/Information/Resistences_ Geometry_PipeLoss_Trapezoid.jpg\"/></p>
-<p>The factors are those of a rectangle with the mean width <code>0.5*(a1 + a2)</code> and the height <code>h</code>; either may be the longer side.</p>
+<p>The factors are those of a rectangle with the mean width <code>0.5*(a1 + a2)</code> and the height <code>h</code>; either may be the longer side. The flatter the sides slope, the more the laminar factor is too high: 13 % for a section about twice as wide as high, half for sides that slope by 11 deg. Give <code>k_lam</code> with <code>Generic</code> there.</p>
 </html>"));
 end Trapezoid;

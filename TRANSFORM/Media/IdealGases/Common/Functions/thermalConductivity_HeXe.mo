@@ -46,7 +46,7 @@ algorithm
 <table border=\"1\" cellspacing=\"0\" cellpadding=\"2\">
 <tr><th>Quantity</th><th>Range</th><th>Source</th></tr>
 <tr><td>Temperature, within 1 % of the tables of the source</td><td>400 to 1200 K</td><td>[Johnson2006]</td></tr>
-<tr><td>Temperature, within 5 % of the correlation of data</td><td>300 to 1300 K</td><td>[Kestin1984]</td></tr>
+<tr><td>Temperature, within 5 % of the correlation of data, pure helium and pure xenon within 7 % near 1300 K</td><td>300 to 1300 K</td><td>[Kestin1984]</td></tr>
 </table>
 <p>Above 1300 K the result is increasingly low, by about 10 % at 3300 K. The pressure must be low enough for an ideal gas.</p>
 <h4>References</h4>

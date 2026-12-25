@@ -54,7 +54,7 @@ partial model PartialPump "Base model for centrifugal pumps"
   SI.MassFlowRate m_flow(start=m_flow_start/nParallel) "Mass flow rate of one pump";
   NonSI.AngularVelocity_rpm N(start=N_nominal) "Shaft rotational speed";
   // Variables defined by closure models
-  SI.Length head "Pump head (SI.Length, not SI.Height: Height has min = 0 and the head is negative in reverse flow through a stopped or slow pump)";
+  SI.Length head "Pump head (SI.Length, not SI.Height: Height has min = 0 and the head is negative past the end of the head curve and with flow forward through a slow pump)";
   SI.Power W "Shaft power of one pump";
   SI.Power W_total=nParallel*W
     "Shaft power of all nParallel pumps";

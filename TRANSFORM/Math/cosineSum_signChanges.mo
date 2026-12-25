@@ -15,7 +15,7 @@ protected
   Real dt_min "Smallest step";
   Real x "Sum at t_i";
   Real t_i=0 "Place up to which the search has come";
-  Real t_a "Place before the change";
+  Real t_a=0 "Place before the change";
   Real t_b "Place after the change";
   Boolean up "= true where the sum was positive last";
 algorithm
@@ -35,7 +35,10 @@ algorithm
   // The sum cannot reach zero within abs(x)/slope of a place where it is x, so a step of this length misses no change. The
   // second half of the period is the mirror image of the first.
   while t_i < 0.5 and slope > 0 loop
-    t_a := t_i;
+    // The search for the place begins where the sum was last clearly not zero
+    if abs(x) > 1e-12*wMax then
+      t_a := t_i;
+    end if;
     t_i := min(0.5, t_i + max(abs(x)/slope, dt_min));
     x := 0;
     for j in 1:nA loop
@@ -59,6 +62,7 @@ algorithm
       n := n + 1;
       up := not up;
       x := 0;
+      t_a := t_i;
     end if;
   end while;
 

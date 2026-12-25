@@ -113,7 +113,7 @@ partial model PartialPump_nom "Base model for centrifugal pumps with flow from h
 
   SI.VolumeFlowRate V_flow=flowChar.V_flow "Volume flow rate of one pump";
   SI.Length head(start=head_start)=flowChar.head
-    "Pump head (SI.Length, not SI.Height: Height has min = 0 and the head is negative in reverse flow through a stopped or slow pump)";
+    "Pump head (SI.Length, not SI.Height: Height has min = 0 and the head is negative past the end of the head curve and with flow forward through a slow pump)";
 
 protected
   parameter Boolean torqueFromEfficiency=false

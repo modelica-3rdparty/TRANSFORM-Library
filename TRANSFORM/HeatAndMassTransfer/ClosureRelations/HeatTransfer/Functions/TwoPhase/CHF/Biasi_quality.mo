@@ -28,8 +28,8 @@ algorithm
       x_CHF_1 :=0.75;
       x_CHF_2 :=0.75;
   end if;
-  // Biasi Prediction is the maximum of the two quality regions
-  x_CHF :=max(x_CHF_1, x_CHF_2);
+  // The larger of the two, but below 300 kg/(m2.s) the relation for high quality alone
+  x_CHF :=if G < 300 then x_CHF_1 else max(x_CHF_1, x_CHF_2);
   annotation (Documentation(info="<html>
 <p>Quality at which the heat flux becomes critical at the end of the boiling length <code>L_B</code>, from the correlation of Biasi for uniformly heated round tubes [Jauregui2022].</p>
 <h4>Assumptions and limits</h4>
@@ -46,6 +46,8 @@ algorithm
 </table>
 <ul>
 <li>The exponent 1.4 of the diameter is the one for tubes of 10 mm or more. Smaller tubes need another exponent [Jauregui2022, Eq. 7].</li>
+<li>Below 300 kg/(m2.s) the relation for high quality is used alone, above it the larger of the two results.</li>
+<li>A result above 1 means that no critical quality is reached in this length.</li>
 <li>For <code>L_B</code> of zero or less, the result is 0.75. This is a fixed number, not a value of the correlation.</li>
 </ul>
 <h4>References</h4>

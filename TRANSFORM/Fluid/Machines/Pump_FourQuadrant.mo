@@ -288,7 +288,7 @@ model Pump_FourQuadrant
   Real dWB_pi
     "Reference set's torque slope dWB/dtheta at shut-off (= d(beta)/dv at alpha = 1, v = 0): the user arc's torque starts with it";
   SI.Length head
-    "Head (SI.Length, not SI.Height: Height has min = 0 and the head is negative where the pump acts as a resistance or a turbine)";
+    "Head (SI.Length, not SI.Height: Height has min = 0 and the head is negative with flow forward through a slow or stopped pump)";
   SI.Temperature T_a=Medium.temperature(state_a);
   SI.Pressure p_a=port_a.p;
   // Density at the discharge pressure (as Modelica.Fluid's PartialPump, whose density is its own

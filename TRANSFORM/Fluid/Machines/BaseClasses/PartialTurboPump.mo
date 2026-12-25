@@ -44,7 +44,7 @@ partial model PartialTurboPump "Base model for shaft-driven four-quadrant pumps"
   SI.VolumeFlowRate V_flow_a "Volume flow rate of one pump at d_a";
   //SI.VolumeFlowRate V_flow_b;
   SI.Length head
-    "Pump head (SI.Length, not SI.Height: Height has min = 0 and the head is negative where the pump acts as a resistance or a turbine)";
+    "Pump head (SI.Length, not SI.Height: Height has min = 0 and the head is negative with flow forward through a slow or stopped pump)";
 
   SI.Power Q_mech "Shaft power of one pump";
   SI.Angle phi(start=0) "Shaft rotation angle";

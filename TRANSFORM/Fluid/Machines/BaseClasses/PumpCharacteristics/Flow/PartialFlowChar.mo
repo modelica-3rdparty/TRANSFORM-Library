@@ -29,7 +29,7 @@ partial model PartialFlowChar
 
   parameter Boolean checkValve = false "= true to prevent reverse flow" annotation(Dialog(tab="Advanced"));
 
-  SI.Length head "Pump head (SI.Length, not SI.Height: Height has min = 0 and the head is negative in reverse flow through a stopped or slow pump)";
+  SI.Length head "Pump head (SI.Length, not SI.Height: Height has min = 0 and the head is negative past the end of the head curve and with flow forward through a slow pump)";
   SI.VolumeFlowRate V_flow(start=V_flow_start) "Volume flow rate of one pump";
   parameter TRANSFORM.Fluid.Types.ImpellerScaling impellerScaling=
     TRANSFORM.Fluid.Types.ImpellerScaling.Similar

@@ -13,6 +13,7 @@ equation
 <h4>Use</h4>
 <ul>
 <li>The lines do not depend on the output interval of the simulation. The solver stops at each of them, so results of the model change slightly, within its tolerance.</li>
+<li>If the run ends at a multiple of <code>dtime</code>, OpenModelica can leave out the last line or write one after the end.</li>
 <li>Lines are added to an existing file: delete it before a new run.</li>
 <li>Time and <code>x</code> are written with six significant digits.</li>
 </ul>

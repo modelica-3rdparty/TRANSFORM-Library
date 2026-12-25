@@ -14,8 +14,12 @@ protected
   final parameter Real h=abs(height) "Height of the ramp before its sign";
   // For h <= duration the radius follows from the arc that ends in the middle of the ramp; for h > duration the arc may
   // take half of the duration at most.
-  final parameter Real radius=if h > duration then curvature*0.5*duration elseif h > 0 then curvature*((0.5*duration)^2/h +
-      0.25*h) else 0 "Radius of the arcs";
+  // With use_RampSlope the two arcs meet in the middle of the ramp at the largest radius.
+  final parameter Real m_ramp=if duration > 0 then h/duration else 0 "Slope with use_RampSlope";
+  final parameter Real radius_max=if use_RampSlope and m_ramp > 0 then duration*sqrt(1 + m_ramp^2)*(1 + sqrt(1 + m_ramp^2))/(2*m_ramp)
+       else Modelica.Constants.inf "Largest radius";
+  final parameter Real radius=min(radius_max, if h > duration then curvature*0.5*duration elseif h > 0 then curvature*((0.5*duration)^2/h +
+      0.25*h) else 0) "Radius of the arcs";
   final parameter Boolean rounded=radius >= Modelica.Constants.eps "= false for the ramp of Modelica.Blocks.Sources.Ramp";
   final parameter Boolean valid=not rounded or use_RampSlope or curvature < 1 or curvature <= 1 and h < duration
     "= false if the straight part would have to be vertical";
@@ -23,7 +27,7 @@ protected
   // (duration^2/4 - radius^2)*m^2 + duration*(radius - h/2)*m + h*(h/4 - radius) = 0, written without a difference of
   // nearly equal numbers. With use_RampSlope the circle moves instead of the line.
   final parameter Real root=if rounded and not use_RampSlope then sqrt(max(0, duration^2 + h^2 - 4*radius*h)) else 0;
-  final parameter Real m=if not rounded or not valid then 0 elseif use_RampSlope then h/duration elseif radius <= 0.5*h then (
+  final parameter Real m=if not rounded or not valid then 0 elseif use_RampSlope then m_ramp elseif radius <= 0.5*h then (
       duration*(0.5*h - radius) + radius*root)/(2*(0.25*duration^2 - radius^2)) else h*(2*radius - 0.5*h)/(duration*(
       radius - 0.5*h) + radius*root) "Slope of the straight part";
   final parameter Real q=sqrt(1 + m^2) "Length of the straight part per time";

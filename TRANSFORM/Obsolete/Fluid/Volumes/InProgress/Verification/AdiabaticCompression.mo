@@ -23,7 +23,7 @@ model AdiabaticCompression
          Ac=pressurizer.drumType.crossArea_liquid),
     redeclare model BulkCondensation =
         TRANSFORM.Fluid.Volumes.ClosureModels.MassTransfer.Condensation.PhaseSeparation_TerminalVelocity (
-         V_fluid=pressurizer.V_vapor, L_c=0.5*pressurizer.drumType.level_vapor),
+         V_fluid=pressurizer.V_vapor, L_c=pressurizer.drumType.level_vapor),
     redeclare model HeatTransfer_WL =
         TRANSFORM.Fluid.ClosureRelations.HeatTransfer.Models.Lumped.Alphas,
     redeclare model HeatTransfer_WV =

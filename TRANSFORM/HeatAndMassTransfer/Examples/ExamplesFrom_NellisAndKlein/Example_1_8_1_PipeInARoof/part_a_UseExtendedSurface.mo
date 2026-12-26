@@ -12,16 +12,16 @@ model part_a_UseExtendedSurface
     lambda=lambda.y,
     L=th.y)
     annotation (Placement(transformation(extent={{-10,-10},{10,10}})));
-  Modelica.Blocks.Sources.Constant r_p(each k=0.05) "Pipe radius"
+  Modelica.Blocks.Sources.Constant r_p(k=0.05) "Pipe radius"
     annotation (Placement(transformation(extent={{-100,84},{-92,92}})));
-  Modelica.Blocks.Sources.Constant th(each k=0.02) "Beam thickness"
+  Modelica.Blocks.Sources.Constant th(k=0.02) "Beam thickness"
     annotation (Placement(transformation(extent={{-100,70},{-92,78}})));
-  Modelica.Blocks.Sources.Constant lambda(each k=50) "Thermal conductivity"
+  Modelica.Blocks.Sources.Constant lambda(k=50) "Thermal conductivity"
     annotation (Placement(transformation(extent={{-72,84},{-64,92}})));
-  Modelica.Blocks.Sources.Constant alpha(each k=50)
+  Modelica.Blocks.Sources.Constant alpha(k=50)
     "Heat transfer coefficient"
     annotation (Placement(transformation(extent={{-72,70},{-64,78}})));
-  Modelica.Blocks.Sources.Constant qf_s(each k=800) "Solar flux"
+  Modelica.Blocks.Sources.Constant qf_s(k=800) "Solar flux"
     annotation (Placement(transformation(extent={{-72,56},{-64,64}})));
   Utilities.ErrorAnalysis.UnitTests unitTests(n=1, x={biotNumber.y})
     annotation (Placement(transformation(extent={{80,80},{100,100}})));

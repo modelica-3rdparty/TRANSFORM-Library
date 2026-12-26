@@ -66,10 +66,10 @@ model BoilerDrum "Boiler drum model with separate liquid and vapor states"
     annotation (Dialog(group="Inputs Heat Transfer"));
   input SI.CoefficientOfHeatTransfer alpha_WL=200
     "Heat transfer coefficient between wall and liquid phase" annotation (
-     Evaluate=true, Dialog(group="Inputs Heat Transfer"));
+     Dialog(group="Inputs Heat Transfer"));
   input SI.CoefficientOfHeatTransfer alpha_WV=200
     "Heat transfer coefficient between wall and vapor phase" annotation (
-      Evaluate=true, Dialog(group="Inputs Heat Transfer"));
+      Dialog(group="Inputs Heat Transfer"));
   input SI.CoefficientOfHeatTransfer alpha_VL=0
     "Vapor/liquid surface heat transfer coefficient"
     annotation (Dialog(group="Inputs Heat Transfer"));

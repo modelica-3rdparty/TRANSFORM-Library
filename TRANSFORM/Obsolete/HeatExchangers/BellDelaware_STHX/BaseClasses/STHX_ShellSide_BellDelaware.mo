@@ -578,7 +578,7 @@ annotation(Dialog(tab="Shell Side Part 2",group="Entry/Exit Region Parameters"))
         n_RW=n_RW,
         n_W=n_W,
         n_T=n_T),
-    redeclare each model HeatTransfer = HeatTransfer.BellDelaware (
+    redeclare model HeatTransfer = HeatTransfer.BellDelaware (
         toggleStaggered=toggleStaggered,
         d_B=d_B,
         d_o=d_o,

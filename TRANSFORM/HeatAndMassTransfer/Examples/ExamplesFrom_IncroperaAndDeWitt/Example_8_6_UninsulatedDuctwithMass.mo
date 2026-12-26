@@ -26,12 +26,12 @@ model Example_8_6_UninsulatedDuctwithMass
         extent={{10,-10},{-10,10}},
         rotation=-90,
         origin={0,0})));
-  Modelica.Blocks.Sources.Constant alpha_ambient(each k=6)
+  Modelica.Blocks.Sources.Constant alpha_ambient(k=6)
     "Heat transfer coefficient"
     annotation (Placement(transformation(extent={{-54,84},{-46,92}})));
-  Modelica.Blocks.Sources.Constant th(each k=0.001) "Thickness"
+  Modelica.Blocks.Sources.Constant th(k=0.001) "Thickness"
     annotation (Placement(transformation(extent={{-100,70},{-92,78}})));
-  Modelica.Blocks.Sources.Constant m_flows(each k=0.05) "Mass flow rate"
+  Modelica.Blocks.Sources.Constant m_flows(k=0.05) "Mass flow rate"
     annotation (Placement(transformation(extent={{-68,84},{-60,92}})));
   Modelica.Blocks.Sources.Constant Tin(k=
         SItf.Conversions.Functions.Temperature_K.from_degC(103))
@@ -95,7 +95,7 @@ model Example_8_6_UninsulatedDuctwithMass
         extent={{10,-10},{-10,10}},
         rotation=90,
         origin={0,50})));
-  Modelica.Blocks.Sources.Constant L(each k=5) "Pipe length"
+  Modelica.Blocks.Sources.Constant L(k=5) "Pipe length"
     annotation (Placement(transformation(extent={{-100,56},{-92,64}})));
   Modelica.Blocks.Sources.RealExpression Q_loss(y=sum(outerSide.port_a.Q_flow))
     "Total flow rate to ambient"

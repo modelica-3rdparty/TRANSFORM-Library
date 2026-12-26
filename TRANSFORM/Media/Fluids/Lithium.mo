@@ -1,4 +1,4 @@
-﻿within TRANSFORM.Media.Fluids;
+within TRANSFORM.Media.Fluids;
 package Lithium "Fluid properties for lithium"
   extends Modelica.Icons.VariantsPackage;
   package ConstantPropertyLiquidLithium

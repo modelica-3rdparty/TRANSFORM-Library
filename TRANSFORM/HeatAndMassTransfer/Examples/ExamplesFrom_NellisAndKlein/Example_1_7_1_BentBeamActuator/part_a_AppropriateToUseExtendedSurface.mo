@@ -14,24 +14,24 @@ model part_a_AppropriateToUseExtendedSurface
     L=0.5*th.y,
     lambda=lambda.y)
     annotation (Placement(transformation(extent={{-10,-10},{10,10}})));
-  Modelica.Blocks.Sources.Constant L_a(each k=0.001) "Distance between anchors"
+  Modelica.Blocks.Sources.Constant L_a(k=0.001) "Distance between anchors"
     annotation (Placement(transformation(extent={{-100,84},{-92,92}})));
-  Modelica.Blocks.Sources.Constant w(each k=10e-6) "Beam width"
+  Modelica.Blocks.Sources.Constant w(k=10e-6) "Beam width"
     annotation (Placement(transformation(extent={{-100,70},{-92,78}})));
-  Modelica.Blocks.Sources.Constant th(each k=5e-6) "Beam thickness"
+  Modelica.Blocks.Sources.Constant th(k=5e-6) "Beam thickness"
     annotation (Placement(transformation(extent={{-100,56},{-92,64}})));
-  Modelica.Blocks.Sources.Constant lambda(each k=80) "Thermal conductivity"
+  Modelica.Blocks.Sources.Constant lambda(k=80) "Thermal conductivity"
     annotation (Placement(transformation(extent={{-72,84},{-64,92}})));
-  Modelica.Blocks.Sources.Constant alpha(each k=100)
+  Modelica.Blocks.Sources.Constant alpha(k=100)
     "Heat transfer coefficient"
     annotation (Placement(transformation(extent={{-72,70},{-64,78}})));
-  Modelica.Blocks.Sources.Constant I(each k=0.01) "Current"
+  Modelica.Blocks.Sources.Constant I(k=0.01) "Current"
     annotation (Placement(transformation(extent={{-100,42},{-92,50}})));
-  Modelica.Blocks.Sources.Constant rho_e(each k=1e-5) "Electrical resistivity"
+  Modelica.Blocks.Sources.Constant rho_e(k=1e-5) "Electrical resistivity"
     annotation (Placement(transformation(extent={{-72,56},{-64,64}})));
-  Modelica.Blocks.Sources.Constant theta(each k=0.5) "Beam slope"
+  Modelica.Blocks.Sources.Constant theta(k=0.5) "Beam slope"
     annotation (Placement(transformation(extent={{-100,28},{-92,36}})));
-  Modelica.Blocks.Sources.Constant CTR(each k=3.5e-6)
+  Modelica.Blocks.Sources.Constant CTR(k=3.5e-6)
     "Coefficient of thermal expansion"
     annotation (Placement(transformation(extent={{-72,42},{-64,50}})));
   Utilities.ErrorAnalysis.UnitTests unitTests(n=1, x={biotNumber.y})

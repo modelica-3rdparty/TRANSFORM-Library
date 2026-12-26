@@ -1,4 +1,4 @@
-﻿within TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.Orifices;
+within TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.Orifices;
 function K_suddenExpansion_LaminarAndTransition
   "Orifice | Sudden Expansion | Laminar and Transition | Re < 3.5e3 | Uniform Velocity Distribution"
   // Source: Idelčik, I. E. & Ginevskiĭ, A. S. Handbook of hydraulic resistance. (Begell House, 2007).

@@ -20,7 +20,7 @@ model Example_1_3_2_AbsorptionInALens
           q_ppps={1000*100*Modelica.Math.exp(-100*lense.geometry.xs[i]) for i in
                 1:nNodes_1.k}))
     annotation (Placement(transformation(extent={{-10,-10},{10,10}})));
-  Modelica.Blocks.Sources.Constant L(each k=0.01) "Length of plane wall"
+  Modelica.Blocks.Sources.Constant L(k=0.01) "Length of plane wall"
     annotation (Placement(transformation(extent={{-100,70},{-92,78}})));
   Modelica.Blocks.Sources.IntegerConstant nNodes_1(k=20)
     annotation (Placement(transformation(extent={{-100,84},{-92,92}})));

@@ -1,4 +1,4 @@
-﻿within TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.Orifices;
+within TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.Orifices;
 function K_suddenContraction_LaminarAndTransition "Orifice | Sudden Contraction | Laminar and Transition | Re < 1e4"
   extends TRANSFORM.Icons.Function;
   // Source: Idelčik, I. E. & Ginevskiĭ, A. S. Handbook of hydraulic resistance. (Begell House, 2007).

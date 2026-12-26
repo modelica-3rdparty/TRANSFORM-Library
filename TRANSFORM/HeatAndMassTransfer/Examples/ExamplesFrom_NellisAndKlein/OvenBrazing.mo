@@ -6,11 +6,11 @@ model OvenBrazing "Example 3.2-1 Oven Brazing pp. 339-348"
   Modelica.Blocks.Sources.Constant As(k=35/100^2)
     "Surface area for heat transfer"
     annotation (Placement(transformation(extent={{-100,70},{-92,78}})));
-  Modelica.Blocks.Sources.Constant lambda(each k=50) "Thermal conductivity"
+  Modelica.Blocks.Sources.Constant lambda(k=50) "Thermal conductivity"
     annotation (Placement(transformation(extent={{-68,84},{-60,92}})));
-  Modelica.Blocks.Sources.Constant d(each k=8700) "Density"
+  Modelica.Blocks.Sources.Constant d(k=8700) "Density"
     annotation (Placement(transformation(extent={{-68,70},{-60,78}})));
-  Modelica.Blocks.Sources.Constant cp(each k=500) "Heat capacity"
+  Modelica.Blocks.Sources.Constant cp(k=500) "Heat capacity"
     annotation (Placement(transformation(extent={{-54,70},{-46,78}})));
   Utilities.Visualizers.displayReal display_tau_lumped(use_port=true, precision=
        1) annotation (Placement(transformation(extent={{-40,-34},{-20,-14}})));
@@ -33,7 +33,7 @@ model OvenBrazing "Example 3.2-1 Oven Brazing pp. 339-348"
         extent={{-10,-10},{10,10}},
         rotation=-90,
         origin={40,30})));
-  Modelica.Blocks.Sources.Constant Tini(each k=
+  Modelica.Blocks.Sources.Constant Tini(k=
         SItf.Conversions.Functions.Temperature_K.from_degC(20))
     "Initial plastic disk temperature"
     annotation (Placement(transformation(extent={{-84,84},{-76,92}})));
@@ -60,7 +60,7 @@ model OvenBrazing "Example 3.2-1 Oven Brazing pp. 339-348"
         extent={{10,-10},{-10,10}},
         rotation=0,
         origin={-14,26})));
-  Modelica.Blocks.Sources.Constant e(each k=0.8) "Surface emissivity"
+  Modelica.Blocks.Sources.Constant e(k=0.8) "Surface emissivity"
     annotation (Placement(transformation(extent={{-54,84},{-46,92}})));
   Utilities.CharacteristicNumbers.Models.BiotNumber_general biotNumber(
     R_conv=Rrad.R,

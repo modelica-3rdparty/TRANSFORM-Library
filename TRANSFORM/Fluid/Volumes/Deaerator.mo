@@ -39,7 +39,7 @@ model Deaerator "Deaerator vessel model with a liquid level"
     annotation (Dialog(group="Inputs Heat Transfer"));
   input SI.CoefficientOfHeatTransfer alpha_internal=200
     "Heat transfer coefficient between wall and internal state" annotation (
-     Evaluate=true, Dialog(group="Inputs Heat Transfer"));
+     Dialog(group="Inputs Heat Transfer"));
   parameter SI.Temperature Twall_start=293.15 "Initial wall temperature"
     annotation (Dialog(tab="Initialization"));
   // A model that sets only g_n_start keeps that gravity during the run; otherwise this is systemTF.g_n.

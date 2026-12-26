@@ -6,9 +6,9 @@ partial model PartialDistributedFlow
     "Material properties" annotation (choicesAllMatching=true, Dialog(tab="Internal Interface"));
   parameter Integer nVs[2](each min=1) = {1,1} "# of discrete volumes"
     annotation (Dialog(tab="Internal Interface"));
-  parameter Integer nFM_1(each min=1) = 1 "# of flow models in dimension 1"
+  parameter Integer nFM_1(min=1) = 1 "# of flow models in dimension 1"
     annotation (Dialog(tab="Internal Interface"));
-  parameter Integer nFM_2(each min=1) = 1 "# of flow models in dimension 2"
+  parameter Integer nFM_2(min=1) = 1 "# of flow models in dimension 2"
     annotation (Dialog(tab="Internal Interface"));
   parameter Boolean adiabaticDims[2]={false,false}
     "= true to turn off conduction along dimension {1,2}"

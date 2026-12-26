@@ -48,7 +48,7 @@ partial model PartialVolume
       group="Start Value: Trace Substances",
       enable=Medium.nC > 0));
   Medium.BaseProperties medium(
-    each preferredMediumStates=true,
+    preferredMediumStates=true,
     p(start=p_start),
     h(start=if not use_T_start then h_start else Medium.specificEnthalpy_pTX(
           p_start,

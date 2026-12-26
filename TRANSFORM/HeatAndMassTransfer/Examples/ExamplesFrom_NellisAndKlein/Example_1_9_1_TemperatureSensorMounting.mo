@@ -1,4 +1,4 @@
-﻿within TRANSFORM.HeatAndMassTransfer.Examples.ExamplesFrom_NellisAndKlein;
+within TRANSFORM.HeatAndMassTransfer.Examples.ExamplesFrom_NellisAndKlein;
 model Example_1_9_1_TemperatureSensorMounting
   "Part a) Plot the temperature distribution to identify the measurement error"
   import TRANSFORM;
@@ -11,9 +11,9 @@ model Example_1_9_1_TemperatureSensorMounting
     lambda=10,
     alpha=2000*L.y^0.8)
     annotation (Placement(transformation(extent={{-80,-80},{-60,-60}})));
-  Modelica.Blocks.Sources.Constant D(each k=0.0005) "RTD diameter"
+  Modelica.Blocks.Sources.Constant D(k=0.0005) "RTD diameter"
     annotation (Placement(transformation(extent={{-100,84},{-92,92}})));
-  Modelica.Blocks.Sources.Constant lambda(each k=50) "Thermal conductivity"
+  Modelica.Blocks.Sources.Constant lambda(k=50) "Thermal conductivity"
     annotation (Placement(transformation(extent={{-80,84},{-72,92}})));
   Modelica.Blocks.Sources.RealExpression alphas[nNodes_1.k](y=2000*RTD.geometry.cs_1
          .^ 0.8) "Heat transfer coefficient to fluid"
@@ -30,7 +30,7 @@ model Example_1_9_1_TemperatureSensorMounting
         r_outer=0.5*D.y,
         length_z=L.y))
     annotation (Placement(transformation(extent={{-10,-10},{10,10}})));
-  Modelica.Blocks.Sources.Constant L(each k=0.05) "RTD length"
+  Modelica.Blocks.Sources.Constant L(k=0.05) "RTD length"
     annotation (Placement(transformation(extent={{-100,70},{-92,78}})));
   Modelica.Blocks.Sources.IntegerConstant nNodes_1(k=100)
     annotation (Placement(transformation(extent={{-60,84},{-52,92}})));

@@ -53,7 +53,7 @@ model Pressurizer
     "Wall-liquid heat transfer coefficient" annotation (choicesAllMatching=true,
       Dialog(group="Closure Models: 1. Select Model 2. Set parameters"));
   HeatTransfer_WL heatTransfer_WL(
-    redeclare each final package Medium = Medium,
+    redeclare final package Medium = Medium,
     final v=0,
     final state=state_liquid,
     final crossArea=drumType.crossArea_liquid,
@@ -67,7 +67,7 @@ model Pressurizer
     "Wall-vapor heat transfer coefficient" annotation (choicesAllMatching=true,
       Dialog(group="Closure Models: 1. Select Model 2. Set parameters"));
   HeatTransfer_WV heatTransfer_WV(
-    redeclare each final package Medium = Medium,
+    redeclare final package Medium = Medium,
     final v=0,
     final state=state_vapor,
     final crossArea=drumType.crossArea_vapor,

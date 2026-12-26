@@ -18,7 +18,7 @@ model part_b2_LesionExtentwithBloodPerfusion
         DiscritizedModels.BaseClasses.Dimensions_1.VolumetricHeatGeneration (
           q_ppp=3*Q_gen_ts.y/(4*Modelica.Constants.pi*r_ts.k^3)))
     annotation (Placement(transformation(extent={{-30,-10},{-10,10}})));
-  Modelica.Blocks.Sources.Constant r_ts(each k=0.001)
+  Modelica.Blocks.Sources.Constant r_ts(k=0.001)
     "Radius of thermoseed"
     annotation (Placement(transformation(extent={{-100,68},{-92,76}})));
   Modelica.Blocks.Sources.IntegerConstant nNodes_1_ts(k=10)
@@ -44,7 +44,7 @@ model part_b2_LesionExtentwithBloodPerfusion
     annotation (Placement(transformation(extent={{10,-10},{30,10}})));
   Modelica.Blocks.Sources.IntegerConstant nNodes_1_t(k=100)
     annotation (Placement(transformation(extent={{-86,82},{-78,90}})));
-  Modelica.Blocks.Sources.Constant r_t(each k=1)
+  Modelica.Blocks.Sources.Constant r_t(k=1)
     "Radius of infinite medium"
     annotation (Placement(transformation(extent={{-100,54},{-92,62}})));
   TRANSFORM.Utilities.Visualizers.Outputs.SpatialPlot TemperaturePlot(
@@ -64,7 +64,7 @@ model part_b2_LesionExtentwithBloodPerfusion
         tissue.materials.T,
         {Tissue_infinite.port.T}))) "X - Axial Location (mm) | T - Temperature (C)"
     annotation (Placement(transformation(extent={{-26,-82},{28,-28}})));
-  Modelica.Blocks.Sources.Constant Q_gen_ts(each k=1)
+  Modelica.Blocks.Sources.Constant Q_gen_ts(k=1)
     annotation (Placement(transformation(extent={{-100,34},{-92,42}})));
   Modelica.Blocks.Sources.Constant T_lethal(k=323.15)
     annotation (Placement(transformation(extent={{-100,20},{-92,28}})));
@@ -90,7 +90,7 @@ model part_b2_LesionExtentwithBloodPerfusion
   TRANSFORM.HeatAndMassTransfer.BoundaryConditions.Heat.Temperature
     Tissue_infinite(T=310.15)
     annotation (Placement(transformation(extent={{94,-10},{74,10}})));
-  Modelica.Blocks.Sources.Constant beta(each k=20000)
+  Modelica.Blocks.Sources.Constant beta(k=20000)
     annotation (Placement(transformation(extent={{-84,34},{-76,42}})));
   TRANSFORM.Utilities.ErrorAnalysis.UnitTests unitTests(n=3, x={Adiabatic.port.T,
         thermoseed.materials[3].T,tissue.materials[2].T})

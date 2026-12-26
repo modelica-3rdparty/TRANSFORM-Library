@@ -1,4 +1,4 @@
-﻿within TRANSFORM.Media.Fluids.KClMgCl2;
+within TRANSFORM.Media.Fluids.KClMgCl2;
 package Utilities_67_33
 import TRANSFORM;
 

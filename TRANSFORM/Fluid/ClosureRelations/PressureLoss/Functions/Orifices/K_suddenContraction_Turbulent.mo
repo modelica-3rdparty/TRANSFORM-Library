@@ -1,4 +1,4 @@
-﻿within TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.Orifices;
+within TRANSFORM.Fluid.ClosureRelations.PressureLoss.Functions.Orifices;
 function K_suddenContraction_Turbulent "Orifice | Sudden Contraction | Turbulent | Re > 1e4"
   // Source: Idelčik, I. E. & Ginevskiĭ, A. S. Handbook of hydraulic resistance. (Begell House, 2007).
   // Diagram 4.9 - Sudden Contraction - Turbulent Region (Re > 1e4)

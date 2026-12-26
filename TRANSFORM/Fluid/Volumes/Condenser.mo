@@ -101,7 +101,7 @@ model Condenser "Shell-and-tube condenser model with a liquid level"
         extent={{-10,10},{10,-10}},
         rotation=180,
         origin={-25,10})));
-  HeatAndMassTransfer.BoundaryConditions.Heat.Temperature T_shell(each use_port=
+  HeatAndMassTransfer.BoundaryConditions.Heat.Temperature T_shell(use_port=
        true) "Shell fluid temperature for the tube heat transfer"
     annotation (Placement(transformation(extent={{-55,2.5},{-40,17.5}})));
   Modelica.Blocks.Sources.RealExpression T_condenser(y=medium.T) "Shell fluid temperature"

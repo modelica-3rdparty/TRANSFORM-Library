@@ -2,13 +2,13 @@ within TRANSFORM.HeatAndMassTransfer.Examples.ExamplesFrom_NellisAndKlein;
 model Example_1_6_2_ThermoelectricHeatSink
   "Part a) Estimate heat transfer through finned surface"
   extends Icons.Example;
-  Modelica.Blocks.Sources.Constant L_fin(each k=0.015) "Fin length"
+  Modelica.Blocks.Sources.Constant L_fin(k=0.015) "Fin length"
     annotation (Placement(transformation(extent={{-100,84},{-92,92}})));
-  Modelica.Blocks.Sources.Constant D_fin(each k=0.0015) "Fin diameter"
+  Modelica.Blocks.Sources.Constant D_fin(k=0.0015) "Fin diameter"
     annotation (Placement(transformation(extent={{-100,70},{-92,78}})));
-  Modelica.Blocks.Sources.Constant W_b(each k=0.03) "Base width"
+  Modelica.Blocks.Sources.Constant W_b(k=0.03) "Base width"
     annotation (Placement(transformation(extent={{-100,56},{-92,64}})));
-  Modelica.Blocks.Sources.Constant lambda_fin(each k=70) "Thermal conductivity"
+  Modelica.Blocks.Sources.Constant lambda_fin(k=70) "Thermal conductivity"
     annotation (Placement(transformation(extent={{-72,84},{-64,92}})));
   FinEfficiency.GenericFin genericFin(
     alpha=alpha.y,
@@ -17,7 +17,7 @@ model Example_1_6_2_ThermoelectricHeatSink
     crossArea=0.25*Modelica.Constants.pi*D_fin.y^2,
     perimeter=D_fin.y*Modelica.Constants.pi)
     annotation (Placement(transformation(extent={{-20,-96},{20,-56}})));
-  Modelica.Blocks.Sources.Constant alpha(each k=50) "Heat transfer coefficient"
+  Modelica.Blocks.Sources.Constant alpha(k=50) "Heat transfer coefficient"
     annotation (Placement(transformation(extent={{-72,56},{-64,64}})));
   Resistances.Heat.Fin fin(
     eta=genericFin.eta,
@@ -28,13 +28,13 @@ model Example_1_6_2_ThermoelectricHeatSink
     annotation (Placement(transformation(extent={{-80,-10},{-60,10}})));
   BoundaryConditions.Heat.Temperature T_infinity(T=293.15)
     annotation (Placement(transformation(extent={{80,-10},{60,10}})));
-  Modelica.Blocks.Sources.Constant th_b(each k=0.002) "Base thickness"
+  Modelica.Blocks.Sources.Constant th_b(k=0.002) "Base thickness"
     annotation (Placement(transformation(extent={{-100,42},{-92,50}})));
-  Modelica.Blocks.Sources.Constant lambda_b(each k=25) "Thermal conductivity"
+  Modelica.Blocks.Sources.Constant lambda_b(k=25) "Thermal conductivity"
     annotation (Placement(transformation(extent={{-72,70},{-64,78}})));
   Resistances.Heat.Contact contact(Rc_pp=1e-4, surfaceArea=N_fins.y*genericFin.crossArea)
     annotation (Placement(transformation(extent={{-12,10},{8,30}})));
-  Modelica.Blocks.Sources.Constant N_fins(each k=100) "# of fins"
+  Modelica.Blocks.Sources.Constant N_fins(k=100) "# of fins"
     annotation (Placement(transformation(extent={{-72,42},{-64,50}})));
   Resistances.Heat.Convection un_finned(alpha=alpha.y, surfaceArea=W_b.y^2 -
         N_fins.y*genericFin.crossArea)

@@ -112,7 +112,7 @@ model Condenseroldnew "Condenser model with a hotwell and a geometry model"
   TRANSFORM.Fluid.Interfaces.FluidPort_State drain(redeclare package Medium = Medium)
     "Condensate drain port at the hotwell bottom" annotation (Placement(transformation(extent={{-10,-110},{10,-90}}),
         iconTransformation(extent={{-10,-110},{10,-90}})));
-  TRANSFORM.HeatAndMassTransfer.BoundaryConditions.Heat.Temperature T_cool(each use_port=
+  TRANSFORM.HeatAndMassTransfer.BoundaryConditions.Heat.Temperature T_cool(use_port=
         true) "Mean coolant temperature for the tube heat transfer"
     annotation (Placement(transformation(extent={{55,2.5},{40,17.5}})));
   Modelica.Blocks.Sources.RealExpression T_coolant(y=tubeWall.material.T -
@@ -122,7 +122,7 @@ model Condenseroldnew "Condenser model with a hotwell and a geometry model"
         extent={{-10,10},{10,-10}},
         rotation=180,
         origin={-25,10})));
-  TRANSFORM.HeatAndMassTransfer.BoundaryConditions.Heat.Temperature T_shell(each use_port=
+  TRANSFORM.HeatAndMassTransfer.BoundaryConditions.Heat.Temperature T_shell(use_port=
        true) "Shell fluid temperature for the tube heat transfer"
     annotation (Placement(transformation(extent={{-55,2.5},{-40,17.5}})));
   Modelica.Blocks.Sources.RealExpression T_condenser(y=medium.T) "Shell fluid temperature"

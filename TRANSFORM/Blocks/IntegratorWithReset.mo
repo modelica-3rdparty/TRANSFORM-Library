@@ -33,8 +33,7 @@ block IntegratorWithReset "Integrator whose output can be reset"
         origin={0,-120})));
 protected
   Modelica.Blocks.Interfaces.RealInput y_reset_internal
-   "Internal connector for integrator reset"
-   annotation(Evaluate=true);
+   "Internal connector for integrator reset";
   Modelica.Blocks.Interfaces.BooleanInput trigger_internal
     "Needed to use conditional connector trigger";
 initial equation

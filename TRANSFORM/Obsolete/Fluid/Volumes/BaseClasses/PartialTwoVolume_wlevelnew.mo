@@ -73,7 +73,7 @@ partial model PartialTwoVolume_wlevelnew "Base model of two regions without volu
       group="Start Value: Trace Substances",
       enable=Medium.nC > 0));
   Medium.BaseProperties medium_liquid(
-    each preferredMediumStates=true,
+    preferredMediumStates=true,
     p(start=p_liquid_start),
     h(start=h_liquid_start),
     T(start=Medium.temperature_phX(
@@ -84,7 +84,7 @@ partial model PartialTwoVolume_wlevelnew "Base model of two regions without volu
      phase(start = if (h_liquid_start < Medium.bubbleEnthalpy(Medium.setSat_p(p_liquid_start)) or h_liquid_start > Medium.dewEnthalpy(Medium.setSat_p(p_liquid_start)) or p_liquid_start >
               Medium.fluidConstants[1].criticalPressure) then 1 else 2)) "Fluid properties in the liquid region";
   Medium.BaseProperties medium_vapor(
-    each preferredMediumStates=true,
+    preferredMediumStates=true,
     p(start=p_vapor_start),
     h(start=h_vapor_start),
     T(start=Medium.temperature_phX(

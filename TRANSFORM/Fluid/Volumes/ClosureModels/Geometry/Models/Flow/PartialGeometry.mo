@@ -20,13 +20,13 @@ partial model PartialGeometry "Base flow path geometry model"
   // Static head
   input SI.Length[nNodes] dheights=fill(0,nNodes)
     "Height(port_b) - Height(port_a) distributed by flow segment"
-    annotation (Dialog(group="Static head"), Evaluate=true);
+    annotation (Dialog(group="Static head"));
   input SI.Length height_a=0
     "Elevation at port_a, for reference only"
-    annotation (Dialog(group="Static head"), Evaluate=true);
+    annotation (Dialog(group="Static head"));
   SI.Length height_b=height_a + sum(dheights)
     "Elevation at port_b, for reference only"
-    annotation (Dialog(group="Static head", enable= false), Evaluate=true);
+    annotation (Dialog(group="Static head", enable= false));
   Real[nNodes] dxs = lengths/sum(lengths) "Fractional lengths";
 equation
   for i in 1:nNodes loop

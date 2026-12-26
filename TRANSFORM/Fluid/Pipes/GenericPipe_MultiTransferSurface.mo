@@ -146,7 +146,7 @@ model GenericPipe_MultiTransferSurface "Pipe model in nV volumes with any number
           use_HeatTransfer), choicesAllMatching=true);
   HeatTransfer heatTransfer(
     final nParallel=nParallel,
-    redeclare each package Medium = Medium,
+    redeclare package Medium = Medium,
     nHT=nV,
     nSurfaces=geometry.nSurfaces,
     states=mediums.state,

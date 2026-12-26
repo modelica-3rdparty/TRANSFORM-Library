@@ -3,16 +3,16 @@ model TransientResponseOfATankWall
   "Example 3.3-1 Transient response of a tank wall pp. 351-354"
   import TRANSFORM;
   extends Icons.Example;
-  Modelica.Blocks.Sources.Constant alpha_fluid(each k=5000)
+  Modelica.Blocks.Sources.Constant alpha_fluid(k=5000)
     "Heat transfer coefficient"
     annotation (Placement(transformation(extent={{-54,84},{-46,92}})));
-  Modelica.Blocks.Sources.Constant th(each k=0.008) "Thickness"
+  Modelica.Blocks.Sources.Constant th(k=0.008) "Thickness"
     annotation (Placement(transformation(extent={{-100,70},{-92,78}})));
-  Modelica.Blocks.Sources.Constant lambda(each k=20) "Thermal conductivity"
+  Modelica.Blocks.Sources.Constant lambda(k=20) "Thermal conductivity"
     annotation (Placement(transformation(extent={{-68,84},{-60,92}})));
-  Modelica.Blocks.Sources.Constant d(each k=8000) "Density"
+  Modelica.Blocks.Sources.Constant d(k=8000) "Density"
     annotation (Placement(transformation(extent={{-68,70},{-60,78}})));
-  Modelica.Blocks.Sources.Constant cp(each k=400) "Heat capacity"
+  Modelica.Blocks.Sources.Constant cp(k=400) "Heat capacity"
     annotation (Placement(transformation(extent={{-54,70},{-46,78}})));
   Modelica.Blocks.Sources.Constant Thot(k=500) "Hot temperature"
     annotation (Placement(transformation(extent={{-84,84},{-76,92}})));
@@ -81,7 +81,7 @@ model TransientResponseOfATankWall
     annotation (Placement(transformation(extent={{-60,-84},{-40,-64}})));
   Utilities.Visualizers.displayReal display_tau_lumped(use_port=true)
     annotation (Placement(transformation(extent={{-30,-84},{-10,-64}})));
-  Modelica.Blocks.Sources.Constant alpha_gas(each k=100)
+  Modelica.Blocks.Sources.Constant alpha_gas(k=100)
     "Heat transfer coefficient"
     annotation (Placement(transformation(extent={{-40,84},{-32,92}})));
   TRANSFORM.Utilities.Visualizers.Outputs.SpatialPlot wallTemperature(

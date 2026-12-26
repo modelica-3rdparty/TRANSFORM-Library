@@ -6,7 +6,7 @@ model Figure_1_8_UniformThermalEnergyGeneration_Plane
     annotation (Placement(transformation(extent={{-60,-10},{-40,10}})));
   Modelica.Thermal.HeatTransfer.Sources.FixedTemperature T_C(T=293.15)
     annotation (Placement(transformation(extent={{60,-10},{40,10}})));
-  Modelica.Blocks.Sources.Constant L(each k=0.01) "Length of plane wall"
+  Modelica.Blocks.Sources.Constant L(k=0.01) "Length of plane wall"
     annotation (Placement(transformation(extent={{-100,70},{-92,78}})));
   DiscritizedModels.ModelicaMethod.Conduction_1D wall(
     energyDynamics=Modelica.Fluid.Types.Dynamics.SteadyStateInitial,

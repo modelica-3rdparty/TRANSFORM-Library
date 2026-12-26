@@ -1,4 +1,4 @@
-﻿within TRANSFORM.Media.Fluids.Therminol_66;
+within TRANSFORM.Media.Fluids.Therminol_66;
 package TableBasedTherminol66 "Therminol 66 | polynomials fitted to tables, 0 to 380 C"
 // “DOWTHERM A Heat Transfer Fluid Product Technical Data.” 1997. Dow Chemical Company. http://msdssearch.dow.com/PublishedLiteratureDOWCOM/dh_0030/0901b803800303cd.pdf.
 

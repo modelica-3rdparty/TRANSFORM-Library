@@ -16,7 +16,7 @@ model StraightPipe "Straight pipe | Constant cross section"
   // Static head
   input SI.Length dheight= 0.0
     "Height(port_b) - Height(port_a) distributed by flow segment"
-    annotation (Dialog(group="Static head"), Evaluate=true);
+    annotation (Dialog(group="Static head"));
   extends TRANSFORM.Fluid.Volumes.ClosureModels.Geometry.Models.Flow.PartialGeometry(
     final lengths=fill(length/nNodes, nNodes),
     final use_Dimensions=use_Dimension,

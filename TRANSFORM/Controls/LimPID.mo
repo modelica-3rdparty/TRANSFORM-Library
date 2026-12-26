@@ -168,8 +168,7 @@ protected
   parameter Boolean with_D = controllerType==SimpleController.PD or
                              controllerType==SimpleController.PID annotation(Evaluate=true, HideResult=true);
   Modelica.Blocks.Interfaces.RealInput y_reset_internal
-   "Internal connector for controller output reset"
-   annotation(Evaluate=true);
+   "Internal connector for controller output reset";
   Modelica.Blocks.Sources.RealExpression intRes(final y=y_reset_internal/k -
         addPID.u1 - addPID.u2)
     if reset <> TRANSFORM.Types.Reset.Disabled

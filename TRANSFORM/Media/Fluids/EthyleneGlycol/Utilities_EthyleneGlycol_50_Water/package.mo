@@ -1,4 +1,4 @@
-﻿within TRANSFORM.Media.Fluids.EthyleneGlycol;
+within TRANSFORM.Media.Fluids.EthyleneGlycol;
 package Utilities_EthyleneGlycol_50_Water
   import TRANSFORM;
  /* “Combination of Ethylene Glycol Functions from Ethylene Glycol sheet.

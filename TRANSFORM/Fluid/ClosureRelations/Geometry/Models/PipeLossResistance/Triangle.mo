@@ -1,4 +1,4 @@
-﻿within TRANSFORM.Fluid.ClosureRelations.Geometry.Models.PipeLossResistance;
+within TRANSFORM.Fluid.ClosureRelations.Geometry.Models.PipeLossResistance;
 model Triangle "Isosceles triangle"
   // Source: Idelčik, I. E. & Ginevskiĭ, A. S. Handbook of hydraulic resistance. (Begell House, 2007).
   // Diagram 2.8 - Circular correction factor for stabilized flow - Triangular

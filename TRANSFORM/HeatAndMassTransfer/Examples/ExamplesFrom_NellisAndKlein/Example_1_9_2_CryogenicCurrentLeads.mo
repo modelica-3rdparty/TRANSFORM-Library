@@ -5,7 +5,7 @@ model Example_1_9_2_CryogenicCurrentLeads
   extends Icons.Example;
   Modelica.Blocks.Sources.Constant D(k=0.004) "Lead diameter 0.004 to 0.006"
     annotation (Placement(transformation(extent={{-100,84},{-92,92}})));
-  Modelica.Blocks.Sources.Constant L(each k=1) "Lead length"
+  Modelica.Blocks.Sources.Constant L(k=1) "Lead length"
     annotation (Placement(transformation(extent={{-100,70},{-92,78}})));
   Modelica.Blocks.Sources.IntegerConstant nNodes_1(k=100)
     annotation (Placement(transformation(extent={{-60,84},{-52,92}})));
@@ -40,7 +40,7 @@ model Example_1_9_2_CryogenicCurrentLeads
   TRANSFORM.HeatAndMassTransfer.BoundaryConditions.Heat.Temperature T__H1[
     nNodes_1.k](each T=T_H.T) "Room temperature wall"
     annotation (Placement(transformation(extent={{-46,-56},{-26,-36}})));
-  Modelica.Blocks.Sources.Constant epsilon(each k=0.5) "Material emissivity"
+  Modelica.Blocks.Sources.Constant epsilon(k=0.5) "Material emissivity"
     annotation (Placement(transformation(extent={{-82,70},{-74,78}})));
   TRANSFORM.Utilities.Visualizers.Outputs.SpatialPlot TemperaturePosition(
     minX=0,

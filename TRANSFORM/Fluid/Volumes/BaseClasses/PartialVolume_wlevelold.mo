@@ -48,7 +48,7 @@ partial model PartialVolume_wlevelold "Base fluid volume model with a level and 
       group="Start Value: Trace Substances",
       enable=Medium.nC > 0));
   Medium.BaseProperties medium(
-    each preferredMediumStates=true,
+    preferredMediumStates=true,
     p(start=p_start),
     h(start=h_start),
     T(start=Medium.temperature_phX(

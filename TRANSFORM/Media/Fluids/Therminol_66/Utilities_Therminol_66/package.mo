@@ -1,4 +1,4 @@
-﻿within TRANSFORM.Media.Fluids.Therminol_66;
+within TRANSFORM.Media.Fluids.Therminol_66;
 package Utilities_Therminol_66
   import TRANSFORM;
  // “DOWTHERM A Heat Transfer Fluid Product Technical Data.” 1997. Dow Chemical Company. http://msdssearch.dow.com/PublishedLiteratureDOWCOM/dh_0030/0901b803800303cd.pdf.

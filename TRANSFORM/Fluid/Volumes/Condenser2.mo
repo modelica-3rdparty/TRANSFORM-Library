@@ -93,7 +93,7 @@ model Condenser2 "Condenser model with a log mean coolant temperature"
         origin={0,10},
         extent={{-10,10},{10,-10}},
         rotation=180)));
-  HeatAndMassTransfer.BoundaryConditions.Heat.Temperature T_cool(each use_port=true) "Mean coolant temperature for the tube heat transfer"
+  HeatAndMassTransfer.BoundaryConditions.Heat.Temperature T_cool(use_port=true) "Mean coolant temperature for the tube heat transfer"
     annotation (Placement(transformation(extent={{55,2.5},{40,17.5}})));
   Modelica.Blocks.Sources.RealExpression T_coolant(y=tubeWall.material.T -
         dT_lm) "Wall temperature minus the log mean difference" annotation (Placement(transformation(extent={{80,0},{60,20}})));
@@ -103,7 +103,7 @@ model Condenser2 "Condenser model with a log mean coolant temperature"
         extent={{-10,10},{10,-10}},
         rotation=180,
         origin={-25,10})));
-  HeatAndMassTransfer.BoundaryConditions.Heat.Temperature T_shell(each use_port=
+  HeatAndMassTransfer.BoundaryConditions.Heat.Temperature T_shell(use_port=
        true) "Shell fluid temperature for the tube heat transfer"
     annotation (Placement(transformation(extent={{-55,2.5},{-40,17.5}})));
   Modelica.Blocks.Sources.RealExpression T_condenser(y=medium.T) "Shell fluid temperature"

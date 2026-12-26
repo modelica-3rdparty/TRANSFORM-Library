@@ -1,4 +1,4 @@
-﻿within TRANSFORM.Media.ExternalMedia.CoolProp;
+within TRANSFORM.Media.ExternalMedia.CoolProp;
 package ParaHydrogen "ParaHydrogen | Two Phase | Cool Prop"
   //Surface tension from Mulero, A., Cachadiña, I. & Parra, M. I. Recommended Correlations for the Surface Tension of Common Fluids. Journal of Physical and Chemical Reference Data 41, 043105 (2012).
   extends ExternalMedia.Media.CoolPropMedium(

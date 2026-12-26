@@ -14,13 +14,13 @@ model Example_1_7_2_DrawingAWire
     L=0.5*D.y,
     lambda=230)
     annotation (Placement(transformation(extent={{-90,-60},{-70,-40}})));
-  Modelica.Blocks.Sources.Constant D(each k=0.0005) "Wire diameter"
+  Modelica.Blocks.Sources.Constant D(k=0.0005) "Wire diameter"
     annotation (Placement(transformation(extent={{-100,84},{-92,92}})));
-  Modelica.Blocks.Sources.Constant u(each k=0.01) "Draw velocity"
+  Modelica.Blocks.Sources.Constant u(k=0.01) "Draw velocity"
     annotation (Placement(transformation(extent={{-100,70},{-92,78}})));
-  Modelica.Blocks.Sources.Constant L(each k=0.25) "Wire length"
+  Modelica.Blocks.Sources.Constant L(k=0.25) "Wire length"
     annotation (Placement(transformation(extent={{-100,56},{-92,64}})));
-  Modelica.Blocks.Sources.Constant alpha(each k=25)
+  Modelica.Blocks.Sources.Constant alpha(k=25)
     "Heat transfer coefficient"
     annotation (Placement(transformation(extent={{-72,84},{-64,92}})));
   TRANSFORM.HeatAndMassTransfer.BoundaryConditions.Heat.Temperature T_infinity[

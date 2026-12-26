@@ -1,14 +1,14 @@
 within TRANSFORM.HeatAndMassTransfer.Examples.ExamplesFrom_NellisAndKlein;
 model ConveyorBeltDesign "Example 3.1-1 Design of a conveyor belt pp. 307-309"
   extends Icons.Example;
-  Modelica.Blocks.Sources.Constant L(each k=
+  Modelica.Blocks.Sources.Constant L(k=
         SItf.Conversions.Functions.Distance_m.from_ft(15)) "Conveyor length"
     annotation (Placement(transformation(extent={{-100,84},{-92,92}})));
-  Modelica.Blocks.Sources.Constant D(each k=0.1) "Diameter"
+  Modelica.Blocks.Sources.Constant D(k=0.1) "Diameter"
     annotation (Placement(transformation(extent={{-100,70},{-92,78}})));
-  Modelica.Blocks.Sources.Constant alpha(each k=15) "Heat transfer coefficient"
+  Modelica.Blocks.Sources.Constant alpha(k=15) "Heat transfer coefficient"
     annotation (Placement(transformation(extent={{-54,84},{-46,92}})));
-  Modelica.Blocks.Sources.Constant th(each k=0.002) "Thickness"
+  Modelica.Blocks.Sources.Constant th(k=0.002) "Thickness"
     annotation (Placement(transformation(extent={{-100,56},{-92,64}})));
   Utilities.CharacteristicNumbers.Models.BiotNumber biotNumber(
     alpha=alpha.y,
@@ -21,11 +21,11 @@ model ConveyorBeltDesign "Example 3.1-1 Design of a conveyor belt pp. 307-309"
   Modelica.Blocks.Sources.RealExpression As(y=Modelica.Constants.pi*0.25*D.y^2)
     "Surface area for heat transfer: ignoring edge"
     annotation (Placement(transformation(extent={{-40,62},{-20,82}})));
-  Modelica.Blocks.Sources.Constant lambda(each k=0.35) "Thermal conductivity"
+  Modelica.Blocks.Sources.Constant lambda(k=0.35) "Thermal conductivity"
     annotation (Placement(transformation(extent={{-68,84},{-60,92}})));
-  Modelica.Blocks.Sources.Constant d(each k=1100) "Density"
+  Modelica.Blocks.Sources.Constant d(k=1100) "Density"
     annotation (Placement(transformation(extent={{-68,70},{-60,78}})));
-  Modelica.Blocks.Sources.Constant cp(each k=1900) "Heat capacity"
+  Modelica.Blocks.Sources.Constant cp(k=1900) "Heat capacity"
     annotation (Placement(transformation(extent={{-68,56},{-60,64}})));
   Utilities.Visualizers.displayReal display_tau_lumped(use_port=true)
     annotation (Placement(transformation(extent={{-42,-20},{-22,0}})));
@@ -64,7 +64,7 @@ model ConveyorBeltDesign "Example 3.1-1 Design of a conveyor belt pp. 307-309"
   Utilities.Visualizers.displayReal display_u(use_port=true, precision=4)
     "Stops changing when T < T_max"
     annotation (Placement(transformation(extent={{4,-98},{24,-78}})));
-  Modelica.Blocks.Sources.Constant Tmax(each k=
+  Modelica.Blocks.Sources.Constant Tmax(k=
         SItf.Conversions.Functions.Temperature_K.from_degC(80))
     "Maximum acceptable disk temperature"
     annotation (Placement(transformation(extent={{-84,56},{-76,64}})));
@@ -72,7 +72,7 @@ model ConveyorBeltDesign "Example 3.1-1 Design of a conveyor belt pp. 307-309"
         SItf.Conversions.Functions.Temperature_K.from_degC(20))
     "Ambient temperature"
     annotation (Placement(transformation(extent={{-84,70},{-76,78}})));
-  Modelica.Blocks.Sources.Constant Tini(each k=
+  Modelica.Blocks.Sources.Constant Tini(k=
         SItf.Conversions.Functions.Temperature_K.from_degC(180))
     "Initial plastic disk temperature"
     annotation (Placement(transformation(extent={{-84,84},{-76,92}})));

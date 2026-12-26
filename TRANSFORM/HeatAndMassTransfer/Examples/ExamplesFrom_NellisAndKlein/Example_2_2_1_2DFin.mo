@@ -6,7 +6,7 @@ model Example_2_2_1_2DFin
   TRANSFORM.HeatAndMassTransfer.BoundaryConditions.Heat.Temperature T_base[
     nNodes_2.k](each T=473.15)
     annotation (Placement(transformation(extent={{-60,-10},{-40,10}})));
-  Modelica.Blocks.Sources.Constant L(each k=0.05) "Length of fin"
+  Modelica.Blocks.Sources.Constant L(k=0.05) "Length of fin"
     annotation (Placement(transformation(extent={{-100,72},{-92,80}})));
   Modelica.Blocks.Sources.IntegerConstant nNodes_1(k=20)
     annotation (Placement(transformation(extent={{-78,80},{-70,88}})));
@@ -15,7 +15,7 @@ model Example_2_2_1_2DFin
   TRANSFORM.HeatAndMassTransfer.BoundaryConditions.Heat.Temperature T_inf[
     nNodes_1.k](each T=293.15)
     annotation (Placement(transformation(extent={{-30,-80},{-10,-60}})));
-  Modelica.Blocks.Sources.Constant th(each k=0.04) "Thickness of fin"
+  Modelica.Blocks.Sources.Constant th(k=0.04) "Thickness of fin"
     annotation (Placement(transformation(extent={{-100,58},{-92,66}})));
   TRANSFORM.HeatAndMassTransfer.BoundaryConditions.Heat.Adiabatic bound_right[
     nNodes_2.k]

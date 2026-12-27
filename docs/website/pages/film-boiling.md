@@ -55,13 +55,13 @@ checks:
   vars: ["unitTests.x[7]", "unitTests.x[8]", "unitTests.x[9]"]
   show: value
   unit: " "
-  note: 1.10 at 70 bar, 1.02 at 100 bar and 1.17 at 150 bar.
+  note: 1.09 at 70 bar, 1.01 at 100 bar and 1.16 at 150 bar.
   page: wall-heat-transfer-models
 - kind: validation
   what: "`alpha_GroeneveldDelorme` in a rod bundle, quality 0.47 to 0.9, 226 to 806 kg/(m²·s), 19 levels, calculated over measured"
   reference: Measured rod temperatures and heat fluxes [Yoder1982]
   test: TRANSFORMTest.Experiments.RodBundle_FilmBoiling
-  result: "Mean 0.78, single levels 0.53 to 1.02"
+  result: "Mean 0.77, single levels 0.53 to 1.01"
   note: The measured wall temperature is given.
   page: experiments/rod-bundle-film-boiling
 - kind: validation
@@ -104,9 +104,9 @@ $$\frac{h_a - h_v}{h_v - h_l} = \exp(-\tan\psi)\, \exp\left(-\frac{1}{(3 a)^{4}}
 
 $$\psi = 0.13864\, Pr_v^{0.2031} \left(\frac{|G|\, D\, x}{\mu_v\, a}\right)^{0.20006} \left(\frac{q\, D\, c_{p,v}}{\lambda_v\,(h_v - h_l)}\right)^{-0.09232} (1.3072 - 1.0833\, x + 0.8455\, x^2)$$
 
-The heat goes from the wall to this steam, at its temperature $T_a$. The index $f$ means vapor at the mean of wall and saturation temperature:
+The heat goes from the wall to this steam, at its temperature $T_a$, and $\rho_a$ is its density. The index $f$ means vapor at the mean of wall and saturation temperature:
 
-$$q = 0.008348\, \frac{\lambda_f}{D} \left[\frac{|G|\, D}{\mu_f} \left(x_a + \frac{\rho_v}{\rho_l} (1 - x_a)\right)\right]^{0.8774} Pr_f^{0.6112}\, (T_{wall} - T_a)$$
+$$q = 0.008348\, \frac{\lambda_f}{D} \left[\frac{|G|\, D}{\mu_f} \left(x_a + \frac{\rho_a}{\rho_l} (1 - x_a)\right)\right]^{0.8774} Pr_f^{0.6112}\, (T_{wall} - T_a)$$
 
 The heat flux $q$ stands on both sides. The function solves for it, for a given wall temperature.
 
@@ -133,12 +133,12 @@ Compared with a look-up table for tubes of 8 mm [Groeneveld2003], function over 
 | --- | --- | --- |
 | 1 to 5 bar | 1.41 | 0.77 to 2.96 |
 | 10 to 34 bar | 0.92 | 0.52 to 1.34 |
-| 50 to 90 bar | 0.98 | 0.59 to 1.21 |
-| 130 to 170 bar | 1.16 | 0.70 to 1.57 |
+| 50 to 90 bar | 0.97 | 0.59 to 1.20 |
+| 130 to 170 bar | 1.13 | 0.69 to 1.54 |
 
-- At 50 to 200 bar, 1000 to 5000 kg/(m²·s), quality 0.1 to 0.8 and a wall 100 to 500 K above saturation (1200 points), `alpha_GroeneveldDelorme` gives 0.99 times the table on average, 90 % between 0.65 and 1.36. `alpha_Groeneveld` gives 1.16, 90 % between 0.78 and 1.73. All of this was calculated outside Modelica, with the water properties of CoolProp.
+- At 50 to 200 bar, 1000 to 5000 kg/(m²·s), quality 0.1 to 0.8 and a wall 100 to 500 K above saturation (1200 points), `alpha_GroeneveldDelorme` gives 0.98 times the table on average, 90 % between 0.64 and 1.33. `alpha_Groeneveld` gives 1.16, 90 % between 0.78 and 1.73. All of this was calculated outside Modelica, with the water properties of CoolProp.
 - **Close behind the dryout front** the real coefficient is higher than both, because the steam is not yet hot.
-- **Vapor temperature:** `alpha_GroeneveldDelorme` finds $T_a$ from three enthalpies between saturation and wall instead of calling the medium in each step. The coefficient of water is within 5.6 % of the solution with exact properties at 640 points from 1 to 200 bar, 1.1 % as the root mean square.
+- **Vapor temperature and density:** `alpha_GroeneveldDelorme` finds $T_a$ and $\rho_a$ from vapor at saturation, at the wall and halfway between instead of calling the medium in each step. The coefficient of water is within 5.6 % of the solution with exact properties at 640 points from 1 to 200 bar, 1.2 % as the root mean square.
 - **Radiation** and drops that touch the wall have no term of their own.
 
 The output `status` of `alpha_Groeneveld` shows where the vapor may be hotter than the drops, so that the real coefficient is lower [VDI2010]:
@@ -167,4 +167,4 @@ A tube of 10 mm carries water at 70 bar with 1000 kg/(m²·s). It has dried out,
 
 {{code film-boiling.mo}}
 
-The coefficient is 2475 W/(m²·K) and the wall is at 488 °C, 202 K above saturation.
+The coefficient is 2466 W/(m²·K) and the wall is at 489 °C, 203 K above saturation.

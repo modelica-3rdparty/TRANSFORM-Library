@@ -27,6 +27,9 @@ partial model PartialTwoPhase "Base heat transfer model for two phase flow"
       i].lambda_vsat else Prs[i]) for i in 1:nHT} "Prandtl number of the vapor";
   SI.ThermalConductivity lambdas_vapor[nHT]={noEvent(if mediaProps[i].x_abs < 1 then mediaProps[i].lambda_vsat else mediaProps[i].lambda)
       for i in 1:nHT} "Thermal conductivity of the vapor";
+protected
+  function alpha_film=TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.TwoPhase.PostCHF.alpha_GroeneveldDelorme (redeclare package Medium = Medium)
+    "Heat transfer coefficient after dryout, below a quality of 1";
 equation
   m_flows =vs .* mediaProps.d .* crossAreas;
   Res =mediaProps.d .* dimensions .* abs(vs) ./ mediaProps.mu;

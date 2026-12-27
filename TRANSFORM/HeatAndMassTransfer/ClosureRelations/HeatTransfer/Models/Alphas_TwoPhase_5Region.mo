@@ -37,6 +37,24 @@ model Alphas_TwoPhase_5Region "User specified alpha | Two phase | 5 regions: lam
       Delta_psat=Medium.saturationPressure(Ts_wall[i]) - mediums[i].p) for i in
           1:nHT} "Coefficient of heat transfer in the boiling region"
     annotation (Dialog(group="Inputs"));
+  input SI.CoefficientOfHeatTransfer[nHT] alphas_PostCHF={alpha_film(
+      D_hyd=dimensions[i],
+      G=m_flows[i]/crossAreas[i],
+      x=mediums[i].x_abs,
+      p=mediums[i].p,
+      T_wall=Ts_wall[i],
+      T_sat=mediums[i].sat.Tsat,
+      rho_lsat=mediums[i].rho_lsat,
+      rho_vsat=mediums[i].rho_vsat,
+      mu_vsat=mediums[i].mu_vsat,
+      lambda_vsat=mediums[i].lambda_vsat,
+      cp_vsat=mediums[i].cp_vsat,
+      h_lsat=mediums[i].h_lsat,
+      h_vsat=mediums[i].h_vsat,
+      T_max=T_wall_max,
+      inside=min(mediums[i].x_abs - x_dry[i] + dx_CHF, 1 - mediums[i].x_abs)) for i in 1:nHT}
+    "Coefficient of heat transfer after dryout, up to a quality of 1"
+    annotation (Dialog(group="Inputs"));
   input SI.CoefficientOfHeatTransfer[nHT] alpha_SinglePhaseVapor_lam=
       mediums_film.lambda ./ dimensions .*
       Functions.SinglePhase.InternalFlow.Nu_Laminar_Local_Developed_Circular(
@@ -71,7 +89,13 @@ model Alphas_TwoPhase_5Region "User specified alpha | Two phase | 5 regions: lam
   SI.ReynoldsNumber Res_vapor[nHT]={Res_film[i]*noEvent(if mediums[i].x_abs < 1 then mediums[i].x_abs + (1 - mediums[i].x_abs)*
       mediums[i].rho_vsat/mediums[i].rho_lsat else 1) for i in 1:nHT}
     "Reynolds number of the vapor film, below saturated vapor at the velocity of the mixture";
+  input SI.Temperature T_wall_max=1073
+    "Highest wall temperature at which properties of the medium are used after dryout"
+    annotation (Dialog(tab="Advanced",group="Inputs"));
 protected
+  function alpha_film=TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.TwoPhase.PostCHF.alpha_GroeneveldDelorme (redeclare package Medium = Medium)
+    "Heat transfer coefficient after dryout, below a quality of 1";
+  SI.CoefficientOfHeatTransfer[nHT] alpha_dry "Boiling and, after its end, the coefficient after dryout";
   SItf.NonDim xs_CHF[nHT]={Functions.TwoPhase.CHF.Konkov_quality(
       mediums[i].p,
       m_flows[i]/crossAreas[i],
@@ -108,11 +132,17 @@ equation
       alpha_SinglePhase_Liquid[i],
       mediums[i].x_th + 0.02,
       deltax=0.02);
-    alphas[i] = TRANSFORM.Math.spliceTanh(
-      alpha_SinglePhase_Vapor[i],
+    // Without flow the coefficient after dryout goes to 0: at least the laminar one of the vapor
+    alpha_dry[i] = TRANSFORM.Math.spliceTanh(
+      noEvent(max(alphas_PostCHF[i], alpha_SinglePhaseVapor_lam[i])),
       alpha_SinglePhase_Liquid_To_TwoPhaseSaturated[i],
       mediums[i].x_th - x_dry[i],
       deltax=dx_CHF);
+    alphas[i] = TRANSFORM.Math.spliceTanh(
+      alpha_SinglePhase_Vapor[i],
+      alpha_dry[i],
+      mediums[i].x_th - 0.95,
+      deltax=0.05);
   end for;
   Nus = alphas .* L_char ./ lambda;
   annotation (

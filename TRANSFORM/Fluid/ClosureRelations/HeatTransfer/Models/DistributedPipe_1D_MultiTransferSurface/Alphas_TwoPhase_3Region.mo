@@ -27,6 +27,24 @@ model Alphas_TwoPhase_3Region
       for j in 1:nSurfaces} for i in 1:nHT}
     "Coefficient of heat transfer in the boiling region"
     annotation (Dialog(group="Inputs"));
+  input SI.CoefficientOfHeatTransfer[nHT,nSurfaces] alphas_PostCHF={{alpha_film(
+      D_hyd=dimensions[i],
+      G=m_flows[i]/crossAreas[i],
+      x=mediaProps[i].x_abs,
+      p=mediaProps[i].p,
+      T_wall=Ts_wall[i, j],
+      T_sat=mediaProps[i].sat.Tsat,
+      rho_lsat=mediaProps[i].rho_lsat,
+      rho_vsat=mediaProps[i].rho_vsat,
+      mu_vsat=mediaProps[i].mu_vsat,
+      lambda_vsat=mediaProps[i].lambda_vsat,
+      cp_vsat=mediaProps[i].cp_vsat,
+      h_lsat=mediaProps[i].h_lsat,
+      h_vsat=mediaProps[i].h_vsat,
+      T_max=T_wall_max,
+      inside=min(mediaProps[i].x_abs - x_dry[i, j] + dx_CHF, 1 - mediaProps[i].x_abs)) for j in 1:nSurfaces} for i in 1:nHT}
+    "Coefficient of heat transfer after dryout, up to a quality of 1"
+    annotation (Dialog(group="Inputs"));
   input SI.CoefficientOfHeatTransfer[nHT,nSurfaces] alpha_SinglePhaseVapor={{
       lambdas_vapor[i]/dimensions[i]*
       TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.SinglePhase.InternalFlow.Nu_DittusBoelter(
@@ -59,8 +77,12 @@ model Alphas_TwoPhase_3Region
   input Real Var_smooth[nHT]={noEvent(if mediaProps[i].x_abs > 0 then mediaProps[i].alphaV else mediaProps[i].x_th) for i in 1:nHT}
     "Variable that decides between liquid and boiling: by default the thermodynamic quality below saturation, the void fraction above"
     annotation (Dialog(tab="Advanced",group="Inputs"));
+  input SI.Temperature T_wall_max=1073
+    "Highest wall temperature at which properties of the medium are used after dryout"
+    annotation (Dialog(tab="Advanced",group="Inputs"));
 protected
   SItf.NonDim x_dry[nHT,nSurfaces] "Quality at the end of boiling, with the effect of a cooled wall";
+  SI.CoefficientOfHeatTransfer[nHT,nSurfaces] alpha_dry "Boiling and, after its end, the coefficient after dryout";
   SI.CoefficientOfHeatTransfer[nHT,nSurfaces]
     alpha_SinglePhase_Liquid_To_TwoPhaseSaturated;
 initial equation
@@ -83,12 +105,16 @@ equation
         alpha_SinglePhaseLiquid[i, j],
         Var_smooth[i] - HT_smooth[1],
         deltax=HT_width[1]);
-      alphas[i, j] =
-        TRANSFORM.Math.spliceTanh(
-        alpha_SinglePhaseVapor[i, j],
+      alpha_dry[i, j] = TRANSFORM.Math.spliceTanh(
+        alphas_PostCHF[i, j],
         alpha_SinglePhase_Liquid_To_TwoPhaseSaturated[i, j],
         mediaProps[i].x_abs - x_dry[i, j],
         deltax=dx_CHF);
+      alphas[i, j] = TRANSFORM.Math.spliceTanh(
+        alpha_SinglePhaseVapor[i, j],
+        alpha_dry[i, j],
+        mediaProps[i].x_abs - 0.95,
+        deltax=0.05);
     end for;
   end for;
   Nus = alphas .* L_char ./ lambda;

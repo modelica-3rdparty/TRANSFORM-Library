@@ -20,6 +20,7 @@ function alpha_GroeneveldDelorme "Groeneveld and Delorme | Post-CHF | Vapor hott
   input Real inside=1 "Where it is 0 or below, the result has no effect in the calling model: a value for saturated vapor, without a property call";
   output SI.CoefficientOfHeatTransfer alpha "Coefficient of heat transfer, for the difference between wall and saturation temperature";
 protected
+  constant SI.HeatFlux q_unit=1 "Unit of the heat flux in the logarithms";
   SI.SpecificEnthalpy h_fg=h_vsat - h_lsat "Heat of evaporation";
   Real s=rho_vsat/rho_lsat "Density ratio";
   Real xe=min(1, max(0.05, x)) "Quality in the correlation";
@@ -60,13 +61,14 @@ protected
     input Real b "Shape of the mean heat capacity between saturation and wall temperature";
     output Real r "Error";
   protected
+    constant SI.HeatFlux q_unit=1 "Unit of the heat flux in the logarithm";
     SI.SpecificEnthalpy dh=dh_max*exp(-tan(min(1.57, c*exp(-0.09232*y)))) "Enthalpy of the vapor above saturation";
     Real x_a=min(1, x*h_fg/(h_fg + dh)) "Actual quality";
     Real z=min(1, dh/dh_wall) "Enthalpy as a part of that at the wall temperature";
     SI.TemperatureDifference dT_v=dh/(cp_wall + (cp - cp_wall)*(1 - z)/(1 + b*z))
       "Vapor above saturation: exact slope at saturation, exact value at half and at the full wall temperature";
   algorithm
-    r := y - log(alpha_v*(x_a + s*(1 - x_a))^0.8774*max(1e-6*dT, dT - dT_v));
+    r := y - log(alpha_v*(x_a + s*(1 - x_a))^0.8774*max(1e-6*dT, dT - dT_v)/q_unit);
   end residual;
 algorithm
   if inside <= 0 then
@@ -82,10 +84,10 @@ algorithm
   z_film := 0.5*cp_film/cp_wall;
   b := max(0, (cp - cp_wall)*(1 - z_film)/max(1e-3*cp_wall, cp_film - cp_wall) - 1)/z_film;
   alpha_v := 0.008348*Medium.thermalConductivity(state)/D_hyd*(G_abs*D_hyd/Medium.dynamicViscosity(state))^0.8774*Medium.prandtlNumber(state)^0.6112;
-  c := 0.13864*(mu_vsat*cp/lambda_vsat)^0.2031*(G_abs*D_hyd/mu_vsat*B)^0.20006*(1.3072 - 1.0833*xe + 0.8455*xe^2)*(D_hyd*cp/(lambda_vsat*h_fg))^(-0.09232);
+  c := 0.13864*(mu_vsat*cp/lambda_vsat)^0.2031*(G_abs*D_hyd/mu_vsat*B)^0.20006*(1.3072 - 1.0833*xe + 0.8455*xe^2)*(q_unit*D_hyd*cp/(lambda_vsat*h_fg))^(-0.09232);
   // The heat flux is on both sides of the correlation. The error rises with it, so there is one solution, and it is
   // found between two ends (regula falsi, Illinois form), close enough for a result that is smooth for the solver.
-  y_b := log(alpha_v*dT);
+  y_b := log(alpha_v*dT/q_unit);
   y_a := y_b - 20;
   r_b := residual(y_b, c, h_fg*f_void, h_fg, max(0.05, x), s, alpha_v, dT, dh_wall, cp, cp_wall, b);
   r_a := residual(y_a, c, h_fg*f_void, h_fg, max(0.05, x), s, alpha_v, dT, dh_wall, cp, cp_wall, b);
@@ -109,7 +111,7 @@ algorithm
     end if;
     k := k + 1;
   end while;
-  alpha := exp(y)/dT;
+  alpha := q_unit*exp(y)/dT;
   annotation (Inline=false, LateInline=false, Documentation(info="<html>
 <p>Heat transfer coefficient past the critical heat flux, where droplets flow in the core of the channel and only vapor touches the wall [Groeneveld1976; NRC2011, Eq. D.88, D.89 and D.93 to D.98]. The vapor is hotter than saturation, by an amount that rises with the heat flux and falls with the mass flux.</p>
 <h4>Equations</h4>

@@ -160,6 +160,7 @@ details{border-top:1px solid var(--rule);padding:10px 0}details:last-of-type{bor
 </table></div>
 <ul>
 <li><strong>Slip ratio other than 1</strong> in the two-phase model: also set <code>use_slipMass = true</code> (Advanced tab) in the pipe. The volumes then hold the mass and energy that go with the slip. Without it they hold those of a mixture at one velocity, and a warning says so.</li>
+<li><strong>Boiling pipe whose flow stops or turns around:</strong> the simulation can stall there. In Dymola choose the solver Esdirk45a; with Dassl a tighter tolerance often does not help. In OpenModelica a tolerance of 1e-6 or less can help.</li>
 <li><strong><span class="nb"><code>use_I_flows = true</code>:</span></strong> set <span class="nb"><code>momentumDynamics = FixedInitial</code>,</span> or the run can stop in the first moments. The <a href="../ClosureRelations/PressureLoss/Models/DistributedPipe_1D/TwoPhase_Developed_2Region_NumStable.html#heated-and-cooled-pipes">two-phase flow models</a> explain why.</li>
 </ul>
 <h3 id="start">Start</h3>

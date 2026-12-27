@@ -95,7 +95,7 @@ details{border-top:1px solid var(--rule);padding:10px 0}details:last-of-type{bor
 </tr>
 <tr>
 <td>Wall after dryout</td>
-<td><a href="../HeatAndMassTransfer/ClosureRelations/HeatTransfer/Functions/TwoPhase/PostCHF/alpha_Groeneveld.html"><code>alpha_Groeneveld</code></a></td>
+<td><a href="../HeatAndMassTransfer/ClosureRelations/HeatTransfer/Functions/TwoPhase/PostCHF/alpha_Groeneveld.html"><code>alpha_GroeneveldDelorme</code></a></td>
 <td>Steam that carries drops</td>
 </tr>
 <tr>
@@ -123,7 +123,7 @@ details{border-top:1px solid var(--rule);padding:10px 0}details:last-of-type{bor
 <h3 id="what-fits-together">What fits together</h3>
 <ul>
 <li><strong>In a pipe:</strong> give a Nusselt number to <code>Nus_turb</code> and <code>Nus_lam</code> of <a href="../Fluid/ClosureRelations/HeatTransfer/Models/DistributedPipe_1D_MultiTransferSurface/Nus_SinglePhase_2Region.html"><code>Nus_SinglePhase_2Region</code></a>, with <code>Res[i]</code> and <code>Prs[i]</code> of the model as inputs.</li>
-<li><strong>Boiling along a tube:</strong> <a href="../Fluid/ClosureRelations/HeatTransfer/Models/DistributedPipe_1D_MultiTransferSurface/Alphas_TwoPhase_4Region.html"><code>Alphas_TwoPhase_4Region</code></a> joins liquid, Chen, dryout and Groeneveld. Give <span class="nb"><code>x_CHF</code>,</span> the quality at dryout: it does not follow from the heat flux.</li>
+<li><strong>Boiling along a tube:</strong> <a href="../Fluid/ClosureRelations/HeatTransfer/Models/DistributedPipe_1D_MultiTransferSurface/Alphas_TwoPhase_4Region.html"><code>Alphas_TwoPhase_4Region</code></a> joins liquid, Chen, and Groeneveld and Delorme after dryout. Give <span class="nb"><code>x_CHF</code>,</span> the quality at dryout: it does not follow from the heat flux.</li>
 <li><strong>At a wall without a pipe:</strong> <a href="../HeatAndMassTransfer/Resistances/Heat/Convection.html"><code>ConvectionMedia_singleNode</code></a> holds the coefficient, with pressure, velocity and size from you.</li>
 <li><strong>Check the range.</strong> The functions give no message outside it.</li>
 </ul>

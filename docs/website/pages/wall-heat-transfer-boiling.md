@@ -100,16 +100,16 @@ checks:
   what: "The same at a quality of 0.9 to 0.99, 7 levels"
   reference: Measured rod temperatures and heat fluxes [Yoder1982]
   test: TRANSFORMTest.Experiments.RodBundle_FilmBoiling
-  result: "@A@"
+  result: "Mean 0.86, single levels 0.71 to 1.06. Rods −24 to +158 K"
   page: experiments/rod-bundle-film-boiling
 - kind: validation
   what: "The same at a quality of 1.01 to 1.17, 14 levels"
   reference: Measured rod temperatures and heat fluxes [Yoder1982]
   test: TRANSFORMTest.Experiments.RodBundle_FilmBoiling
-  result: "@B@"
+  result: "Mean 1.17, single levels 0.86 to 1.58. Rods −99 to +43 K"
   page: experiments/rod-bundle-film-boiling
 - kind: validation
-  what: "The coefficient of saturated vapor given as your own, 5 regions, all 26 levels"
+  what: "The coefficient of saturated vapor given as your own, 5 regions, 26 levels at a quality of 0.47 to 0.99"
   reference: Measured rod temperatures and heat fluxes [Yoder1982]
   test: TRANSFORMTest.Experiments.RodBundle_FilmBoiling
   result: "Mean 2.13, single levels 1.35 to 2.79. Rods −245 to −103 K"
@@ -175,7 +175,7 @@ The heat flow follows from the coefficient and the difference between the wall a
 | Table of the critical heat flux | Water in a vertical tube of 8 mm [Groeneveld2007] | No correction for diameter or shape. At the edge of the table the value is held |
 | Wall temperature | Properties of the medium up to `T_wall_max` | The coefficient after dryout stays that of a wall at `T_wall_max` |
 
-- **After dryout in a rod bundle** the coefficient is 0.77 times the measured one on average below a quality of 0.9, and half of it at single levels [Yoder1982]: the rods come out too hot. @C@
+- **After dryout in a rod bundle** the coefficient is 0.77 times the measured one on average below a quality of 0.9, and half of it at single levels [Yoder1982]: the rods come out too hot. Around a quality of 1 it is closer: 0.86 times the measured one on average at 0.9 to 0.99, 1.17 times at 1.01 to 1.17. The one level at 1.32, where the vapor coefficient acts, gives 1.3 times.
 - **The model with the critical heat flux** has saturated vapor after dryout. In the rod bundle such a coefficient is 1.4 to 2.8 times the measured one, and the wall comes out too cold.
 - **Liquid well below saturation:** no boiling at the wall. Below a quality of −0.04 a wall above saturation has the liquid coefficient and comes out too hot. The change up to 0 is a joining curve, not a correlation.
 - **Departure from nucleate boiling** at low quality is only in the model with the critical heat flux.

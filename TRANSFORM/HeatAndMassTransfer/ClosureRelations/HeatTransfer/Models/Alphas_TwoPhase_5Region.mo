@@ -52,8 +52,8 @@ model Alphas_TwoPhase_5Region "User specified alpha | Two phase | 5 regions: lam
       h_lsat=mediums[i].h_lsat,
       h_vsat=mediums[i].h_vsat,
       T_max=T_wall_max,
-      inside=min(mediums[i].x_abs - x_dry[i] + dx_CHF, 1.2 - 0.2*cooled[i] - x_vapor[i])) for i in 1:nHT}
-    "Coefficient of heat transfer after dryout, up to a quality of 1.2, on a cooled wall 1"
+      inside=min(mediums[i].x_abs - x_dry[i] + dx_CHF, 1 + 0.2*drops[i] - x_vapor[i])) for i in 1:nHT}
+    "Coefficient of heat transfer after dryout, up to a quality of 1.2 where drops are left, else 1"
     annotation (Dialog(group="Inputs"));
   input SI.CoefficientOfHeatTransfer[nHT] alpha_SinglePhaseVapor_lam=
       mediums_film.lambda ./ dimensions .*
@@ -89,12 +89,15 @@ model Alphas_TwoPhase_5Region "User specified alpha | Two phase | 5 regions: lam
   SI.ReynoldsNumber Res_vapor[nHT]={Res_film[i]*noEvent(if mediums[i].x_abs < 1 then mediums[i].x_abs + (1 - mediums[i].x_abs)*
       mediums[i].rho_vsat/mediums[i].rho_lsat else 1) for i in 1:nHT}
     "Reynolds number of the vapor film, below saturated vapor at the velocity of the mixture";
+  input SItf.NonDim x_low=noEvent(min(mediums[1].x_th, mediums[nHT].x_th))
+    "Lower thermodynamic quality of the two ends of the pipe: above about 0.95 its vapor counts as free of drops. Give 0 for the dry part of a tube that boils in another component"
+    annotation (Dialog(tab="Advanced",group="Inputs"));
   input SI.Temperature T_wall_max=1073
     "Highest wall temperature at which properties of the medium are used after dryout"
     annotation (Dialog(tab="Advanced",group="Inputs"));
 protected
   function alpha_film=TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.TwoPhase.PostCHF.alpha_GroeneveldDelorme (redeclare package Medium = Medium)
-    "Heat transfer coefficient after dryout, below a quality of 1";
+    "Heat transfer coefficient after dryout";
   SI.CoefficientOfHeatTransfer[nHT] alpha_dry "Coefficient after dryout and the change to that of vapor";
   SItf.NonDim xs_CHF[nHT]={Functions.TwoPhase.CHF.Konkov_quality(
       mediums[i].p,
@@ -102,7 +105,7 @@ protected
       dimensions[i],
       q_CHF) for i in 1:nHT} "Quality at dryout of each segment, for the default of x_CHF";
   SItf.NonDim x_dry[nHT] "Quality at the end of boiling, with the effect of a cooled wall";
-  SItf.NonDim cooled[nHT] "1 for a wall colder than the fluid, else 0";
+  SItf.NonDim drops[nHT] "1 where drops are left in the vapor beyond a quality of 1, else 0";
   SItf.NonDim x_vapor[nHT] "Thermodynamic quality; above the critical pressure all is vapor";
   SI.CoefficientOfHeatTransfer[nHT] alpha_SinglePhase_Liquid;
   SI.CoefficientOfHeatTransfer[nHT] alpha_SinglePhase_Vapor;
@@ -118,12 +121,16 @@ equation
       x_CHF,
       Ts_fluid[i] - Ts_wall[i] - 1,
       deltax=1))));
-    // Next to a hotter wall the vapor is hotter than at equilibrium, and drops are left in it, beyond a quality of 1. Vapor that cools down has neither
-    cooled[i] = TRANSFORM.Math.spliceTanh(
-      1,
-      0,
-      Ts_fluid[i] - Ts_wall[i] - 1,
-      deltax=1);
+    // Behind boiling, next to a hotter wall, the vapor is hotter than at equilibrium and drops are left in it, beyond a quality of 1. Vapor that cools down or that enters the pipe dry has none
+    drops[i] = TRANSFORM.Math.spliceTanh(
+        1,
+        0,
+        0.95 - x_low,
+        deltax=0.05)*TRANSFORM.Math.spliceTanh(
+        1,
+        0,
+        Ts_wall[i] - Ts_fluid[i] + 1,
+        deltax=1);
     alpha_SinglePhase_Liquid[i] = TRANSFORM.Math.spliceTanh(
       alpha_SinglePhaseLiquid_turb[i],
       alpha_SinglePhaseLiquid_lam[i],
@@ -145,8 +152,8 @@ equation
     alpha_dry[i] = TRANSFORM.Math.spliceTanh(
       alpha_SinglePhase_Vapor[i],
       noEvent(max(alphas_PostCHF[i], alpha_SinglePhaseVapor_lam[i])),
-      x_vapor[i] - (1.1 - 0.15*cooled[i]),
-      deltax=0.1 - 0.05*cooled[i]);
+      x_vapor[i] - (0.95 + 0.15*drops[i]),
+      deltax=0.05 + 0.05*drops[i]);
     alphas[i] = TRANSFORM.Math.spliceTanh(
       alpha_dry[i],
       alpha_SinglePhase_Liquid_To_TwoPhaseSaturated[i],
@@ -167,11 +174,12 @@ equation
 <li>Boiling ends at the steam quality <code>x_CHF</code>, where the film on the wall dries out. The default is <a href=\"modelica://TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.TwoPhase.CHF.Konkov_quality\">Konkov_quality</a> for a heat flux <code>q_CHF</code> of 500 kW/m2, at most 0.9. It is made for water in tubes: for a rod bundle or another fluid set <code>x_CHF</code>, for example with <code>EPRI_quality</code>.</li>
 <li>The heat flux of the segment does not act on <code>x_CHF</code>, and departure from nucleate boiling at low quality is not covered.</li>
 <li>A wall colder than the fluid stays wet, because vapor condenses on it: it does not dry out before a quality of 0.9. The change to this value takes place while the wall is 0 to 2 K colder.</li>
-<li>After dryout <code>alphas_PostCHF</code> acts. From a quality of 1 to 1.2 it changes to the vapor coefficient: the vapor next to a hot wall is hotter than at equilibrium, so it still carries droplets there. On a wall colder than the fluid the change is at 0.9 to 1. The default is <a href=\"modelica://TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.TwoPhase.PostCHF.alpha_GroeneveldDelorme\">alpha_GroeneveldDelorme</a>, for vapor hotter than saturation with droplets in it. It is made for water; close behind the place of dryout the real coefficient is higher.</li>
+<li>After dryout <code>alphas_PostCHF</code> acts. In a pipe where steam becomes dry, it changes to the vapor coefficient from a quality of 1 to 1.2: the vapor next to a hot wall is hotter than at equilibrium, so it still carries droplets there. On a wall colder than the fluid, and in a pipe that contains only dry steam, the change is at 0.9 to 1. The default is <a href=\"modelica://TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.TwoPhase.PostCHF.alpha_GroeneveldDelorme\">alpha_GroeneveldDelorme</a>, for vapor hotter than saturation with droplets in it. It is made for water; close behind the place of dryout the real coefficient is higher.</li>
 </ul>
 <h4>Use</h4>
 <ul>
-<li><code>x_CHF</code> is one value for all segments, by default the lowest of them. <code>dx_CHF</code> is the half width of the change there, above 0 and at most 0.5, and <code>x_CHF</code> acts as at most <code>1 - dx_CHF</code>, so that dry steam has the vapor coefficient.</li>
+<li><code>x_CHF</code> is one value for all segments, by default the lowest of them. <code>dx_CHF</code> is the half width of the change there, above 0 and at most 0.5, and <code>x_CHF</code> acts as at most <code>1 - dx_CHF</code>, so that boiling has ended at a quality of 1.</li>
+<li><code>x_low</code> decides whether droplets can be left: by default it is the lower quality of the two ends of the pipe, and above about 0.95 the steam counts as dry. Where one tube is split into several components, set it to 0 in the part behind the boiling.</li>
 </ul>
 <p>Equations, use, example and checks: <a href=\"https://wyrdlab.github.io/TRANSFORM-Library/HeatAndMassTransfer/ClosureRelations/HeatTransfer/Models/Alphas_TwoPhase_5Region.html\">Heat transfer models for a convection resistance</a> (web page).</p>
 </html>"));

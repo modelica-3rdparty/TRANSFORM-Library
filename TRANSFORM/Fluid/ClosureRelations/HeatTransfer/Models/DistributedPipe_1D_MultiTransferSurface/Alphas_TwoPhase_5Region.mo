@@ -46,8 +46,8 @@ model Alphas_TwoPhase_5Region
       h_lsat=mediaProps[i].h_lsat,
       h_vsat=mediaProps[i].h_vsat,
       T_max=T_wall_max,
-      inside=min(mediaProps[i].x_abs - x_dry[i, j] + dx_CHF, 1.2 - 0.2*cooled[i, j] - x_vapor[i])) for j in 1:nSurfaces} for i in 1:nHT}
-    "Coefficient of heat transfer after dryout, up to a quality of 1.2, on a cooled wall 1"
+      inside=min(mediaProps[i].x_abs - x_dry[i, j] + dx_CHF, 1 + 0.2*drops[i, j] - x_vapor[i])) for j in 1:nSurfaces} for i in 1:nHT}
+    "Coefficient of heat transfer after dryout, up to a quality of 1.2 where drops are left, else 1"
     annotation (Dialog(group="Inputs"));
   input SI.CoefficientOfHeatTransfer[nHT,nSurfaces] alpha_SinglePhaseVapor_lam=
       {{lambdas_vapor[i]/dimensions[i]*4.36 for j in 1:nSurfaces} for i in 1:nHT}
@@ -85,12 +85,15 @@ model Alphas_TwoPhase_5Region
   input Real Var_smooth[nHT]={noEvent(if mediaProps[i].x_abs > 0 then mediaProps[i].alphaV else mediaProps[i].x_th) for i in 1:nHT}
     "Variable that decides between liquid and boiling: by default the thermodynamic quality below saturation, the void fraction above"
     annotation (Dialog(tab="Advanced",group="Inputs"));
+  input SItf.NonDim x_low=noEvent(min(mediaProps[1].x_th, mediaProps[nHT].x_th))
+    "Lower thermodynamic quality of the two ends of the pipe: above about 0.95 its vapor counts as free of drops. Give 0 for the dry part of a tube that boils in another component"
+    annotation (Dialog(tab="Advanced",group="Inputs"));
   input SI.Temperature T_wall_max=1073
     "Highest wall temperature at which properties of the medium are used after dryout"
     annotation (Dialog(tab="Advanced",group="Inputs"));
 protected
   SItf.NonDim x_dry[nHT,nSurfaces] "Quality at the end of boiling, with the effect of a cooled wall";
-  SItf.NonDim cooled[nHT,nSurfaces] "1 for a wall colder than the fluid, else 0";
+  SItf.NonDim drops[nHT,nSurfaces] "1 where drops are left in the vapor beyond a quality of 1, else 0";
   SItf.NonDim x_vapor[nHT] "Thermodynamic quality; above the critical pressure all is vapor";
   SI.CoefficientOfHeatTransfer[nHT,nSurfaces] alpha_dry "Coefficient after dryout and the change to that of vapor";
   SI.CoefficientOfHeatTransfer[nHT,nSurfaces] alpha_SinglePhase_Liquid;
@@ -112,11 +115,15 @@ equation
         x_CHF[i],
         Ts_fluid[i] - Ts_wall[i, j] - 1,
         deltax=1))));
-      // Next to a hotter wall the vapor is hotter than at equilibrium, and drops are left in it, beyond a quality of 1. Vapor that cools down has neither
-      cooled[i, j] = TRANSFORM.Math.spliceTanh(
+      // Behind boiling, next to a hotter wall, the vapor is hotter than at equilibrium and drops are left in it, beyond a quality of 1. Vapor that cools down or that enters the pipe dry has none
+      drops[i, j] = TRANSFORM.Math.spliceTanh(
         1,
         0,
-        Ts_fluid[i] - Ts_wall[i, j] - 1,
+        0.95 - x_low,
+        deltax=0.05)*TRANSFORM.Math.spliceTanh(
+        1,
+        0,
+        Ts_wall[i, j] - Ts_fluid[i] + 1,
         deltax=1);
     alpha_SinglePhase_Liquid[i,j] = TRANSFORM.Math.spliceTanh(
       alpha_SinglePhaseLiquid_turb[i,j],
@@ -139,8 +146,8 @@ equation
       alpha_dry[i, j] = TRANSFORM.Math.spliceTanh(
         alpha_SinglePhase_Vapor[i, j],
         noEvent(max(alphas_PostCHF[i, j], alpha_SinglePhaseVapor_lam[i, j])),
-        x_vapor[i] - (1.1 - 0.15*cooled[i, j]),
-        deltax=0.1 - 0.05*cooled[i, j]);
+        x_vapor[i] - (0.95 + 0.15*drops[i, j]),
+        deltax=0.05 + 0.05*drops[i, j]);
       alphas[i, j] = TRANSFORM.Math.spliceTanh(
         alpha_dry[i, j],
         alpha_SinglePhase_Liquid_To_TwoPhaseSaturated[i, j],

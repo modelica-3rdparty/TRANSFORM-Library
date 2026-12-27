@@ -82,7 +82,7 @@ model Alphas_TwoPhase_3Region
     annotation (Dialog(tab="Advanced",group="Inputs"));
 protected
   SItf.NonDim x_dry[nHT,nSurfaces] "Quality at the end of boiling, with the effect of a cooled wall";
-  SI.CoefficientOfHeatTransfer[nHT,nSurfaces] alpha_dry "Boiling and, after its end, the coefficient after dryout";
+  SI.CoefficientOfHeatTransfer[nHT,nSurfaces] alpha_dry "Coefficient after dryout and, from a quality of 0.9 to 1, the change to that of vapor";
   SI.CoefficientOfHeatTransfer[nHT,nSurfaces]
     alpha_SinglePhase_Liquid_To_TwoPhaseSaturated;
 initial equation
@@ -106,15 +106,15 @@ equation
         Var_smooth[i] - HT_smooth[1],
         deltax=HT_width[1]);
       alpha_dry[i, j] = TRANSFORM.Math.spliceTanh(
+        alpha_SinglePhaseVapor[i, j],
         alphas_PostCHF[i, j],
+        mediaProps[i].x_abs - 0.95,
+        deltax=0.05);
+      alphas[i, j] = TRANSFORM.Math.spliceTanh(
+        alpha_dry[i, j],
         alpha_SinglePhase_Liquid_To_TwoPhaseSaturated[i, j],
         mediaProps[i].x_abs - x_dry[i, j],
         deltax=dx_CHF);
-      alphas[i, j] = TRANSFORM.Math.spliceTanh(
-        alpha_SinglePhaseVapor[i, j],
-        alpha_dry[i, j],
-        mediaProps[i].x_abs - 0.95,
-        deltax=0.05);
     end for;
   end for;
   Nus = alphas .* L_char ./ lambda;
@@ -127,7 +127,7 @@ equation
 <li>Boiling ends at the steam quality <code>x_CHF</code>, where the film on the wall dries out. The default is <a href=\"modelica://TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.TwoPhase.CHF.Konkov_quality\">Konkov_quality</a> for a heat flux <code>q_CHF</code> of 500 kW/m2, at most 0.9. It is made for water in tubes: for a rod bundle or another fluid set <code>x_CHF</code>, for example with <code>EPRI_quality</code>.</li>
 <li>The heat flux of the segment does not act on <code>x_CHF</code>, and departure from nucleate boiling at low quality is not covered. <code>Alphas_TwoPhase_3Region_CHFtransition</code> has a limit for the heat flux.</li>
 <li>A wall colder than the fluid stays wet, because vapor condenses on it: it does not dry out before a quality of 0.9. The change to this value takes place while the wall is 0 to 2 K colder.</li>
-<li>After dryout the vapor coefficient uses saturated vapor at the velocity of the mixture. As the real vapor is hotter than saturation, the coefficient is about 1.5 to 2 times too high, and more above 100 bar. For wall temperatures after dryout above 34 bar use <code>Alphas_TwoPhase_4Region</code>.</li>
+<li>After dryout <code>alphas_PostCHF</code> acts, and from a quality of 0.9 to 1 it changes to the vapor coefficient. The default is <a href=\"modelica://TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.TwoPhase.PostCHF.alpha_GroeneveldDelorme\">alpha_GroeneveldDelorme</a>, for vapor hotter than saturation with droplets in it. It is made for water; close behind the place of dryout the real coefficient is higher.</li>
 <li>The liquid and the vapor coefficient are turbulent at every Reynolds number and go to zero with the flow. Use <code>Alphas_TwoPhase_5Region</code> where the flow is laminar or can stop.</li>
 <li>Liquid with a thermodynamic quality of -0.04 to 0 gets a part of the boiling coefficient, more the closer it is to saturation: half of it at -0.02 and all of it from 0 on. This stands for the first boiling at a hot wall and keeps the solver from a jump at low pressure; it is not a correlation for subcooled boiling. The driving temperature is still that of the fluid. Colder liquid has the liquid coefficient, also at a wall above saturation, which is then calculated too hot.</li>
 <li>The boiling coefficient is based on Chen's correlation, whose range is on the page of <a href=\"modelica://TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.TwoPhase.NucleateBoiling.alpha_Chen_TubeFlow\">alpha_Chen_TubeFlow</a>. For other cases, set <code>alpha_TwoPhaseSaturated</code>.</li>
@@ -137,7 +137,7 @@ equation
 <li><code>HT_smooth[1]</code> is the middle of the change from liquid to boiling and <code>HT_width[1]</code> its half width, both in units of <code>Var_smooth</code>: the thermodynamic quality below 0, the void fraction above. With the default <code>-HT_width[1]</code> the change ends where the first vapor forms, so a <code>HT_width[1]</code> of your own moves only its beginning. With <code>HT_smooth[1]</code> = 0 it goes from a quality of <code>-HT_width[1]</code> to a void fraction of <code>HT_width[1]</code>, and from <code>HT_width[1]</code> on all liquid below saturation has the liquid coefficient. A change that takes place in the void fraction is steep at low pressure and can stop the solver.</li>
 <li><code>dx_CHF</code> is the half width of the change at <code>x_CHF</code>. Keep it above 0 and at most 0.5; a narrow one makes a moving dryout front costly.</li>
 <li><code>x_CHF</code> acts as at most <code>1 - dx_CHF</code>, so that dry steam has the vapor coefficient.</li>
-<li>A coefficient of your own for vapor also acts after dryout, below a quality of 1: <code>Res_vapor</code>, <code>Prs_vapor</code> and <code>lambdas_vapor</code> are the values for both. One for liquid also acts at the start of boiling if you change <code>HT_smooth</code>: use <code>Res_liquid</code>, <code>Prs_liquid</code> and <code>lambdas_liquid</code>. <code>Res</code> and <code>Prs</code> of a mixture are not those of a real one.</li>
+<li>A coefficient of your own for vapor acts from a quality of 0.9 on. For the range after dryout set <code>alphas_PostCHF</code> too. A coefficient for liquid also acts at the start of boiling if you change <code>HT_smooth</code>: use <code>Res_liquid</code>, <code>Prs_liquid</code> and <code>lambdas_liquid</code>. <code>Res</code> and <code>Prs</code> of a mixture are not those of a real one.</li>
 <li>Only the first elements of <code>HT_smooth</code> and <code>HT_width</code> have an effect. The others are kept so that models still translate, and go in 2.0.0.</li>
 </ul>
 <p>Equations, use, example and checks: <a href=\"https://wyrdlab.github.io/TRANSFORM-Library/Fluid/ClosureRelations/HeatTransfer/Models/DistributedPipe_1D_MultiTransferSurface/Alphas_TwoPhase_3Region.html\">Wall heat transfer of a boiling fluid in pipes</a> (web page).</p>

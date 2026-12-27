@@ -29,6 +29,10 @@ protected
   Medium.ThermodynamicState state "Vapor at the mean of wall and saturation temperature";
   SI.SpecificEnthalpy dh_wall "Enthalpy of vapor at the wall temperature above saturation";
   SI.SpecificHeatCapacity cp "Heat capacity of saturated vapor";
+  SI.SpecificHeatCapacity cp_wall "Mean heat capacity from saturation to the wall temperature";
+  SI.SpecificHeatCapacity cp_film "Mean heat capacity from saturation to half of it";
+  Real b "Shape of the mean heat capacity between saturation and wall temperature";
+  Real z_film "Enthalpy at half the wall temperature as a part of that at the full one";
   SI.CoefficientOfHeatTransfer alpha_v "Coefficient of the vapor for a velocity of the whole flow as vapor";
   Real c "Angle psi for a heat flux of 1 W/m2";
   Real f_void=exp(-(3*max(0.1, xe/B))^(-4)) "Effect of the void fraction";
@@ -51,13 +55,16 @@ protected
     input SI.CoefficientOfHeatTransfer alpha_v "Coefficient of the vapor for a velocity of the whole flow as vapor";
     input SI.TemperatureDifference dT "Wall above saturation";
     input SI.SpecificEnthalpy dh_wall "Enthalpy of vapor at the wall temperature above saturation";
-    input SI.SpecificHeatCapacity cp_vsat "Heat capacity of saturated vapor";
+    input SI.SpecificHeatCapacity cp "Heat capacity of saturated vapor";
+    input SI.SpecificHeatCapacity cp_wall "Mean heat capacity from saturation to the wall temperature";
+    input Real b "Shape of the mean heat capacity between saturation and wall temperature";
     output Real r "Error";
   protected
     SI.SpecificEnthalpy dh=dh_max*exp(-tan(min(1.57, c*exp(-0.09232*y)))) "Enthalpy of the vapor above saturation";
     Real x_a=min(1, x*h_fg/(h_fg + dh)) "Actual quality";
-    SI.TemperatureDifference dT_v=dh/(cp_vsat + (dh_wall/dT - cp_vsat)*min(1, dh/dh_wall))
-      "Vapor above saturation: exact slope at saturation and exact value at the wall temperature";
+    Real z=min(1, dh/dh_wall) "Enthalpy as a part of that at the wall temperature";
+    SI.TemperatureDifference dT_v=dh/(cp_wall + (cp - cp_wall)*(1 - z)/(1 + b*z))
+      "Vapor above saturation: exact slope at saturation, exact value at half and at the full wall temperature";
   algorithm
     r := y - log(alpha_v*(x_a + s*(1 - x_a))^0.8774*max(1e-6*dT, dT - dT_v));
   end residual;
@@ -67,24 +74,28 @@ algorithm
     return;
   end if;
   dh_wall := Medium.specificEnthalpy(Medium.setState_pTX(p, T_sat + dT, Medium.X_default)) - h_vsat;
-  // Some media give no heat capacity at saturation (0): then the mean up to the wall temperature
-  cp := if cp_vsat > 1 then cp_vsat else dh_wall/dT;
-  state := Medium.setState_pTX(p, T_sat + max(1, 0.5*dT), Medium.X_default);
+  state := Medium.setState_pTX(p, T_sat + 0.5*dT, Medium.X_default);
+  cp_wall := dh_wall/dT;
+  cp_film := (Medium.specificEnthalpy(state) - h_vsat)/(0.5*dT);
+  // Some media give no heat capacity at saturation (0): then extrapolated from the two mean values
+  cp := if cp_vsat > 1 then cp_vsat else 2*cp_film - cp_wall;
+  z_film := 0.5*cp_film/cp_wall;
+  b := max(0, (cp - cp_wall)*(1 - z_film)/max(1e-3*cp_wall, cp_film - cp_wall) - 1)/z_film;
   alpha_v := 0.008348*Medium.thermalConductivity(state)/D_hyd*(G_abs*D_hyd/Medium.dynamicViscosity(state))^0.8774*Medium.prandtlNumber(state)^0.6112;
   c := 0.13864*(mu_vsat*cp/lambda_vsat)^0.2031*(G_abs*D_hyd/mu_vsat*B)^0.20006*(1.3072 - 1.0833*xe + 0.8455*xe^2)*(D_hyd*cp/(lambda_vsat*h_fg))^(-0.09232);
   // The heat flux is on both sides of the correlation. The error rises with it, so there is one solution, and it is
   // found between two ends (regula falsi, Illinois form), close enough for a result that is smooth for the solver.
   y_b := log(alpha_v*dT);
   y_a := y_b - 20;
-  r_b := residual(y_b, c, h_fg*f_void, h_fg, max(0.05, x), s, alpha_v, dT, dh_wall, cp);
-  r_a := residual(y_a, c, h_fg*f_void, h_fg, max(0.05, x), s, alpha_v, dT, dh_wall, cp);
+  r_b := residual(y_b, c, h_fg*f_void, h_fg, max(0.05, x), s, alpha_v, dT, dh_wall, cp, cp_wall, b);
+  r_a := residual(y_a, c, h_fg*f_void, h_fg, max(0.05, x), s, alpha_v, dT, dh_wall, cp, cp_wall, b);
   y := y_b;
   r := r_b;
   side := 0;
   k := 0;
   while abs(r) > 1e-11 and y_b - y_a > 1e-12 and k < 80 loop
     y := (y_a*r_b - y_b*r_a)/(r_b - r_a);
-    r := residual(y, c, h_fg*f_void, h_fg, max(0.05, x), s, alpha_v, dT, dh_wall, cp);
+    r := residual(y, c, h_fg*f_void, h_fg, max(0.05, x), s, alpha_v, dT, dh_wall, cp, cp_wall, b);
     if r > 0 then
       y_b := y;
       r_b := r;
@@ -114,7 +125,7 @@ alpha = q/(T_wall - T_sat)</pre>
 <li>For water in vertical tubes, annuli and rod bundles. The film has to be dry over some length: close behind the dryout front the real coefficient is higher.</li>
 <li>Drops that touch the wall and radiation are neglected.</li>
 <li>Below about 5 bar and for other fluids the result is an extrapolation.</li>
-<li><code>T_v</code> is calculated from <code>h_v</code> with the heat capacity at saturation and the enthalpy at the wall temperature, not with a call of the medium. The wall counts as at least 2 K hotter than saturation and as at most <code>T_max</code>, and the quality as at least 0.05.</li>
+<li><code>T_v</code> is calculated from <code>h_v</code> with the heat capacity at saturation and the enthalpies at the wall temperature and halfway to it, not with a call of the medium for each step. The wall counts as at least 2 K hotter than saturation and as at most <code>T_max</code>, and the quality as at least 0.05.</li>
 </ul>
 <h4>References</h4>
 <p>[Groeneveld1976] D.C. Groeneveld, G.G.J. Delorme, <i>Prediction of thermal non-equilibrium in the post-dryout regime</i>, Nuclear Engineering and Design 36, 17-26, 1976.</p>

@@ -90,7 +90,7 @@ model Alphas_TwoPhase_5Region
     annotation (Dialog(tab="Advanced",group="Inputs"));
 protected
   SItf.NonDim x_dry[nHT,nSurfaces] "Quality at the end of boiling, with the effect of a cooled wall";
-  SI.CoefficientOfHeatTransfer[nHT,nSurfaces] alpha_dry "Boiling and, after its end, the coefficient after dryout";
+  SI.CoefficientOfHeatTransfer[nHT,nSurfaces] alpha_dry "Coefficient after dryout and, from a quality of 0.9 to 1, the change to that of vapor";
   SI.CoefficientOfHeatTransfer[nHT,nSurfaces] alpha_SinglePhase_Liquid;
   SI.CoefficientOfHeatTransfer[nHT,nSurfaces] alpha_SinglePhase_Vapor;
   SI.CoefficientOfHeatTransfer[nHT,nSurfaces]
@@ -128,22 +128,22 @@ equation
         deltax=HT_width[1]);
     // Without flow the coefficient after dryout goes to 0: at least the laminar one of the vapor
       alpha_dry[i, j] = TRANSFORM.Math.spliceTanh(
+        alpha_SinglePhase_Vapor[i, j],
         noEvent(max(alphas_PostCHF[i, j], alpha_SinglePhaseVapor_lam[i, j])),
+        mediaProps[i].x_abs - 0.95,
+        deltax=0.05);
+      alphas[i, j] = TRANSFORM.Math.spliceTanh(
+        alpha_dry[i, j],
         alpha_SinglePhase_Liquid_To_TwoPhaseSaturated[i, j],
         mediaProps[i].x_abs - x_dry[i, j],
         deltax=dx_CHF);
-      alphas[i, j] = TRANSFORM.Math.spliceTanh(
-        alpha_SinglePhase_Vapor[i, j],
-        alpha_dry[i, j],
-        mediaProps[i].x_abs - 0.95,
-        deltax=0.05);
     end for;
   end for;
   Nus = alphas .* L_char ./ lambda;
   annotation (defaultComponentName="heatTransfer",Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>As <code>Alphas_TwoPhase_3Region</code>, with a laminar and a turbulent coefficient for both liquid and vapor, so heat still flows between wall and fluid when the flow stops. The boiling coefficient is at least the laminar one of the liquid. What is said there about liquid below saturation, dryout, a cooled wall, the vapor coefficient after dryout and Chen's correlation holds here too.</p>
+<p>As <code>Alphas_TwoPhase_3Region</code>, with a laminar and a turbulent coefficient for both liquid and vapor, so heat still flows between wall and fluid when the flow stops. The boiling coefficient is at least the laminar one of the liquid. What is said there about liquid below saturation, dryout, a cooled wall, the coefficient after dryout and Chen's correlation holds here too.</p>
 <p>Equations, use, example and checks: <a href=\"https://wyrdlab.github.io/TRANSFORM-Library/Fluid/ClosureRelations/HeatTransfer/Models/DistributedPipe_1D_MultiTransferSurface/Alphas_TwoPhase_5Region.html\">Wall heat transfer of a boiling fluid in pipes</a> (web page).</p>
 </html>"));
 end Alphas_TwoPhase_5Region;

@@ -2,7 +2,7 @@ within TRANSFORM.Fluid.ClosureRelations.Geometry.Models.TwoVolume_withLevel;
 model Cylinder "Cylinder | Vertical or horizontal"
   extends TRANSFORM.Fluid.ClosureRelations.Geometry.Models.TwoVolume_withLevel.GenericVolume(
       V_liquid(start=V_liquid_start),
-      V_vapor(start=pi*r_inner^2*length - V_liquid_start),
+      V_vapor(start=V_vapor_start),
       level_0 = if orientation == "Vertical" then length/2 else r_inner,
       level_meas_min = -level_0,
       level_meas_max = (if orientation == "Vertical" then length else 2*r_inner) - level_0,
@@ -18,6 +18,7 @@ protected
 equation
    assert(level > (if orientation == "Vertical" then -1e-6*length else 0), "Empty cylinder: no liquid is left in the vessel.");
    assert(V - V_liquid > 0, "Full cylinder: liquid measured level is too high");
+   assert(V_vapor > -1e-6*V or V <= V_displaced, "Full cylinder: the liquid and the parts inside together fill the vessel.");
   V = pi*r_inner^2*length;
   surfaceArea = 2*pi*r_inner*length + 2*pi*r_inner^2;
   if orientation == "Vertical" then

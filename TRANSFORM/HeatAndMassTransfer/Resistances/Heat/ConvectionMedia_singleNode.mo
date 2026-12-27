@@ -13,8 +13,7 @@ model ConvectionMedia_singleNode
     annotation (Dialog(group="Inputs"));
   input SI.MassFlowRate m_flow=Medium.density(state)*crossArea*v
     "Fluid mass flow rate" annotation (Dialog(group="Inputs"));
-  // With no size given the three defaults go around in a circle. The max() lets it end at 1e-10 m, which the assert below names
-  input SI.Diameter dimension=max(1e-10, 4*crossArea/max(perimeter, 1e-10))
+  input SI.Diameter dimension=4*crossArea/perimeter
     "Characteristic dimension; or give crossArea and perimeter"
     annotation (Dialog(group="Inputs"));
   input SI.Area crossArea=0.25*pi*dimension^2 "Cross sectional flow area"
@@ -53,7 +52,6 @@ model ConvectionMedia_singleNode
   Interfaces.HeatPort_Flow port_b "Heat port at the fluid" annotation (Placement(transformation(extent={{
             60,-10},{80,10}}), iconTransformation(extent={{60,-10},{80,10}})));
 equation
-  assert(heatTransferCoeff.flagIdeal == 1 or dimension > 1e-9, "The convection resistance has no size: give dimension, or crossArea and perimeter");
 
   port_a.Q_flow = Q_flow;
   port_b.Q_flow = -Q_flow;

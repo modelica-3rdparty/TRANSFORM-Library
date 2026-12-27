@@ -35,7 +35,7 @@ level_meas_percentage = 100*(level_meas - level_meas_min)/(level_meas_max - leve
 <h4>Use</h4>
 <ul>
 <li>A class that extends this one gives the relation between <code>V_liquid</code> and <code>level</code>, the volumes <code>V</code>, <code>V_vapor</code> and <code>V_wall</code>, and all the surface areas. It should also give <code>V_liquid_start</code> and <code>V_vapor_start</code>, the volumes at <code>level_start</code>, as expressions of parameters: <code>Condenser</code> and <code>Deaerator</code> calculate their start mass and energy from them.</li>
-<li><code>V_displaced</code> is the space that parts inside the vessel take from the vapor: <code>V_vapor</code> is without it, <code>V</code> with it.</li>
+<li><code>V_displaced</code> is the space that parts inside the vessel take from the vapor: <code>V_vapor</code> is without it, <code>V</code> with it. Give <code>V_vapor_start</code> without it too.</li>
 <li><code>level</code> is counted from the bottom of the vessel, <code>level_meas</code> from <code>level_0</code>.</li>
 </ul>
 </html>"));

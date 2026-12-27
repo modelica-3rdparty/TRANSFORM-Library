@@ -32,7 +32,7 @@ partial model PartialHeatTransfer_setT
   input SI.Area[nHT] crossAreas = geometry.crossAreas "Cross sectional area"
    annotation(Dialog(tab="Internal Interface",group="Inputs", enable=not use_Dimensions));
   input SI.Length[nHT] perimeters=geometry.perimeters "Wetted perimeter"
-   annotation(Dialog(tab="Internal Interface",group="Inputs"), enable=not use_Dimensions);
+   annotation(Dialog(tab="Internal Interface",group="Inputs", enable=not use_Dimensions));
   input SI.Area[nHT] surfaceAreas=geometry.surfaceAreas_23 "Heat transfer area"
    annotation(Dialog(tab="Internal Interface",group="Inputs"));
   parameter SI.MassFlowRate m_flow_nominal = 1 "Mass flow rate"

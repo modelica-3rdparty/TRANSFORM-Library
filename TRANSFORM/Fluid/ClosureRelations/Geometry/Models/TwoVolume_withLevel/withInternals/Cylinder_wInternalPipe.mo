@@ -19,7 +19,6 @@ model Cylinder_wInternalPipe "Cylinder with internal tubes | Vertical or horizon
   SI.Volume VInt "Total volume of the internal tubes, bore included";
 equation
   assert(V-VInt > 0, "Internal structure volume is greater than the component volume");
-  assert(V_vapor > -1e-6*V or V <= VInt, "Full cylinder: the liquid and the internal tubes together fill the vessel.");
   VInt = nTubes*pi*r_tube_outer^2*length_tube;
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)),

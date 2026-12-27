@@ -100,7 +100,13 @@ checks:
   what: "The same at a quality of 0.9 to 0.99, 7 levels"
   reference: Measured rod temperatures and heat fluxes [Yoder1982]
   test: TRANSFORMTest.Experiments.RodBundle_FilmBoiling
-  result: "Mean 1.44, single levels 0.77 to 2.40. Rods −147 to +116 K"
+  result: "@A@"
+  page: experiments/rod-bundle-film-boiling
+- kind: validation
+  what: "The same at a quality of 1.01 to 1.17, 14 levels"
+  reference: Measured rod temperatures and heat fluxes [Yoder1982]
+  test: TRANSFORMTest.Experiments.RodBundle_FilmBoiling
+  result: "@B@"
   page: experiments/rod-bundle-film-boiling
 - kind: validation
   what: "The coefficient of saturated vapor given as your own, 5 regions, all 26 levels"
@@ -169,7 +175,7 @@ The heat flow follows from the coefficient and the difference between the wall a
 | Table of the critical heat flux | Water in a vertical tube of 8 mm [Groeneveld2007] | No correction for diameter or shape. At the edge of the table the value is held |
 | Wall temperature | Properties of the medium up to `T_wall_max` | The coefficient after dryout stays that of a wall at `T_wall_max` |
 
-- **After dryout in a rod bundle** the coefficient is 0.77 times the measured one on average below a quality of 0.9, and half of it at single levels [Yoder1982]: the rods come out too hot. From 0.9 on, the change to dry vapor raises the coefficient too early, up to 2.4 times the measured one at 0.99, and the rods come out too cold.
+- **After dryout in a rod bundle** the coefficient is 0.77 times the measured one on average below a quality of 0.9, and half of it at single levels [Yoder1982]: the rods come out too hot. @C@
 - **The model with the critical heat flux** has saturated vapor after dryout. In the rod bundle such a coefficient is 1.4 to 2.8 times the measured one, and the wall comes out too cold.
 - **Liquid well below saturation:** no boiling at the wall. Below a quality of −0.04 a wall above saturation has the liquid coefficient and comes out too hot. The change up to 0 is a joining curve, not a correlation.
 - **Departure from nucleate boiling** at low quality is only in the model with the critical heat flux.
@@ -181,7 +187,7 @@ The heat flow follows from the coefficient and the difference between the wall a
 - **Set the end of boiling.** For a tube give `q_CHF`, the heat flux of your wall. For a rod bundle or another fluid give `x_CHF`.
 - **If the dryout quality is known:** the change spreads over `x_CHF` ± `dx_CHF`. Set `x_CHF` to the dryout quality less `dx_CHF`, or the wall comes out too cold just after dryout. If the dryout quality is below twice `dx_CHF`, also reduce `dx_CHF`.
 - **Moving dryout front:** a small `dx_CHF` costs solver time. Its range is 0.001 to 0.5.
-- **Your own coefficients:** every region has an input, for example `alphas_NucleateBoiling` with 4 regions and `alpha_TwoPhaseSaturated` in the others. After dryout it is `alphas_PostCHF` in all of them; your own vapor coefficient acts only from a quality of 0.9 on. Use `Res_liquid`, `Prs_liquid`, `lambdas_liquid` and the same names with `vapor`. `Res` and `Prs` of a mixture have no physical meaning.
+- **Your own coefficients:** every region has an input, for example `alphas_NucleateBoiling` with 4 regions and `alpha_TwoPhaseSaturated` in the others. After dryout it is `alphas_PostCHF` in all of them; your own vapor coefficient acts only from a quality of 1 on, on a wall colder than the fluid from 0.9 on. Use `Res_liquid`, `Prs_liquid`, `lambdas_liquid` and the same names with `vapor`. `Res` and `Prs` of a mixture have no physical meaning.
 - **The model with the critical heat flux** needs the library SDF, which reads the table. Use it for heated walls.
 
 ## Example

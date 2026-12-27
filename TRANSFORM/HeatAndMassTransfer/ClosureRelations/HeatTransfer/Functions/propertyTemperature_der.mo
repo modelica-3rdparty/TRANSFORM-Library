@@ -9,6 +9,6 @@ function propertyTemperature_der "Derivative of propertyTemperature: that of the
 algorithm
   der_T_call := der_T;
   annotation (Inline=true, Documentation(info="<html>
-<p>The jump of at most 0.03 K has no derivative and is left out.</p>
+<p>The jump of at most 0.05 K has no derivative and is left out.</p>
 </html>"));
 end propertyTemperature_der;

@@ -26,10 +26,12 @@ model ArrheniusEquation "Sieverts' law | Arrhenius | kS0*exp(-(deltaH/(R*T))^bet
     "Coefficients, column 1 = kS0, column 2 = deltaH [J/mol]"
     annotation (Placement(transformation(extent={{-10,-10},{10,10}})));
 equation
-  assert(
-    nC == 0 or use_RecordData or sum(kSs0) > 0,
-    "The Sieverts' law coefficient is 0 for every substance, so nothing dissolves. Enter kS0 or kSs0, or set use_RecordData = true for the rows of data",
-    AssertionLevel.warning);
+  for i in 1:nC loop
+    assert(
+      use_RecordData or kSs0[i] > 0,
+      "The Sieverts' law coefficient of substance " + String(i) + " is 0, so it does not dissolve. Enter kS0 or kSs0, or set use_RecordData = true for the rows of data",
+      AssertionLevel.warning);
+  end for;
   if use_RecordData then
     for i in 1:nC loop
       kSs[i] = data.table[iTable[i], 1]*exp(-(data.table[iTable[i], 2]/(R*T))^

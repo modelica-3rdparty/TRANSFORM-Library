@@ -17,10 +17,12 @@ model PowerLawTemperature "Mass diffusion | Power law | D_ab0*T^n"
     "Coefficients, column 1 = D_ab0, column 2 = n"
     annotation (Placement(transformation(extent={{-10,-10},{10,10}})));
 equation
-  assert(
-    nC == 0 or use_RecordData or sum(D_abs0) > 0,
-    "The diffusion coefficient is 0 for every substance, so nothing diffuses. Enter D_ab0 or D_abs0, or set use_RecordData = true for the rows of data",
-    AssertionLevel.warning);
+  for i in 1:nC loop
+    assert(
+      use_RecordData or D_abs0[i] > 0,
+      "The diffusion coefficient of substance " + String(i) + " is 0, so it does not diffuse. Enter D_ab0 or D_abs0, or set use_RecordData = true for the rows of data",
+      AssertionLevel.warning);
+  end for;
   if use_RecordData then
     for i in 1:nC loop
       D_abs[i] = data.table[iTable[i], 1]*T^data.table[iTable[i], 2];

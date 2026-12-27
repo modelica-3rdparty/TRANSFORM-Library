@@ -13,7 +13,7 @@ partial model PartialWithInternals "Base model of the transfer areas of internal
 <h4>Use</h4>
 <ul>
 <li>Give the areas of all internals together.</li>
-<li><code>V_internals</code> does not change the volumes or the level of the vessel. <code>Condenser</code> takes it from the space of the vapor when <code>use_VaporMass=true</code>.</li>
+<li><code>V_internals</code> does not change the level of the vessel. It takes space from the vapor: a vessel shape hands it on as <code>V_displaced</code>.</li>
 </ul>
 </html>"));
 end PartialWithInternals;

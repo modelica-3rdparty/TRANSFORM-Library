@@ -61,7 +61,7 @@ partial model PartialDistributedVolume
       group="Start Value: Trace Substances",
       enable=Medium.nC > 0));
   Medium.BaseProperties[nV] mediums(
-    each preferredMediumStates=true,
+    each preferredMediumStates=not (energyDynamics == Dynamics.SteadyState and massDynamics == Dynamics.SteadyState),
     p(start=ps_start),
     h(start=if not use_Ts_start then hs_start else {Medium.specificEnthalpy_pTX(
           ps_start[i],

@@ -27,23 +27,23 @@ model Alphas_TwoPhase_4Region
       for j in 1:nSurfaces} for i in 1:nHT}
     "Coefficient of heat transfer in the boiling region"
     annotation (Dialog(group="Inputs"));
-  input SI.CoefficientOfHeatTransfer alphas_PostCHF[nHT,nSurfaces]={{TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.TwoPhase.PostCHF.alpha_Groeneveld(
-    D_hyd=dimensions[i],
-    crossArea=crossAreas[i],
-    m_flow=m_flows[i],
-    x_abs=mediaProps[i].x_abs,
-    mu_vsat=mediaProps[i].mu_vsat,
-    rho_lsat=mediaProps[i].rho_lsat,
-    rho_vsat=mediaProps[i].rho_vsat,
-    lambda_vsat=mediaProps[i].lambda_vsat,
-    Pr_vw=prandtlNumber_vapor(
+  input SI.CoefficientOfHeatTransfer[nHT,nSurfaces] alphas_PostCHF={{alpha_film(
+      D_hyd=dimensions[i],
+      G=m_flows[i]/crossAreas[i],
+      x=mediaProps[i].x_abs,
       p=mediaProps[i].p,
-      T=Ts_wall[i, j],
+      T_wall=Ts_wall[i, j],
       T_sat=mediaProps[i].sat.Tsat,
+      rho_lsat=mediaProps[i].rho_lsat,
+      rho_vsat=mediaProps[i].rho_vsat,
+      mu_vsat=mediaProps[i].mu_vsat,
+      lambda_vsat=mediaProps[i].lambda_vsat,
+      cp_vsat=mediaProps[i].cp_vsat,
+      h_lsat=mediaProps[i].h_lsat,
+      h_vsat=mediaProps[i].h_vsat,
       T_max=T_wall_max,
-      Pr_sat=mediaProps[i].mu_vsat*mediaProps[i].cp_vsat/mediaProps[i].lambda_vsat,
-      inside=min(mediaProps[i].x_abs - x_dry[i, j] + dx_CHF, 1 - mediaProps[i].x_abs)))
-                                                                       for j in 1:nSurfaces} for i in 1:nHT} "Coefficient of heat transfer in the post-CHF region"
+      inside=min(mediaProps[i].x_abs - x_dry[i, j] + dx_CHF, 1 - mediaProps[i].x_abs)) for j in 1:nSurfaces} for i in 1:nHT}
+    "Coefficient of heat transfer after dryout, up to a quality of 1"
     annotation (Dialog(group="Inputs"));
   input SI.CoefficientOfHeatTransfer[nHT,nSurfaces] alphas_SinglePhaseVapor={{
       lambdas_vapor[i]/dimensions[i]*
@@ -78,36 +78,10 @@ model Alphas_TwoPhase_4Region
     "Variable that decides between liquid and boiling: by default the thermodynamic quality below saturation, the void fraction above"
     annotation (Dialog(tab="Advanced",group="Inputs"));
   input SI.Temperature T_wall_max=1073
-    "Limit of the medium's transport data: above it the Prandtl number of vapor at the wall stays constant"
+    "Highest wall temperature at which properties of the medium are used after dryout"
     annotation (Dialog(tab="Advanced",group="Inputs"));
 protected
   SItf.NonDim x_dry[nHT,nSurfaces] "Quality at the end of boiling, with the effect of a cooled wall";
-  function prandtlNumber_vapor
-    "Prandtl number of vapor at the wall temperature, from saturation up to 1 K above it, smooth in between"
-    extends TRANSFORM.Icons.Function;
-    input SI.Pressure p "Pressure";
-    input SI.Temperature T "Wall temperature";
-    input SI.Temperature T_sat "Saturation temperature";
-    input SI.Temperature T_max "Highest temperature used";
-    input SI.PrandtlNumber Pr_sat "Prandtl number of saturated vapor";
-    input Real inside "Distance of the quality from the ends of the post-CHF region; outside (<= 0) the result has no effect and is Pr_sat";
-    output SI.PrandtlNumber Pr "Prandtl number";
-  protected
-    Real s "0 at 1.01 K and 1 at 2 K above saturation";
-    SI.PrandtlNumber Pr_wall "Prandtl number at the wall temperature";
-  algorithm
-    // Media do not give a state for a pressure and a temperature close to saturation, and none outside their range:
-    // it is calculated only where it is used, more than 1 K above saturation.
-    s := (min(T, T_max) - T_sat - 1.01)/0.99;
-    if inside > 0 and s > 0 then
-      Pr_wall := Medium.prandtlNumber(Medium.setState_pTX(p, min(T, T_max), Medium.X_default));
-      // Two variables: OpenModelica 1.27 differentiates y := f(y) with the new y
-      Pr := if s < 1 then Pr_sat + s^2*(3 - 2*s)*(Pr_wall - Pr_sat) else Pr_wall;
-    else
-      Pr := Pr_sat;
-    end if;
-    annotation (Inline=false, LateInline=false);
-  end prandtlNumber_vapor;
   SI.CoefficientOfHeatTransfer[nHT,nSurfaces]
     alphas_1;
   SI.CoefficientOfHeatTransfer[nHT,nSurfaces]
@@ -147,11 +121,10 @@ equation
   annotation (defaultComponentName="heatTransfer",Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>As <code>Alphas_TwoPhase_3Region</code>, with a post-CHF coefficient for the fluid between boiling and vapor. What is said there about liquid below saturation and the start of boiling holds here too.</p>
+<p>As <code>Alphas_TwoPhase_3Region</code>, with other names of the coefficients. What is said there about liquid below saturation, the start of boiling and the coefficient after dryout holds here too.</p>
 <h4>Use</h4>
 <ul>
 <li>The change to the post-CHF coefficient is at the steam quality <code>x_CHF</code>, with the default and its limits given there. On a wall that is 2 K or more colder than the fluid it is at 0.9 or <code>x_CHF</code>, the larger: vapor that condenses keeps the wall wet. The change to vapor is at a quality of 0.95, within 0.05.</li>
-<li>The correlation of the post-CHF coefficient is for 34 to 215 bar. Below that range it is an extrapolation, and below about 10 bar one of its factors is held: set <code>alphas_PostCHF</code> there.</li>
 <li>Only the first elements of <code>HT_smooth</code> and <code>HT_width</code> have an effect. The others are kept so that models still translate, and go in 2.0.0.</li>
 </ul>
 <p>Equations, use, example and checks: <a href=\"https://wyrdlab.github.io/TRANSFORM-Library/Fluid/ClosureRelations/HeatTransfer/Models/DistributedPipe_1D_MultiTransferSurface/Alphas_TwoPhase_4Region.html\">Wall heat transfer of a boiling fluid in pipes</a> (web page).</p>

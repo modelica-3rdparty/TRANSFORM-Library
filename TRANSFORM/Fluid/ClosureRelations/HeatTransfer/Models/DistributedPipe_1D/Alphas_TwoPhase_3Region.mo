@@ -24,6 +24,24 @@ model Alphas_TwoPhase_3Region "User specified alpha | Two phase | 3 regions: liq
       Delta_psat=Medium.saturationPressure(Ts_wall[i]) - mediaProps[i].p) for i in
           1:nHT} "Coefficient of heat transfer in the boiling region"
     annotation (Dialog(group="Inputs"));
+  input SI.CoefficientOfHeatTransfer[nHT] alphas_PostCHF={alpha_film(
+      D_hyd=dimensions[i],
+      G=m_flows[i]/crossAreas[i],
+      x=mediaProps[i].x_abs,
+      p=mediaProps[i].p,
+      T_wall=Ts_wall[i],
+      T_sat=mediaProps[i].sat.Tsat,
+      rho_lsat=mediaProps[i].rho_lsat,
+      rho_vsat=mediaProps[i].rho_vsat,
+      mu_vsat=mediaProps[i].mu_vsat,
+      lambda_vsat=mediaProps[i].lambda_vsat,
+      cp_vsat=mediaProps[i].cp_vsat,
+      h_lsat=mediaProps[i].h_lsat,
+      h_vsat=mediaProps[i].h_vsat,
+      T_max=T_wall_max,
+      inside=min(mediaProps[i].x_abs - x_dry[i] + dx_CHF, 1 - mediaProps[i].x_abs)) for i in 1:nHT}
+    "Coefficient of heat transfer after dryout, up to a quality of 1"
+    annotation (Dialog(group="Inputs"));
   input SI.CoefficientOfHeatTransfer[nHT] alpha_SinglePhaseVapor=lambdas_vapor
        ./ dimensions .*
       TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.SinglePhase.InternalFlow.Nu_DittusBoelter(
@@ -55,8 +73,12 @@ model Alphas_TwoPhase_3Region "User specified alpha | Two phase | 3 regions: liq
   input Real Var_smooth[nHT]={noEvent(if mediaProps[i].x_abs > 0 then mediaProps[i].alphaV else mediaProps[i].x_th) for i in 1:nHT}
     "Variable that decides between liquid and boiling: by default the thermodynamic quality below saturation, the void fraction above"
     annotation (Dialog(tab="Advanced",group="Inputs"));
+  input SI.Temperature T_wall_max=1073
+    "Highest wall temperature at which properties of the medium are used after dryout"
+    annotation (Dialog(tab="Advanced",group="Inputs"));
 protected
   SItf.NonDim x_dry[nHT] "Quality at the end of boiling, with the effect of a cooled wall";
+  SI.CoefficientOfHeatTransfer[nHT] alpha_dry "Coefficient after dryout and, from a quality of 0.9 to 1, the change to that of vapor";
   SI.CoefficientOfHeatTransfer[nHT]
     alpha_SinglePhase_Liquid_To_TwoPhaseSaturated;
 initial equation
@@ -77,8 +99,13 @@ equation
       alpha_SinglePhaseLiquid[i],
       Var_smooth[i] - HT_smooth[1],
       deltax=HT_width[1]);
-    alphas[i] =TRANSFORM.Math.spliceTanh(
+    alpha_dry[i] = TRANSFORM.Math.spliceTanh(
       alpha_SinglePhaseVapor[i],
+      alphas_PostCHF[i],
+      mediaProps[i].x_abs - 0.95,
+      deltax=0.05);
+    alphas[i] = TRANSFORM.Math.spliceTanh(
+      alpha_dry[i],
       alpha_SinglePhase_Liquid_To_TwoPhaseSaturated[i],
       mediaProps[i].x_abs - x_dry[i],
       deltax=dx_CHF);
@@ -91,7 +118,7 @@ equation
 <h4>Assumptions and limits</h4>
 <ul>
 <li>Boiling ends at the steam quality <code>x_CHF</code>, within <code>dx_CHF</code>. The default is for water in tubes at a heat flux of <code>q_CHF</code>; the heat flux of the segment does not act on it.</li>
-<li>After dryout the vapor coefficient is too high, so the wall comes out too cold.</li>
+<li>After dryout <code>alphas_PostCHF</code> acts, and from a quality of 0.9 to 1 it changes to the vapor coefficient.</li>
 <li>The liquid and the vapor coefficient are turbulent at every Reynolds number and go to zero with the flow.</li>
 <li>The other limits are those of <a href=\"modelica://TRANSFORM.Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface.Alphas_TwoPhase_3Region\">the model of the same kind for several surfaces</a>.</li>
 </ul>

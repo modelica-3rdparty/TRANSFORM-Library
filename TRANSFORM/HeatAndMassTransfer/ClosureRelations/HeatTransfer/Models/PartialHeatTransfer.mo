@@ -61,6 +61,7 @@ protected
     SI.Temperature T_a=Medium.temperature(state) "Temperature on the fluid's side";
     SI.Temperature T_b=T_mean "Temperature on the wall's side";
     SI.Temperature T_m;
+    SI.Temperature T_f "Film temperature before the shift at the boundary of the water tables";
     SI.SpecificEnthalpy h=Medium.specificEnthalpy(state);
     SI.SpecificEnthalpy h_a=h;
     SI.SpecificEnthalpy h_b;
@@ -74,12 +75,12 @@ protected
     Real w "Weight of the limit: 1 for a density ratio of liquid to vapor of 2.4 or more, 0 for 2.2 or less";
     Integer n=0;
   algorithm
-    T_film := T_mean;
-    r := Medium.density(Medium.setState_pTX(p, T_b, X))/Medium.density(state);
+    T_f := T_mean;
+    r := Medium.density(Medium.setState_pTX(p, TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.propertyTemperature(p, T_b), X))/Medium.density(state);
     // Without a change of phase the density itself (liquids) or density times temperature (gases) changes little
     if (r < 0.7 or r > 1.4) and (r*T_b/T_fluid < 0.7 or r*T_b/T_fluid > 1.4) then
       // Look for enthalpies between fluid and wall with nearly the same temperature: a mixture at saturation. Without it, there is no change of phase
-      h_b := Medium.specificEnthalpy(Medium.setState_pTX(p, T_b, X));
+      h_b := Medium.specificEnthalpy(Medium.setState_pTX(p, TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.propertyTemperature(p, T_b), X));
       while (abs(T_b - T_a) > 1e-7*abs(h_b - h_a) or n < 1) and n < 15 loop
         n := n + 1;
         h_m := 0.5*(h_a + h_b);
@@ -93,8 +94,8 @@ protected
         end if;
       end while;
       if abs(T_b - T_a) <= 1e-7*abs(h_b - h_a) then
-        state_a := Medium.setState_pTX(p, T_a - dT, X);
-        state_b := Medium.setState_pTX(p, T_a + dT, X);
+        state_a := Medium.setState_pTX(p, TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.propertyTemperature(p, T_a - dT), X);
+        state_b := Medium.setState_pTX(p, TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.propertyTemperature(p, T_a + dT), X);
         h_a := Medium.specificEnthalpy(state_a);
         h_b := Medium.specificEnthalpy(state_b);
         // The media give slightly different temperatures over the mixture: take the middle, whatever the enthalpy found
@@ -107,9 +108,10 @@ protected
         w := max(0, min(1, 5*(Medium.density(state_a)/Medium.density(state_b) - 2.2)));
         // Three variables: OpenModelica 1.27 differentiates y := f(y) with the new y
         T_fade := T_mean + w^2*(3 - 2*w)*(T_lim - T_mean);
-        T_film := if T_fade < T_a then min(T_fade, T_a - d) else max(T_fade, T_a + d);
+        T_f := if T_fade < T_a then min(T_fade, T_a - d) else max(T_fade, T_a + d);
       end if;
     end if;
+    T_film := TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.propertyTemperature(p, T_f);
     annotation (Inline=false, LateInline=false);
   end filmTemperature;
   Real x_film[nHT]=fill(0.5, nHT)

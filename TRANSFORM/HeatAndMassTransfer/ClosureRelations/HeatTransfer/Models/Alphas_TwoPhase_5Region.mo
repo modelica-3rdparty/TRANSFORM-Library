@@ -37,6 +37,24 @@ model Alphas_TwoPhase_5Region "User specified alpha | Two phase | 5 regions: lam
       Delta_psat=Medium.saturationPressure(Ts_wall[i]) - mediums[i].p) for i in
           1:nHT} "Coefficient of heat transfer in the boiling region"
     annotation (Dialog(group="Inputs"));
+  input SI.CoefficientOfHeatTransfer[nHT] alphas_PostCHF={alpha_film(
+      D_hyd=dimensions[i],
+      G=m_flows[i]/crossAreas[i],
+      x=mediums[i].x_abs,
+      p=mediums[i].p,
+      T_wall=Ts_wall[i],
+      T_sat=mediums[i].sat.Tsat,
+      rho_lsat=mediums[i].rho_lsat,
+      rho_vsat=mediums[i].rho_vsat,
+      mu_vsat=mediums[i].mu_vsat,
+      lambda_vsat=mediums[i].lambda_vsat,
+      cp_vsat=mediums[i].cp_vsat,
+      h_lsat=mediums[i].h_lsat,
+      h_vsat=mediums[i].h_vsat,
+      T_max=T_wall_max,
+      inside=min(mediums[i].x_abs - x_dry[i] + dx_CHF, 1 - mediums[i].x_abs)) for i in 1:nHT}
+    "Coefficient of heat transfer after dryout, up to a quality of 1"
+    annotation (Dialog(group="Inputs"));
   input SI.CoefficientOfHeatTransfer[nHT] alpha_SinglePhaseVapor_lam=
       mediums_film.lambda ./ dimensions .*
       Functions.SinglePhase.InternalFlow.Nu_Laminar_Local_Developed_Circular(
@@ -71,7 +89,13 @@ model Alphas_TwoPhase_5Region "User specified alpha | Two phase | 5 regions: lam
   SI.ReynoldsNumber Res_vapor[nHT]={Res_film[i]*noEvent(if mediums[i].x_abs < 1 then mediums[i].x_abs + (1 - mediums[i].x_abs)*
       mediums[i].rho_vsat/mediums[i].rho_lsat else 1) for i in 1:nHT}
     "Reynolds number of the vapor film, below saturated vapor at the velocity of the mixture";
+  input SI.Temperature T_wall_max=1073
+    "Highest wall temperature at which properties of the medium are used after dryout"
+    annotation (Dialog(tab="Advanced",group="Inputs"));
 protected
+  function alpha_film=TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.TwoPhase.PostCHF.alpha_GroeneveldDelorme (redeclare package Medium = Medium)
+    "Heat transfer coefficient after dryout, below a quality of 1";
+  SI.CoefficientOfHeatTransfer[nHT] alpha_dry "Coefficient after dryout and, from a quality of 0.9 to 1, the change to that of vapor";
   SItf.NonDim xs_CHF[nHT]={Functions.TwoPhase.CHF.Konkov_quality(
       mediums[i].p,
       m_flows[i]/crossAreas[i],
@@ -108,8 +132,14 @@ equation
       alpha_SinglePhase_Liquid[i],
       mediums[i].x_th + 0.02,
       deltax=0.02);
-    alphas[i] = TRANSFORM.Math.spliceTanh(
+    // Without flow the coefficient after dryout goes to 0: at least the laminar one of the vapor
+    alpha_dry[i] = TRANSFORM.Math.spliceTanh(
       alpha_SinglePhase_Vapor[i],
+      noEvent(max(alphas_PostCHF[i], alpha_SinglePhaseVapor_lam[i])),
+      mediums[i].x_th - 0.95,
+      deltax=0.05);
+    alphas[i] = TRANSFORM.Math.spliceTanh(
+      alpha_dry[i],
       alpha_SinglePhase_Liquid_To_TwoPhaseSaturated[i],
       mediums[i].x_th - x_dry[i],
       deltax=dx_CHF);
@@ -128,7 +158,7 @@ equation
 <li>Boiling ends at the steam quality <code>x_CHF</code>, where the film on the wall dries out. The default is <a href=\"modelica://TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.TwoPhase.CHF.Konkov_quality\">Konkov_quality</a> for a heat flux <code>q_CHF</code> of 500 kW/m2, at most 0.9. It is made for water in tubes: for a rod bundle or another fluid set <code>x_CHF</code>, for example with <code>EPRI_quality</code>.</li>
 <li>The heat flux of the segment does not act on <code>x_CHF</code>, and departure from nucleate boiling at low quality is not covered.</li>
 <li>A wall colder than the fluid stays wet, because vapor condenses on it: it does not dry out before a quality of 0.9. The change to this value takes place while the wall is 0 to 2 K colder.</li>
-<li>After dryout the vapor coefficient uses vapor at the film temperature and at the velocity of the mixture. As the real vapor is hotter than saturation, the coefficient is too high, about as in the pipe models of the same name.</li>
+<li>After dryout <code>alphas_PostCHF</code> acts, and from a quality of 0.9 to 1 it changes to the vapor coefficient. The default is <a href=\"modelica://TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.TwoPhase.PostCHF.alpha_GroeneveldDelorme\">alpha_GroeneveldDelorme</a>, for vapor hotter than saturation with droplets in it. It is made for water; close behind the place of dryout the real coefficient is higher.</li>
 </ul>
 <h4>Use</h4>
 <ul>

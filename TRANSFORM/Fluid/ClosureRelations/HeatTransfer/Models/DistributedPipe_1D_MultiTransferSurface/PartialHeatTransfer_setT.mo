@@ -1,5 +1,6 @@
 within TRANSFORM.Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface;
 partial model PartialHeatTransfer_setT "Base heat transfer model without a transfer equation"
+  constant Boolean use_propertyTemperature=false "= true to keep the wall states out of the bands where the tables for water stop the run";
   parameter Real nParallel=1 "# of parallel components" annotation(Dialog(tab="Internal Interface"));
 
   replaceable package Medium = Modelica.Media.Water.StandardWater constrainedby Modelica.Media.Interfaces.PartialMedium
@@ -77,12 +78,12 @@ equation
       if Medium.nXi == 0 then
         states_wall[i, j] = Medium.setState_pTX(
           Medium.pressure(states[i]),
-          Ts_wall[i, j],
+          if use_propertyTemperature then TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.propertyTemperature(Medium.pressure(states[i]), Ts_wall[i, j]) else Ts_wall[i, j],
           Medium.X_default);
       else
         states_wall[i, j] = Medium.setState_pTX(
           Medium.pressure(states[i]),
-          Ts_wall[i, j],
+          if use_propertyTemperature then TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.propertyTemperature(Medium.pressure(states[i]), Ts_wall[i, j]) else Ts_wall[i, j],
           Medium.massFraction(states[i]));
       end if;
     end for;

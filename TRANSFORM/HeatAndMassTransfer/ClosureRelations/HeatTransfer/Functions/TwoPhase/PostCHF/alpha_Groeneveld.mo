@@ -40,13 +40,13 @@ Y = 1 - 0.1*((rho_lsat/rho_vsat - 1)*(1 - x_abs))^0.4,  G = abs(m_flow)/crossAre
 <h4>Assumptions and limits</h4>
 <ul>
 <li>For water at 34 to 215 bar, a mass flux of 700 to 5300 kg/(m2.s) and a quality of 0.1 to 0.9 [IAEA2001, Table 4.7].</li>
-<li><code>status</code> shows where equilibrium is doubtful, because the density ratio or the mass flux is outside its limit. The coefficient is calculated all the same, and is then too high if the vapor is superheated.</li>
+<li><code>status</code> shows where equilibrium is doubtful, because the density ratio or the mass flux is outside its limit. The coefficient is calculated all the same, and is then too high if the vapor is superheated. <code>alpha_GroeneveldDelorme</code> accounts for that.</li>
 <li>At low pressure <code>Y</code> would fall below zero. It is held at 0.25, so results there are no more than an extrapolation.</li>
 <li>The exponent 0.9 is 0.901 in [IAEA2001], which gives a coefficient about 1 % higher.</li>
 </ul>
 <h4>References</h4>
 <p>[VDI2010] <i>VDI Heat Atlas</i>, 2nd edition, 2010.</p>
 <p>[IAEA2001] <i>Thermohydraulic Relationships for Advanced Water Cooled Reactors</i>. IAEA-TECDOC-1203, International Atomic Energy Agency, 2001.</p>
-<p>Equations, use, example and checks: <a href=\"https://wyrdlab.github.io/TRANSFORM-Library/HeatAndMassTransfer/ClosureRelations/HeatTransfer/Functions/TwoPhase/PostCHF/alpha_Groeneveld.html\">Heat transfer after dryout (Groeneveld)</a> (web page).</p>
+<p>Equations, use, example and checks: <a href=\"https://wyrdlab.github.io/TRANSFORM-Library/HeatAndMassTransfer/ClosureRelations/HeatTransfer/Functions/TwoPhase/PostCHF/alpha_Groeneveld.html\">Heat transfer after dryout</a> (web page).</p>
 </html>"));
 end alpha_Groeneveld;

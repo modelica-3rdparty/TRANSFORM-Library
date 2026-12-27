@@ -20,7 +20,7 @@ summary: These functions and models give the Nusselt number, the heat transfer c
 | Gas across a bank of tubes | [`Nu_Grimison_FlowAcrossTubeBanks`](../HeatAndMassTransfer/ClosureRelations/HeatTransfer/Functions/SinglePhase/ExternalFlow/Nu_Grimison_FlowAcrossTubeBanks.html) | Knows both pitches and the rows |
 | Shell with baffles | [`Nu_BellDelaware_BaffledShell`](../HeatAndMassTransfer/ClosureRelations/HeatTransfer/Functions/SinglePhase/ExternalFlow/Nu_BellDelaware_BaffledShell.html) | Corrects for leaks and bypass |
 | Boiling at a wet wall | [`alpha_Chen_TubeFlow`](../HeatAndMassTransfer/ClosureRelations/HeatTransfer/Functions/TwoPhase/NucleateBoiling/alpha_Chen_TubeFlow.html) | Convection and bubbles |
-| Wall after dryout | [`alpha_Groeneveld`](../HeatAndMassTransfer/ClosureRelations/HeatTransfer/Functions/TwoPhase/PostCHF/alpha_Groeneveld.html) | Steam that carries drops |
+| Wall after dryout | [`alpha_GroeneveldDelorme`](../HeatAndMassTransfer/ClosureRelations/HeatTransfer/Functions/TwoPhase/PostCHF/alpha_Groeneveld.html) | Steam that carries drops |
 | Steam that condenses on a vertical plate | [`alpha_NusseltTheory_Condensation`](../HeatAndMassTransfer/ClosureRelations/HeatTransfer/Functions/TwoPhase/Condensation/alpha_NusseltTheory_Condensation.html) | Pure vapor, film on the wall |
 | Critical heat flux, rod bundle | [`EPRI_flux`](../HeatAndMassTransfer/ClosureRelations/HeatTransfer/Functions/TwoPhase/CHF/EPRI_flux.html) | Fitted to bundles of water reactors |
 | Critical heat flux of water, tube | [`Groeneveld2006LUT`](../HeatAndMassTransfer/ClosureRelations/HeatTransfer/Models/Utilities/Groeneveld2006LUT.html) | 1 to 210 bar, 8 mm; switch on the corrections for others |
@@ -29,7 +29,7 @@ summary: These functions and models give the Nusselt number, the heat transfer c
 ### What fits together
 
 - **In a pipe:** give a Nusselt number to `Nus_turb` and `Nus_lam` of [`Nus_SinglePhase_2Region`](../Fluid/ClosureRelations/HeatTransfer/Models/DistributedPipe_1D_MultiTransferSurface/Nus_SinglePhase_2Region.html), with `Res[i]` and `Prs[i]` of the model as inputs.
-- **Boiling along a tube:** [`Alphas_TwoPhase_4Region`](../Fluid/ClosureRelations/HeatTransfer/Models/DistributedPipe_1D_MultiTransferSurface/Alphas_TwoPhase_4Region.html) joins liquid, Chen, dryout and Groeneveld. Give `x_CHF`, the quality at dryout: it does not follow from the heat flux.
+- **Boiling along a tube:** [`Alphas_TwoPhase_4Region`](../Fluid/ClosureRelations/HeatTransfer/Models/DistributedPipe_1D_MultiTransferSurface/Alphas_TwoPhase_4Region.html) joins liquid, Chen, and Groeneveld and Delorme after dryout. Give `x_CHF`, the quality at dryout: it does not follow from the heat flux.
 - **At a wall without a pipe:** [`ConvectionMedia_singleNode`](../HeatAndMassTransfer/Resistances/Heat/Convection.html) holds the coefficient, with pressure, velocity and size from you.
 - **Check the range.** The functions give no message outside it.
 

@@ -96,7 +96,7 @@ nusselt-liquid-metal | correlation | HC.HeatTransfer.Functions.SinglePhase.Exter
 critical-heat-flux | correlation | HC.HeatTransfer.Functions.TwoPhase.CHF.EPRI_flux | HC.HeatTransfer.Functions.TwoPhase.CHF.*
 critical-heat-flux-table | correlation | HC.HeatTransfer.Models.Utilities.Groeneveld2006LUT | HC.HeatTransfer.Models.Utilities.*
 nucleate-boiling | correlation | HC.HeatTransfer.Functions.TwoPhase.NucleateBoiling.alpha_Chen_TubeFlow |
-film-boiling | correlation | HC.HeatTransfer.Functions.TwoPhase.PostCHF.alpha_Groeneveld |
+film-boiling | correlation | HC.HeatTransfer.Functions.TwoPhase.PostCHF.alpha_Groeneveld | HC.HeatTransfer.Functions.TwoPhase.PostCHF.*
 condensation | correlation | HC.HeatTransfer.Functions.TwoPhase.Condensation.alpha_NusseltTheory_Condensation |
 surface-heat-transfer-models | correlation | HC.HeatTransfer.Models.Nus_SinglePhase_2Region | HC.HeatTransfer.Models.*
 sherwood | correlation | HC.MassTransfer.Functions.SinglePhase.InternalFlow.Sh_Turbulent_Local_Developed_Circular_DittusBoelter | HC.MassTransfer.*

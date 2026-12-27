@@ -65,8 +65,8 @@ record fissionProducts_cut6_U235_Pu239
         {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}});
   parameter SI.Area[nC] sigmasA_t = 1e-28*{0.0,0.0,2650000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,
         0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0} "Thermal absorption cross-section";
-  parameter SI.Area[nC] sigmasA_f = 1e-28*{0.0,0.0,7600.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,
-        0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0} "Fast absorption cross-section";
+  parameter SI.Area[nC] sigmasA_f = 1e-28*{0.0,0.0,0.049,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,
+        0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0} "Absorption cross-section in the spectrum of a fast power reactor";
   // Yields of Xe-135 and Xe-135m: the cumulative yield less what comes from the decay of the parents, of which parents takes account:
   // Xe-135m = cumulative - 0.165*I-135, Xe-135 = cumulative - I-135 - Xe-135m
  parameter Real[nC,nFS] fissionYield_t=0.01*transpose({

@@ -48,6 +48,18 @@ checks:
   vars: ["unitTests.x[1]", "unitTests.x[3]", "unitTests.x[5]", "unitTests.x[6]", "unitTests.x[7]", "unitTests.x[8]"]
   page: reactor-kinetics
 - kind: code
+  what: "Xe-135, Sm-149, Kr-85 and Cs-133 of `fissionProducts_91_U235_Pu239` in fresh fuel, over 20 days at steady power and after shutdown, thermal fission of U-235"
+  reference: Exact solution of each decay chain, with cumulative yields and evaluated decay data
+  test: TRANSFORMTest.Nuclear.ReactorKinetics.FissionProducts_SingleProducts
+  vars: ["unitTests.x[1]", "unitTests.x[2]", "unitTests.x[3]", "unitTests.x[4]"]
+  page: reactor-kinetics
+- kind: code
+  what: "The same: Xe-135 and Sm-149 for fast fission of Pu-239"
+  reference: The same exact solution
+  test: TRANSFORMTest.Nuclear.ReactorKinetics.FissionProducts_SingleProducts
+  vars: ["unitTests.x[5]", "unitTests.x[6]"]
+  page: reactor-kinetics
+- kind: code
   what: "Decay heat of `fissionProducts_cut6_U235_Pu239` at 0, 10⁴, 10⁵ and 10⁶ s after long operation, thermal fission of U-235 and Pu-239"
   reference: "Standard ANSI/ANS-5.1-1979, with the parameters in [LA7452]"
   test: TRANSFORMTest.Nuclear.ReactorKinetics.DecayHeat_LumpedGroups
@@ -112,7 +124,7 @@ checks:
 not_covered: |
   - Xenon in a reactor after a change of power, against a measurement.
   - The yields and cross-sections of `fissionProducts_TeIXe_U235` and `fissionProducts_H3TeIXe_U235`. They come from a textbook and have not been compared with evaluated data.
-  - Yields, cross-sections and decay energies of `fissionProducts_91_U235_Pu239`.
+  - Amounts of the products in `fissionProducts_91_U235_Pu239`, against an analysis of used fuel.
   - A fission cross-section, yield or decay constant that changes during the run.
 references:
 - {key: Stacey2007, text: "W. M. Stacey. *Nuclear Reactor Physics*, 2nd edition. Wiley-VCH, 2007. Chapter 6. [doi:10.1002/9783527611041](https://doi.org/10.1002/9783527611041)"}

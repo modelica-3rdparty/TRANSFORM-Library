@@ -17,7 +17,7 @@ model Deaerator "Deaerator vessel model with a liquid level"
     constrainedby Modelica.Media.Interfaces.PartialTwoPhaseMedium,
     final level=geometry.level,
     final saturatedLiquid=not use_VaporMass,
-    V_total=geometry.V,
+    V_total=geometry.V - geometry.V_displaced,
     m(start=geometry.V_liquid_start*Medium.bubbleDensity(Medium.setSat_p(p_start)) + (if use_VaporMass then geometry.V_vapor_start*
           Medium.dewDensity(Medium.setSat_p(p_start)) else 0)),
     U(start=geometry.V_liquid_start*(Medium.bubbleDensity(Medium.setSat_p(p_start))*Medium.bubbleEnthalpy(Medium.setSat_p(p_start)) - p_start)

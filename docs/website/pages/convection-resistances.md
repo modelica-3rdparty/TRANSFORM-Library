@@ -93,7 +93,7 @@ The equations of the [heat transfer models](../../ClosureRelations/HeatTransfer/
 | Fluid | `Medium` | `Medium` | Moist air |
 | State | `p`, or the whole `state` | `states` | 1 bar, at the temperature of `port_b` |
 | Flow | `v` or `m_flow` | `m_flows` | At rest |
-| Size | `dimension`, or `crossArea` and `perimeter` | `dimensions` | `ConvectionMedia_singleNode`: you have to give it, and no message names a forgotten size. `ConvectionMedia`: 1 m |
+| Size | `dimension`, or `crossArea` and `perimeter` | `dimensions` | `ConvectionMedia_singleNode`: you have to give it; a run without it stops with a message, unless the heat transfer model is `Ideal`. `ConvectionMedia`: 1 m |
 | Length along the flow | `dlength` | `dlengths` | 1 m each |
 | Areas, when the channel is not round | From `crossArea` and `perimeter` | `crossAreas`, `surfaceAreas` | Those of a round tube |
 

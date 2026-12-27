@@ -20,10 +20,12 @@ model ExponentialInverseTemperature
     "Coefficients, column 1 = kH0, column 2 = B in K"
     annotation (Placement(transformation(extent={{-10,-10},{10,10}})));
 equation
-  assert(
-    nC == 0 or use_RecordData or sum(kHs0) > 0,
-    "The Henry's law coefficient is 0 for every substance, so nothing dissolves. Enter kH0 or kHs0, or set use_RecordData = true for the rows of data",
-    AssertionLevel.warning);
+  for i in 1:nC loop
+    assert(
+      use_RecordData or kHs0[i] > 0,
+      "The Henry's law coefficient of substance " + String(i) + " is 0, so it does not dissolve. Enter kH0 or kHs0, or set use_RecordData = true for the rows of data",
+      AssertionLevel.warning);
+  end for;
 
     if use_RecordData then
       for i in 1:nC loop

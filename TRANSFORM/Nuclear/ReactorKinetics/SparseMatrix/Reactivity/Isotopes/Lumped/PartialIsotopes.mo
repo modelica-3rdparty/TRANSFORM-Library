@@ -50,7 +50,7 @@ partial model PartialIsotopes "Base class for isotope models with their own bala
 
   parameter SItf.NonDim rhos_start[nC]=zeros(nC)
     "Initial reactivity of each isotope"
-    annotation (Dialog(tab="Internal Interface"), enable=false);
+    annotation (Dialog(tab="Internal Interface", enable=false));
 
 protected
   parameter Boolean isConstant[nC]=fill(false, nC)

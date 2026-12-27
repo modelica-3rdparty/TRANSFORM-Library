@@ -85,7 +85,7 @@ $$level\_meas = level - level\_0$$
 
 - **Flat ends.** A vessel with dished ends holds more than the cylinder. A longer cylinder can have the right volume, but the level and the wetted wall are then wrong where the liquid stands in the ends.
 - **Empty or full:** the run stops with a message when there is more liquid than the vessel holds, and when the level falls below the bottom, in a lying vessel as soon as it reaches it.
-- **Tubes inside** take room from the vapor: the run stops when liquid and tubes together fill the vessel. They do not change the level. It is right as long as the liquid stays below them. The space for the vapor is `V_vapor` less `V_internals`.
+- **Tubes inside** take room from the vapor: the run stops when liquid and tubes together fill the vessel. They do not change the level. It is right as long as the liquid stays below them. `V_vapor` is the space that is left for the vapor.
 - **Level of liquid without bubbles.** The volume of vapor bubbles below the surface is not part of the level.
 
 ## Use

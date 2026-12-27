@@ -116,10 +116,10 @@ model Regions_1
     "Change in decay constant of each decay heat group" annotation(Dialog(tab="Parameter Change",group="Input: Decay-Heat"));
   input SItf.NonDim defs_dh[kinetics.nDH]=fill(0, kinetics.nDH)
     "Change in fraction of fission power into each decay heat group" annotation(Dialog(tab="Parameter Change",group="Input: Decay-Heat"));
-  parameter SItf.TempFeedbackCoeff alpha_fuel=-2.5e-5
+  input SItf.TempFeedbackCoeff alpha_fuel=-2.5e-5
     "Fuel temperature feedback coefficient"
     annotation (Dialog(tab="Kinetics", group="Reactivity Feedback"));
-  parameter SItf.TempFeedbackCoeff alpha_coolant=-20e-5
+  input SItf.TempFeedbackCoeff alpha_coolant=-20e-5
     "Coolant temperature feedback coefficient"
     annotation (Dialog(tab="Kinetics", group="Reactivity Feedback"));
   parameter SI.Temperature Teffref_fuel "Average fuel temperature at zero fuel feedback"

@@ -160,7 +160,7 @@ record fissionProducts_91_U235_Pu239 "91 fission products of U-235 and Pu-239 | 
         0.6601,0.0,0.2261,0.175,0.175,0.4582,0.793,0.969,0.3527,0.28,0.151,0.3875,0.00804,
         0.3711,0.1911,0.0,0.208,0.00702,0.2104,0.432,0.168,0.3131,0.295,0.0787,0.1295,0.0994,
         0.049,0.0,0.5003,0.724,0.2148,0.0228,0.1351,0.484,0.0698,0.0272,0.3747,0.012,0.2925,
-        0.0406,0.152,0.0,0.037,0.0826,1.0008,1.4126,3.5342,7.21,3.0623,1.02,1.3875,0.3147,
+        0.0406,0.152,0.0,0.037,0.0826,1.0008,1.4126,3.5342,4.3357,3.0623,1.02,1.3875,0.3147,
         2.5813,0.4022,2.9006,0.491,0.98,3.57,4.72,2.6903,3.1567,2.526,1.01,1.1675,2.7792} "Absorption cross-section, mean over the spectrum of a fast power reactor";
   // Direct yields in %: the cumulative yields of the IAEA table less what comes from the decay of the parents in the list.
   // Products that are not in that table, mostly stable ones: direct yields of ENDF/B-VIII.0, with all products on the way that are not in the list.
@@ -208,7 +208,7 @@ record fissionProducts_91_U235_Pu239 "91 fission products of U-235 and Pu-239 | 
 </ul>
 <h4>Assumptions and limits</h4>
 <ul>
-<li>Most of the short-lived products are not in the list. In operation and shortly after it most of the decay heat is missing, from one day to 100 days about a fifth, after a year almost none. For the whole decay heat use <a href=\"modelica://TRANSFORM.Nuclear.ReactorKinetics.Data.FissionProducts.fissionProducts_cut6_U235_Pu239\">fissionProducts_cut6_U235_Pu239</a>.</li>
+<li>Most of the short-lived products are not in the list. In operation and shortly after it most of the decay heat is missing, from one day to 100 days about a fifth, after a year almost none. For the whole decay heat of the first ten days use <a href=\"modelica://TRANSFORM.Nuclear.ReactorKinetics.Data.FissionProducts.fissionProducts_cut6_U235_Pu239\">fissionProducts_cut6_U235_Pu239</a>.</li>
 <li>The default start is the equilibrium at the start power. Stable products reach it only after centuries, so it holds far more of them than any fuel. For fresh fuel set <code>mCs_start = zeros(nC)</code> and <code>traceDynamics</code> to <code>FixedInitial</code>; for used fuel enter its amounts.</li>
 <li>The nucleus that forms when a product absorbs a neutron is not made: Cs-134, Pm-148 and Eu-154 are far too low.</li>
 </ul>

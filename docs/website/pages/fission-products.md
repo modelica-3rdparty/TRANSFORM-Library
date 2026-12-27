@@ -197,7 +197,7 @@ The near part is the energy of the electrons, which stays in the fuel. The far p
 - **Products without a loss** have no equilibrium: those that neither decay nor absorb, and at zero power all stable ones. They start from 0; for a restart give their atoms in `mCs_start`. `SteadyStateInitial` cannot start with such a product, and both long records have some.
 - **`fissionProducts_cut6_U235_Pu239`** gives the whole decay heat after thermal fission within 9 % of the standard from 1 s to 100 000 s after shutdown, and within about 15 % up to 1 000 000 s. Do not use it for later times. The heat of a single kind of element is less certain: at single times it can be 40 % off and more, for the gases up to a factor of 3.
 - **`fissionProducts_91_U235_Pu239`** is for the amounts of single products:
-  - Most of the short-lived products are not in it. It gives 7 % of the decay heat at the end of a year of operation, 74 % one day later, about 83 % from 5 to 100 days and 97 % after a year. Use `fissionProducts_cut6_U235_Pu239` for the first ten days.
+  - Most of the short-lived products are not in it. For thermal fission of U-235 it gives 7 % of the decay heat at the end of a year of operation, 74 % one day later, about 83 % from 5 to 100 days and 97 % after a year; for Pu-239 a little more. Use `fissionProducts_cut6_U235_Pu239` for the first ten days.
   - The default start, the equilibrium, holds far too much of the stable products, which reach it only after centuries. For fresh fuel set `mCs_start = zeros(nC)` and `traceDynamics = FixedInitial`. For used fuel enter its amounts.
   - Products that form mostly by absorption, such as Cs-134, Pm-148 and Eu-154, are far too low.
 

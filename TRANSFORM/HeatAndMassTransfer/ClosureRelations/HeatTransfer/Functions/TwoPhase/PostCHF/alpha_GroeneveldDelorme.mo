@@ -130,5 +130,6 @@ alpha = q/(T_wall - T_sat)</pre>
 <h4>References</h4>
 <p>[Groeneveld1976] D.C. Groeneveld, G.G.J. Delorme, <i>Prediction of thermal non-equilibrium in the post-dryout regime</i>, Nuclear Engineering and Design 36, 17-26, 1976.</p>
 <p>[NRC2011] <i>FRAPTRAN 1.4: A Computer Code for the Transient Analysis of Oxide Fuel Rods</i>. NUREG/CR-7023, Vol. 1, Appendix D, U.S. Nuclear Regulatory Commission, 2011.</p>
+<p>Equations, use, example and checks: <a href=\"https://wyrdlab.github.io/TRANSFORM-Library/HeatAndMassTransfer/ClosureRelations/HeatTransfer/Functions/TwoPhase/PostCHF/alpha_Groeneveld.html\">Heat transfer after dryout</a> (web page).</p>
 </html>"));
 end alpha_GroeneveldDelorme;

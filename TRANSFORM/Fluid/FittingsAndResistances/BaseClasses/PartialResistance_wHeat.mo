@@ -15,8 +15,10 @@ partial model PartialResistance_wHeat "Base class for flow resistances with heat
   parameter SI.MassFlowRate m_flow_small=1e-6 "Below this flow the fluid takes up only a part of the heat; keep it well below the working flow"
     annotation (Dialog(tab="Advanced", group="Heat Transfer"));
 
-  HeatAndMassTransfer.Interfaces.HeatPort_State heatPort(T=Medium.temperature(state),
-        Q_flow=Q_flow_internal) if use_HeatPort "Heat into the fluid" annotation (Placement(
+  HeatAndMassTransfer.Interfaces.HeatPort_State heatPort(T=Medium.temperature(
+        if m_flow >= 0 then Medium.setState_phX(port_b.p, port_b.h_outflow, port_b.Xi_outflow)
+        else Medium.setState_phX(port_a.p, port_a.h_outflow, port_a.Xi_outflow)),
+        Q_flow=Q_flow_internal) if use_HeatPort "Heat into the fluid, at the temperature of the leaving fluid" annotation (Placement(
         transformation(extent={{-10,50},{10,70}}), iconTransformation(extent={{-10,
             50},{10,70}})));
 protected
@@ -63,7 +65,8 @@ outlet enthalpy = inlet enthalpy + dh        in both flow directions</pre>
 <h4>Assumptions and limits</h4>
 <ul>
 <li>Fluid at rest can not take up heat here. Below <code>m_flow_small</code>, <code>dh</code> stays at its value for <code>m_flow_small</code>: the fluid takes up the fraction <code>abs(m_flow)/m_flow_small</code> of the heat, and none at rest. The rest of the heat is lost from the balance. If the flow stops while heat is supplied, use a volume, which stores it. <code>m_flow_small</code> should lie well below the working flow. With much heat the enthalpy there can leave the range of the medium: raise <code>m_flow_small</code> then.</li>
-<li>The temperature of <code>heatPort</code> is that of the arriving fluid, from <code>port_a</code> or from <code>port_b</code> as the flow goes. It jumps where the flow reverses between fluids of different temperature. <code>state</code>, for the properties in the pressure loss relation, is that of the same fluid.</li>
+<li>The temperature of <code>heatPort</code> is that of the leaving fluid, as in a mixed volume: a wall can not heat the fluid beyond its own temperature, nor cool it below. It jumps where the flow reverses between fluids of different temperature. <code>state</code>, for the properties in the pressure loss relation, is that of the arriving fluid.</li>
+<li>Along a real wall the temperature difference falls from the inlet to the outlet, so more heat passes than with the leaving temperature. For a wall that comes close to that limit use a pipe with several volumes.</li>
 </ul>
 <h4>Use</h4>
 <ul>

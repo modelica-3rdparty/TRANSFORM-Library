@@ -206,6 +206,7 @@ Set `use_HeatTransfer = true` and choose `HeatTransfer`:
 | Bends, valves and other losses in the pipe | either, with the loss coefficients `Ks_ab` and `Ks_ba` |
 
 - **Slip ratio other than 1** in the two-phase model: also set `use_slipMass = true` (Advanced tab) in the pipe. The volumes then hold the mass and energy that go with the slip. Without it they hold those of a mixture at one velocity, and a warning says so.
+- **Boiling pipe whose flow stops or turns around:** the simulation can stall there. In Dymola choose the solver Esdirk45a; with Dassl a tighter tolerance often does not help. In OpenModelica a tolerance of 1e-6 or less can help.
 - **`use_I_flows = true`:** set `momentumDynamics = FixedInitial`, or the run can stop in the first moments. The [two-phase flow models](../ClosureRelations/PressureLoss/Models/DistributedPipe_1D/TwoPhase_Developed_2Region_NumStable.html#heated-and-cooled-pipes) explain why.
 
 ### Start

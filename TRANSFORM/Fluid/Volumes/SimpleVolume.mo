@@ -10,7 +10,9 @@ model SimpleVolume "Well-mixed fluid volume model with two ports"
     extends BaseClasses.PartialVolume(
       final V=geometry.V,
       mb=port_a.m_flow + port_b.m_flow,
-      Ub=H_flow_a + H_flow_b + Q_flow_internal + Q_gen,
+      // semiLinear, not actualStream: a volume that stores nothing then also runs in OpenModelica where a flow reverses
+      Ub=semiLinear(port_a.m_flow, inStream(port_a.h_outflow), medium.h) +
+          semiLinear(port_b.m_flow, inStream(port_b.h_outflow), medium.h) + Q_flow_internal + Q_gen,
       mXib=port_a.m_flow*actualStream(port_a.Xi_outflow) + port_b.m_flow*
           actualStream(port_b.Xi_outflow),
       mCb=port_a.m_flow*actualStream(port_a.C_outflow) + port_b.m_flow*
@@ -54,10 +56,6 @@ model SimpleVolume "Well-mixed fluid volume model with two ports"
           iconTransformation(extent={{30,-50},{50,-30}})));
 
 
-    // One equation for each port, as in MixingVolume: with all of them in the balance a volume that stores nothing can stop in OpenModelica where a flow reverses
-    SI.HeatFlowRate H_flow_a "Enthalpy flow rate at port_a";
-    SI.HeatFlowRate H_flow_b "Enthalpy flow rate at port_b";
-
 protected
     SI.HeatFlowRate Q_flow_internal;
     SItf.ExtraPropertyFlowRate mC_flow_internal[Medium.nC];
@@ -71,8 +69,6 @@ equation
    if not use_TraceMassPort then
      mC_flow_internal = zeros(Medium.nC);
    end if;
-  H_flow_a = port_a.m_flow*actualStream(port_a.h_outflow);
-  H_flow_b = port_b.m_flow*actualStream(port_b.h_outflow);
   // Boundary Conditions
   port_a.p = medium.p + medium.d*g_n*0.5*geometry.dheight;
   port_b.p = medium.p - medium.d*g_n*0.5*geometry.dheight;

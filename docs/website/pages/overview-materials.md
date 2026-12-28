@@ -19,7 +19,11 @@ summary: This group holds the properties of fluids and solids that the Modelica 
 | Refrigerant R134a | [`R134a_ph`](../Media/Fluids/R134a/R134a_ph.html) | Boils and condenses; walls may pass the boiling point |
 | Helium with xenon | [`HeXe`](../Media/IdealGases/MixtureGases/HeXe.html) | Set `reference_X`; the default is half of each by mass |
 | Carbon dioxide | [`CarbonDioxide_ph`](../Media/Fluids/CarbonDioxide/CarbonDioxide_ph.html) | Gas, liquid and above the critical point, 0.5 to 400 bar |
-| Hydrogen, helium or nitrogen as a real gas | [CoolProp packages](../Media/IdealGases/MixtureGases/HeXe.html) | Need the library ExternalMedia |
+| Helium | [`Helium_ph`](../Media/Fluids/Helium/Helium_ph.html) | Gas, liquid from 2.2 K and above the critical point, 0.1 to 400 bar |
+| Nitrogen | [`Nitrogen_ph`](../Media/Fluids/Nitrogen/Nitrogen_ph.html) | Gas, liquid and above the critical point, 0.2 to 400 bar |
+| Hydrogen, gas at room temperature and above | [`Hydrogen_ph`](../Media/Fluids/Hydrogen/Hydrogen_ph.html) | 0.1 to 400 bar, up to about 1050 K |
+| Hydrogen from a storage tank for the liquid | [`ParaHydrogen_ph`](../Media/Fluids/ParaHydrogen/ParaHydrogen_ph.html) | 0.1 to 400 bar, up to about 1050 K |
+| One of these outside its range | [CoolProp packages](../Media/IdealGases/MixtureGases/HeXe.html) | Need the library ExternalMedia |
 | Steel or nickel alloy | [`SS316`](../Media/Solids/SS316.html) and others | `SS316_TRACE` for fast changes of temperature |
 | Fuel and cladding | [`UO2`](../Media/Solids/UO2.html), `ZrNb_E125` | Not irradiated |
 | Graphite, copper, insulation, gas in a gap | [Other solids](../Media/Solids/Tungsten.html) | Table of values on the page |

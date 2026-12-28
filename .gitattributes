@@ -9,6 +9,10 @@
 *.fmu binary
 *.mat binary
 TRANSFORM/Resources/Include/TRANSFORM_CarbonDioxide.h -diff linguist-generated=true
+TRANSFORM/Resources/Include/TRANSFORM_Helium.h -diff linguist-generated=true
+TRANSFORM/Resources/Include/TRANSFORM_Nitrogen.h -diff linguist-generated=true
+TRANSFORM/Resources/Include/TRANSFORM_Hydrogen.h -diff linguist-generated=true
+TRANSFORM/Resources/Include/TRANSFORM_ParaHydrogen.h -diff linguist-generated=true
 *.whl binary
 *.egg binary
 

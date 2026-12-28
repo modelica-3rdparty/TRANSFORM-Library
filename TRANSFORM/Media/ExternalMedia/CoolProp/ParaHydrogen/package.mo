@@ -13,17 +13,17 @@ package ParaHydrogen "ParaHydrogen | Two Phase | Cool Prop"
     output Modelica.Units.SI.SurfaceTension sigma
       "Surface tension in SI units";
   protected
-    constant Real s[3] = {-1.4165, 0.746383, 0.675625};
-    constant Real n[3] = {0.63882, 0.659804, 0.619149};
-    constant Real Tc=33.145;
+    constant Real s = 0.005314;
+    constant Real n = 1.06;
+    constant Real Tc = 32.938;
       Real t = sat.Tsat/Tc;
     algorithm
-    sigma := sum(s[i]*(1-t)^n[i] for i in 1:3);
+    sigma := s*max(1-t, 0)^n;
     annotation (Inline=true);
     end surfaceTension;
   annotation (Documentation(info="<html>
 <p>Parahydrogen, the form that liquid hydrogen takes in storage, with liquid and vapor from the property program CoolProp. It needs the Modelica library ExternalMedia. The state variables are pressure and specific enthalpy.</p>
-<p>The surface tension is calculated here from the equation of [Mulero2012] with the constants of normal hydrogen, whose critical temperature is 0.2 K higher. Near the critical point it is therefore too large.</p>
+<p>The surface tension is calculated here from the equation of [Mulero2012] for parahydrogen, with a critical temperature of 32.938 K.</p>
 <h4>References</h4>
 <p>[Mulero2012] Mulero, A., Cachadi&ntilde;a, I. and Parra, M. I. <i>Recommended Correlations for the Surface Tension of Common Fluids</i>. J. Phys. Chem. Ref. Data 41, 043105, 2012.</p>
 <p>Equations, use, example and checks: <a href=\"https://wyrdlab.github.io/TRANSFORM-Library/Media/ExternalMedia/CoolProp/ParaHydrogen.html\">Helium-xenon mixture and gases of CoolProp</a> (web page).</p>

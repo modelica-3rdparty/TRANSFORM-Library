@@ -8,6 +8,7 @@
 *.pdf binary
 *.fmu binary
 *.mat binary
+TRANSFORM/Resources/Include/TRANSFORM_CarbonDioxide.h -diff linguist-generated=true
 *.whl binary
 *.egg binary
 

@@ -46,7 +46,8 @@ references:
 | --- | --- |
 | Helium with xenon in a gas turbine cycle, any composition, no liquid | `HeXe` |
 | The conductivity of such a mixture alone | `thermalConductivity_HeXe` in `IdealGases.Common.Functions` |
-| Carbon dioxide, also liquid and above the critical point | `CarbonDioxide` |
+| Carbon dioxide from 0.5 to 400 bar, also liquid and above the critical point | `CarbonDioxide_ph` in `TRANSFORM.Media.Fluids.CarbonDioxide`, which needs no extra library |
+| Carbon dioxide outside that range | `CarbonDioxide` |
 | Helium with the behavior of a real gas, or liquid | `Helium` |
 | Hydrogen as a gas at room temperature and above | `Hydrogen` |
 | Hydrogen from a storage tank for the liquid | `ParaHydrogen` |

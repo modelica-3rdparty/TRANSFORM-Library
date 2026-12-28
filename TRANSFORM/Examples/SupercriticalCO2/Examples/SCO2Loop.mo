@@ -1,7 +1,7 @@
 within TRANSFORM.Examples.SupercriticalCO2.Examples;
 model SCO2Loop "Supercritical CO2 loop heated by salt, with three recuperators"
   extends TRANSFORM.Icons.Example;
-  package Medium = TRANSFORM.Media.ExternalMedia.CoolProp.CarbonDioxide(p_default=8e6);
+  package Medium = TRANSFORM.Media.Fluids.CarbonDioxide.CarbonDioxide_ph(p_default=8e6);
   package Medium_salt =
       TRANSFORM.Media.Fluids.KClMgCl2.LinearKClMgCl2_67_33_pT;
   Data.Data_Basic data
@@ -493,5 +493,6 @@ equation
     experiment(
       StopTime=2000,
       __Dymola_NumberOfIntervals=1000,
+      Tolerance=1e-06,
       __Dymola_Algorithm="Esdirk45a"));
 end SCO2Loop;

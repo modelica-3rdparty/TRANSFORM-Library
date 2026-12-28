@@ -125,7 +125,7 @@ Oil flows at 0.5 kg/s through a level tube of 25 mm and 3 m. The coefficients of
 
 {{code pipe-loss.mo}}
 
-The friction takes 1690 Pa and the fittings 780 Pa, together 2470 Pa, at a Reynolds number of 24 400.
+The friction takes 1690 Pa and the fittings 780 Pa, together 2470 Pa, at a Reynolds number of 24 800.
 
 ## Implementation
 

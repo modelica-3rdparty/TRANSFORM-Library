@@ -65,6 +65,7 @@ constant Modelica.Media.Interfaces.Types.TwoPhase.FluidConstants[1]
     extends Modelica.Media.Incompressible.TableBased(
     T_default=673.15,
     npol=1,
+    npolViscosity=3,
       mediumName="Lithium: Incompressible",
       MM_const=0.006941,
       T_min=455,

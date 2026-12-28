@@ -60,11 +60,11 @@ checks:
   test: TRANSFORMTest.Media.Fluids.LinearMedia_Sources
   vars: ["unitTests.x[17]"]
   page: fluid-properties
-- kind: validation
+- kind: code
   what: "Viscosity of `LinearDOWTHERM_A_95C` at 15 to 405 °C, `TableBasedTherminol66` at 0 to 380 °C and `EngineOilUnused` at 260 to 400 K"
   reference: Tables of [Dow], [Solutia1998] and [Bejan2004]
   test: TRANSFORMTest.Media.Fluids.OilViscosity_Tables
-  result: "Within 3 %, 3 % and 1 %"
+  vars: ["unitTests.x[1]", "unitTests.x[2]", "unitTests.x[3]"]
   page: fluid-properties
 - kind: code
   what: "Viscosity of ethylene glycol with 50 % water, −18 to 121 °C"
@@ -95,7 +95,7 @@ not_covered: |
   - Measurements.
   - Heat capacity and conductivity of the glycol mixture.
   - The conductivity of `TableBasedTherminol66`.
-  - `EngineOilUnused`, apart from the deviations below.
+  - `EngineOilUnused`, apart from its viscosity and the deviations below.
   - The compressibility of the linear packages, for which no source is known.
 references:
 - {key: Solutia1998, text: "Solutia. *Therminol 66: High Performance Highly Stable Heat Transfer Fluid.* 1998."}
@@ -108,8 +108,8 @@ references:
 
 | Case | Class |
 | --- | --- |
-| Therminol 66 in a narrow range of temperature, or where friction matters | `LinearTherminol66_A_250C` |
-| Therminol 66 in a wide range of temperature, where the stored or transferred heat matters | `TableBasedTherminol66` |
+| Therminol 66 in a narrow range of temperature | `LinearTherminol66_A_250C` |
+| Therminol 66 in a wide range of temperature | `TableBasedTherminol66` |
 | DOWTHERM A, a mixture of diphenyl oxide and biphenyl | `LinearDOWTHERM_A_95C` |
 | Ethylene glycol and water, 50 % each by mass | `LinearEthyleneGlycol_50_Water` |
 | Engine oil, unused | `EngineOilUnused` |
@@ -121,7 +121,7 @@ Density in kg/m³, heat capacity in J/(kg·K), conductivity in W/(m·K), viscosi
 | `LinearTherminol66_A_250C` | 250 °C | 847 | 2380 | 0.101 | 0.57 |
 | `LinearDOWTHERM_A_95C` | 95 °C | 998 | 1785 | 0.127 | 1.03 |
 | `LinearEthyleneGlycol_50_Water` | 20 °C | 1065 | 3467 | 0.416 | 3.69 |
-| `EngineOilUnused` | 300 K | 884 | 1911 | 0.144 | 460 |
+| `EngineOilUnused` | 300 K | 884 | 1911 | 0.144 | 486 |
 
 The functions `d_T`, `cp_T`, `eta_T` and `lambda_T` in the `Utilities` packages give one property from the temperature alone. `Utilities_Therminol_66.vaporPressure_T` gives the vapor pressure of Therminol 66, which no medium uses.
 

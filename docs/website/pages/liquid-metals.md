@@ -159,7 +159,7 @@ The origin of the coefficients for sodium is not known. They were compared with 
 
 **`Sodium_simpleLinear`** uses the same lines for density, heat capacity and conductivity, and the line $0.52303 - 3.0655 \cdot 10^{-4}\,T$ for the viscosity in mPa·s. The enthalpy is the integral of the heat capacity from 298.15 K.
 
-**`Sodium_Incompressible`** fits straight lines to tables from 400 to 1500 K, and for the viscosity a line for $\ln \eta$ over $1/T$. The enthalpy is the integral of the heat capacity.
+**`Sodium_Incompressible`** fits straight lines to tables from 400 to 1500 K, and for the viscosity a polynomial of third degree for $\ln \eta$ over $1/T$. The enthalpy is the integral of the heat capacity.
 
 **Constant packages.** All properties have one value, and enthalpy and internal energy are both $c_p (T - 298.15\,\mathrm{K})$.
 

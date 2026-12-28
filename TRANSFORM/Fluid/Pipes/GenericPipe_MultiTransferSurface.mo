@@ -931,6 +931,7 @@ another port on that volume.
 <li><code>FluidConduction</code> adds heat conduction along the fluid, for example for a liquid metal at rest. It ends at the ports of the pipe.</li>
 <li><code>iVs</code> adds side ports: <code>{2,5,5}</code> gives one on volume 2 and two on volume 5. They have no resistance of their own; use one connection for each. Check the connections after a change of the list, because the ports are numbered in its order.</li>
 <li>The start values are guesses. <code>FixedInitial</code> fixes them: <code>energyDynamics</code> the temperatures, <code>massDynamics</code> the pressures.</li>
+<li>Water that starts or ends to boil in the pipe can make a run stand still. Give all components the medium <code>Modelica.Media.Water.StandardWater(smoothModel=true)</code>. In a pipe that rises, also set <code>useUpstreamScheme = false</code> in the <code>FlowModel</code>.</li>
 </ul>
 <p>Equations, use, example and checks: <a href=\"https://wyrdlab.github.io/TRANSFORM-Library/Fluid/Pipes/GenericPipe_MultiTransferSurface.html\">Pipe with heat transfer</a> (web page).</p>
 </html>", revisions="<html>

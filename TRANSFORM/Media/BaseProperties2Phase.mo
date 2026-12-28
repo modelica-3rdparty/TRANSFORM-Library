@@ -68,12 +68,13 @@ equation
      rho_lsat = bubble.d;
      mu_lsat = Medium.dynamicViscosity(bubble);
      lambda_lsat = Medium.thermalConductivity(bubble);
-     cp_lsat = Medium.heatCapacity_cp(bubble);
+     // Some media (R134a) give 0 on the saturation line: then the value just outside the two-phase region
+     cp_lsat = noEvent(if Medium.heatCapacity_cp(bubble) > 1 then Medium.heatCapacity_cp(bubble) else Medium.heatCapacity_cp(Medium.setState_phX(p, h_lsat - 1e-4*h_lv, Medium.X_default)));
      sigma = Medium.surfaceTension(sat);
      rho_vsat = dew.d;
      mu_vsat = Medium.dynamicViscosity(dew);
      lambda_vsat = Medium.thermalConductivity(dew);
-     cp_vsat = Medium.heatCapacity_cp(dew);
+     cp_vsat = noEvent(if Medium.heatCapacity_cp(dew) > 1 then Medium.heatCapacity_cp(dew) else Medium.heatCapacity_cp(Medium.setState_phX(p, h_vsat + 1e-4*h_lv, Medium.X_default)));
      x_th = (h- h_lsat)/(h_vsat-h_lsat);
 //      x_abs = noEvent(if h <= h_lsat then 0 else if h >= h_vsat then 1 else (h
 //           - h_lsat)/(h_vsat - h_lsat));

@@ -21,6 +21,7 @@ summary: These functions and models give the Nusselt number, the heat transfer c
 | Shell with baffles | [`Nu_BellDelaware_BaffledShell`](../HeatAndMassTransfer/ClosureRelations/HeatTransfer/Functions/SinglePhase/ExternalFlow/Nu_BellDelaware_BaffledShell.html) | Corrects for leaks and bypass |
 | Boiling at a wet wall | [`alpha_Chen_TubeFlow`](../HeatAndMassTransfer/ClosureRelations/HeatTransfer/Functions/TwoPhase/NucleateBoiling/alpha_Chen_TubeFlow.html) | Convection and bubbles |
 | Wall after dryout | [`alpha_GroeneveldDelorme`](../HeatAndMassTransfer/ClosureRelations/HeatTransfer/Functions/TwoPhase/PostCHF/alpha_Groeneveld.html) | Steam that carries drops |
+| Steam that condenses in a tube | [`alpha_Shah_Condensation`](../HeatAndMassTransfer/ClosureRelations/HeatTransfer/Functions/TwoPhase/Condensation/alpha_Shah_Condensation.html) | Pure vapor that flows |
 | Steam that condenses on a vertical plate | [`alpha_NusseltTheory_Condensation`](../HeatAndMassTransfer/ClosureRelations/HeatTransfer/Functions/TwoPhase/Condensation/alpha_NusseltTheory_Condensation.html) | Pure vapor, film on the wall |
 | Critical heat flux, rod bundle | [`EPRI_flux`](../HeatAndMassTransfer/ClosureRelations/HeatTransfer/Functions/TwoPhase/CHF/EPRI_flux.html) | Fitted to bundles of water reactors |
 | Critical heat flux of water, tube | [`Groeneveld2006LUT`](../HeatAndMassTransfer/ClosureRelations/HeatTransfer/Models/Utilities/Groeneveld2006LUT.html) | 1 to 210 bar, 8 mm; switch on the corrections for others |

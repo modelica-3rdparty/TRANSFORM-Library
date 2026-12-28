@@ -46,8 +46,19 @@ model Alphas_TwoPhase_5Region
       h_lsat=mediaProps[i].h_lsat,
       h_vsat=mediaProps[i].h_vsat,
       T_max=T_wall_max,
-      inside=min(mediaProps[i].x_abs - x_dry[i, j] + dx_CHF, 1 + 0.2*drops[i, j] - x_vapor[i])) for j in 1:nSurfaces} for i in 1:nHT}
+      inside=min(mediaProps[i].x_abs - x_dry[i] + dx_CHF, 1 + 0.2*drops[i, j] - x_vapor[i])) for j in 1:nSurfaces} for i in 1:nHT}
     "Coefficient of heat transfer after dryout, up to a quality of 1.2 where drops are left, else 1"
+    annotation (Dialog(group="Inputs"));
+  input SI.CoefficientOfHeatTransfer[nHT,nSurfaces] alphas_Condensation={{
+      TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.TwoPhase.Condensation.alpha_Shah_Condensation(
+      D=dimensions[i],
+      G=m_flows[i]/crossAreas[i],
+      x=mediaProps[i].x_abs,
+      p_reduced=mediaProps[i].p/Medium.fluidConstants[1].criticalPressure,
+      mu_fsat=mediaProps[i].mu_lsat,
+      lambda_fsat=mediaProps[i].lambda_lsat,
+      cp_fsat=mediaProps[i].cp_lsat) for j in 1:nSurfaces} for i in 1:nHT}
+    "Coefficient of heat transfer of vapor that condenses on a wall colder than saturation, for T_sat - T_wall"
     annotation (Dialog(group="Inputs"));
   input SI.CoefficientOfHeatTransfer[nHT,nSurfaces] alpha_SinglePhaseVapor_lam=
       {{lambdas_vapor[i]/dimensions[i]*4.36 for j in 1:nSurfaces} for i in 1:nHT}
@@ -72,7 +83,7 @@ model Alphas_TwoPhase_5Region
       mediaProps[i].p,
       m_flows[i]/crossAreas[i],
       dimensions[i],
-      q_CHF))) for i in 1:nHT} "Steam quality at dryout, where boiling ends; a cooled wall stays wet up to 0.9"
+      q_CHF))) for i in 1:nHT} "Steam quality at dryout, where boiling ends"
     annotation (Dialog(group="Inputs"));
   parameter SItf.NonDim dx_CHF(min=0.001, max=0.5)=0.1 "Half width of the change at x_CHF, in steam quality"
     annotation (Dialog(tab="Advanced",group="Inputs"));
@@ -93,9 +104,10 @@ model Alphas_TwoPhase_5Region
     "Highest wall temperature at which properties of the medium are used after dryout"
     annotation (Dialog(tab="Advanced",group="Inputs"));
 protected
-  SItf.NonDim x_dry[nHT,nSurfaces] "Quality at the end of boiling, with the effect of a cooled wall";
+  SItf.NonDim x_dry[nHT] "Quality at the end of boiling";
   SItf.NonDim drops[nHT,nSurfaces] "1 where drops are left in the vapor beyond a quality of 1, else 0";
   SItf.NonDim x_vapor[nHT] "Thermodynamic quality; above the critical pressure all is vapor";
+  SI.CoefficientOfHeatTransfer[nHT,nSurfaces] alphas_warm "Coefficient at a wall that is not colder than saturation";
   SI.CoefficientOfHeatTransfer[nHT,nSurfaces] alpha_dry "Coefficient after dryout and the change to that of vapor";
   SI.CoefficientOfHeatTransfer[nHT,nSurfaces] alpha_SinglePhase_Liquid;
   SI.CoefficientOfHeatTransfer[nHT,nSurfaces] alpha_SinglePhase_Vapor;
@@ -108,14 +120,9 @@ initial equation
 equation
   for i in 1:nHT loop
     x_vapor[i] = noEvent(if mediaProps[i].p < Medium.fluidConstants[1].criticalPressure then mediaProps[i].x_th else 2);
+    // Boiling has ended at a quality of 1, whatever x_CHF and dx_CHF are (a kink in x_dry, like the limit 0.9 of the default)
+    x_dry[i] = noEvent(min(1 - dx_CHF, max(dx_CHF, x_CHF[i])));
     for j in 1:nSurfaces loop
-      // Vapor that condenses on a colder wall keeps it wet: no dryout
-      // Boiling has ended at a quality of 1, whatever x_CHF and dx_CHF are (a kink in x_dry, like the limit 0.9 of the default)
-      x_dry[i, j] = noEvent(min(1 - dx_CHF, max(dx_CHF, TRANSFORM.Math.spliceTanh(
-        max(0.9, x_CHF[i]),
-        x_CHF[i],
-        Ts_fluid[i] - Ts_wall[i, j] - 1,
-        deltax=1))));
       // Behind boiling, next to a hotter wall, the vapor is hotter than at equilibrium and drops are left in it, beyond a quality of 1. Vapor that cools down or that enters the pipe dry has none
       drops[i, j] = TRANSFORM.Math.spliceTanh(
         1,
@@ -149,18 +156,31 @@ equation
         noEvent(max(alphas_PostCHF[i, j], alpha_SinglePhaseVapor_lam[i, j])),
         x_vapor[i] - (0.95 + 0.15*drops[i, j]),
         deltax=0.05 + 0.05*drops[i, j]);
-      alphas[i, j] = TRANSFORM.Math.spliceTanh(
+      alphas_warm[i, j] = TRANSFORM.Math.spliceTanh(
         alpha_dry[i, j],
         alpha_SinglePhase_Liquid_To_TwoPhaseSaturated[i, j],
-        mediaProps[i].x_abs - x_dry[i, j],
+        mediaProps[i].x_abs - x_dry[i],
         deltax=dx_CHF);
+      // A wall colder than saturation is wet by condensation, whatever the quality of the vapor is
+      alphas[i, j] = TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.TwoPhase.Condensation.alpha_CondensingWall(
+        alpha=alphas_warm[i, j],
+        alpha_condensation=TRANSFORM.Math.spliceTanh(
+          noEvent(max({alphas_Condensation[i, j], alpha_SinglePhaseLiquid_lam[i, j], 4.36*mediaProps[i].lambda_lsat/dimensions[i]})),
+          alpha_SinglePhase_Liquid[i, j],
+          Var_smooth[i] - HT_smooth[1],
+          deltax=HT_width[1]),
+        alpha_vapor=alpha_SinglePhase_Vapor[i, j],
+        T_fluid=Ts_fluid[i],
+        T_sat=mediaProps[i].sat.Tsat,
+        T_wall=Ts_wall[i, j],
+        p_reduced=mediaProps[i].p/Medium.fluidConstants[1].criticalPressure);
     end for;
   end for;
   Nus = alphas .* L_char ./ lambda;
   annotation (defaultComponentName="heatTransfer",Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>As <code>Alphas_TwoPhase_3Region</code>, with a laminar and a turbulent coefficient for both liquid and vapor, so heat still flows between wall and fluid when the flow stops. The boiling coefficient is at least the laminar one of the liquid. What is said there about liquid below saturation, dryout, a cooled wall, the coefficient after dryout and Chen's correlation holds here too.</p>
+<p>As <code>Alphas_TwoPhase_3Region</code>, with a laminar and a turbulent coefficient for both liquid and vapor, so heat still flows between wall and fluid when the flow stops. The coefficients of boiling and of condensation are at least the laminar one of the liquid; for condensation at least that of saturated liquid. What is said there about liquid below saturation, dryout, a wall colder than saturation, the coefficient after dryout and Chen's correlation holds here too.</p>
 <p>Equations, use, example and checks: <a href=\"https://wyrdlab.github.io/TRANSFORM-Library/Fluid/ClosureRelations/HeatTransfer/Models/DistributedPipe_1D_MultiTransferSurface/Alphas_TwoPhase_5Region.html\">Wall heat transfer of a boiling fluid in pipes</a> (web page).</p>
 </html>"));
 end Alphas_TwoPhase_5Region;

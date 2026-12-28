@@ -2,11 +2,11 @@
 title: Wall heat transfer of a boiling fluid in pipes
 class: TRANSFORM.Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface.Alphas_TwoPhase_4Region
 kind: correlation
-summary: These models calculate the heat transfer between a pipe wall and a fluid that boils, condenses or dries out along the pipe. Each uses one coefficient for liquid, one for boiling and one for vapor, with smooth changes between them.
+summary: These models calculate the heat transfer between a pipe wall and a fluid that boils, condenses or dries out along the pipe. Each uses its own coefficients for liquid, boiling, condensation and vapor, with smooth changes between them.
 limit: The place where the wall dries out is an input. The heat flux of the wall does not move it, except in `Alphas_TwoPhase_3Region_CHFtransition`.
 scope:
   code: Each region and change, 1 to 190 bar, both flow directions
-  validation: Rod bundle after dryout, 44 to 134 bar
+  validation: Rod bundle after dryout, 44 to 134 bar; steam that condenses, 0.2 to 2.6 bar
 adverse:
   validation: Large errors for single levels, and rods come out too hot
 not_applicable:
@@ -19,7 +19,7 @@ checks:
   vars: ["unitTests.x[1]", "unitTests.x[10]", "unitTests.x[11]"]
   page: wall-heat-transfer-models
 - kind: code
-  what: "Coefficient with 4 regions, water at 70 bar and a quality of 0.6: wall 250 K above saturation and at 1150 K, after dryout, and a wall 20 K below saturation, which stays wet"
+  what: "Coefficient with 4 regions, water at 70 bar and a quality of 0.6: wall 250 K above saturation and at 1150 K, after dryout, and a wall 20 K below saturation, where steam condenses"
   reference: The equations below, calculated outside Modelica
   test: TRANSFORMTest.Fluid.ClosureRelations.PostCHF_FourRegions
   vars: ["unitTests.x[2]", "unitTests.x[3]", "unitTests.x[4]"]
@@ -67,7 +67,7 @@ checks:
   vars: ["unitTests.x[1]", "unitTests.x[2]"]
   page: wall-heat-transfer-models
 - kind: code
-  what: "Coefficient at walls below and above the critical heat flux, two walls in each segment, 70 bar, and start of boiling at 1 bar"
+  what: "Coefficient at walls below and above the critical heat flux, two walls in each segment, 70 bar, superheated steam beside a wall 40 K above saturation, and start of boiling at 1 bar"
   reference: The equations below and the look-up table [Groeneveld2007], calculated outside Modelica
   test: TRANSFORMTest.Fluid.ClosureRelations.CriticalHeatFlux_EachSurface
   vars: ["unitTests.x[1]", "unitTests.x[2]", "unitTests.x[3]", "unitTests.x[4]", "unitTests.x[5]", "unitTests.x[6]", "unitTests.x[7]"]
@@ -82,13 +82,40 @@ checks:
   note: 1.09 at 70 bar, 1.01 at 100 bar and 1.16 at 150 bar.
   page: wall-heat-transfer-models
 - kind: code
-  what: "Coefficient at a wall 15 K below saturation with 5 regions, divided by the value of another correlation"
+  what: "Cooled pipe in which superheated steam becomes water, constant inputs: outlet flow over inlet flow from 160 s on, and wall temperatures at the end"
+  reference: Steady flow, and the equations below with the heat balance of the pipe, calculated outside Modelica
+  test: TRANSFORMTest.Fluid.Pipes.Condensing_ConstantInputs
+  vars: ["unitTests.x[1]", "unitTests.x[2]", "unitTests.x[3]", "unitTests.x[4]", "unitTests.x[5]", "unitTests.x[6]"]
+  unit: " "
+  note: The first error is a flow ratio, the others are in K.
+  page: wall-heat-transfer-models
+- kind: code
+  what: "Coefficient with the critical heat flux model at a wall 12 K below saturation, 70 bar, quality 0.95 to 0.05"
+  reference: The equations below, calculated outside Modelica
+  test: TRANSFORMTest.HeatAndMassTransfer.HeatTransfer.Condensation_Tube
+  vars: ["unitTests.x[6]"]
+  page: wall-heat-transfer-models
+- kind: code
+  what: "Coefficient at walls 10 to 80 K below saturation: R134a at 8 bar, water at 70 bar without flow, liquid just below saturation, superheated steam"
+  reference: The equations below, calculated outside Modelica
+  test: TRANSFORMTest.HeatAndMassTransfer.HeatTransfer.Condensation_Regions
+  vars: ["unitTests.x[1]", "unitTests.x[2]", "unitTests.x[3]", "unitTests.x[4]", "unitTests.x[5]", "unitTests.x[6]"]
+  page: wall-heat-transfer-models
+- kind: code
+  what: "Coefficient at a wall 15 K below saturation with 5 regions, divided by the value of the correlation"
   reference: Shah's correlation for condensation in tubes [Shah2022]
   test: TRANSFORMTest.Fluid.ClosureRelations.Dryout_Regions
   vars: ["unitTests.x[10]"]
   show: value
   unit: " "
   page: wall-heat-transfer-models
+- kind: validation
+  what: "Heat flux where steam condenses in a vertical tube of 7.4 mm, five of ten runs, at the start and at 25, 50 and 75 % of the measured length"
+  reference: Measured heat fluxes [Goodykoontz1967]
+  test: TRANSFORMTest.Experiments.CondensingTube_Steam
+  vars: ["unitTests.x[1]", "unitTests.x[2]", "unitTests.x[3]", "unitTests.x[4]", "unitTests.x[6]"]
+  note: The measured pressure and wall temperature are given. Calculated with 4 and 5 regions.
+  page: experiments/condensing-tube
 - kind: validation
   what: "Default coefficient after dryout in a rod bundle, quality 0.47 to 0.9, 19 levels, calculated over measured"
   reference: Measured rod temperatures and heat fluxes [Yoder1982]
@@ -115,7 +142,7 @@ checks:
   result: "Mean 2.13, single levels 1.35 to 2.79. Rods −245 to −103 K"
   page: experiments/rod-bundle-film-boiling
 not_covered: |
-  - Measurements of wall temperatures before dryout, in subcooled boiling and in condensation.
+  - Measurements of wall temperatures before dryout and in subcooled boiling, and of condensation above 2.6 bar.
   - The place of dryout. The comparison with the rod bundle starts after it.
   - Wall temperatures that the model calculates by itself after dryout, in tubes and in bundles.
   - Fluids other than water.
@@ -125,6 +152,7 @@ references:
 - {key: IAEA2001, text: "*Thermohydraulic Relationships for Advanced Water Cooled Reactors.* IAEA-TECDOC-1203, International Atomic Energy Agency, 2001."}
 - {key: Groeneveld2007, text: "D. C. Groeneveld et al. *The 2006 CHF look-up table.* Nuclear Engineering and Design 237, 1909-1922, 2007. [doi:10.1016/j.nucengdes.2007.02.014](https://doi.org/10.1016/j.nucengdes.2007.02.014)"}
 - {key: Shah2022, text: "M. M. Shah. Inventions 7(4), 114, 2022, equation 1. [doi:10.3390/inventions7040114](https://doi.org/10.3390/inventions7040114)"}
+- {key: Goodykoontz1967, text: "J. H. Goodykoontz, R. G. Dorsch. *Local heat-transfer coefficients and static pressures for condensation of high-velocity steam within a tube.* NASA TN D-3953, 1967. Table I. [ntrs.nasa.gov](https://ntrs.nasa.gov/citations/19670015131)"}
 - {key: Yoder1982, text: "G. L. Yoder, D. G. Morris, C. B. Mullins, L. J. Ott, D. A. Reed. *Dispersed Flow Film Boiling in Rod Bundle Geometry: Steady State Heat Transfer Data and Correlation Comparisons.* NUREG/CR-2435, ORNL-5822, 1982."}
 ---
 ## Choosing
@@ -142,11 +170,12 @@ references:
 | Region | Coefficient |
 | --- | --- |
 | Liquid | Dittus-Boelter with all of the flow as liquid |
-| Boiling, and condensation on a colder wall | Chen's correlation [Chen1966] |
+| Boiling | Chen's correlation [Chen1966] |
+| Condensation, on a wall colder than saturation at every quality | [Shah's correlation](../../../../../HeatAndMassTransfer/ClosureRelations/HeatTransfer/Functions/TwoPhase/Condensation/alpha_Shah_Condensation.html#equations) [Shah2022] |
 | After dryout | The correlation of [Groeneveld and Delorme](../../../../../HeatAndMassTransfer/ClosureRelations/HeatTransfer/Functions/TwoPhase/PostCHF/alpha_Groeneveld.html#equations) [NRC2011] |
 | Vapor | Dittus-Boelter for saturated vapor at the speed of the mixture; for superheated vapor with its own properties |
 
-With 5 regions, liquid and vapor have the laminar value $4.36\,\lambda/D$ below a Reynolds number of 2300 and change to the turbulent one up to 4000. The boiling coefficient is at least the laminar one of the liquid.
+With 5 regions, liquid and vapor have the laminar value $4.36\,\lambda/D$ below a Reynolds number of 2300 and change to the turbulent one up to 4000. The coefficients of boiling and condensation are at least the laminar one of the liquid, for condensation at least that of saturated liquid.
 
 A smooth curve leads from one coefficient to the next, as [between laminar and turbulent flow](Nus_SinglePhase_2Region.html#equations):
 
@@ -155,12 +184,14 @@ A smooth curve leads from one coefficient to the next, as [between laminar and t
 | Liquid to boiling | Quality −0.02 | 0.02 |
 | Boiling to after dryout | `x_CHF` | `dx_CHF`, 0.1 |
 | After dryout to vapor | Quality 1.1 | 0.1 |
-| The same on a colder wall, or in a pipe without wet steam | Quality 0.95 | 0.05 |
+| The same in a pipe without wet steam | Quality 0.95 | 0.05 |
+| Warm wall to condensation | Wall 1 K below saturation | 1 K |
 | Boiling to vapor in the model with the critical heat flux | Heat flux of the wall equal to the table value | 100 W/m² |
+| The same in superheated vapor, at every heat flux | Quality 1.02 | 0.02 |
 
 - The default of `x_CHF` is Kon'kov's quality for a heat flux `q_CHF` of 500 kW/m², at most 0.9.
-- A wall colder than the fluid stays wet by condensation. While it falls from 0 to 2 K below the fluid, the middle of the change moves to a quality of at least 0.9.
-- `x_CHF` acts as at least `dx_CHF`. With 3 and 5 regions it also acts as at most 1 − `dx_CHF`, so boiling has ended at a quality of 1.
+- A wall colder than saturation does not dry out. Superheated vapor next to it gives its own part of the heat with the vapor coefficient.
+- `x_CHF` acts as at least `dx_CHF` and at most 1 − `dx_CHF`, so boiling has ended at a quality of 1.
 - Beyond a quality of 1 the vapor next to a hot wall is hotter than at equilibrium and still carries drops. This needs wet steam in the same pipe: `x_low`, by default the lower quality of the first and the last segment, is below 0.95 (half width of this change 0.05). Set `x_low = 0` where the steam comes from boiling that these two do not show: behind another component, in a pipe wet only in the middle, or with only one or a few segments. Otherwise the wall comes out too cold.
 
 The heat flow follows from the coefficient and the difference between the wall and the mean temperature of the fluid, as described for a [given coefficient](Alphas.html#equations).
@@ -172,6 +203,7 @@ The heat flow follows from the coefficient and the difference between the wall a
 | Quantity | Range | Outside |
 | --- | --- | --- |
 | Chen's correlation | Vertical flow below the critical heat flux, quality about 0.01 to 0.7, not for liquid metals [Chen1966] | Used up to dryout, without a warning |
+| Correlation for condensation | Pure vapor in tubes of 7 to 40 mm, water up to about 97 bar | Used without a warning. It fades out from 0.96 to 1 of the critical pressure |
 | Correlation after dryout | Water in vertical tubes, annular gaps and rod bundles [NRC2011] | Used without a warning. The wall counts as at least 2 K above saturation and at most `T_wall_max`, 1073 K |
 | Default of `x_CHF` | Water in tubes of 4 to 32 mm, 4.9 to 196 bar, 200 to 5000 kg/(m²·s), below 1200 kW/m² | Used without a warning |
 | Table of the critical heat flux | Water in a vertical tube of 8 mm [Groeneveld2007] | No correction for diameter or shape. At the edge of the table the value is held |
@@ -181,7 +213,7 @@ The heat flow follows from the coefficient and the difference between the wall a
 - **The model with the critical heat flux** has saturated vapor after dryout. In the rod bundle such a coefficient is 1.4 to 2.8 times the measured one, and the wall comes out too cold.
 - **Liquid well below saturation:** no boiling at the wall. Below a quality of −0.04 a wall above saturation has the liquid coefficient and comes out too hot. The change up to 0 is a joining curve, not a correlation.
 - **Departure from nucleate boiling** at low quality is only in the model with the critical heat flux.
-- **Zero flow:** the liquid and vapor coefficients go to zero except with 5 regions.
+- **Zero flow:** all coefficients go to zero except with 5 regions.
 
 ## Use
 
@@ -189,8 +221,8 @@ The heat flow follows from the coefficient and the difference between the wall a
 - **Set the end of boiling.** For a tube give `q_CHF`, the heat flux of your wall. For a rod bundle or another fluid give `x_CHF`.
 - **If the dryout quality is known:** the change spreads over `x_CHF` ± `dx_CHF`. Set `x_CHF` to the dryout quality less `dx_CHF`, or the wall comes out too cold just after dryout. If the dryout quality is below twice `dx_CHF`, also reduce `dx_CHF`.
 - **Moving dryout front:** a small `dx_CHF` costs solver time. Its range is 0.001 to 0.5.
-- **Your own coefficients:** every region has an input, for example `alphas_NucleateBoiling` with 4 regions and `alpha_TwoPhaseSaturated` in the others. After dryout it is `alphas_PostCHF` in all of them; your own vapor coefficient acts only from a quality of 1 on, on a wall colder than the fluid from 0.9 on. Use `Res_liquid`, `Prs_liquid`, `lambdas_liquid` and the same names with `vapor`. `Res` and `Prs` of a mixture have no physical meaning.
-- **The model with the critical heat flux** needs the library SDF, which reads the table. Use it for heated walls.
+- **Your own coefficients:** every region has an input, for example `alphas_NucleateBoiling` with 4 regions and `alpha_TwoPhaseSaturated` in the others. After dryout it is `alphas_PostCHF` in all of them; your own vapor coefficient acts only from a quality of 1 on. On a wall colder than saturation it is `alphas_Condensation`, which belongs to the difference between saturation and wall; your own coefficient for boiling does not act there. Use `Res_liquid`, `Prs_liquid`, `lambdas_liquid` and the same names with `vapor`. `Res` and `Prs` of a mixture have no physical meaning.
+- **The model with the critical heat flux** needs the library SDF, which reads the table.
 
 ## Example
 

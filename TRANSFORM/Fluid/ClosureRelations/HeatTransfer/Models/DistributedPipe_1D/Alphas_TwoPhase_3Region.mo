@@ -73,8 +73,9 @@ model Alphas_TwoPhase_3Region "User specified alpha | Two phase | 3 regions: liq
   input Real Var_smooth[nHT]={noEvent(if mediaProps[i].x_abs > 0 then mediaProps[i].alphaV else mediaProps[i].x_th) for i in 1:nHT}
     "Variable that decides between liquid and boiling: by default the thermodynamic quality below saturation, the void fraction above"
     annotation (Dialog(tab="Advanced",group="Inputs"));
+  // Only the two ends: the lowest of all segments would link each segment to every other, which makes a solver step dearer the more segments there are
   input SItf.NonDim x_low=noEvent(min(mediaProps[1].x_th, mediaProps[nHT].x_th))
-    "Lower thermodynamic quality of the two ends of the pipe: above about 0.95 its vapor counts as free of drops. Give 0 for the dry part of a tube that boils in another component"
+    "Lower thermodynamic quality of the two ends of the pipe: above about 0.95 its vapor counts as free of drops. Give 0 where the steam comes from boiling elsewhere"
     annotation (Dialog(tab="Advanced",group="Inputs"));
   input SI.Temperature T_wall_max=1073
     "Highest wall temperature at which properties of the medium are used after dryout"
@@ -134,7 +135,7 @@ equation
 <h4>Assumptions and limits</h4>
 <ul>
 <li>Boiling ends at the steam quality <code>x_CHF</code>, within <code>dx_CHF</code>. The default is for water in tubes at a heat flux of <code>q_CHF</code>; the heat flux of the segment does not act on it.</li>
-<li>After dryout <code>alphas_PostCHF</code> acts. In a pipe where steam becomes dry, it changes to the vapor coefficient from a quality of 1 to 1.2: the vapor next to a hot wall is hotter than at equilibrium, so it still carries droplets there. On a wall colder than the fluid, and in a pipe that contains only dry steam, the change is at 0.9 to 1.</li>
+<li>After dryout <code>alphas_PostCHF</code> acts. In a pipe where steam becomes dry, it changes to the vapor coefficient from a quality of 1 to 1.2: the vapor next to a hot wall is hotter than at equilibrium, so it still carries droplets there. On a wall colder than the fluid the change is at 0.9 to 1, and a pipe that contains only dry steam has the vapor coefficient.</li>
 <li>The liquid and the vapor coefficient are turbulent at every Reynolds number and go to zero with the flow.</li>
 <li>The other limits are those of <a href=\"modelica://TRANSFORM.Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface.Alphas_TwoPhase_3Region\">the model of the same kind for several surfaces</a>.</li>
 </ul>

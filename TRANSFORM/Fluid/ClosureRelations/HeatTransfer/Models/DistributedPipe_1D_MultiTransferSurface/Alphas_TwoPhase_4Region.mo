@@ -77,8 +77,9 @@ model Alphas_TwoPhase_4Region
   input Real Var_smooth[nHT]={noEvent(if mediaProps[i].x_abs > 0 then mediaProps[i].alphaV else mediaProps[i].x_th) for i in 1:nHT}
     "Variable that decides between liquid and boiling: by default the thermodynamic quality below saturation, the void fraction above"
     annotation (Dialog(tab="Advanced",group="Inputs"));
+  // Only the two ends: the lowest of all segments would link each segment to every other, which makes a solver step dearer the more segments there are
   input SItf.NonDim x_low=noEvent(min(mediaProps[1].x_th, mediaProps[nHT].x_th))
-    "Lower thermodynamic quality of the two ends of the pipe: above about 0.95 its vapor counts as free of drops. Give 0 for the dry part of a tube that boils in another component"
+    "Lower thermodynamic quality of the two ends of the pipe: above about 0.95 its vapor counts as free of drops. Give 0 where the steam comes from boiling elsewhere"
     annotation (Dialog(tab="Advanced",group="Inputs"));
   input SI.Temperature T_wall_max=1073
     "Highest wall temperature at which properties of the medium are used after dryout"
@@ -140,7 +141,7 @@ equation
 <p>As <code>Alphas_TwoPhase_3Region</code>, with other names of the coefficients. What is said there about liquid below saturation, the start of boiling and the coefficient after dryout holds here too.</p>
 <h4>Use</h4>
 <ul>
-<li>The change to the post-CHF coefficient is at the steam quality <code>x_CHF</code>, with the default and its limits given there. On a wall that is 2 K or more colder than the fluid it is at 0.9 or <code>x_CHF</code>, the larger: vapor that condenses keeps the wall wet. The change to vapor is at a quality of 1 to 1.2, on a wall colder than the fluid and in a pipe that contains only dry steam at 0.9 to 1. For a tube split into several components see <code>x_low</code> in <code>Alphas_TwoPhase_3Region</code>.</li>
+<li>The change to the post-CHF coefficient is at the steam quality <code>x_CHF</code>, with the default and its limits given there. On a wall that is 2 K or more colder than the fluid it is at 0.9 or <code>x_CHF</code>, the larger: vapor that condenses keeps the wall wet. The change to vapor is at a quality of 1 to 1.2, on a wall colder than the fluid at 0.9 to 1; a pipe that contains only dry steam has the vapor coefficient. When to set <code>x_low</code>: see <code>Alphas_TwoPhase_3Region</code>.</li>
 <li>Only the first elements of <code>HT_smooth</code> and <code>HT_width</code> have an effect. The others are kept so that models still translate, and go in 2.0.0.</li>
 </ul>
 <p>Equations, use, example and checks: <a href=\"https://wyrdlab.github.io/TRANSFORM-Library/Fluid/ClosureRelations/HeatTransfer/Models/DistributedPipe_1D_MultiTransferSurface/Alphas_TwoPhase_4Region.html\">Wall heat transfer of a boiling fluid in pipes</a> (web page).</p>

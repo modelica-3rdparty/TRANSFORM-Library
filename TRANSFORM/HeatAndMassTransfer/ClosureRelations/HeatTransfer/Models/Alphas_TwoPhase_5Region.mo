@@ -89,8 +89,9 @@ model Alphas_TwoPhase_5Region "User specified alpha | Two phase | 5 regions: lam
   SI.ReynoldsNumber Res_vapor[nHT]={Res_film[i]*noEvent(if mediums[i].x_abs < 1 then mediums[i].x_abs + (1 - mediums[i].x_abs)*
       mediums[i].rho_vsat/mediums[i].rho_lsat else 1) for i in 1:nHT}
     "Reynolds number of the vapor film, below saturated vapor at the velocity of the mixture";
+  // Only the two ends: the lowest of all segments would link each segment to every other, which makes a solver step dearer the more segments there are
   input SItf.NonDim x_low=noEvent(min(mediums[1].x_th, mediums[nHT].x_th))
-    "Lower thermodynamic quality of the two ends of the pipe: above about 0.95 its vapor counts as free of drops. Give 0 for the dry part of a tube that boils in another component"
+    "Lower thermodynamic quality of the two ends of the pipe: above about 0.95 its vapor counts as free of drops. Give 0 where the steam comes from boiling elsewhere"
     annotation (Dialog(tab="Advanced",group="Inputs"));
   input SI.Temperature T_wall_max=1073
     "Highest wall temperature at which properties of the medium are used after dryout"
@@ -174,12 +175,12 @@ equation
 <li>Boiling ends at the steam quality <code>x_CHF</code>, where the film on the wall dries out. The default is <a href=\"modelica://TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.TwoPhase.CHF.Konkov_quality\">Konkov_quality</a> for a heat flux <code>q_CHF</code> of 500 kW/m2, at most 0.9. It is made for water in tubes: for a rod bundle or another fluid set <code>x_CHF</code>, for example with <code>EPRI_quality</code>.</li>
 <li>The heat flux of the segment does not act on <code>x_CHF</code>, and departure from nucleate boiling at low quality is not covered.</li>
 <li>A wall colder than the fluid stays wet, because vapor condenses on it: it does not dry out before a quality of 0.9. The change to this value takes place while the wall is 0 to 2 K colder.</li>
-<li>After dryout <code>alphas_PostCHF</code> acts. In a pipe where steam becomes dry, it changes to the vapor coefficient from a quality of 1 to 1.2: the vapor next to a hot wall is hotter than at equilibrium, so it still carries droplets there. On a wall colder than the fluid, and in a pipe that contains only dry steam, the change is at 0.9 to 1. The default is <a href=\"modelica://TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.TwoPhase.PostCHF.alpha_GroeneveldDelorme\">alpha_GroeneveldDelorme</a>, for vapor hotter than saturation with droplets in it. It is made for water; close behind the place of dryout the real coefficient is higher.</li>
+<li>After dryout <code>alphas_PostCHF</code> acts. In a pipe where steam becomes dry, it changes to the vapor coefficient from a quality of 1 to 1.2: the vapor next to a hot wall is hotter than at equilibrium, so it still carries droplets there. On a wall colder than the fluid the change is at 0.9 to 1, and a pipe that contains only dry steam has the vapor coefficient. The default is <a href=\"modelica://TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.TwoPhase.PostCHF.alpha_GroeneveldDelorme\">alpha_GroeneveldDelorme</a>, for vapor hotter than saturation with droplets in it. It is made for water; close behind the place of dryout the real coefficient is higher.</li>
 </ul>
 <h4>Use</h4>
 <ul>
 <li><code>x_CHF</code> is one value for all segments, by default the lowest of them. <code>dx_CHF</code> is the half width of the change there, above 0 and at most 0.5, and <code>x_CHF</code> acts as at most <code>1 - dx_CHF</code>, so that boiling has ended at a quality of 1.</li>
-<li><code>x_low</code> decides whether droplets can be left: by default it is the lower quality of the two ends of the pipe, and above about 0.95 the steam counts as dry. Where one tube is split into several components, set it to 0 in the part behind the boiling.</li>
+<li><code>x_low</code> decides whether droplets can be left. By default it is the lower quality of the first and the last segment; from 0.9 to 1 the pipe changes from wet to dry. Set it to 0 where the steam comes from boiling that these two do not show: behind another component, in a pipe wet only in the middle, or with one or very few segments. Otherwise the wall comes out too cold there.</li>
 </ul>
 <p>Equations, use, example and checks: <a href=\"https://wyrdlab.github.io/TRANSFORM-Library/HeatAndMassTransfer/ClosureRelations/HeatTransfer/Models/Alphas_TwoPhase_5Region.html\">Heat transfer models for a convection resistance</a> (web page).</p>
 </html>"));

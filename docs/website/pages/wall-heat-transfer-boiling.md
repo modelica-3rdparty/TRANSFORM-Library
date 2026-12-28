@@ -155,13 +155,13 @@ A smooth curve leads from one coefficient to the next, as [between laminar and t
 | Liquid to boiling | Quality −0.02 | 0.02 |
 | Boiling to after dryout | `x_CHF` | `dx_CHF`, 0.1 |
 | After dryout to vapor | Quality 1.1 | 0.1 |
-| The same on a colder wall, or in a pipe that contains only dry steam | Quality 0.95 | 0.05 |
+| The same on a colder wall, or in a pipe without wet steam | Quality 0.95 | 0.05 |
 | Boiling to vapor in the model with the critical heat flux | Heat flux of the wall equal to the table value | 100 W/m² |
 
 - The default of `x_CHF` is Kon'kov's quality for a heat flux `q_CHF` of 500 kW/m², at most 0.9.
 - A wall colder than the fluid stays wet by condensation. While it falls from 0 to 2 K below the fluid, the middle of the change moves to a quality of at least 0.9.
 - `x_CHF` acts as at least `dx_CHF`. With 3 and 5 regions it also acts as at most 1 − `dx_CHF`, so boiling has ended at a quality of 1.
-- Beyond a quality of 1 the vapor next to a hot wall is hotter than at equilibrium and still carries drops. This needs wet steam in the same pipe: `x_low`, by default the lower quality of its two ends, is below 0.95 (half width of this change 0.05). Where one tube is split into several components, set `x_low = 0` in the part behind the boiling.
+- Beyond a quality of 1 the vapor next to a hot wall is hotter than at equilibrium and still carries drops. This needs wet steam in the same pipe: `x_low`, by default the lower quality of the first and the last segment, is below 0.95 (half width of this change 0.05). Set `x_low = 0` where the steam comes from boiling that these two do not show: behind another component, in a pipe wet only in the middle, or with one or very few segments. Otherwise the wall comes out too cold.
 
 The heat flow follows from the coefficient and the difference between the wall and the mean temperature of the fluid, as described for a [given coefficient](Alphas.html#equations).
 

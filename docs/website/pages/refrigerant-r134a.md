@@ -30,6 +30,24 @@ checks:
   test: TRANSFORMTest.Media.Fluids.R134a_PressureTemperature
   vars: ["unitTests.x[5]"]
   page: fluid-properties
+- kind: code
+  what: "Density of liquid at 365 K while the pressure passes the critical one, 40.5 to 40.7 bar"
+  reference: "Program with the same equation of state [CoolProp]"
+  test: TRANSFORMTest.Media.Fluids.R134a_PressureTemperature
+  vars: ["unitTests.x[6]"]
+  page: fluid-properties
+- kind: code
+  what: "Rate of change of density and specific enthalpy with pressure and temperature, at 8 bar and 280 K and at 60 bar and 350 K"
+  reference: "Differences of the density and enthalpy of a program with the same equation of state [CoolProp]"
+  test: TRANSFORMTest.Media.Fluids.R134a_PressureTemperature
+  vars: ["unitTests.x[7]", "unitTests.x[8]", "unitTests.x[9]", "unitTests.x[10]"]
+  page: fluid-properties
+- kind: code
+  what: "Heat capacity of saturated liquid, 8 to 9 bar"
+  reference: "Program with the same equation of state [CoolProp]"
+  test: TRANSFORMTest.Media.Fluids.R134a_PressureTemperature
+  vars: ["unitTests.x[11]"]
+  page: fluid-properties
 not_covered: |
   - Measurements.
   - Viscosity, conductivity and surface tension, in a test. The deviations below were calculated outside Modelica.

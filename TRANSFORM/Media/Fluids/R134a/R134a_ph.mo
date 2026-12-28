@@ -273,7 +273,7 @@ Medium.Density rho;
 rho = Medium.density(setState_pTX(p, T, fill(0, Medium.nX)));
 </pre></blockquote>
 <p>
-Please note, that in contrast to setState_phX, setState_dTX and setState_psX this function can not calculate properties in the two-phase region since pressure and temperature are dependent variables. A guard function will be called if the temperature difference to the phase boundary is lower than 1K or the pressure difference to the critical pressure is lower than 1000 Pa.
+Please note, that in contrast to setState_phX, setState_dTX and setState_psX this function can not calculate properties in the two-phase region since pressure and temperature are dependent variables. The state is liquid up to the saturation temperature and at it, and vapor above it.
 </p>
 </html>"));
   end setState_pTX;
@@ -2060,7 +2060,7 @@ This function computes the residual helmholtz derivatives of the fundamental equ
     SI.SpecificEnthalpy hv=dewEnthalpy(sat) "Vapor enthalpy";
 
   algorithm
-    phase := if ((h < hl) or (h > hv) or (p > Modelica.Media.R134a.R134aData.data.FPCRIT)) then 1
+    phase := if ((h <= hl) or (h >= hv) or (p > Modelica.Media.R134a.R134aData.data.FPCRIT)) then 1
        else 2;
 
     annotation (GenerateEvents=true, Inline=true, Documentation(info="<html>
@@ -2357,10 +2357,11 @@ This function integrates the derivative of temperature w.r.t. time in order to a
     if supercritical then
       // iteration seems to work better if coming from high densities
       d := Modelica.Media.R134a.R134aData.data.FDCRIT*3.0;
+      liquid := true;
     else
       liquid := T <= TRANSFORM.Media.Fluids.R134a.R134a_ph.saturationTemperature(p);
       if liquid then
-        d := if highT then Modelica.Media.R134a.R134aData.data.FDCRIT*Modelica.Media.R134a.Common.CubicSplineEval(localx, dl_coef[int,1:4])*1.02
+        d := if highT then Modelica.Media.R134a.R134aData.data.FDCRIT*max(1, Modelica.Media.R134a.Common.CubicSplineEval(localx, dl_coef[int,1:4]))*1.02
                       else Modelica.Media.R134a.R134aData.data.FDCRIT*Modelica.Media.R134a.Common.CubicSplineEval(localx, dlt_coef[int,1:4])*1.02;
       else
         d := if highT then Modelica.Media.R134a.R134aData.data.FDCRIT*Modelica.Media.R134a.Common.CubicSplineEval(localx, dv_coef[int,1:4])*0.95
@@ -2379,6 +2380,7 @@ This function integrates the derivative of temperature w.r.t. time in order to a
         f := TRANSFORM.Media.Fluids.R134a.R134a_ph.f_R134a(d, T);
         nDerivs := Modelica.Media.Common.Helmholtz_pT(f);
       end while;
+      i := 0;
     end if;
 
     while ((i < 100) and not found) loop
@@ -2393,13 +2395,32 @@ This function integrates the derivative of temperature w.r.t. time in order to a
       i := i + 1;
     end while;
 
-    annotation (Documentation(info="<html>
+    annotation (derivative=dofpT_der, Documentation(info="<html>
 <p>This function calculates the density of R134a from absolute pressure and temperature. The state is liquid up to the saturation temperature and at it, and vapor above it.
 </p>
 <h4>Restrictions</h4>
 The function cannot be inverted in a numerical way. Please use functions <a href=\"modelica://TRANSFORM.Media.Fluids.R134a.R134a_ph.rho_props_ph\">rho_props_ph</a> and <a href=\"modelica://TRANSFORM.Media.Fluids.R134a.R134a_ph.T_props_ph\">T_props_ph</a> for this purpose.
 </html>"));
   end dofpT;
+
+  function dofpT_der "Time derivative of dofpT"
+    extends Modelica.Icons.Function;
+    input SI.Pressure p "Pressure";
+    input SI.Temperature T "Temperature";
+    input SI.Pressure delp "Iteration converged if (p-pre(p) < delp)";
+    input Real p_der "Time derivative of the pressure";
+    input Real T_der "Time derivative of the temperature";
+    input Real delp_der "Not used";
+    output Real d_der "Time derivative of the density";
+  protected
+    Modelica.Media.Common.NewtonDerivatives_ph c "Partial derivatives with respect to density and temperature";
+  algorithm
+    c := Modelica.Media.Common.Helmholtz_ph(TRANSFORM.Media.Fluids.R134a.R134a_ph.f_R134a(TRANSFORM.Media.Fluids.R134a.R134a_ph.dofpT(p, T, delp), T));
+    d_der := (p_der - c.pt*T_der)/c.pd;
+    annotation (Documentation(info="<html>
+<p>The jump at the saturation temperature has no derivative and is left out.</p>
+</html>"));
+  end dofpT_der;
 
   function hofpT "Compute h for given p and T"
     extends Modelica.Icons.Function;
@@ -2420,17 +2441,36 @@ The function cannot be inverted in a numerical way. Please use functions <a href
     h := Modelica.Media.R134a.R134aData.data.R_s*T*(f.tau*f.ftau + f.delta*f.fdelta);
     // the tables of the saturation enthalpies differ from the equation of state in the last digits: without this limit
     // a state at the boiling point could count as two-phase
-    if p < Modelica.Media.R134a.R134aData.data.PCRIT then
+    if p < Modelica.Media.R134a.R134aData.data.FPCRIT then
       sat.psat := p;
       sat.Tsat := TRANSFORM.Media.Fluids.R134a.R134a_ph.saturationTemperature(p);
       h := if T <= sat.Tsat then min(h, TRANSFORM.Media.Fluids.R134a.R134a_ph.bubbleEnthalpy(sat) - 0.01) else max(h, TRANSFORM.Media.Fluids.R134a.R134a_ph.dewEnthalpy(sat) + 0.01);
     end if;
 
-    annotation (Documentation(info="<html>
+    annotation (derivative=hofpT_der, Documentation(info="<html>
 <p>This function calculates the specific enthalpy of R134a from absolute pressure and temperature. The state is liquid up to the saturation temperature and at it, and vapor above it.
 </p>
 </html>"));
   end hofpT;
+
+  function hofpT_der "Time derivative of hofpT"
+    extends Modelica.Icons.Function;
+    input SI.Pressure p "Pressure";
+    input SI.Temperature T "Temperature";
+    input SI.Pressure delp "Iteration converged if (p-pre(p) < delp)";
+    input Real p_der "Time derivative of the pressure";
+    input Real T_der "Time derivative of the temperature";
+    input Real delp_der "Not used";
+    output Real h_der "Time derivative of the specific enthalpy";
+  protected
+    Modelica.Media.Common.NewtonDerivatives_ph c "Partial derivatives with respect to density and temperature";
+  algorithm
+    c := Modelica.Media.Common.Helmholtz_ph(TRANSFORM.Media.Fluids.R134a.R134a_ph.f_R134a(TRANSFORM.Media.Fluids.R134a.R134a_ph.dofpT(p, T, delp), T));
+    h_der := c.hd*(p_der - c.pt*T_der)/c.pd + c.ht*T_der;
+    annotation (Documentation(info="<html>
+<p>The jump at the saturation temperature has no derivative and is left out.</p>
+</html>"));
+  end hofpT_der;
 
   annotation (Documentation(info="<html>
 <p>

@@ -34,12 +34,9 @@ package CarbonDioxide_ph "Carbon dioxide from property tables, with pressure and
   constant AbsolutePressure p_critical=7377298.373446752 "Critical pressure";
   constant Temperature T_critical=304.1282 "Critical temperature";
   constant AbsolutePressure p_min=0.5e5 "Lowest pressure of the tables";
-  constant AbsolutePressure p_liquid=5.3e5 "Lowest pressure with liquid: solid carbon dioxide forms a little below it";
+  constant AbsolutePressure p_liquid=5.3e5 "Lowest pressure with liquid: a little below it solid carbon dioxide forms";
   constant AbsolutePressure p_max=400e5 "Highest pressure of the tables";
-  constant SpecificEnthalpy h_gas=430612.5 "Specific enthalpy of saturated vapor at p_liquid";
   constant SpecificEnthalpy h_max=1500e3 "Highest specific enthalpy of the tables";
-  constant String tableFile=Modelica.Utilities.Files.loadResource("modelica://TRANSFORM/Resources/data/fluids/CarbonDioxide.bin")
-    "File with the tables";
 
   redeclare record extends SaturationProperties
   end SaturationProperties;
@@ -57,8 +54,8 @@ package CarbonDioxide_ph "Carbon dioxide from property tables, with pressure and
     p(stateSelect=if preferredMediumStates then StateSelect.prefer else StateSelect.default)) "Base properties of carbon dioxide"
   equation
     assert(p >= p_min and p <= p_max, "The pressure of carbon dioxide, " + String(p) + " Pa, is outside the tables: 0.5 to 400 bar.");
-    assert(p >= p_liquid or h >= h_gas,
-      "Carbon dioxide of " + String(p) + " Pa and " + String(h) + " J/kg would be partly solid: below 5.3 bar the tables hold gas only.");
+    assert(p >= p_liquid or h >= dewEnthalpy(sat),
+      "Carbon dioxide of " + String(p) + " Pa and " + String(h) + " J/kg is outside the tables: below 5.3 bar they hold gas only, down to the temperature at which solid forms.");
     assert(h >= 80e3 + 8e-4*p and h <= h_max, "The specific enthalpy of carbon dioxide, " + String(h) + " J/kg, is outside the tables: from the melting line to 1500 kJ/kg.");
     MM = fluidConstants[1].molarMass;
     R_s = Modelica.Constants.R/MM;
@@ -484,7 +481,7 @@ package CarbonDioxide_ph "Carbon dioxide from property tables, with pressure and
 
   redeclare function extends dynamicViscosity "Dynamic viscosity"
   algorithm
-    eta := item(props_ph(state.p, state.h), 4);
+    eta := item_ph(state.p, state.h, props_ph(state.p, state.h), 4);
     annotation (Inline=true, Documentation(info="<html>
 <p>This function gives the dynamic viscosity of a state. In a mixture of liquid and vapor it is the value of the homogeneous model, 1/((1 - x)/eta_liquid + x/eta_vapor).</p>
 </html>"));
@@ -492,7 +489,7 @@ package CarbonDioxide_ph "Carbon dioxide from property tables, with pressure and
 
   redeclare function extends thermalConductivity "Thermal conductivity"
   algorithm
-    lambda := item(props_ph(state.p, state.h), 5);
+    lambda := item_ph(state.p, state.h, props_ph(state.p, state.h), 5);
     annotation (Inline=true, Documentation(info="<html>
 <p>This function gives the thermal conductivity of a state. In a mixture of liquid and vapor it is the mean of both, weighted by mass. It is limited to 1 W/(m.K) next to the critical point, where it has no upper bound.</p>
 </html>"));
@@ -500,7 +497,7 @@ package CarbonDioxide_ph "Carbon dioxide from property tables, with pressure and
 
   redeclare function extends specificHeatCapacityCp "Specific heat capacity at constant pressure"
   algorithm
-    cp := item(props_ph(state.p, state.h), 8);
+    cp := item_ph(state.p, state.h, props_ph(state.p, state.h), 8);
     annotation (Inline=true, Documentation(info="<html>
 <p>This function gives the specific heat capacity at constant pressure. It is infinite in a mixture of liquid and vapor; 0 is returned there.</p>
 </html>"));
@@ -508,7 +505,7 @@ package CarbonDioxide_ph "Carbon dioxide from property tables, with pressure and
 
   redeclare function extends density_derp_h "Derivative of density by pressure at constant specific enthalpy"
   algorithm
-    ddph := item(props_ph(state.p, state.h), 7);
+    ddph := item_ph(state.p, state.h, props_ph(state.p, state.h), 7);
     annotation (Inline=true, Documentation(info="<html>
 <p>This function gives the derivative of density by pressure at constant specific enthalpy of a state.</p>
 </html>"));
@@ -516,7 +513,7 @@ package CarbonDioxide_ph "Carbon dioxide from property tables, with pressure and
 
   redeclare function extends density_derh_p "Derivative of density by specific enthalpy at constant pressure"
   algorithm
-    ddhp := item(props_ph(state.p, state.h), 6);
+    ddhp := item_ph(state.p, state.h, props_ph(state.p, state.h), 6);
     annotation (Inline=true, Documentation(info="<html>
 <p>This function gives the derivative of density by specific enthalpy at constant pressure of a state.</p>
 </html>"));
@@ -532,7 +529,7 @@ package CarbonDioxide_ph "Carbon dioxide from property tables, with pressure and
 
   redeclare function extends isothermalCompressibility "Isothermal compressibility"
   algorithm
-    kappa := if item(props_ph(state.p, state.h), 12) > 1.5 then 0 else (density_derp_h(state) + density_derh_p(state)*(1 - state.T*isobaricExpansionCoefficient(state))/state.d)/state.d;
+    kappa := if item_ph(state.p, state.h, props_ph(state.p, state.h), 12) > 1.5 then 0 else (density_derp_h(state) + density_derh_p(state)*(1 - state.T*isobaricExpansionCoefficient(state))/state.d)/state.d;
     annotation (Inline=true, Documentation(info="<html>
 <p>This function gives the isothermal compressibility. It is infinite in a mixture of liquid and vapor; 0 is returned there.</p>
 </html>"));
@@ -540,7 +537,7 @@ package CarbonDioxide_ph "Carbon dioxide from property tables, with pressure and
 
   redeclare function extends specificHeatCapacityCv "Specific heat capacity at constant volume"
   algorithm
-    cv := if item(props_ph(state.p, state.h), 12) > 1.5 then 0 else specificHeatCapacityCp(state) - state.T*isobaricExpansionCoefficient(state)^2/(state.d*isothermalCompressibility(state));
+    cv := if item_ph(state.p, state.h, props_ph(state.p, state.h), 12) > 1.5 then 0 else specificHeatCapacityCp(state) - state.T*isobaricExpansionCoefficient(state)^2/(state.d*isothermalCompressibility(state));
     annotation (Inline=true, Documentation(info="<html>
 <p>This function gives the specific heat capacity at constant volume. In a mixture of liquid and vapor it is not calculated; 0 is returned there.</p>
 </html>"));
@@ -548,7 +545,7 @@ package CarbonDioxide_ph "Carbon dioxide from property tables, with pressure and
 
   redeclare function extends velocityOfSound "Velocity of sound"
   algorithm
-    a := 1/sqrt(density_derp_h(state) + density_derh_p(state)/state.d);
+    a := 1/sqrt(max(density_derp_h(state) + density_derh_p(state)/state.d, 1e-8));
     annotation (Inline=true, Documentation(info="<html>
 <p>This function gives the velocity of sound. In a mixture of liquid and vapor it is the value for a mixture that stays at equilibrium.</p>
 </html>"));
@@ -556,7 +553,7 @@ package CarbonDioxide_ph "Carbon dioxide from property tables, with pressure and
 
   redeclare function extends isentropicExponent "Ratio of the specific heat capacities"
   algorithm
-    gamma := if item(props_ph(state.p, state.h), 12) > 1.5 then 0 else specificHeatCapacityCp(state)/specificHeatCapacityCv(state);
+    gamma := if item_ph(state.p, state.h, props_ph(state.p, state.h), 12) > 1.5 then 0 else specificHeatCapacityCp(state)/specificHeatCapacityCv(state);
     annotation (Inline=true, Documentation(info="<html>
 <p>This function gives the ratio of the specific heat capacities at constant pressure and at constant volume. In a mixture of liquid and vapor 0 is returned.</p>
 </html>"));
@@ -574,7 +571,7 @@ package CarbonDioxide_ph "Carbon dioxide from property tables, with pressure and
   algorithm
     T := value_sat(p, sat_p(p), 1);
     annotation (Inline=true, Documentation(info="<html>
-<p>This function calculates the boiling temperature. Above the critical pressure it is the critical temperature.</p>
+<p>This function calculates the boiling temperature. Above the critical pressure it is the critical temperature, below 5.3 bar the lowest temperature of the gas, at which solid forms.</p>
 </html>"));
   end saturationTemperature;
 
@@ -582,13 +579,13 @@ package CarbonDioxide_ph "Carbon dioxide from property tables, with pressure and
   algorithm
     p := p_T(T);
     annotation (Inline=true, Documentation(info="<html>
-<p>This function calculates the boiling pressure. Above the critical temperature it is the critical pressure.</p>
+<p>This function calculates the boiling pressure. Above the critical temperature it is the critical pressure, below 217 K the pressure at which solid forms from gas.</p>
 </html>"));
   end saturationPressure;
 
   redeclare function extends saturationTemperature_derp "Derivative of the boiling temperature by pressure"
   algorithm
-    dTp := item(sat_p(p), 2);
+    dTp := item_sat(p, sat_p(p), 2);
     annotation (Inline=true, Documentation(info="<html>
 <p>This function calculates the derivative of the boiling temperature by pressure.</p>
 </html>"));
@@ -604,7 +601,7 @@ package CarbonDioxide_ph "Carbon dioxide from property tables, with pressure and
 
   redeclare function extends dBubbleEnthalpy_dPressure "Derivative of the specific enthalpy of boiling liquid by pressure"
   algorithm
-    dhldp := item(sat_p(sat.psat), 4);
+    dhldp := item_sat(sat.psat, sat_p(sat.psat), 4);
     annotation (Inline=true, Documentation(info="<html>
 <p>This function calculates the derivative of the specific enthalpy of boiling liquid by pressure.</p>
 </html>"));
@@ -620,7 +617,7 @@ package CarbonDioxide_ph "Carbon dioxide from property tables, with pressure and
 
   redeclare function extends dBubbleDensity_dPressure "Derivative of the density of boiling liquid by pressure"
   algorithm
-    ddldp := item(sat_p(sat.psat), 6);
+    ddldp := item_sat(sat.psat, sat_p(sat.psat), 6);
     annotation (Inline=true, Documentation(info="<html>
 <p>This function calculates the derivative of the density of boiling liquid by pressure.</p>
 </html>"));
@@ -644,7 +641,7 @@ package CarbonDioxide_ph "Carbon dioxide from property tables, with pressure and
 
   redeclare function extends dDewEnthalpy_dPressure "Derivative of the specific enthalpy of saturated vapor by pressure"
   algorithm
-    dhvdp := item(sat_p(sat.psat), 10);
+    dhvdp := item_sat(sat.psat, sat_p(sat.psat), 10);
     annotation (Inline=true, Documentation(info="<html>
 <p>This function calculates the derivative of the specific enthalpy of saturated vapor by pressure.</p>
 </html>"));
@@ -660,7 +657,7 @@ package CarbonDioxide_ph "Carbon dioxide from property tables, with pressure and
 
   redeclare function extends dDewDensity_dPressure "Derivative of the density of saturated vapor by pressure"
   algorithm
-    ddvdp := item(sat_p(sat.psat), 12);
+    ddvdp := item_sat(sat.psat, sat_p(sat.psat), 12);
     annotation (Inline=true, Documentation(info="<html>
 <p>This function calculates the derivative of the density of saturated vapor by pressure.</p>
 </html>"));
@@ -684,11 +681,11 @@ package CarbonDioxide_ph "Carbon dioxide from property tables, with pressure and
 
   pure function props_ph "All properties from pressure and specific enthalpy"
     extends Modelica.Icons.Function;
-    input Real p "Pressure";
-    input Real h "Specific enthalpy";
+    input SI.AbsolutePressure p "Pressure";
+    input SI.SpecificEnthalpy h "Specific enthalpy";
     output Real y[12] "Temperature, density, entropy, viscosity, conductivity, derivatives of density by h and by p, cp, 1/cp, derivative of T by p, quality, phase";
-  external "C" TRANSFORM_FluidTables_ph(tableFile, p, h, y)
-    annotation (Include="#include \"TRANSFORM_FluidTables.h\"",
+  external "C" TRANSFORM_CarbonDioxide_ph(p, h, y)
+    annotation (Include="#include \"TRANSFORM_CarbonDioxide.h\"",
       IncludeDirectory="modelica://TRANSFORM/Resources/Include");
     annotation (
       Documentation(info="<html>
@@ -698,10 +695,10 @@ package CarbonDioxide_ph "Carbon dioxide from property tables, with pressure and
 
   pure function sat_p "Properties of boiling liquid and saturated vapor from pressure"
     extends Modelica.Icons.Function;
-    input Real p "Pressure";
+    input SI.AbsolutePressure p "Pressure";
     output Real y[14] "Temperature; enthalpy, density, entropy of the liquid; the same of the vapor; each followed by its derivative by pressure";
-  external "C" TRANSFORM_FluidTables_sat(tableFile, p, y)
-    annotation (Include="#include \"TRANSFORM_FluidTables.h\"",
+  external "C" TRANSFORM_CarbonDioxide_sat(p, y)
+    annotation (Include="#include \"TRANSFORM_CarbonDioxide.h\"",
       IncludeDirectory="modelica://TRANSFORM/Resources/Include");
     annotation (
       Documentation(info="<html>
@@ -709,22 +706,92 @@ package CarbonDioxide_ph "Carbon dioxide from property tables, with pressure and
 </html>"));
   end sat_p;
 
-  function item "One value of a list"
+  function item_ph "One value of props_ph with its time derivative"
     extends Modelica.Icons.Function;
-    input Real y[:] "List";
+    input SI.AbsolutePressure p "Pressure";
+    input SI.SpecificEnthalpy h "Specific enthalpy";
+    input Real y[:] "Properties at p and h from props_ph";
     input Integer i "Number of the value";
     output Real v "Value";
   algorithm
     v := y[i];
-    annotation (Inline=true, Documentation(info="<html>
-<p>This function gives one value of a list.</p>
+    annotation (
+      Inline=false,
+      LateInline=true,
+      derivative(noDerivative=y) = item_ph_der,
+      Documentation(info="<html>
+<p>This function gives a value whose derivatives are not in the tables.</p>
 </html>"));
-  end item;
+  end item_ph;
+
+  function item_ph_der "Time derivative of item_ph"
+    extends Modelica.Icons.Function;
+    input SI.AbsolutePressure p "Pressure";
+    input SI.SpecificEnthalpy h "Specific enthalpy";
+    input Real y[:] "Properties at p and h from props_ph";
+    input Integer i "Number of the value";
+    input Real p_der "Time derivative of the pressure";
+    input Real h_der "Time derivative of the specific enthalpy";
+    output Real v_der "Time derivative of the value";
+  protected
+    constant Real eps=1e-4 "Step in pressure, relative";
+    constant SI.SpecificEnthalpy dh=20 "Step in specific enthalpy";
+    Real a[12] "Properties at a higher pressure";
+    Real b[12] "Properties at a lower pressure";
+    Real c[12] "Properties at a higher specific enthalpy";
+    Real d[12] "Properties at a lower specific enthalpy";
+  algorithm
+    a := props_ph(p*(1 + eps), h);
+    b := props_ph(p*(1 - eps), h);
+    c := props_ph(p, h + dh);
+    d := props_ph(p, h - dh);
+    v_der := (a[i] - b[i])/(2*eps*p)*p_der + (c[i] - d[i])/(2*dh)*h_der;
+    annotation (Inline=false, Documentation(info="<html>
+<p>The derivatives by pressure and by specific enthalpy are differences over a small step.</p>
+</html>"));
+  end item_ph_der;
+
+  function item_sat "One value of sat_p with its time derivative"
+    extends Modelica.Icons.Function;
+    input SI.AbsolutePressure p "Pressure";
+    input Real y[:] "Properties at p from sat_p";
+    input Integer i "Number of the value";
+    output Real v "Value";
+  algorithm
+    v := y[i];
+    annotation (
+      Inline=false,
+      LateInline=true,
+      derivative(noDerivative=y) = item_sat_der,
+      Documentation(info="<html>
+<p>This function gives a value whose derivatives are not in the tables.</p>
+</html>"));
+  end item_sat;
+
+  function item_sat_der "Time derivative of item_sat"
+    extends Modelica.Icons.Function;
+    input SI.AbsolutePressure p "Pressure";
+    input Real y[:] "Properties at p from sat_p";
+    input Integer i "Number of the value";
+    input Real p_der "Time derivative of the pressure";
+    output Real v_der "Time derivative of the value";
+  protected
+    constant Real eps=1e-4 "Step in pressure, relative";
+    Real a[14] "Properties at a higher pressure";
+    Real b[14] "Properties at a lower pressure";
+  algorithm
+    a := sat_p(p*(1 + eps));
+    b := sat_p(p*(1 - eps));
+    v_der := (a[i] - b[i])/(2*eps*p)*p_der;
+    annotation (Inline=false, Documentation(info="<html>
+<p>The derivative by pressure is a difference over a small step.</p>
+</html>"));
+  end item_sat_der;
 
   function value_ph "One property with its time derivative"
     extends Modelica.Icons.Function;
-    input Real p "Pressure";
-    input Real h "Specific enthalpy";
+    input SI.AbsolutePressure p "Pressure";
+    input SI.SpecificEnthalpy h "Specific enthalpy";
     input Real y[:] "Properties at p and h from props_ph";
     input Integer i "Number of the property in y";
     input Integer ip "Number of its derivative by pressure";
@@ -743,8 +810,8 @@ package CarbonDioxide_ph "Carbon dioxide from property tables, with pressure and
 
   function value_ph_der "Time derivative of value_ph"
     extends Modelica.Icons.Function;
-    input Real p "Pressure";
-    input Real h "Specific enthalpy";
+    input SI.AbsolutePressure p "Pressure";
+    input SI.SpecificEnthalpy h "Specific enthalpy";
     input Real y[:] "Properties at p and h from props_ph";
     input Integer i "Number of the property in y";
     input Integer ip "Number of its derivative by pressure";
@@ -761,10 +828,10 @@ package CarbonDioxide_ph "Carbon dioxide from property tables, with pressure and
 
   function s_ph "Specific entropy with its time derivative"
     extends Modelica.Icons.Function;
-    input Real p "Pressure";
-    input Real h "Specific enthalpy";
+    input SI.AbsolutePressure p "Pressure";
+    input SI.SpecificEnthalpy h "Specific enthalpy";
     input Real y[:] "Properties at p and h from props_ph";
-    output Real s "Specific entropy";
+    output SI.SpecificEntropy s "Specific entropy";
   algorithm
     s := y[3];
     annotation (
@@ -778,8 +845,8 @@ package CarbonDioxide_ph "Carbon dioxide from property tables, with pressure and
 
   function s_ph_der "Time derivative of s_ph"
     extends Modelica.Icons.Function;
-    input Real p "Pressure";
-    input Real h "Specific enthalpy";
+    input SI.AbsolutePressure p "Pressure";
+    input SI.SpecificEnthalpy h "Specific enthalpy";
     input Real y[:] "Properties at p and h from props_ph";
     input Real p_der "Time derivative of the pressure";
     input Real h_der "Time derivative of the specific enthalpy";
@@ -793,7 +860,7 @@ package CarbonDioxide_ph "Carbon dioxide from property tables, with pressure and
 
   function value_sat "One property of the saturation line with its time derivative"
     extends Modelica.Icons.Function;
-    input Real p "Pressure";
+    input SI.AbsolutePressure p "Pressure";
     input Real y[:] "Properties at p from sat_p";
     input Integer i "Number of the property";
     output Real v "Value";
@@ -810,7 +877,7 @@ package CarbonDioxide_ph "Carbon dioxide from property tables, with pressure and
 
   function value_sat_der "Time derivative of value_sat"
     extends Modelica.Icons.Function;
-    input Real p "Pressure";
+    input SI.AbsolutePressure p "Pressure";
     input Real y[:] "Properties at p from sat_p";
     input Integer i "Number of the property";
     input Real p_der "Time derivative of the pressure";
@@ -824,11 +891,11 @@ package CarbonDioxide_ph "Carbon dioxide from property tables, with pressure and
 
   pure function h_pT "Specific enthalpy from pressure and temperature"
     extends Modelica.Icons.Function;
-    input Real p "Pressure";
-    input Real T "Temperature";
-    output Real h "Specific enthalpy";
-  external "C" h = TRANSFORM_FluidTables_h_pT(tableFile, p, T)
-    annotation (Include="#include \"TRANSFORM_FluidTables.h\"",
+    input SI.AbsolutePressure p "Pressure";
+    input SI.Temperature T "Temperature";
+    output SI.SpecificEnthalpy h "Specific enthalpy";
+  external "C" h = TRANSFORM_CarbonDioxide_h_pT(p, T)
+    annotation (Include="#include \"TRANSFORM_CarbonDioxide.h\"",
       IncludeDirectory="modelica://TRANSFORM/Resources/Include");
     annotation (
       derivative = h_pT_der,
@@ -839,8 +906,8 @@ package CarbonDioxide_ph "Carbon dioxide from property tables, with pressure and
 
   function h_pT_der "Time derivative of h_pT"
     extends Modelica.Icons.Function;
-    input Real p "Pressure";
-    input Real T "Temperature";
+    input SI.AbsolutePressure p "Pressure";
+    input SI.Temperature T "Temperature";
     input Real p_der "Time derivative of the pressure";
     input Real T_der "Time derivative of the temperature";
     output Real h_der "Time derivative of the specific enthalpy";
@@ -848,7 +915,8 @@ package CarbonDioxide_ph "Carbon dioxide from property tables, with pressure and
     Real y[12] "Properties";
   algorithm
     y := props_ph(p, h_pT(p, T));
-    h_der := y[8]*(T_der - y[10]*p_der);
+    // colder than gas can be: h_pT stays at the cold end of the gas
+    h_der := if p < p_liquid and T < value_sat(p, sat_p(p), 1) then item_sat(p, sat_p(p), 10)*p_der else y[8]*(T_der - y[10]*p_der);
     annotation (Inline=false, Documentation(info="<html>
 <p>The jump at the boiling temperature has no derivative and is left out.</p>
 </html>"));
@@ -856,11 +924,11 @@ package CarbonDioxide_ph "Carbon dioxide from property tables, with pressure and
 
   pure function h_ps "Specific enthalpy from pressure and specific entropy"
     extends Modelica.Icons.Function;
-    input Real p "Pressure";
-    input Real s "Specific entropy";
-    output Real h "Specific enthalpy";
-  external "C" h = TRANSFORM_FluidTables_h_ps(tableFile, p, s)
-    annotation (Include="#include \"TRANSFORM_FluidTables.h\"",
+    input SI.AbsolutePressure p "Pressure";
+    input SI.SpecificEntropy s "Specific entropy";
+    output SI.SpecificEnthalpy h "Specific enthalpy";
+  external "C" h = TRANSFORM_CarbonDioxide_h_ps(p, s)
+    annotation (Include="#include \"TRANSFORM_CarbonDioxide.h\"",
       IncludeDirectory="modelica://TRANSFORM/Resources/Include");
     annotation (
       derivative = h_ps_der,
@@ -871,8 +939,8 @@ package CarbonDioxide_ph "Carbon dioxide from property tables, with pressure and
 
   function h_ps_der "Time derivative of h_ps"
     extends Modelica.Icons.Function;
-    input Real p "Pressure";
-    input Real s "Specific entropy";
+    input SI.AbsolutePressure p "Pressure";
+    input SI.SpecificEntropy s "Specific entropy";
     input Real p_der "Time derivative of the pressure";
     input Real s_der "Time derivative of the specific entropy";
     output Real h_der "Time derivative of the specific enthalpy";
@@ -888,10 +956,10 @@ package CarbonDioxide_ph "Carbon dioxide from property tables, with pressure and
 
   pure function p_T "Boiling pressure from temperature"
     extends Modelica.Icons.Function;
-    input Real T "Temperature";
-    output Real p "Boiling pressure";
-  external "C" p = TRANSFORM_FluidTables_psat(tableFile, T)
-    annotation (Include="#include \"TRANSFORM_FluidTables.h\"",
+    input SI.Temperature T "Temperature";
+    output SI.AbsolutePressure p "Boiling pressure";
+  external "C" p = TRANSFORM_CarbonDioxide_psat(T)
+    annotation (Include="#include \"TRANSFORM_CarbonDioxide.h\"",
       IncludeDirectory="modelica://TRANSFORM/Resources/Include");
     annotation (
       derivative = p_T_der,
@@ -902,7 +970,7 @@ package CarbonDioxide_ph "Carbon dioxide from property tables, with pressure and
 
   function p_T_der "Time derivative of p_T"
     extends Modelica.Icons.Function;
-    input Real T "Temperature";
+    input SI.Temperature T "Temperature";
     input Real T_der "Time derivative of the temperature";
     output Real p_der "Time derivative of the boiling pressure";
   protected
@@ -917,11 +985,11 @@ package CarbonDioxide_ph "Carbon dioxide from property tables, with pressure and
 
   pure function p_dT "Pressure from density and temperature"
     extends Modelica.Icons.Function;
-    input Real d "Density";
-    input Real T "Temperature";
-    output Real p "Pressure";
-  external "C" p = TRANSFORM_FluidTables_p_dT(tableFile, d, T)
-    annotation (Include="#include \"TRANSFORM_FluidTables.h\"",
+    input SI.Density d "Density";
+    input SI.Temperature T "Temperature";
+    output SI.AbsolutePressure p "Pressure";
+  external "C" p = TRANSFORM_CarbonDioxide_p_dT(d, T)
+    annotation (Include="#include \"TRANSFORM_CarbonDioxide.h\"",
       IncludeDirectory="modelica://TRANSFORM/Resources/Include");
     annotation (
       derivative = p_dT_der,
@@ -932,8 +1000,8 @@ package CarbonDioxide_ph "Carbon dioxide from property tables, with pressure and
 
   function p_dT_der "Time derivative of p_dT"
     extends Modelica.Icons.Function;
-    input Real d "Density";
-    input Real T "Temperature";
+    input SI.Density d "Density";
+    input SI.Temperature T "Temperature";
     input Real d_der "Time derivative of the density";
     input Real T_der "Time derivative of the temperature";
     output Real p_der "Time derivative of the pressure";
@@ -950,11 +1018,11 @@ package CarbonDioxide_ph "Carbon dioxide from property tables, with pressure and
 
   pure function h_dT "Specific enthalpy from density and temperature"
     extends Modelica.Icons.Function;
-    input Real d "Density";
-    input Real T "Temperature";
-    output Real h "Specific enthalpy";
-  external "C" h = TRANSFORM_FluidTables_h_dT(tableFile, d, T)
-    annotation (Include="#include \"TRANSFORM_FluidTables.h\"",
+    input SI.Density d "Density";
+    input SI.Temperature T "Temperature";
+    output SI.SpecificEnthalpy h "Specific enthalpy";
+  external "C" h = TRANSFORM_CarbonDioxide_h_dT(d, T)
+    annotation (Include="#include \"TRANSFORM_CarbonDioxide.h\"",
       IncludeDirectory="modelica://TRANSFORM/Resources/Include");
     annotation (
       derivative = h_dT_der,
@@ -965,8 +1033,8 @@ package CarbonDioxide_ph "Carbon dioxide from property tables, with pressure and
 
   function h_dT_der "Time derivative of h_dT"
     extends Modelica.Icons.Function;
-    input Real d "Density";
-    input Real T "Temperature";
+    input SI.Density d "Density";
+    input SI.Temperature T "Temperature";
     input Real d_der "Time derivative of the density";
     input Real T_der "Time derivative of the temperature";
     output Real h_der "Time derivative of the specific enthalpy";
@@ -984,17 +1052,18 @@ package CarbonDioxide_ph "Carbon dioxide from property tables, with pressure and
 <p>Carbon dioxide as gas, liquid, mixture of both and above the critical point. The properties come from tables in a file of this library: no other library or program is needed.</p>
 <h4>Range</h4>
 <ul>
-<li>Pressure: 0.5 to 400 bar. Below 5.3 bar gas only, since solid carbon dioxide forms there.</li>
-<li>Specific enthalpy: from the melting line, about 217 K, to 1500 kJ/kg, about 1180 K.</li>
+<li>Pressure: 0.5 to 400 bar. Below 5.3 bar gas only, down to the temperature at which solid carbon dioxide forms (195 K at 1 bar).</li>
+<li>Specific enthalpy: from the melting line, about 217 K, to 1500 kJ/kg, about 1187 K. The equation of state is made for temperatures up to 1100 K; above that it is extrapolated.</li>
 </ul>
 <p>The run stops with a message outside this range.</p>
 <h4>Method</h4>
-<p>The tables hold cubic splines for temperature, density, entropy, viscosity and thermal conductivity as functions of pressure and specific enthalpy. The lines of the grid follow the boiling line and meet at the critical point, so that no spline crosses the boiling line. All derivatives come from the same splines, so that the mass and energy of a volume fit to its density.</p>
+<p>The tables are part of the C code of the medium, so that a compiled model needs no file. They hold cubic splines for temperature, density, entropy, viscosity and thermal conductivity as functions of pressure and specific enthalpy. The lines of the grid follow the boiling line and meet at the critical point, so that no spline crosses the boiling line. All derivatives come from the same splines, so that the mass and energy of a volume fit to its density.</p>
 <p>Specific enthalpy is 200 kJ/kg and specific entropy 1 kJ/(kg.K) for boiling liquid at 0 &deg;C.</p>
 <h4>Limits</h4>
 <ul>
 <li>The variable phase of a state is 0, not known, so that boiling starts no event. With <code>smoothModel = false</code> it is 1 or 2.</li>
-<li>Next to the critical point (within 0.03&nbsp;% of the critical pressure) the derivatives by pressure are mean values of a narrow band.</li>
+<li>Next to the critical point (within 0.03&nbsp;% of the critical pressure) the derivatives by pressure are mean values of a narrow band. At the point itself heat capacity, conductivity and velocity of sound are not exact.</li>
+<li>In OpenModelica a <code>constant</code>, or a parameter that fixes the structure of a model, cannot be calculated with this medium: it cannot call C code while it translates. Other parameters and start values can.</li>
 <li>In a mixture of liquid and vapor the heat capacities, the expansion coefficient and the isothermal compressibility return 0.</li>
 </ul>
 <h4>References</h4>

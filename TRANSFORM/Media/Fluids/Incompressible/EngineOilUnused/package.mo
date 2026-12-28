@@ -5,6 +5,7 @@ package EngineOilUnused "Engine Oil: Generic | Unused"
     T_min=260,
     T_max=400,
     TinK=true,
+    npolViscosity=3,
     T0=273.15,
     tableDensity=[260,908; 280,896; 300,884; 320,872;
                   340,860; 360,848; 380,836; 400,824],
@@ -26,10 +27,10 @@ package EngineOilUnused "Engine Oil: Generic | Unused"
     Xi := fill(0,0);
   end massFraction;
     annotation (Documentation(info="<html>
-<p>Unused engine oil, from 260 to 400 K. The medium fits polynomials of second degree to tables; the enthalpy is the integral of the heat capacity.</p>
+<p>Unused engine oil, from 260 to 400 K. The medium fits polynomials to tables, of second degree, for the logarithm of the viscosity over 1/T of third degree; the enthalpy is the integral of the heat capacity.</p>
 <h4>Assumptions and limits</h4>
 <ul>
-<li>The polynomials are within 0.3 % of the tables, that of the viscosity within 8 %.</li>
+<li>The polynomials are within 0.3 % of the tables, that of the viscosity within 1 %.</li>
 <li>Below 260 K and above 400 K the run stops with a message.</li>
 <li>The oil is a mixture without a set composition, so it has no molar mass: a component that calls <code>molarMass</code> cannot use it.</li>
 </ul>

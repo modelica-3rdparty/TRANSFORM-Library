@@ -141,4 +141,4 @@ A heat transfer oil at 95 °C flows with 0.01 kg/s through a slot of 30 by 3 mm.
 
 {{code loss-section-geometry.mo}}
 
-Both have a hydraulic diameter of 5.45 mm and a Reynolds number of 580. The slot loses 335 Pa, the pipe treated as round 250 Pa. The ratio is 1.34, the laminar factor of the slot. By hand, $\Delta p = \frac{64}{Re} \frac{L}{D_h} \frac{\rho v^2}{2}$ gives 250.3 Pa for the round pipe.
+Both have a hydraulic diameter of 5.45 mm and a Reynolds number of 590. The slot loses 330 Pa, the pipe treated as round 246 Pa. The ratio is 1.34, the laminar factor of the slot. By hand, $\Delta p = \frac{64}{Re} \frac{L}{D_h} \frac{\rho v^2}{2}$ gives 246.3 Pa for the round pipe.

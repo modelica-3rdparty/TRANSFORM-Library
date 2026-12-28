@@ -58,7 +58,8 @@ model DumpTank "Tank with a liquid level, filled at the liquid surface"
   SI.Volume V "Liquid volume";
   SI.Mass m(start=m_start) "Liquid mass";
   SI.InternalEnergy U(start=m_start*Medium.specificInternalEnergy(state_start)) "Liquid internal energy";
-  Medium.SpecificEnthalpy h(start=h_start, stateSelect=StateSelect.prefer)
+  Medium.SpecificEnthalpy h(start=h_start, stateSelect=if energyDynamics == Dynamics.SteadyState and massDynamics == Dynamics.SteadyState
+         and (traceDynamics == Dynamics.SteadyState or Medium.nC == 0) then StateSelect.default else StateSelect.prefer)
     "Specific enthalpy";
   Medium.AbsolutePressure p(start=p_start) "Pressure at half of the liquid level";
   Medium.ThermodynamicState state=Medium.setState_phX(p_surface, h,Xi)
@@ -66,7 +67,8 @@ model DumpTank "Tank with a liquid level, filled at the liquid surface"
   Medium.Density d=Medium.density(state) "Density";
   Medium.Temperature T = Medium.temperature(state) "Temperature";
   SI.Mass mXi[Medium.nXi](start=m_start*X_start[1:Medium.nXi]) "Species mass";
-  SI.MassFraction Xi[Medium.nXi](each stateSelect=StateSelect.prefer, start=X_start[1:Medium.nXi])
+  SI.MassFraction Xi[Medium.nXi](each stateSelect=if energyDynamics == Dynamics.SteadyState and massDynamics == Dynamics.SteadyState
+         and (traceDynamics == Dynamics.SteadyState or Medium.nC == 0) then StateSelect.default else StateSelect.prefer, start=X_start[1:Medium.nXi])
     "Structurally independent mass fractions";
   SItf.ExtraPropertyExtrinsic mC[Medium.nC] "Trace substance extrinsic value";
   SItf.ExtraProperty C[Medium.nC](nominal={min(1, Medium.C_nominal[j]) for j in 1:Medium.nC}, each stateSelect=if traceDynamics == Dynamics.SteadyState and massDynamics == Dynamics.SteadyState then StateSelect.default else StateSelect.prefer, start=

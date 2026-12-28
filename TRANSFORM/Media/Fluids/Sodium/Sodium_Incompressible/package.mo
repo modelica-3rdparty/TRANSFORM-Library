@@ -3,6 +3,7 @@ package Sodium_Incompressible "Sodium | Incompressible"
   extends Modelica.Media.Incompressible.TableBased(
   T_default=673.15,
   npol=1,
+  npolViscosity=3,
     mediumName="Sodium: Incompressible",
     MM_const=0.02298976928,
     T_min=273.15,

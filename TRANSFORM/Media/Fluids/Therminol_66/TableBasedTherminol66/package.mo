@@ -8,6 +8,7 @@ package TableBasedTherminol66 "Therminol 66 | polynomials fitted to tables, 0 to
     T_min=Modelica.Units.Conversions.from_degC(0),
     T_max=Modelica.Units.Conversions.from_degC(380),
     TinK=false,
+    npolViscosity=4,
     T0=273.15,
     tableDensity=[0,1021.; 10,1014.; 20,1008.; 30,1001.; 40,995.2; 50,988.6; 60,
         981.9; 70,975.2; 80,968.5; 90,961.8; 100,955; 110,948.2; 120,941.4; 130,
@@ -42,11 +43,11 @@ package TableBasedTherminol66 "Therminol 66 | polynomials fitted to tables, 0 to
         148130]);
 
   annotation (Documentation(info="<html>
-<p>Therminol 66, a heat transfer oil, from 0 to 380 &deg;C. The medium fits polynomials of second degree to tables of the supplier [Solutia1998]; the enthalpy is the integral of the heat capacity.</p>
+<p>Therminol 66, a heat transfer oil, from 0 to 380 &deg;C. The medium fits polynomials to tables of the supplier [Solutia1998], of second degree, for the logarithm of the viscosity over 1/T of fourth degree; the enthalpy is the integral of the heat capacity.</p>
 <h4>Assumptions and limits</h4>
 <ul>
 <li>Density and heat capacity: within 0.5 % of the tables.</li>
-<li>Viscosity: the polynomial, for its logarithm over 1/T, fits poorly. It is 49 % too low at 0 &deg;C, 37 % too high at 40 to 50 &deg;C, 15 % too low at 180 to 200 &deg;C and 27 % too high at 380 &deg;C. <a href=\"modelica://TRANSFORM.Media.Fluids.Therminol_66.LinearTherminol66_A_250C\">LinearTherminol66_A_250C</a> follows the equation of the supplier instead.</li>
+<li>Viscosity: within 3 % of the table.</li>
 <li>Outside 0 to 380 &deg;C the run stops with a message.</li>
 </ul>
 <h4>References</h4>

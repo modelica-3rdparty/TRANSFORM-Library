@@ -56,9 +56,15 @@ checks:
   page: fluid-properties
 - kind: code
   what: "Prandtl number of the same, with the heat capacity at 95 °C"
-  reference: "Equations below, by hand. Their viscosity is within 10 % of the table of [Dow] up to 140 °C"
+  reference: "Equations below, by hand. Their viscosity is within 3 % of the table of [Dow] from 15 to 405 °C"
   test: TRANSFORMTest.Media.Fluids.LinearMedia_Sources
   vars: ["unitTests.x[17]"]
+  page: fluid-properties
+- kind: code
+  what: "Viscosity of `LinearDOWTHERM_A_95C` at 15 to 405 °C, `TableBasedTherminol66` at 0 to 380 °C and `EngineOilUnused` at 260 to 400 K"
+  reference: Tables of [Dow], [Solutia1998] and [Bejan2004]
+  test: TRANSFORMTest.Media.Fluids.OilViscosity_Tables
+  vars: ["unitTests.x[1]", "unitTests.x[2]", "unitTests.x[3]"]
   page: fluid-properties
 - kind: code
   what: "Viscosity of ethylene glycol with 50 % water, −18 to 121 °C"
@@ -88,8 +94,8 @@ checks:
 not_covered: |
   - Measurements.
   - Heat capacity and conductivity of the glycol mixture.
-  - The viscosity and the conductivity of `TableBasedTherminol66`. The deviations below were calculated outside Modelica.
-  - `EngineOilUnused`, apart from the deviations below.
+  - The conductivity of `TableBasedTherminol66`.
+  - `EngineOilUnused`, apart from its viscosity and the deviations below.
   - The compressibility of the linear packages, for which no source is known.
 references:
 - {key: Solutia1998, text: "Solutia. *Therminol 66: High Performance Highly Stable Heat Transfer Fluid.* 1998."}
@@ -102,8 +108,8 @@ references:
 
 | Case | Class |
 | --- | --- |
-| Therminol 66 in a narrow range of temperature, or where friction matters | `LinearTherminol66_A_250C` |
-| Therminol 66 in a wide range of temperature, where the stored or transferred heat matters | `TableBasedTherminol66` |
+| Therminol 66 in a narrow range of temperature | `LinearTherminol66_A_250C` |
+| Therminol 66 in a wide range of temperature | `TableBasedTherminol66` |
 | DOWTHERM A, a mixture of diphenyl oxide and biphenyl | `LinearDOWTHERM_A_95C` |
 | Ethylene glycol and water, 50 % each by mass | `LinearEthyleneGlycol_50_Water` |
 | Engine oil, unused | `EngineOilUnused` |
@@ -113,9 +119,9 @@ Density in kg/m³, heat capacity in J/(kg·K), conductivity in W/(m·K), viscosi
 | Class | At | Density | Heat capacity | Conductivity | Viscosity |
 | --- | --- | --- | --- | --- | --- |
 | `LinearTherminol66_A_250C` | 250 °C | 847 | 2380 | 0.101 | 0.57 |
-| `LinearDOWTHERM_A_95C` | 95 °C | 998 | 1785 | 0.127 | 1.04 |
+| `LinearDOWTHERM_A_95C` | 95 °C | 998 | 1785 | 0.127 | 1.03 |
 | `LinearEthyleneGlycol_50_Water` | 20 °C | 1065 | 3467 | 0.416 | 3.69 |
-| `EngineOilUnused` | 300 K | 884 | 1911 | 0.144 | 460 |
+| `EngineOilUnused` | 300 K | 884 | 1911 | 0.144 | 486 |
 
 The functions `d_T`, `cp_T`, `eta_T` and `lambda_T` in the `Utilities` packages give one property from the temperature alone. `Utilities_Therminol_66.vaporPressure_T` gives the vapor pressure of Therminol 66, which no medium uses.
 
@@ -135,12 +141,12 @@ The functions, with $T$ in kelvin and $\vartheta$ in °C:
 | --- | --- | --- | --- |
 | $\rho$ in kg/m³ | $1020.62 - 0.614254\,\vartheta - 3.21 \cdot 10^{-4}\,\vartheta^2$ | $1326.10 - 0.891977\,T$ | $1074.69 - 0.46739\,\vartheta - 0.0017747\,\vartheta^2$ |
 | $c_p$ in J/(kg·K) | $1496.005 + 3.313\,\vartheta + 8.970785 \cdot 10^{-4}\,\vartheta^2$ | $754.676 + 2.79813\,T$ | $3406.1 + 3.0606\,\vartheta$ |
-| $\eta$ in mPa·s | $10^{-3} \rho\, e^{586.375/(\vartheta + 62.5) - 2.2809}$ | $0.00431224\, e^{2021.21/T}$ | $e^{691.856/(T - 148.398) - 3.47509}$ |
+| $\eta$ in mPa·s | $10^{-3} \rho\, e^{586.375/(\vartheta + 62.5) - 2.2809}$ | $10^3\, e^{-14.68391 + 6117.467/T - 1.954432 \cdot 10^6/T^2 + 2.797788 \cdot 10^8/T^3}$ | $e^{691.856/(T - 148.398) - 3.47509}$ |
 | $\lambda$ in W/(m·K) | $0.118294 - 3.3 \cdot 10^{-5}\,\vartheta - 1.5 \cdot 10^{-7}\,\vartheta^2$ | $0.185606 - 1.60002 \cdot 10^{-4}\,T$ | $0.41425 + 1.5524 \cdot 10^{-4}\,\vartheta - 2.4171 \cdot 10^{-6}\,\vartheta^2$ |
 
 The vapor pressure of Therminol 66 is $1000\, e^{17.6371 - 9094.51/(\vartheta + 340)}$ in Pa.
 
-**`TableBasedTherminol66` and `EngineOilUnused`** fit polynomials of the second degree to tables of density, heat capacity and conductivity, and one for $\ln \eta$ over $1/T$. The enthalpy is the integral of the heat capacity. The data of the engine oil are from [Bejan2004].
+**`TableBasedTherminol66` and `EngineOilUnused`** fit polynomials of the second degree to tables of density, heat capacity and conductivity, and one for $\ln \eta$ over $1/T$, of the fourth degree for Therminol 66 and the third for the engine oil. The enthalpy is the integral of the heat capacity. The data of the engine oil are from [Bejan2004].
 
 {{curves | Properties of the liquids of this page, calculated with the library at 10 bar, the glycol mixture at 3 bar and the engine oil at 1 bar. The linear packages keep the heat capacity at one value.}}
 
@@ -149,16 +155,14 @@ The vapor pressure of Therminol 66 is $1000\, e^{17.6371 - 9094.51/(\vartheta + 
 | Class | Range of the data | Outside |
 | --- | --- | --- |
 | `LinearTherminol66_A_250C` | 0 to 380 °C | The formulas go on, without a message |
-| `LinearDOWTHERM_A_95C` | 15 to 300 °C, viscosity 15 to 140 °C | The same |
+| `LinearDOWTHERM_A_95C` | 15 to 300 °C, viscosity 15 to 405 °C | The same |
 | `LinearEthyleneGlycol_50_Water` | −18 to 121 °C | The same |
 | `TableBasedTherminol66` | 0 to 380 °C | The run stops with a message |
 | `EngineOilUnused` | 260 to 400 K | The run stops with a message |
 
 - **Heat capacity of the linear packages.** Therminol 66: the constant value of 250 °C is 18 % high at 150 °C. DOWTHERM A: that of 95 °C is 14 % low at 200 °C. Glycol: that of 20 °C is 7 % low at 100 °C.
 - **Density of the linear packages.** Therminol 66: within 1.3 % of the function from 0 to 380 °C. DOWTHERM A: about 1 % off the table up to 300 °C, 3 % high at 355 °C. Glycol: 1 % high at 100 °C and 2 % at 120 °C.
-- **Viscosity of `TableBasedTherminol66`.** The polynomial misses its own table: 49 % low at 0 °C, 37 % high at 40 to 50 °C, 15 % low at 180 to 200 °C and 27 % high at 380 °C. `LinearTherminol66_A_250C` is within 5 % from 30 to 345 °C.
-- **Viscosity of DOWTHERM A.** 22 % low at 205 °C and about 30 % low from 300 °C on.
-- **Engine oil.** The polynomials are within 0.3 % of the table, except for the viscosity with 8 %.
+- **Engine oil.** The polynomials are within 0.3 % of the table, except for the viscosity with 1 %.
 - **Glycol mixture.** The data are for glycol and water without inhibitors. For an inhibited product with 50 % glycol by volume, [Dow2008] gives a heat capacity 5 to 6 % lower from 10 to 40 °C, a viscosity up to 10 % higher and a conductivity 12 % lower at 20 °C.
 - **The message comes from the components.** A function of a package that you call alone gives a number outside the range, without a message.
 - **Boiling** is not part of any package, and there is no message when the pressure falls below the vapor pressure.

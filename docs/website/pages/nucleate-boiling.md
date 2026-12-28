@@ -80,7 +80,7 @@ Chen gives $F$ and $S$ as curves [Chen1966]. The formulas are fits to these curv
 
 - **Subcooled liquid:** the function is for a fluid at saturation. For subcooled liquid it has no input.
 - **Close to dry steam** the convection vanishes and the bubble part grows to its full value, although hardly any liquid is left.
-- **A wall colder than saturation** gets the convection part alone, because negative $\Delta T$ and $\Delta p$ count as 0. That is no correlation for condensation.
+- **A wall colder than saturation** gets the convection part alone, because negative $\Delta T$ and $\Delta p$ count as 0. That is no correlation for condensation; there is [one for tubes](../Condensation/alpha_Shah_Condensation.html).
 - **No flow:** the result is the bubble part with $S = 1$.
 
 ## Use

@@ -27,6 +27,17 @@ model Alphas_TwoPhase_3Region_CHFtransition
       for j in 1:nSurfaces} for i in 1:nHT}
     "Coefficient of heat transfer in the boiling region"
     annotation (Dialog(group="Inputs"));
+  input SI.CoefficientOfHeatTransfer[nHT,nSurfaces] alphas_Condensation={{
+      TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.TwoPhase.Condensation.alpha_Shah_Condensation(
+      D=dimensions[i],
+      G=m_flows[i]/crossAreas[i],
+      x=mediaProps[i].x_abs,
+      p_reduced=mediaProps[i].p/Medium.fluidConstants[1].criticalPressure,
+      mu_fsat=mediaProps[i].mu_lsat,
+      lambda_fsat=mediaProps[i].lambda_lsat,
+      cp_fsat=mediaProps[i].cp_lsat) for j in 1:nSurfaces} for i in 1:nHT}
+    "Coefficient of heat transfer of vapor that condenses on a wall colder than saturation, for T_sat - T_wall"
+    annotation (Dialog(group="Inputs"));
   input SI.CoefficientOfHeatTransfer[nHT,nSurfaces] alpha_SinglePhaseVapor={{
       lambdas_vapor[i]/dimensions[i]*
       TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.SinglePhase.InternalFlow.Nu_DittusBoelter(
@@ -56,6 +67,7 @@ model Alphas_TwoPhase_3Region_CHFtransition
 //     "Smooth value for transition between regions with phase transition"
 //     annotation (Dialog(tab="Advanced", group="Inputs"));
 protected
+  SI.CoefficientOfHeatTransfer[nHT,nSurfaces] alphas_warm "Coefficient at a wall that is not colder than saturation";
   SI.CoefficientOfHeatTransfer[nHT,nSurfaces]
     alpha_SinglePhase_Liquid_To_TwoPhaseSaturated;
 public
@@ -86,12 +98,30 @@ equation
         alpha_SinglePhaseLiquid[i, j],
         Var_smooth[i] + HT_width[1],
         deltax=HT_width[1]);
-      alphas[i, j] =
+      alphas_warm[i, j] =
         TRANSFORM.Math.spliceTanh(
         alpha_SinglePhaseVapor[i, j],
-        alpha_SinglePhase_Liquid_To_TwoPhaseSaturated[i, j],
+        // Superheated vapor does not boil at a wall that cools it either
+        TRANSFORM.Math.spliceTanh(
+          alpha_SinglePhaseVapor[i, j],
+          alpha_SinglePhase_Liquid_To_TwoPhaseSaturated[i, j],
+          mediaProps[i].x_th - 1.02,
+          deltax=0.02),
         Q_flows[i, j]/max(surfaceAreas[i, j], Modelica.Constants.eps) - q[i].y,
         deltax=100);
+      // A wall colder than saturation is wet by condensation, whatever the quality of the vapor is
+      alphas[i, j] = TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.TwoPhase.Condensation.alpha_CondensingWall(
+        alpha=alphas_warm[i, j],
+        alpha_condensation=TRANSFORM.Math.spliceTanh(
+          alphas_Condensation[i, j],
+          alpha_SinglePhaseLiquid[i, j],
+          Var_smooth[i] + HT_width[1],
+          deltax=HT_width[1]),
+        alpha_vapor=alpha_SinglePhaseVapor[i, j],
+        T_fluid=Ts_fluid[i],
+        T_sat=mediaProps[i].sat.Tsat,
+        T_wall=Ts_wall[i, j],
+        p_reduced=mediaProps[i].p/Medium.fluidConstants[1].criticalPressure);
     end for;
   end for;
   Nus = alphas .* L_char ./ lambda;
@@ -109,8 +139,9 @@ equation
 <ul>
 <li>The table is for water in a vertical tube of 8 mm diameter [Groeneveld2007]. No correction for another diameter or channel shape is applied.</li>
 <li>The change from liquid to boiling takes place at qualities of <code>-2*HT_width[1]</code> to 0, by default -0.04 to 0, as in <code>Alphas_TwoPhase_3Region</code>. The change ends where <code>Var_smooth</code> is 0.</li>
+<li>Superheated vapor has the vapor coefficient at every heat flux, also where it gives heat to a wall that is hotter than saturation. This change takes place at qualities of 1 to 1.04.</li>
 <li>The vapor coefficient past the critical heat flux is that of <code>Alphas_TwoPhase_3Region</code> after dryout, with the same limit.</li>
-<li>For heated walls only: a wall that cools vapor gets the boiling coefficient.</li>
+<li>On a wall colder than saturation vapor condenses, whatever its quality is, and the wall does not dry out. There <code>alphas_Condensation</code> acts, by default <a href=\"modelica://TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.TwoPhase.Condensation.alpha_Shah_Condensation\">alpha_Shah_Condensation</a>, for pure vapor in tubes (water up to about 97 bar). The change takes place while the wall is 0 to 2 K colder than saturation. Superheated vapor gives its own part of the heat with the vapor coefficient.</li>
 </ul>
 <h4>References</h4>
 <p>[Groeneveld2007] Groeneveld, D. C. et al. <i>The 2006 CHF look-up table</i>. Nuclear Engineering and Design 237, 1909-1922, 2007. https://doi.org/10.1016/j.nucengdes.2007.02.014</p>

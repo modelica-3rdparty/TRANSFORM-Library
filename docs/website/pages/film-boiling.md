@@ -159,7 +159,7 @@ The output `status` of `alpha_Groeneveld` shows where the vapor may be hotter th
 - **Medium:** `alpha_GroeneveldDelorme` needs `Medium`, because it calculates vapor at the wall temperature. Where the properties of the medium end below 1073 K, set `T_max`.
 - **Prandtl number at the wall** for `alpha_Groeneveld`: take it for vapor at the pressure of the fluid and the wall temperature, not below saturation. All other properties of the vapor are those at saturation.
 - **When the heat flux is given,** the wall temperature is the solution of an equation, as in the example. Start it well above saturation.
-- **In a pipe,** the [boiling models](../../../../../../Fluid/ClosureRelations/HeatTransfer/Models/DistributedPipe_1D_MultiTransferSurface/Alphas_TwoPhase_4Region.html) use `alpha_GroeneveldDelorme` between dryout and a quality of 1.2 (1 on a colder wall, or without wet steam in the pipe). For a wall that is dry from a known quality on, set `x_CHF` to that quality less `dx_CHF` (0.1). Set to the quality itself, a wall just past dryout is calculated much too cold.
+- **In a pipe,** the [boiling models](../../../../../../Fluid/ClosureRelations/HeatTransfer/Models/DistributedPipe_1D_MultiTransferSurface/Alphas_TwoPhase_4Region.html) use `alpha_GroeneveldDelorme` between dryout and a quality of 1.2 (1 without wet steam in the pipe), on walls that are not colder than saturation. For a wall that is dry from a known quality on, set `x_CHF` to that quality less `dx_CHF` (0.1). Set to the quality itself, a wall just past dryout is calculated much too cold.
 
 ## Example
 

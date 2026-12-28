@@ -1,11 +1,7 @@
 within TRANSFORM.Examples.SupercriticalCO2.Examples;
 model Properties_CO2_Test "Generate data for external plot file"
   extends TRANSFORM.Icons.Example;
-  //package Medium = Modelica.Media.IdealGases.SingleGases.CO2;
-  //package Medium = HelmholtzMedia.HelmholtzFluids.Carbondioxide;
-  package Medium = TRANSFORM.Media.ExternalMedia.CoolProp.CarbonDioxide;
-  //package Medium = ExternalMedia.Examples.CO2RefProp; //Does not work
-  //package Medium = ExternalMedia.Examples.CO2StanMix; //Does not work
+  package Medium = TRANSFORM.Media.Fluids.CarbonDioxide.CarbonDioxide_ph;
   Medium.BaseProperties mediums[4](h(start=Medium.specificEnthalpy(Medium.setState_pT(ps.k, Ts.offset))));
   SI.DynamicViscosity etas[4] = Medium.dynamicViscosity(mediums.state);
   SI.ThermalConductivity lambdas[4] = Medium.thermalConductivity(mediums.state);

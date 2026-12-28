@@ -8,6 +8,7 @@
 *.pdf binary
 *.fmu binary
 *.mat binary
+*.bin binary
 *.whl binary
 *.egg binary
 

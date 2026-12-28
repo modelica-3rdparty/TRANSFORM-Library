@@ -3,12 +3,12 @@ title: Void fraction
 class: TRANSFORM.Fluid.ClosureRelations.VoidFraction.Homogeneous_wSlipVelocity
 kind: correlation
 summary: The void fraction is the share of the cross section of a pipe that vapor fills. This model calculates it from the steam quality, the densities of liquid and vapor, and the ratio of their velocities. The flow models of pipes use it for the density of a boiling mixture.
-limit: You have to give the ratio of the velocities. With the default, equal velocities, the void fraction in upward flow often comes out too high.
+limit: You have to give the ratio of the velocities. With the default, equal velocities, the void fraction in upward flow often comes out too high. Vapor below boiling comes only from functions that you call yourself.
 scope:
   code: Slip ratio 1 to 4, quality 0.02 to 0.32
-  validation: Seven heated tubes, 3.0 to 14.7 MPa, equal velocities
+  validation: Seven heated tubes, 3.0 to 14.7 MPa
 adverse:
-  validation: No steam below boiling, where up to 0.36 was measured
+  validation: The pipe model has no steam below boiling, where up to 0.36 was measured
 not_applicable:
   calculation: The model evaluates a formula. Nothing is divided in space or time.
 checks:
@@ -44,6 +44,24 @@ checks:
   test: TRANSFORMTest.Experiments.SubcooledBoiling_SteamShare
   result: "Average enthalpy below boiling: 0 where up to 0.36 was measured. Quality 0 to 0.03: up to 0.26 too low. Above: 0.08 root mean square, 0.17 at most."
   page: experiments/subcooled-boiling
+- kind: validation
+  what: "The same seven tubes: `x_SubcooledBoiling` and `alphaV_DriftFlux` with the enthalpy of the pipe model"
+  reference: Measured void fraction, good to 0.04 [Bartolomei1982]
+  test: TRANSFORMTest.Experiments.SubcooledBoiling_SteamShare
+  result: "Below boiling 0.08 root mean square, above a quality of 0.03 0.04. At 3.0 MPa up to 0.20 too high, in the other six tubes at most 0.11 off."
+  page: experiments/subcooled-boiling
+- kind: code
+  what: "`x_SubcooledBoiling` at 200 and 1500 kg/(m²·s) and with a cooled wall, quality −0.2 to 1.1"
+  reference: The equations written out outside Modelica
+  test: TRANSFORMTest.Fluid.ClosureRelations.VoidFraction_SubcooledBoiling
+  vars: ["unitTests.x[1]", "unitTests.x[2]", "unitTests.x[3]"]
+  page: experiments/subcooled-boiling
+- kind: code
+  what: "`alphaV_DriftFlux` for these qualities, for a flow from rest, and without drift"
+  reference: The equations written out outside Modelica
+  test: TRANSFORMTest.Fluid.ClosureRelations.VoidFraction_SubcooledBoiling
+  vars: ["unitTests.x[4]", "unitTests.x[5]", "unitTests.x[6]"]
+  page: experiments/subcooled-boiling
 - kind: code
   what: "Mass and energy held in a pipe with boiling water at 70 bar, slip ratio 2 and 1 to 1.8, `use_slipMass = true`"
   reference: Energy balance of each volume and saturated water of IAPWS-IF97, by hand
@@ -51,11 +69,15 @@ checks:
   result: "3.907 kg and 5.046 MJ at slip ratio 2, 3.787 kg at 1.8, within 0.01 %"
   page: pipe-energy-work
 not_covered: |
-  - A slip ratio other than 1 against a measurement.
+  - A slip ratio that you give yourself against a measurement.
+  - Vapor below boiling at mass fluxes other than about 1000 kg/(m²·s), other diameters than 12 mm and uneven heating.
   - Downward and horizontal flow, and flow without heating.
   - Fluids other than water.
 references:
 - {key: Bartolomei1982, text: "F. J. Collado, C. Monné, A. Pascau. *A New Heat Balance for Flow Boiling.* University of Zaragoza. Measurements of G. G. Bartolomei and others, Thermal Engineering 29, 132-135, 1982."}
+- {key: Saha1974, text: "P. Saha, N. Zuber. Point of net vapor generation and vapor void fraction in subcooled boiling. Proc. 5th Int. Heat Transfer Conf., Tokyo, vol. 4, 175-179, 1974."}
+- {key: Levy1967, text: "S. Levy. Forced convection subcooled boiling: prediction of vapor volumetric fraction. Int. J. Heat Mass Transfer 10, 951-965, 1967."}
+- {key: Zuber1965, text: "N. Zuber, J. A. Findlay. Average volumetric concentration in two-phase flow systems. J. Heat Transfer 87, 453-468, 1965."}
 ---
 ## Choosing
 
@@ -64,6 +86,7 @@ references:
 | Void fraction in a pipe model | `Homogeneous_wSlipVelocity`, the default of the two-phase flow models |
 | The same formula in an equation of your own | `alphaV_Homogeneous_wSlipRatio` |
 | The slip ratio from two known velocities | `S_simpleVelocity` |
+| Void fraction along a heated wall, also below boiling | `x_SubcooledBoiling`, then `alphaV_DriftFlux`, called in your own model |
 | Mass and energy that a volume holds with slip | `HeldFluid`. Pipes contain it and turn it on with `use_slipMass` |
 
 ## Equations
@@ -76,6 +99,16 @@ The equation follows from the areas that the two mass flows need, $\dot m_l/(\rh
 
 $$\rho = \alpha\, \rho_v + (1 - \alpha)\, \rho_l$$
 
+**Vapor below boiling.** At a hot wall bubbles form before the liquid as a whole boils. `x_SubcooledBoiling` gives the quality with this vapor from the thermodynamic quality $x_{th}$, which is negative below boiling [Saha1974; Levy1967]:
+
+$$x = \frac{x_{th} - f}{1 - f}, \qquad f = x_o\, e^{x_{th}/x_o - 1}, \qquad x_o = -\frac{q}{h_{lv}} \min\left(0.0022\,\frac{D\, c_{p,l}}{\lambda_l},\ \frac{153.8}{G}\right)$$
+
+$q$ is the heat flux at the heated wall, $G$ the mass flux, $D$ the hydraulic diameter and $h_{lv}$ the heat of evaporation. Below $x_o$ there is no vapor.
+
+**Drift flux.** `alphaV_DriftFlux` gives the void fraction of an upward flow without a slip ratio [Zuber1965]:
+
+$$\alpha = \frac{x\, G}{C_0 \left[x + (1 - x)\rho_v/\rho_l\right] G + \rho_v v_d}, \qquad v_d = 1.53 \left[\frac{\sigma g (\rho_l - \rho_v)}{\rho_l^2}\right]^{1/4}, \qquad C_0 = 1.2$$
+
 In the classes the liquid is called the primary phase (`p`) and the vapor the secondary phase (`s`).
 
 ## Assumptions and limits
@@ -84,10 +117,12 @@ In the classes the liquid is called the primary phase (`p`) and the vapor the se
 | --- | --- | --- |
 | Quality $x$ | 0 to 1. Pipes limit it themselves. | The result has no meaning, without a message |
 | Slip ratio `S` | Above 0; above 1 where the vapor is faster | 0 or a negative value gives a wrong result or stops the run |
+| Void fraction from `alphaV_DriftFlux` | Bubbly flow, upward. For slug flow give `v_drift` $= 0.35\sqrt{g (\rho_l - \rho_v) D/\rho_l}$ | At a quality of 1 it gives about 0.83 instead of 1, and with the flow at rest 0, without a message |
 | Liquid velocity in `S_simpleVelocity` | Above 0 | The run stops with a message |
 
 - **No formula for the slip.** `S` does not follow from pressure, flow or direction by itself.
-- **No vapor in subcooled liquid.** Bubbles at a hot wall below the boiling enthalpy are not calculated.
+- **No vapor in subcooled liquid in the pipe models.** The functions for it do not act on the density, the pressure loss or the heat transfer of a pipe.
+- **`x_SubcooledBoiling`** is for steady flow along a heated wall. Vapor that reaches colder liquid or an unheated part does not condense. The onset comes from measurements at 0.1 to 13.8 MPa in channels of 4 to 13 mm.
 - **Mass in the pipe.** In a pipe, `S` acts on static head and friction. The volumes hold the mass that goes with it only with `use_slipMass = true`. Without it a warning appears, and at 70 bar with `S = 2` the mass is 14, 24 and 31 % too small for a quality of 0.02, 0.05 and 0.10.
 - **Slip ratio that depends on the mass flow rate.** With `use_slipMass = true` such a model can fail to translate.
 
@@ -107,7 +142,13 @@ model SlipFromDensities
 end SlipFromDensities;
 ```
 
-This equation is only an example. Together with formulas for bubbles below boiling it was the closest of four hand calculations for the seven tubes. Alone it has not been compared. See the [analysis](https://github.com/WyrdLab/TRANSFORM-UnitTests/blob/main/docs/validation/experiments/subcooled-boiling/README.md).
+This equation is only an example. Used with `x_SubcooledBoiling` for the seven tubes it is as close as `alphaV_DriftFlux`, 0.06 against 0.07 root mean square, but its exponent was chosen with these tubes. Without the vapor below boiling it has not been compared.
+
+- **Void fraction at a heated wall.** Call the two functions with the state of a volume. For water at 6.84 MPa, 961 kg/(m²·s) and 1.13 MW/m² in a tube of 12 mm, at a thermodynamic quality of −0.01:
+
+{{code void-fraction-wall.mo}}
+
+The void fraction is 0.341. In equilibrium it is 0.
 
 ## Example
 

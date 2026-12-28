@@ -88,7 +88,8 @@ partial model PartialTwoVolume_wlevel "Base model of a liquid and a vapor region
 //           X_vapor_start[1:Medium.nXi])),
 //     Xi(start=X_vapor_start[1:Medium.nXi]));
   Medium.BaseProperties medium_liquid(
-    preferredMediumStates=not (energyDynamics == Dynamics.SteadyState and massDynamics == Dynamics.SteadyState),
+    preferredMediumStates=not (energyDynamics == Dynamics.SteadyState and massDynamics == Dynamics.SteadyState
+         and (traceDynamics == Dynamics.SteadyState or Medium.nC == 0)),
     p(start=p_liquid_start),
     h(start=if not use_T_start then h_liquid_start else Medium.specificEnthalpy_pTX(
           p_liquid_start,
@@ -108,7 +109,8 @@ partial model PartialTwoVolume_wlevel "Base model of a liquid and a vapor region
           h_liquid_start,
           X_liquid_start[1:Medium.nXi]))) "Fluid properties in the liquid region";
   Medium.BaseProperties medium_vapor(
-    preferredMediumStates=not (energyDynamics == Dynamics.SteadyState and massDynamics == Dynamics.SteadyState),
+    preferredMediumStates=not (energyDynamics == Dynamics.SteadyState and massDynamics == Dynamics.SteadyState
+         and (traceDynamics == Dynamics.SteadyState or Medium.nC == 0)),
     p(start=p_vapor_start),
     h(start=if not use_T_start then h_vapor_start else Medium.specificEnthalpy_pTX(
           p_vapor_start,

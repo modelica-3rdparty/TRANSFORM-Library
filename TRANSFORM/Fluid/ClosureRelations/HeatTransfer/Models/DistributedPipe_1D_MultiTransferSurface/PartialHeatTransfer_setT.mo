@@ -78,12 +78,12 @@ equation
       if Medium.nXi == 0 then
         states_wall[i, j] = Medium.setState_pTX(
           Medium.pressure(states[i]),
-          if use_propertyTemperature or Medium.mediumName == "R134a_ph" then TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.propertyTemperature(Medium.pressure(states[i]), Ts_wall[i, j], Medium.mediumName == "R134a_ph") else Ts_wall[i, j],
+          if use_propertyTemperature then TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.propertyTemperature(Medium.pressure(states[i]), Ts_wall[i, j]) else Ts_wall[i, j],
           Medium.X_default);
       else
         states_wall[i, j] = Medium.setState_pTX(
           Medium.pressure(states[i]),
-          if use_propertyTemperature or Medium.mediumName == "R134a_ph" then TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.propertyTemperature(Medium.pressure(states[i]), Ts_wall[i, j], Medium.mediumName == "R134a_ph") else Ts_wall[i, j],
+          if use_propertyTemperature then TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.propertyTemperature(Medium.pressure(states[i]), Ts_wall[i, j]) else Ts_wall[i, j],
           Medium.massFraction(states[i]));
       end if;
     end for;

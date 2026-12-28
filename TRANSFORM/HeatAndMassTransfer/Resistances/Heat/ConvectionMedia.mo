@@ -7,7 +7,7 @@ model ConvectionMedia
     annotation (choicesAllMatching=true);
   parameter Integer n=1 "# of heat transfer segments";
   input Medium.ThermodynamicState[n] states=Medium.setState_pTX(fill(1e5, n),
-      if Medium.mediumName == "R134a_ph" then TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.propertyTemperature(fill(1e5, n), port_b.T, fill(true, n)) else port_b.T) "Fluid state for properties and velocity"
+      port_b.T) "Fluid state for properties and velocity"
     annotation (Dialog(group="Inputs"));
   input SI.MassFlowRate m_flows[n]=zeros(n) "Fluid mass flow rate"
     annotation (Dialog(group="Inputs"));

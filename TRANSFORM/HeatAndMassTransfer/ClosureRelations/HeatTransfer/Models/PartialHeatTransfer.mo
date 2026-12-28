@@ -76,11 +76,11 @@ protected
     Integer n=0;
   algorithm
     T_f := T_mean;
-    r := Medium.density(Medium.setState_pTX(p, TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.propertyTemperature(p, T_b, Medium.mediumName == "R134a_ph"), X))/Medium.density(state);
+    r := Medium.density(Medium.setState_pTX(p, TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.propertyTemperature(p, T_b), X))/Medium.density(state);
     // Without a change of phase the density itself (liquids) or density times temperature (gases) changes little
     if (r < 0.7 or r > 1.4) and (r*T_b/T_fluid < 0.7 or r*T_b/T_fluid > 1.4) then
       // Look for enthalpies between fluid and wall with nearly the same temperature: a mixture at saturation. Without it, there is no change of phase
-      h_b := Medium.specificEnthalpy(Medium.setState_pTX(p, TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.propertyTemperature(p, T_b, Medium.mediumName == "R134a_ph"), X));
+      h_b := Medium.specificEnthalpy(Medium.setState_pTX(p, TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.propertyTemperature(p, T_b), X));
       while (abs(T_b - T_a) > 1e-7*abs(h_b - h_a) or n < 1) and n < 15 loop
         n := n + 1;
         h_m := 0.5*(h_a + h_b);
@@ -94,8 +94,8 @@ protected
         end if;
       end while;
       if abs(T_b - T_a) <= 1e-7*abs(h_b - h_a) then
-        state_a := Medium.setState_pTX(p, TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.propertyTemperature(p, T_a - dT, Medium.mediumName == "R134a_ph"), X);
-        state_b := Medium.setState_pTX(p, TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.propertyTemperature(p, T_a + dT, Medium.mediumName == "R134a_ph"), X);
+        state_a := Medium.setState_pTX(p, TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.propertyTemperature(p, T_a - dT), X);
+        state_b := Medium.setState_pTX(p, TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.propertyTemperature(p, T_a + dT), X);
         h_a := Medium.specificEnthalpy(state_a);
         h_b := Medium.specificEnthalpy(state_b);
         // The media give slightly different temperatures over the mixture: take the middle, whatever the enthalpy found
@@ -111,7 +111,7 @@ protected
         T_f := if T_fade < T_a then min(T_fade, T_a - d) else max(T_fade, T_a + d);
       end if;
     end if;
-    T_film := TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.propertyTemperature(p, T_f, Medium.mediumName == "R134a_ph");
+    T_film := TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.propertyTemperature(p, T_f);
     annotation (Inline=false, LateInline=false);
   end filmTemperature;
   Real x_film[nHT]=fill(0.5, nHT)
@@ -165,7 +165,7 @@ equation
 <li>The single phase correlations of this package use properties at the film temperature, the mean of wall and fluid temperature: <code>Res_film</code>, <code>Prs_film</code> and <code>mediums_film</code>. For a correlation made for properties of the bulk fluid, pass <code>Res</code>, <code>Prs</code> and <code>mediums</code> instead.</li>
 <li>If the mean of wall and fluid temperature is on the other side of the saturation temperature than the fluid, the film stays liquid or vapor, like the fluid: its temperature is then up to 1.05 K on the fluid's side of saturation. Against a film at saturation the coefficient is too low, for water by up to 2 % at 70 bar, 5 % at 150 bar and 20 % at 200 bar. A mixture of liquid and vapor counts as vapor from a quality of 0.5, in <code>Alphas_TwoPhase_5Region</code> from the quality at which the change from boiling to vapor begins.</li>
 <li>Near the critical pressure this limit fades out, for water between about 215 and 219 bar. While it fades out the properties of the film, and so the coefficient, still jump, at a wall temperature that rises or falls with the pressure. From there to the critical pressure the film takes the mean temperature, and the jump is where that passes saturation. This also holds for a start-up to supercritical pressure while it passes this range.</li>
-<li><code>Modelica.Media.R134a</code> gives no state for a pressure and a temperature within 1 K of saturation: the film is then 1.001 K from it. Another medium with such a range stops the run there.</li>
+<li>Some media, such as R134a, give no state for a pressure and a temperature within 1 K of saturation. With them the mean of wall and fluid temperature must stay out of this range.</li>
 </ul>
 </html>"));
 end PartialHeatTransfer;

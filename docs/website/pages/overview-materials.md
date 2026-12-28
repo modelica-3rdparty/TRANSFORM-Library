@@ -16,6 +16,7 @@ summary: This group holds the properties of fluids and solids that the Modelica 
 | Sodium, NaK, lead-lithium | [`LinearSodium_pT`](../Media/Fluids/Sodium/LinearSodium_pT.html) and others | `LinearSodium_pT`, `LinearNaK_22_78_pT` for natural circulation |
 | Thermal oil, glycol with water | [`LinearTherminol66_A_250C`](../Media/Fluids/Therminol_66/LinearTherminol66_A_250C.html) and others | Set `reference_T` to your mean temperature |
 | Liquid water near 15.5 MPa, short run time | [`LinearWaterHot_pT`](../Media/Fluids/Water/LinearWaterHot_pT.html) | Only for some ten kelvin around 550 K |
+| Refrigerant R134a | [`R134a_ph`](../Media/Fluids/R134a/R134a_ph.html) | Boils and condenses; walls may pass the boiling point |
 | Helium with xenon | [`HeXe`](../Media/IdealGases/MixtureGases/HeXe.html) | Set `reference_X`; the default is half of each by mass |
 | Carbon dioxide or hydrogen as a real gas | [CoolProp packages](../Media/IdealGases/MixtureGases/HeXe.html) | Need the library ExternalMedia |
 | Steel or nickel alloy | [`SS316`](../Media/Solids/SS316.html) and others | `SS316_TRACE` for fast changes of temperature |
@@ -26,7 +27,7 @@ summary: This group holds the properties of fluids and solids that the Modelica 
 ### What fits together
 
 - **`Linear...` fluids** are for a liquid that never boils. They have no message below the melting point. Use the flow and heat transfer models for a single phase.
-- **Boiling** needs a medium with both phases: `StandardWater`.
+- **Boiling** needs a medium with both phases: `StandardWater`, or [`R134a_ph`](../Media/Fluids/R134a/R134a_ph.html).
 - **One medium for each circuit.** Connected fluid components need the same package. The two sides of a [heat exchanger](../HeatExchangers/GenericDistributed_HX.html) may differ.
 - **Solids** go into `Material` of [`Conduction_1D`](../HeatAndMassTransfer/DiscritizedModels/Conduction_1D.html), walls and pipes with walls.
 - **Tritium and other substances** are added to a fluid with `extraPropertiesNames`. Solubility and diffusion are on [a page of their own](../Media/ClosureModels/HenrysLawCoefficient/Models/ExponentialTemperature.html).

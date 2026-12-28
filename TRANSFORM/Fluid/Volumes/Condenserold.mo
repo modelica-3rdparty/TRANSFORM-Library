@@ -82,7 +82,7 @@ model Condenserold "Condenser model with a hotwell and built-in dimensions"
   Interfaces.FluidPort_Flow drain_cool(redeclare package Medium = CoolMedium, h_outflow(start=
           CoolMedium.specificEnthalpy(CoolMedium.setState_pTX(
           2e5,
-          if CoolMedium.mediumName == "R134a_ph" then TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.propertyTemperature(2e5, Twall_start - 5, true) else Twall_start - 5,
+          Twall_start - 5,
           CoolMedium.X_default))))
     "Coolant outlet port" annotation (Placement(transformation(extent={{100,-30},{120,
             -10}}),iconTransformation(extent={{100,-30},{120,-10}})));
@@ -113,7 +113,7 @@ model Condenserold "Condenser model with a hotwell and built-in dimensions"
     redeclare model HeatTransferCoeff =
         HeatAndMassTransfer.ClosureRelations.HeatTransfer.Models.Nus_SinglePhase_2Region,
     redeclare package Medium = CoolMedium,
-    states={if CoolMedium.mediumName == "R134a_ph" then coolantState(feed_cool.p, Tcool_state - 0.01, actualStream(drain_cool.Xi_outflow)) else CoolMedium.setState_pTX(feed_cool.p,
+    states={CoolMedium.setState_pTX(feed_cool.p,
         Tcool_state - 0.01, actualStream(drain_cool.Xi_outflow))},
     m_flows={feed_cool.m_flow/N_tubes},
     dlengths={tubelength},
@@ -124,16 +124,6 @@ model Condenserold "Condenser model with a hotwell and built-in dimensions"
     annotation (Placement(transformation(extent={{-100,-100},{-80,-80}})));
   parameter Boolean showName=true "= true to show the component name on the icon" annotation (Dialog(tab="Visualization"));
 protected
-  function coolantState "State of the coolant from pressure and temperature, for R134a not within 1 K of the boiling point"
-    extends TRANSFORM.Icons.Function;
-    input SI.AbsolutePressure p "Pressure";
-    input SI.Temperature T "Temperature";
-    input SI.MassFraction X[:] "Composition";
-    output CoolMedium.ThermodynamicState state "State";
-  algorithm
-    state := CoolMedium.setState_pTX(p, if CoolMedium.mediumName == "R134a_ph" then TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.propertyTemperature(p, T, true) else T, X);
-    annotation (Inline=false, LateInline=false);
-  end coolantState;
   SI.SpecificEnthalpy h_cool_inlet "Enthalpy of the coolant that flows in";
   SI.Temperature Tcool_inlet "Temperature of the coolant that flows in";
   SI.TemperatureDifference dT_cool "Wall temperature minus that of the coolant that flows in";
@@ -188,7 +178,7 @@ equation
   h_cool_inlet = if feed_cool.m_flow >= 0 then inStream(feed_cool.h_outflow) else inStream(drain_cool.h_outflow);
   Tcool_inlet = CoolMedium.temperature(CoolMedium.setState_phX(feed_cool.p, h_cool_inlet, if feed_cool.m_flow >= 0 then inStream(feed_cool.Xi_outflow) else inStream(drain_cool.Xi_outflow)));
   dT_cool = tubeWall.material.T - Tcool_inlet;
-  cp_cool_in = CoolMedium.specificHeatCapacityCp(CoolMedium.setState_pTX(feed_cool.p, if CoolMedium.mediumName == "R134a_ph" then TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.propertyTemperature(feed_cool.p, Tcool_inlet, true) else Tcool_inlet, if feed_cool.m_flow >= 0 then inStream(feed_cool.Xi_outflow) else inStream(drain_cool.Xi_outflow)));
+  cp_cool_in = CoolMedium.specificHeatCapacityCp(CoolMedium.setState_pTX(feed_cool.p, Tcool_inlet, if feed_cool.m_flow >= 0 then inStream(feed_cool.Xi_outflow) else inStream(drain_cool.Xi_outflow)));
   UA_m = 1/((heatRes_inner.R[1] + tubeWall.R/2)*noEvent(max(abs(feed_cool.m_flow), Modelica.Constants.eps)));
   Tcool_reach = CoolMedium.temperature(CoolMedium.setState_phX(feed_cool.p, h_cool_inlet + cp_cool_in*dT_cool*(1 - exp(-UA_m/cp_cool_in)), if feed_cool.m_flow >= 0 then inStream(feed_cool.Xi_outflow) else inStream(drain_cool.Xi_outflow)));
   // The boiling point, if the wall is past it: first the heat that liquid needs to get to the wall temperature, then, from where that
@@ -198,15 +188,15 @@ equation
   Tcool_limit = CoolMedium.temperature(CoolMedium.setState_phX(feed_cool.p, h_cool_inlet + cp_cool_in*(dT_cool + 1.2*noEvent(if dT_cool >= 0 then max(0,
     tubeWall.material.T - Tcool_first) else min(0, tubeWall.material.T - Tcool_first))), if feed_cool.m_flow >= 0 then inStream(feed_cool.Xi_outflow) else inStream(drain_cool.Xi_outflow)));
   // Between inlet and outlet, so that it is never that of the vapor while the coolant is liquid
-  cp_cool = CoolMedium.specificHeatCapacityCp(CoolMedium.setState_pTX(feed_cool.p, if CoolMedium.mediumName == "R134a_ph" then TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.propertyTemperature(feed_cool.p, (Tcool_inlet + Tcool_reach)/2, true) else (Tcool_inlet + Tcool_reach)/2, if feed_cool.m_flow >= 0 then inStream(feed_cool.Xi_outflow) else inStream(drain_cool.Xi_outflow)));
+  cp_cool = CoolMedium.specificHeatCapacityCp(CoolMedium.setState_pTX(feed_cool.p, (Tcool_inlet + Tcool_reach)/2, if feed_cool.m_flow >= 0 then inStream(feed_cool.Xi_outflow) else inStream(drain_cool.Xi_outflow)));
   NTU_cool = UA_m/cp_cool;
   r_cool = noEvent(max(exp(-min(NTU_cool, 100)), if abs(dT_cool) > 1e-3 then (tubeWall.material.T - Tcool_limit)/dT_cool else 0));
   dh_cool_area = cp_cool*dT_cool*(1 - r_cool + (NTU_cool + log(r_cool))*r_cool);
   // Coolant that boils dry goes no further than to the wall temperature. Some media give no state within 1 K of the boiling point,
   // so the enthalpy is taken at least 1.05 K past it, which is little against the heat of evaporation.
   dh_cool = noEvent(if (tubeWall.material.T - Tcool_limit)*dT_cool <= 0 then dh_cool_area elseif dT_cool > 0 then min(dh_cool_area,
-    CoolMedium.specificEnthalpy_pTX(feed_cool.p, if CoolMedium.mediumName == "R134a_ph" then TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.propertyTemperature(feed_cool.p, max(tubeWall.material.T, Tcool_limit + 1.05), true) else max(tubeWall.material.T, Tcool_limit + 1.05), if feed_cool.m_flow >= 0 then inStream(feed_cool.Xi_outflow) else inStream(drain_cool.Xi_outflow)) - h_cool_inlet) else max(dh_cool_area,
-    CoolMedium.specificEnthalpy_pTX(feed_cool.p, if CoolMedium.mediumName == "R134a_ph" then TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.propertyTemperature(feed_cool.p, min(tubeWall.material.T, Tcool_limit - 1.05), true) else min(tubeWall.material.T, Tcool_limit - 1.05), if feed_cool.m_flow >= 0 then inStream(feed_cool.Xi_outflow) else inStream(drain_cool.Xi_outflow)) - h_cool_inlet));
+    CoolMedium.specificEnthalpy_pTX(feed_cool.p, max(tubeWall.material.T, Tcool_limit + 1.05), if feed_cool.m_flow >= 0 then inStream(feed_cool.Xi_outflow) else inStream(drain_cool.Xi_outflow)) - h_cool_inlet) else max(dh_cool_area,
+    CoolMedium.specificEnthalpy_pTX(feed_cool.p, min(tubeWall.material.T, Tcool_limit - 1.05), if feed_cool.m_flow >= 0 then inStream(feed_cool.Xi_outflow) else inStream(drain_cool.Xi_outflow)) - h_cool_inlet));
   // For the heat transfer coefficient, where it chooses the phase only: that in which the coolant flows in. Midway to the outlet or before
   // it, which keeps it away from the boiling point. It stays there only for wet coolant, and the 0.01 K less, where the state is used, make
   // that liquid whatever the rounding (the functions of the steam tables agree to a few mK).

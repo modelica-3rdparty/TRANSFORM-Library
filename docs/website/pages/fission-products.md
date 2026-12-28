@@ -48,6 +48,18 @@ checks:
   vars: ["unitTests.x[1]", "unitTests.x[3]", "unitTests.x[5]", "unitTests.x[6]", "unitTests.x[7]", "unitTests.x[8]"]
   page: reactor-kinetics
 - kind: code
+  what: "Xe-135, Sm-149, Kr-85 and Cs-133 of `fissionProducts_91_U235_Pu239` in fresh fuel, over 20 days at steady power and after shutdown, thermal fission of U-235"
+  reference: Exact solution of each decay chain, with cumulative yields and evaluated decay data
+  test: TRANSFORMTest.Nuclear.ReactorKinetics.FissionProducts_SingleProducts
+  vars: ["unitTests.x[1]", "unitTests.x[2]", "unitTests.x[3]", "unitTests.x[4]"]
+  page: reactor-kinetics
+- kind: code
+  what: "The same: Xe-135 and Sm-149 for fast fission of Pu-239"
+  reference: The same exact solution
+  test: TRANSFORMTest.Nuclear.ReactorKinetics.FissionProducts_SingleProducts
+  vars: ["unitTests.x[5]", "unitTests.x[6]"]
+  page: reactor-kinetics
+- kind: code
   what: "Decay heat of `fissionProducts_cut6_U235_Pu239` at 0, 10⁴, 10⁵ and 10⁶ s after long operation, thermal fission of U-235 and Pu-239"
   reference: "Standard ANSI/ANS-5.1-1979, with the parameters in [LA7452]"
   test: TRANSFORMTest.Nuclear.ReactorKinetics.DecayHeat_LumpedGroups
@@ -112,7 +124,7 @@ checks:
 not_covered: |
   - Xenon in a reactor after a change of power, against a measurement.
   - The yields and cross-sections of `fissionProducts_TeIXe_U235` and `fissionProducts_H3TeIXe_U235`. They come from a textbook and have not been compared with evaluated data.
-  - Yields, cross-sections and decay energies of `fissionProducts_91_U235_Pu239`.
+  - Amounts of the products in `fissionProducts_91_U235_Pu239`, against an analysis of used fuel.
   - A fission cross-section, yield or decay constant that changes during the run.
 references:
 - {key: Stacey2007, text: "W. M. Stacey. *Nuclear Reactor Physics*, 2nd edition. Wiley-VCH, 2007. Chapter 6. [doi:10.1002/9783527611041](https://doi.org/10.1002/9783527611041)"}
@@ -137,7 +149,7 @@ Choose one of these records as `Data`:
 | `fissionProducts_TeIXe_U235` | Te-135, I-135, Xe-135 | Xenon with thermal fission of U-235 |
 | `fissionProducts_H3TeIXe_U235` | The same and tritium | Tritium in a molten salt |
 | `fissionProducts_cut6_U235_Pu239` | H-3, I-135, Xe-135, Xe-135m and 21 lumped groups of U-235 and Pu-239 | Decay heat. In flowing fuel also gases and noble metals that you remove |
-| `fissionProducts_91_U235_Pu239` | 91 single products | Amounts of single long-lived products. Read its [limits](#assumptions-and-limits) first. |
+| `fissionProducts_91_U235_Pu239` | 91 single products with their decay chains | Amounts of single long-lived products, xenon and samarium. Read its [limits](#assumptions-and-limits) first. |
 | `fissionProducts_0` | None | Default |
 | `fissionProducts_test` | Invented values | Tests only |
 
@@ -184,11 +196,10 @@ The near part is the energy of the electrons, which stays in the fuel. The far p
 - **No Xe-135m in the two short records.** In reality 16.5 % of the I-135 decays through it. At steady power the amount of Xe-135 is right, but 527 keV for each such decay are missing, 429 keV of them gamma rays.
 - **Products without a loss** have no equilibrium: those that neither decay nor absorb, and at zero power all stable ones. They start from 0; for a restart give their atoms in `mCs_start`. `SteadyStateInitial` cannot start with such a product, and both long records have some.
 - **`fissionProducts_cut6_U235_Pu239`** gives the whole decay heat after thermal fission within 9 % of the standard from 1 s to 100 000 s after shutdown, and within about 15 % up to 1 000 000 s. Do not use it for later times. The heat of a single kind of element is less certain: at single times it can be 40 % off and more, for the gases up to a factor of 3.
-- **`fissionProducts_91_U235_Pu239`** is for the amounts of single products only:
-  - The short-lived products that make most of the decay heat are not in it, and the energies per decay are too large.
-  - From Pm-148m to Gd-155 all absorption cross-sections are 0, and nothing makes Sm-149. The poisoning by samarium is missing.
-  - I-135 does not decay to Xe-135. The xenon is right at steady power, but has no peak after a shutdown.
-  - 25 products are never made, such as Y-90, I-132 and Cs-133, and Kr-85 is about twice too high.
+- **`fissionProducts_91_U235_Pu239`** is for the amounts of single products:
+  - Most of the short-lived products are not in it. For thermal fission of U-235 it gives 7 % of the decay heat at the end of a year of operation, 74 % one day later, about 83 % from 5 to 100 days and 97 % after a year; for Pu-239 a little more. Use `fissionProducts_cut6_U235_Pu239` for the first ten days.
+  - The default start, the equilibrium, holds far too much of the stable products, which reach it only after centuries. For fresh fuel set `mCs_start = zeros(nC)` and `traceDynamics = FixedInitial`. For used fuel enter its amounts.
+  - Products that form mostly by absorption, such as Cs-134, Pm-148 and Eu-154, are far too low.
 
 ## Use
 
@@ -197,7 +208,7 @@ The near part is the energy of the electrons, which stays in the fuel. The far p
 - Only the product $\Sigma_f V$ counts for flux and reactivity. It is the number of fissile atoms times their microscopic fission cross-section.
 - In `FissionProducts` alone, set `V_start` and leave `V` at its default, which follows it. Set `Q_fission_start` to the power at the start: the default start values use both. In the point kinetics set `V`; `V_start` follows.
 - With the two long records, set `fissionSources_start` and `fissionTypes_start`. By default the fissions are split evenly between U-235 and Pu-239 and between thermal and fast. For thermal fission of U-235 enter `{1,0}` and `{{1,0},{1,0}}`. The shares must add up to 1; a warning says when they do not.
-- `fissionTypes_start` selects yields only. The absorption cross-sections stay those for thermal neutrons. For a fast spectrum, extend the record with `sigmasA = sigmasA_f`.
+- `fissionTypes_start` selects yields only. The absorption cross-sections stay those for thermal neutrons. For a fast reactor, extend the record with `sigmasA = sigmasA_f`, averages over the spectrum of a fast power reactor.
 
 ### Xenon after a change of power
 

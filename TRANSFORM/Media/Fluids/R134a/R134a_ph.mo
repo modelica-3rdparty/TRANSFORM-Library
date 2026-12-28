@@ -2518,5 +2518,6 @@ Int. J. Refrig., 23 (2000) 43-63.</dd>
 <dd><strong>Surface tension correlation of HFC-134a and HCFC-123</strong>.
 Proceedings of the Joint Meeting of IIR Commissions B1, B2, E1, and E2, Padua, Italy, pp. 541-548, 1994.</dd>
 </dl>
+<p>Equations, use, example and checks: <a href=\"https://wyrdlab.github.io/TRANSFORM-Library/Media/Fluids/R134a/R134a_ph.html\">Refrigerant R134a</a> (web page).</p>
 </html>"));
 end R134a_ph;

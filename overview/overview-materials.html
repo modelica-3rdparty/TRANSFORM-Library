@@ -74,6 +74,11 @@ details{border-top:1px solid var(--rule);padding:10px 0}details:last-of-type{bor
 <td>Only for some ten kelvin around 550 K</td>
 </tr>
 <tr>
+<td>Refrigerant R134a</td>
+<td><a href="../Media/Fluids/R134a/R134a_ph.html"><code>R134a_ph</code></a></td>
+<td>Boils and condenses; walls may pass the boiling point</td>
+</tr>
+<tr>
 <td>Helium with xenon</td>
 <td><a href="../Media/IdealGases/MixtureGases/HeXe.html"><code>HeXe</code></a></td>
 <td>Set <span class="nb"><code>reference_X</code>;</span> the default is half of each by mass</td>
@@ -108,7 +113,7 @@ details{border-top:1px solid var(--rule);padding:10px 0}details:last-of-type{bor
 <h3 id="what-fits-together">What fits together</h3>
 <ul>
 <li><strong><code>Linear...</code> fluids</strong> are for a liquid that never boils. They have no message below the melting point. Use the flow and heat transfer models for a single phase.</li>
-<li><strong>Boiling</strong> needs a medium with both phases: <span class="nb"><code>StandardWater</code>.</span></li>
+<li><strong>Boiling</strong> needs a medium with both phases: <span class="nb"><code>StandardWater</code>,</span> or <a href="../Media/Fluids/R134a/R134a_ph.html"><code>R134a_ph</code></a>.</li>
 <li><strong>One medium for each circuit.</strong> Connected fluid components need the same package. The two sides of a <a href="../HeatExchangers/GenericDistributed_HX.html">heat exchanger</a> may differ.</li>
 <li><strong>Solids</strong> go into <code>Material</code> of <a href="../HeatAndMassTransfer/DiscritizedModels/Conduction_1D.html"><code>Conduction_1D</code></a>, walls and pipes with walls.</li>
 <li><strong>Tritium and other substances</strong> are added to a fluid with <span class="nb"><code>extraPropertiesNames</code>.</span> Solubility and diffusion are on <a href="../Media/ClosureModels/HenrysLawCoefficient/Models/ExponentialTemperature.html">a page of their own</a>.</li>

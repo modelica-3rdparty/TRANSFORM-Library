@@ -51,7 +51,6 @@ checks:
 not_covered: |
   - Measurements.
   - Viscosity, conductivity and surface tension, in a test. The deviations below were calculated outside Modelica.
-  - Entropy, and states from pressure and entropy.
 references:
 - {key: TB1994, text: "Tillner-Roth, R., and Baehr, H. D. (1994). An international standard formulation for the thermodynamic properties of 1,1,1,2-tetrafluoroethane (HFC-134a). *Journal of Physical and Chemical Reference Data* 23, 657-729."}
 - {key: CoolProp, text: "Bell, I. H., Wronski, J., Quoilin, S., and Lemort, V. (2014). Pure and pseudo-pure fluid thermophysical property evaluation and the open-source thermophysical property library CoolProp. *Industrial & Engineering Chemistry Research* 53, 2498-2508."}
@@ -61,9 +60,10 @@ references:
 | Case | Class |
 | --- | --- |
 | R134a beside walls that are colder or warmer than its boiling point: evaporators, condensers, boiling pipes | `R134a_ph` of this page |
+| A compressor, turbine or pump whose ideal outlet state is calculated from the entropy | `R134a_ph` of this page |
 | R134a that is set from pressure and enthalpy alone | The same, or `Modelica.Media.R134a.R134a_ph` |
 
-The medium has the equations of `Modelica.Media.R134a.R134a_ph` of the Modelica Standard Library. That one stops the run for a pressure and a temperature within 1 K of the boiling point.
+The medium has the equations of `Modelica.Media.R134a.R134a_ph` of the Modelica Standard Library. That one stops the run for a pressure and a temperature within 1 K of the boiling point. From pressure and entropy it is up to 3.7 K off in vapor, and stops or gives nonsense in liquid from about 27 bar on.
 
 ## Equations
 

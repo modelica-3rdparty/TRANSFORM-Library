@@ -67,6 +67,13 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Changed
 
+- The five fluids of CoolProp in `Media.ExternalMedia.CoolProp` (`CarbonDioxide`, `Helium`, `Hydrogen`, `Nitrogen`, `ParaHydrogen`) need [ExternalMedia](https://github.com/modelica-3rdparty/ExternalMedia/releases) 4.1.2 or later instead of 4.0.0, and use its option `enable_SVDSBTL`: CoolProp finds a state faster with tables, while the values still come from its equations.
+  - Who is affected: only models that use one of these fluids. TRANSFORM loads without ExternalMedia as before.
+  - Results: the option itself changes no value by more than 0.02 %, except within about 1 % of the critical pressure next to the critical point, where the search without tables is less exact. ExternalMedia 4.1.2 itself brings CoolProp 8.1.0 with newer equations for viscosity and conductivity of several fluids, among them carbon dioxide and nitrogen: the conductivity of nitrogen at 100 bar rises by 1 % at 600 K and 6 % at 1000 K.
+  - Speed: `Examples.SupercriticalCO2.Examples.SCO2Loop` takes about 14 s in Dymola with the option and 101 s without it.
+  - The first run with a fluid takes some seconds longer, for the tables. They take about 27 MB for a fluid in the folder `.CoolProp` of the user.
+  - Upgrade: install ExternalMedia 4.1.2 or later; older versions do not know the option.
+  - No test covers these fluids, because they need ExternalMedia.
 - `Fluid.Pipes.GenericPipe_MultiTransferSurface`: the help and the web page name two settings for a run that stands still or stops while water starts or ends to boil in the pipe: the medium `Modelica.Media.Water.StandardWater(smoothModel=true)` and, in a pipe that rises or falls, `useUpstreamScheme = false` in the `FlowModel`. Documentation only. Test: `TRANSFORMTest.Fluid.Pipes.Condensing_BoilingLine`.
 
 - The boiling models `Alphas_TwoPhase_3Region`, `_4Region` and `_5Region` (`Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface`, the first and the last also in `DistributedPipe_1D`) and `HeatAndMassTransfer.ClosureRelations.HeatTransfer.Models.Alphas_TwoPhase_5Region`: one coefficient after dryout for all of them, the input `alphas_PostCHF`, with the correlation of Groeneveld and Delorme as default (new function `HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.TwoPhase.PostCHF.alpha_GroeneveldDelorme`). It accounts for vapor that is hotter than the drops in it.
@@ -176,6 +183,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Fixed
 
+- `Media.ExternalMedia.Examples.CoolProp.CarbonDioxide`, `Nitrogen` and `ParaHydrogen` heat the gas to 1998 K (parahydrogen 950 K) instead of 5000 K and more, which is far outside the range of the equations; ExternalMedia 4.1.2 stops there. `Examples.SupercriticalCO2.Examples.Properties_CO2_Test` calculates the enthalpy from pressure and temperature directly, so that it also starts in OpenModelica.
 - `Examples.SupercriticalCO2.Examples.SCO2Loop`: the cooler `WHX` is 15 m long instead of 1 m. With 1 m its wall settled at 154 K, far below the freezing point of carbon dioxide, and a current version of ExternalMedia stops the run there. No test covers this example, because it needs ExternalMedia.
 - Viscosity of three oils and two liquid metals, now within 3 % of the tables they are made from. Results with these liquids change where friction or the Reynolds number matters.
   - `Media.Fluids.DOWTHERM.LinearDOWTHERM_A_95C` (function `Utilities_DOWTHERM_A.eta_T`): was 8 % too high at 65 °C, 14 % too low at 155 °C and 22 to 33 % too low from 205 °C on.

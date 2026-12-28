@@ -2,7 +2,7 @@ within TRANSFORM.Media.ExternalMedia.CoolProp;
 package Helium "Helium | Two Phase | Cool Prop"
   extends ExternalMedia.Media.CoolPropMedium(
     mediumName = "Helium",
-    substanceNames = {"helium"},
+    substanceNames = {"helium|enable_SVDSBTL=1"},
     ThermoStates = Modelica.Media.Interfaces.Choices.IndependentVariables.ph,
     SpecificEnthalpy(start=2e5));
   annotation (Documentation(info="<html>

@@ -11,7 +11,7 @@ model Nitrogen
   Modelica.Blocks.Sources.Constant p(k=1e7)
     annotation (Placement(transformation(extent={{-60,20},{-40,40}})));
   Modelica.Blocks.Sources.Ramp T(
-    height=5000,
+    height=1700,
     duration=1,
     offset=25 + 273.15)
     annotation (Placement(transformation(extent={{-60,-20},{-40,0}})));

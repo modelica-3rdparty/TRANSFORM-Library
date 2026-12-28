@@ -16,6 +16,5 @@ equation
   // Inputs
   Kv = if time < 50 then Kv0 else Kv0*1.1;
   Q = if time < 1 then 0 else 1e4;
-  annotation (experiment(StopTime=80, Tolerance=1e-007),
-      experimentSetupOutput(equdistant=false));
+  annotation (experiment(StopTime=80, Tolerance=1e-007));
 end Helium;

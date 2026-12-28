@@ -73,7 +73,7 @@ The index 12 is the pair of unlike atoms. $\sigma$ is the diameter for collision
 
 {{figure gas-mixture | Conductivity of helium-xenon at low pressure, from pure helium on the left to pure xenon on the right, with the equations of the package.}}
 
-**The media of CoolProp** pass pressure and specific enthalpy to that program and take all other properties from it. `Hydrogen` and `ParaHydrogen` calculate the surface tension themselves [Mulero2012].
+**The media of CoolProp** pass pressure and specific enthalpy to that program and take all other properties from it. Tables only help it to find the state faster; the values come from its equations. `Hydrogen` and `ParaHydrogen` calculate the surface tension themselves [Mulero2012].
 
 ## Assumptions and limits
 
@@ -98,10 +98,11 @@ The index 12 is the pair of unlike atoms. $\sigma$ is the diameter for collision
 
 **The media of CoolProp**
 
-1. Install the Modelica library [ExternalMedia](https://github.com/modelica-3rdparty/ExternalMedia), version 4.0.0. It brings CoolProp with it as a compiled program for your operating system and compiler.
+1. Install the Modelica library [ExternalMedia](https://github.com/modelica-3rdparty/ExternalMedia), version 4.1.2 or later. It brings CoolProp with it as a compiled program for your operating system and compiler.
 2. Load it before you translate the model. TRANSFORM itself loads without it. A model that uses one of the five media then stops with the message that the class `ExternalMedia` is not found.
 3. Try `TRANSFORM.Media.ExternalMedia.Examples.CoolProp.CarbonDioxide` first. If it runs, the installation is complete.
-4. The state variables are pressure and enthalpy. Set the start pressure and the start temperature of every component; the state may lie on either side of the boiling line. For a mixture of liquid and vapor set `use_T_start = false` and the start enthalpy instead.
+4. The first run with a fluid takes some seconds longer. CoolProp then makes the tables of this fluid, about 27 MB, and keeps them in the folder `.CoolProp` of your user folder.
+5. The state variables are pressure and enthalpy. Set the start pressure and the start temperature of every component; the state may lie on either side of the boiling line. For a mixture of liquid and vapor set `use_T_start = false` and the start enthalpy instead.
 
 ## Example
 

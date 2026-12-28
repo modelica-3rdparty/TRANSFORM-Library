@@ -28,6 +28,8 @@ Other people's models depend on it, so a change must not break them without warn
 - Do not tune start values from a simulation: write them as expressions of parameters.
 - A change must work in Dymola and OpenModelica. Before a workaround, check how the Modelica
   Standard Library and Buildings handle the same pattern.
+- Generic models hold no code for one medium. A fault or limit of a medium is repaired in that
+  medium, or in a component made for it.
 - Apply a fix to every class of the family that shares it, not to one. Keep diffs small: do not
   let a tool re-save files you did not change (Dymola rewrites annotations and formatting).
 

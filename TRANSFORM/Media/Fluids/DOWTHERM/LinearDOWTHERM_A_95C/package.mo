@@ -33,7 +33,7 @@ end thermalConductivity;
 <p>The density is linear in temperature and pressure and the heat capacity is constant (<a href=\"modelica://TRANSFORM.Media.Interfaces.Fluids.PartialLinearFluid\">PartialLinearFluid</a>). Both are taken at 95 &deg;C and 1 bar from the functions of <a href=\"modelica://TRANSFORM.Media.Fluids.DOWTHERM.Utilities_DOWTHERM_A\">Utilities_DOWTHERM_A</a>. Viscosity and conductivity follow the temperature. The pages of those functions give the equations and the sources.</p>
 <h4>Assumptions and limits</h4>
 <ul>
-<li>Liquid from 12 &deg;C; the functions are fitted from 15 to 300 &deg;C.</li>
+<li>Liquid from 12 &deg;C; the functions are fitted from 15 to 300 &deg;C, the viscosity from 15 to 405 &deg;C.</li>
 <li>Heat capacity: 1785 J/(kg.K). It rises by 2.8 J/(kg.K) per kelvin, so at 200 &deg;C the constant value is 14 % low.</li>
 <li>Density: agrees with the function of <a href=\"modelica://TRANSFORM.Media.Fluids.DOWTHERM.Utilities_DOWTHERM_A\">Utilities_DOWTHERM_A</a> over its range.</li>
 <li>The compressibility <code>kappa_const</code> is an assumed value, not data of this liquid.</li>

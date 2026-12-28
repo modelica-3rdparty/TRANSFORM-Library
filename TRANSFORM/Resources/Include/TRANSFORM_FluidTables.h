@@ -175,7 +175,7 @@ static void TRANSFORM_FT_single(const TRANSFORM_FT_Table* t, const TRANSFORM_FT_
   d = exp(y[1]);
   o[FT_T] = y[0]; o[FT_D] = d; o[FT_S] = y[2]; o[FT_ETA] = exp(y[3]); o[FT_LAM] = exp(y[4]);
   o[FT_DTH] = yx[0] * xr * qh;
-  if (o[FT_DTH] < 1e-7) o[FT_DTH] = 1e-7; /* at the critical point it goes to 0 */
+  if (o[FT_DTH] < 1e-9) o[FT_DTH] = 1e-9; /* at the critical point it goes to 0 */
   o[FT_CP] = 1 / o[FT_DTH];
   o[FT_DDH] = d * yx[1] * xr * qh;
   o[FT_DDP] = d * (yp[1] - yx[1] * xr * ((1 - r) * ep + r * fp) * qh);
@@ -315,7 +315,11 @@ static double TRANSFORM_FT_h(const TRANSFORM_FT_Table* t, double p, double v, in
     TRANSFORM_FT_sat(t, p, s);
     y = what == FT_T ? s[0] : s[6];
     z = what == FT_T ? s[0] : s[12];
-    if (what == FT_T && p < t->plow && v <= z) return s[8];
+    if (what == FT_T && p < t->plow && v < z) { /* colder than gas can be: below its cold end, where the medium stops the run */
+      TRANSFORM_FT_ph(t, p, s[8], o);
+      return s[8] + o[FT_CP] * (v - z);
+    }
+    if (what == FT_T && p < t->plow && v == z) return s[8];
     if (v > y && v < z) return s[2] + (v - y) / (z - y) * (s[8] - s[2]);
     if (v <= y) h = hi = s[2]; else h = lo = s[8];
   }

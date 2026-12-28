@@ -914,9 +914,9 @@ package CarbonDioxide_ph "Carbon dioxide from property tables, with pressure and
   protected
     Real y[12] "Properties";
   algorithm
-    y := props_ph(p, h_pT(p, T));
-    // colder than gas can be: h_pT stays at the cold end of the gas
-    h_der := if p < p_liquid and T < value_sat(p, sat_p(p), 1) then item_sat(p, sat_p(p), 10)*p_der else y[8]*(T_der - y[10]*p_der);
+    // colder than gas can be, h_pT goes on with the heat capacity at the cold end of the gas
+    y := props_ph(p, if p < p_liquid then max(h_pT(p, T), value_sat(p, sat_p(p), 5)) else h_pT(p, T));
+    h_der := y[8]*(T_der - y[10]*p_der);
     annotation (Inline=false, Documentation(info="<html>
 <p>The jump at the boiling temperature has no derivative and is left out.</p>
 </html>"));

@@ -6,7 +6,7 @@ model Properties_CO2_Test "Generate data for external plot file"
   package Medium = TRANSFORM.Media.ExternalMedia.CoolProp.CarbonDioxide;
   //package Medium = ExternalMedia.Examples.CO2RefProp; //Does not work
   //package Medium = ExternalMedia.Examples.CO2StanMix; //Does not work
-  Medium.BaseProperties mediums[4];
+  Medium.BaseProperties mediums[4](h(start=Medium.specificEnthalpy(Medium.setState_pT(ps.k, Ts.offset))));
   SI.DynamicViscosity etas[4] = Medium.dynamicViscosity(mediums.state);
   SI.ThermalConductivity lambdas[4] = Medium.thermalConductivity(mediums.state);
   SI.SpecificHeatCapacity cps[4]=Medium.specificHeatCapacityCp(mediums.state);
@@ -19,7 +19,7 @@ model Properties_CO2_Test "Generate data for external plot file"
     annotation (Placement(transformation(extent={{-40,40},{-20,60}})));
 equation
   mediums.p =ps.y;
-  mediums.T =Ts.y;
+  mediums.h = Medium.specificEnthalpy(Medium.setState_pT(ps.y, Ts.y));
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     __Dymola_Commands(file="../../../Dymola/plotsco2.mos" "plotsco2"),

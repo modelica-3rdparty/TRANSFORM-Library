@@ -65,6 +65,8 @@ checks:
   reference: Tables of [Dow], [Solutia1998] and [Bejan2004]
   test: TRANSFORMTest.Media.Fluids.OilViscosity_Tables
   vars: ["unitTests.x[1]", "unitTests.x[2]", "unitTests.x[3]"]
+  unit: "%"
+  scale: 100
   page: fluid-properties
 - kind: code
   what: "Viscosity of ethylene glycol with 50 % water, −18 to 121 °C"

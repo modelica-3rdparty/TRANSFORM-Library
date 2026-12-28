@@ -55,12 +55,14 @@ checks:
   reference: The equations written out outside Modelica
   test: TRANSFORMTest.Fluid.ClosureRelations.VoidFraction_SubcooledBoiling
   vars: ["unitTests.x[1]", "unitTests.x[2]", "unitTests.x[3]"]
+  unit: " "
   page: experiments/subcooled-boiling
 - kind: code
   what: "`alphaV_DriftFlux` for these qualities, for a flow from rest, and without drift"
   reference: The equations written out outside Modelica
   test: TRANSFORMTest.Fluid.ClosureRelations.VoidFraction_SubcooledBoiling
   vars: ["unitTests.x[4]", "unitTests.x[5]", "unitTests.x[6]"]
+  unit: " "
   page: experiments/subcooled-boiling
 - kind: code
   what: "Mass and energy held in a pipe with boiling water at 70 bar, slip ratio 2 and 1 to 1.8, `use_slipMass = true`"
@@ -99,7 +101,7 @@ The equation follows from the areas that the two mass flows need, $\dot m_l/(\rh
 
 $$\rho = \alpha\, \rho_v + (1 - \alpha)\, \rho_l$$
 
-**Vapor below boiling.** At a hot wall bubbles form before the liquid as a whole boils. `x_SubcooledBoiling` gives the quality with this vapor from the thermodynamic quality $x_{th}$, which is negative below boiling [Saha1974; Levy1967]:
+**Vapor below boiling.** At a hot wall bubbles form before the liquid as a whole boils. `x_SubcooledBoiling` gives the quality with this vapor from the thermodynamic quality $x_{th}$, which is negative below boiling [Saha1974] [Levy1967]:
 
 $$x = \frac{x_{th} - f}{1 - f}, \qquad f = x_o\, e^{x_{th}/x_o - 1}, \qquad x_o = -\frac{q}{h_{lv}} \min\left(0.0022\,\frac{D\, c_{p,l}}{\lambda_l},\ \frac{153.8}{G}\right)$$
 

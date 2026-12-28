@@ -161,7 +161,7 @@ A smooth curve leads from one coefficient to the next, as [between laminar and t
 - The default of `x_CHF` is Kon'kov's quality for a heat flux `q_CHF` of 500 kW/m², at most 0.9.
 - A wall colder than the fluid stays wet by condensation. While it falls from 0 to 2 K below the fluid, the middle of the change moves to a quality of at least 0.9.
 - `x_CHF` acts as at least `dx_CHF`. With 3 and 5 regions it also acts as at most 1 − `dx_CHF`, so boiling has ended at a quality of 1.
-- Beyond a quality of 1 the vapor next to a hot wall is hotter than at equilibrium and still carries drops. This needs wet steam in the same pipe: `x_low`, by default the lower quality of the first and the last segment, is below 0.95 (half width of this change 0.05). Set `x_low = 0` where the steam comes from boiling that these two do not show: behind another component, in a pipe wet only in the middle, or with one or very few segments. Otherwise the wall comes out too cold.
+- Beyond a quality of 1 the vapor next to a hot wall is hotter than at equilibrium and still carries drops. This needs wet steam in the same pipe: `x_low`, by default the lower quality of the first and the last segment, is below 0.95 (half width of this change 0.05). Set `x_low = 0` where the steam comes from boiling that these two do not show: behind another component, in a pipe wet only in the middle, or with only one or a few segments. Otherwise the wall comes out too cold.
 
 The heat flow follows from the coefficient and the difference between the wall and the mean temperature of the fluid, as described for a [given coefficient](Alphas.html#equations).
 

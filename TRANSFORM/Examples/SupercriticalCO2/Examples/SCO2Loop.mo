@@ -80,7 +80,7 @@ model SCO2Loop "Supercritical CO2 loop heated by salt, with three recuperators"
     redeclare package Medium = Medium,
     redeclare model Geometry =
         Fluid.ClosureRelations.Geometry.Models.DistributedVolume_1D.StraightPipe (
-         dimension=data.d_inner_ahx, length=data.length_ahx),
+         dimension=data.d_inner_ahx, length=15*data.length_ahx), // long enough to keep the wall above the freezing point
     use_HeatTransfer=true,
     redeclare model HeatTransfer =
         Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface.Nus_SinglePhase_2Region,

@@ -89,6 +89,7 @@ A state from pressure and specific enthalpy can also be a mixture.
 
 - **Give a mixture by its enthalpy:** `setState_ph`. From pressure and temperature there is only liquid or vapor.
 - **All components of one circuit** need the same package. Do not connect this medium with the one of the Modelica Standard Library.
+- **States from pressure and enthalpy in a model of your own:** with `R134a_ph(smoothModel=true)` a change of phase starts no event. The stored `phase` is then 0, not known.
 - **Start values:** set pressure and enthalpy where the fluid is close to its boiling point; half a kelvin decides between liquid and vapor.
 
 ## Example

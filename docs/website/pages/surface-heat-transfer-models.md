@@ -30,6 +30,13 @@ checks:
   vars: ["unitTests.x[1]", "unitTests.x[3]", "unitTests.x[5]", "unitTests.x[6]", "unitTests.x[7]", "unitTests.x[11]", "unitTests.x[12]", "unitTests.x[15]"]
   page: heat-transfer-correlations
 - kind: code
+  what: "Temperature of the film of boiling R134a at 8 bar, with a wall 3 K below to 3 K above saturation"
+  reference: "The rule under Assumptions and limits"
+  test: TRANSFORMTest.HeatAndMassTransfer.HeatTransfer.PropertyTemperature_R134a
+  vars: ["unitTests.x[5]"]
+  unit: K
+  page: wall-heat-transfer-models
+- kind: code
   what: "The same near the critical pressure, water at 200 to 220.5 bar"
   reference: "The rule under Assumptions and limits, calculated outside Modelica"
   test: TRANSFORMTest.HeatAndMassTransfer.HeatTransfer.Film_Saturation
@@ -121,7 +128,7 @@ From a roughness of 0.11 mm on, an [equation with the roughness](../Functions/Si
 | Roughness | Two equations, divided at 0.09 to 0.11 mm | Below 0.09 mm the roughness has no effect. The equation for rough walls is for $Pr$ 0.5 to 2000 |
 
 - **Film near saturation:** if the mean temperature lies on the other side of saturation than the fluid, the film stays liquid or vapor, like the fluid, 0.1 to 1.05 K from saturation. Close to the critical pressure this rule fades out, for water between about 215 and 219 bar, and the coefficient can jump there.
-- **R134a and similar media** have no state within 1 K of saturation. The mean of wall and fluid temperature must stay outside this range.
+- **R134a** of the Modelica Standard Library has no state within 1 K of saturation. The film is then 1.001 K from saturation, on its own side. Another medium with such a range stops the run when the mean of wall and fluid temperature enters it.
 - **Boiling:** `x_CHF`, the quality at dryout, is one value for all segments. By default it is the lowest that Kon'kov's equation gives for a heat flux `q_CHF` of 500 kW/m², at most 0.9; set `q_CHF` to the heat flux of your wall. The coefficient after dryout is made for water; for other fluids it is an estimate.
 
 ## Use

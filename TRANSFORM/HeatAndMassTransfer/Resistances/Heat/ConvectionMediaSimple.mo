@@ -7,7 +7,7 @@ model ConvectionMediaSimple
     annotation (choicesAllMatching=true);
   input SI.Pressure p = 1e5 "Deprecated: not used, removed in 2.0.0" annotation (Dialog(group="Inputs"));
   input Medium.ThermodynamicState state=
-      Medium.setState_pTX(p, port_b.T)
+      Medium.setState_pTX(p, if Medium.mediumName == "R134a_ph" then TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.propertyTemperature(p, port_b.T, true) else port_b.T)
     "Deprecated: not used, removed in 2.0.0" annotation (Dialog(group="Inputs"));
   input SI.Velocity v=0 "Deprecated: not used, removed in 2.0.0"
     annotation (Dialog(group="Inputs"));

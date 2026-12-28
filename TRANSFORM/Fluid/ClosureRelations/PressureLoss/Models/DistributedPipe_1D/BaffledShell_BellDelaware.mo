@@ -22,12 +22,12 @@ equation
     if Medium.nXi == 0 then
       mus_wall[i] = Medium.dynamicViscosity(Medium.setState_pTX(
         mediaProps[i].p,
-        Ts_wall[i],
+        if Medium.mediumName == "R134a_ph" then TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.propertyTemperature(mediaProps[i].p, Ts_wall[i], true) else Ts_wall[i],
         Medium.X_default));
     else
       mus_wall[i] = Medium.dynamicViscosity(Medium.setState_pTX(
         mediaProps[i].p,
-        Ts_wall[i],
+        if Medium.mediumName == "R134a_ph" then TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.propertyTemperature(mediaProps[i].p, Ts_wall[i], true) else Ts_wall[i],
         Medium.massFraction(states[i])));
     end if;
   end for;

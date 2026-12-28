@@ -82,8 +82,8 @@ algorithm
     alpha := 0.008348*lambda_vsat/D_hyd*(abs(G)*D_hyd/mu_vsat*B)^0.8774*(mu_vsat*cp_vsat/lambda_vsat)^0.6112;
     return;
   end if;
-  state_wall := Medium.setState_pTX(p, TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.propertyTemperature(p, T_sat + dT), Medium.X_default);
-  state := Medium.setState_pTX(p, TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.propertyTemperature(p, T_sat + 0.5*dT), Medium.X_default);
+  state_wall := Medium.setState_pTX(p, TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.propertyTemperature(p, T_sat + dT, Medium.mediumName == "R134a_ph"), Medium.X_default);
+  state := Medium.setState_pTX(p, TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.propertyTemperature(p, T_sat + 0.5*dT, Medium.mediumName == "R134a_ph"), Medium.X_default);
   dh_wall := Medium.specificEnthalpy(state_wall) - h_vsat;
   cp_wall := dh_wall/dT;
   cp_film := (Medium.specificEnthalpy(state) - h_vsat)/(0.5*dT);

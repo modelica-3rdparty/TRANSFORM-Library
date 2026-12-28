@@ -7,7 +7,7 @@ model ConvectionMedia_singleNode
     annotation (choicesAllMatching=true);
   input SI.Pressure p = 1e5 "Fluid pressure, if state is not given" annotation (Dialog(group="Inputs"));
   input Medium.ThermodynamicState state=
-      Medium.setState_pTX(p, port_b.T)
+      Medium.setState_pTX(p, if Medium.mediumName == "R134a_ph" then TRANSFORM.HeatAndMassTransfer.ClosureRelations.HeatTransfer.Functions.propertyTemperature(p, port_b.T, true) else port_b.T)
     "Fluid state for properties and velocity" annotation (Dialog(group="Inputs"));
   input SI.Velocity v=0 "Fluid velocity, if m_flow is not given"
     annotation (Dialog(group="Inputs"));

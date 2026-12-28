@@ -98,6 +98,12 @@ checks:
   result: "Pressure within 0.2 %, heat flow rate within 0.5 %."
   page: volume-energy-balance
 - kind: code
+  what: "Heat flow rate to R134a of 7 bar that flows in at 3 K below its boiling point, comes closer and then is wet, and to R134a of about 15 bar that flows in 60 K below it, `Condenser2` and `Condenserold`"
+  reference: Coolant followed along the tube with the properties of CoolProp and the laminar coefficient of the VDI Heat Atlas, solved outside Modelica
+  test: TRANSFORMTest.Fluid.Volumes.Condensers_RefrigerantAtBoiling
+  result: "Heat flow rate within 0.3 %; `Condenser2` with the cold coolant within 1.1 %."
+  page: volume-energy-balance
+- kind: code
   what: "Pressure of `Condenser` and `Condenser2` that start in the steady state, and their level"
   reference: Steady energy balance of shell, tube wall and coolant, solved outside Modelica
   test: TRANSFORMTest.Fluid.Volumes.Vessels_SteadyStart

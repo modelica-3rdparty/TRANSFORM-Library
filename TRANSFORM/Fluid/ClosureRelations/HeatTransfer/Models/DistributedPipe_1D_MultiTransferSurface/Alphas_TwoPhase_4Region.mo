@@ -42,8 +42,8 @@ model Alphas_TwoPhase_4Region
       h_lsat=mediaProps[i].h_lsat,
       h_vsat=mediaProps[i].h_vsat,
       T_max=T_wall_max,
-      inside=min(mediaProps[i].x_abs - x_dry[i, j] + dx_CHF, 1 - mediaProps[i].x_abs)) for j in 1:nSurfaces} for i in 1:nHT}
-    "Coefficient of heat transfer after dryout, up to a quality of 1"
+      inside=min(mediaProps[i].x_abs - x_dry[i, j] + dx_CHF, 1 + 0.2*drops[i, j] - x_vapor[i])) for j in 1:nSurfaces} for i in 1:nHT}
+    "Coefficient of heat transfer after dryout, up to a quality of 1.2 where drops are left, else 1"
     annotation (Dialog(group="Inputs"));
   input SI.CoefficientOfHeatTransfer[nHT,nSurfaces] alphas_SinglePhaseVapor={{
       lambdas_vapor[i]/dimensions[i]*
@@ -77,11 +77,17 @@ model Alphas_TwoPhase_4Region
   input Real Var_smooth[nHT]={noEvent(if mediaProps[i].x_abs > 0 then mediaProps[i].alphaV else mediaProps[i].x_th) for i in 1:nHT}
     "Variable that decides between liquid and boiling: by default the thermodynamic quality below saturation, the void fraction above"
     annotation (Dialog(tab="Advanced",group="Inputs"));
+  // Only the two ends: the lowest of all segments would link each segment to every other, which makes a solver step dearer the more segments there are
+  input SItf.NonDim x_low=noEvent(min(mediaProps[1].x_th, mediaProps[nHT].x_th))
+    "Lower thermodynamic quality of the two ends of the pipe: above about 0.95 its vapor counts as free of drops. Give 0 where the steam comes from boiling elsewhere"
+    annotation (Dialog(tab="Advanced",group="Inputs"));
   input SI.Temperature T_wall_max=1073
     "Highest wall temperature at which properties of the medium are used after dryout"
     annotation (Dialog(tab="Advanced",group="Inputs"));
 protected
   SItf.NonDim x_dry[nHT,nSurfaces] "Quality at the end of boiling, with the effect of a cooled wall";
+  SItf.NonDim drops[nHT,nSurfaces] "1 where drops are left in the vapor beyond a quality of 1, else 0";
+  SItf.NonDim x_vapor[nHT] "Thermodynamic quality; above the critical pressure all is vapor";
   SI.CoefficientOfHeatTransfer[nHT,nSurfaces]
     alphas_1;
   SI.CoefficientOfHeatTransfer[nHT,nSurfaces]
@@ -92,13 +98,24 @@ initial equation
     level=AssertionLevel.warning);
 equation
   for i in 1:nHT loop
+    x_vapor[i] = noEvent(if mediaProps[i].p < Medium.fluidConstants[1].criticalPressure then mediaProps[i].x_th else 2);
     for j in 1:nSurfaces loop
       // Vapor that condenses on a colder wall keeps it wet: no dryout
-      x_dry[i, j] = noEvent(max(dx_CHF, TRANSFORM.Math.spliceTanh(
+      x_dry[i, j] = noEvent(min(1 - dx_CHF, max(dx_CHF, TRANSFORM.Math.spliceTanh(
         max(0.9, x_CHF[i]),
         x_CHF[i],
         Ts_fluid[i] - Ts_wall[i, j] - 1,
-        deltax=1)));
+        deltax=1))));
+      // Behind boiling, next to a hotter wall, the vapor is hotter than at equilibrium and drops are left in it, beyond a quality of 1. Vapor that cools down or that enters the pipe dry has none
+      drops[i, j] = TRANSFORM.Math.spliceTanh(
+        1,
+        0,
+        0.95 - x_low,
+        deltax=0.05)*TRANSFORM.Math.spliceTanh(
+        1,
+        0,
+        Ts_wall[i, j] - Ts_fluid[i] + 1,
+        deltax=1);
       alphas_1[i, j] =TRANSFORM.Math.spliceTanh(
         alphas_NucleateBoiling[i, j],
         alphas_SinglePhaseLiquid[i, j],
@@ -113,8 +130,8 @@ equation
       alphas[i, j] =TRANSFORM.Math.spliceTanh(
         alphas_SinglePhaseVapor[i, j],
         alphas_2[i, j],
-        mediaProps[i].x_abs - 0.95,
-        deltax=0.05);
+        x_vapor[i] - (0.95 + 0.15*drops[i, j]),
+        deltax=0.05 + 0.05*drops[i, j]);
     end for;
   end for;
   Nus = alphas .* L_char ./ lambda;
@@ -124,7 +141,7 @@ equation
 <p>As <code>Alphas_TwoPhase_3Region</code>, with other names of the coefficients. What is said there about liquid below saturation, the start of boiling and the coefficient after dryout holds here too.</p>
 <h4>Use</h4>
 <ul>
-<li>The change to the post-CHF coefficient is at the steam quality <code>x_CHF</code>, with the default and its limits given there. On a wall that is 2 K or more colder than the fluid it is at 0.9 or <code>x_CHF</code>, the larger: vapor that condenses keeps the wall wet. The change to vapor is at a quality of 0.95, within 0.05.</li>
+<li>The change to the post-CHF coefficient is at the steam quality <code>x_CHF</code>, with the default and its limits given there. On a wall that is 2 K or more colder than the fluid it is at 0.9 or <code>x_CHF</code>, the larger: vapor that condenses keeps the wall wet. The change to vapor is at a quality of 1 to 1.2, on a wall colder than the fluid at 0.9 to 1; a pipe that contains only dry steam has the vapor coefficient. When to set <code>x_low</code>: see <code>Alphas_TwoPhase_3Region</code>.</li>
 <li>Only the first elements of <code>HT_smooth</code> and <code>HT_width</code> have an effect. The others are kept so that models still translate, and go in 2.0.0.</li>
 </ul>
 <p>Equations, use, example and checks: <a href=\"https://wyrdlab.github.io/TRANSFORM-Library/Fluid/ClosureRelations/HeatTransfer/Models/DistributedPipe_1D_MultiTransferSurface/Alphas_TwoPhase_4Region.html\">Wall heat transfer of a boiling fluid in pipes</a> (web page).</p>

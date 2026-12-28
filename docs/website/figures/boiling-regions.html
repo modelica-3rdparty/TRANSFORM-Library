@@ -16,7 +16,7 @@ const spl=(p,m,x,d)=>x>=d?p:x<=-d?m:m+(p-m)*(1+Math.tanh(Math.tan(Math.PI/2*x/d)
 const liq=ll/D*.023*(G*D/ml)**.8*(cl*ml/ll)**.4;
 const chen=(x,T)=>{x=Math.min(Math.max(x,0),.98);const Re=G*(1-x)*D/ml,X=(x/(1-x))**.9*(rl/rg)**.5*(mg/ml)**.1,F=X<=.1?1:2.35*(X+.213)**.736,S=1/(1+2.53e-6*(Re*F**1.25)**1.17);return F*.023*Re**.8*(cl*ml/ll)**.4*ll/D+S*.00122*ll**.79*cl**.45*rl**.49/(sg**.5*ml**.29*hf**.24*rg**.24)*Math.max(0,T-Ts)**.24*Math.max(0,ps(T)-p0)**.75};
 const post=(x,T)=>gd(G,D,Math.min(1,Math.max(.05,x)),Math.max(2,Math.min(T,1073)-Ts),[rl,rg,mg,lg,cg,hf],film(T)),vap=x=>lg/D*.023*(G*D/mg*(x+rg/rl*(1-x)))**.8*(cg*mg/lg)**.4;
-const alpha=(x,T,m,xc,d)=>{const a=spl(chen(x,T),liq,x+.02,.02);return spl(spl(vap(x),m===3?vap(x):post(x,T),x-.95,.05),a,x-Math.min(1-d,Math.max(d,xc)),d)};
+const alpha=(x,T,m,xc,d)=>{const a=spl(chen(x,T),liq,x+.02,.02);return spl(spl(vap(x),m===3?vap(x):post(x,T),x-1.1,.1),a,x-Math.min(1-d,Math.max(d,xc)),d)};
 const Tf=x=>x<0?Ts+x*hf/cl:Ts,wall=(x,q,m,xc,d)=>{let a=Tf(x),b=a+3000;for(let i=0;i<50;i++){const T=(a+b)/2;alpha(x,T,m,xc,d)*(T-Tf(x))<q?a=T:b=T}return a-273.15};window.boilingWall=wall;
 let m=4;
 function draw(){const q=+$('brQ').value*1e3,xc=+$('brX').value,d=+$('brD').value,s=box('brv',310,300),W=s?352:748,H=s?246:258,L=s?46:60,X=x=>L+(x+.1)/1.1*(W-L),Y=t=>H-(Math.min(t,1100)-250)/850*(H-36);

@@ -196,30 +196,15 @@ s = Medium.specificEntropy(setState_dTX(d, T, fill(0, Medium.nX)));
   redeclare function extends setState_psX
     "Set state for pressure and specific entropy (X not used since single substance)"
 
-  protected
-    SI.Pressure delp=1e-2 "Iteration accuracy for pressure";
-    SI.SpecificEntropy dels=1e-1
-      "Iteration accuracy for entropy";
-    Integer error "If newton iteration fails (too many calls)";
-    Modelica.Media.Common.HelmholtzDerivs f "Helmholtz derivatives";
-    SaturationProperties sat "Saturation temperature and pressure";
   algorithm
-    state.p := p;
-    state.phase := getPhase_ps(p, s);
-    if state.phase == 1 then
-      (state.d, state.T, error) := dtofpsOnePhase(
+    state := ThermodynamicState(
+            phase=getPhase_ps(p, s),
             p=p,
-            s=s,
-            delp=delp,
-            dels=dels);
-      f := f_R134a(d=state.d, T=state.T);
-      state.h := Modelica.Media.R134a.R134aData.R_s*state.T*(f.tau*f.ftau + f.delta*f.fdelta);
-    else
-      state.h := hofpsTwoPhase(p, s);
-      (state.d, state.T) := dt_ph(p, state.h);
-    end if;
+            h=hofps(p, s),
+            d=density_ph(p, hofps(p, s)),
+            T=temperature_ph(p, hofps(p, s)));
 
-    annotation (Documentation(info="<html>
+    annotation (Inline=true, Documentation(info="<html>
 <p>This function may be used in order to calculate the thermodynamic state record used as input by many functions. It will calculate the missing states:</p>
 <ul>
 <li>density</li>
@@ -464,29 +449,10 @@ by the fundamental equation of state of Tillner-Roth and Baehr (1994).
   redeclare function extends specificEntropy
     "Specific entropy w.r.t. thermodynamic state | use setState_phX function for input if necessary"
 
-  protected
-    Modelica.Media.Common.HelmholtzDerivs f "Helmholtz derivatives";
-    Modelica.Media.R134a.Common.PhaseBoundaryProperties liq "Properties on liquid phase boundary";
-    SaturationProperties sat "Saturation temperature and pressure";
-    Modelica.Media.R134a.Common.PhaseBoundaryProperties vap "Properties on vapor phase boundary";
-
-    SI.MassFraction x "Vapor quality";
-
   algorithm
-    if getPhase_ph(state.p, state.h) == 2 then
-      sat.psat := state.p;
-      sat.Tsat := saturationTemperature(state.p);
-      liq := R134a_liqofdT(T=state.T);
-      vap := R134a_vapofdT(T=state.T);
-      x := if liq.h <> vap.h then (state.h - liq.h)/(vap.h - liq.h) else if
-        state.h >= vap.h then 1 else 0;
-      s := liq.s + x*(vap.s - liq.s);
-    else
-      f := f_R134a(state.d, state.T);
-      s := Modelica.Media.R134a.R134aData.R_s*(f.tau*f.ftau - f.f);
-    end if;
+    s := sofph(state.p, state.h, state.d, state.T);
 
-    annotation (Documentation(info="<html>
+    annotation (Inline=true, Documentation(info="<html>
 <p>This function calculates the specific entropy of R134a from the state record (e.g., use setState_phX function for input). The specific entropy is modelled by the fundamental equation of state of Tillner-Roth and Baehr (1994).</p>
 <div><img src=\"modelica://Modelica/Resources/Images/Media/R134a/log(p)s-Diagram-R134a.png\"/></div>
 </html>"));
@@ -1565,11 +1531,8 @@ Proceedings of the Joint Meeting of IIR Commissions B1, B2, E1, and E2, Padua, I
   redeclare function extends isentropicEnthalpy
     "Isentropic enthalpy of downstream pressure and upstream thermodynamic state (specific entropy)"
   algorithm
-    h_is := specificEnthalpy_psX(
-          p_downstream,
-          specificEntropy(refState),
-          reference_X);
-    annotation (Documentation(info="<html>
+    h_is := hofps(p_downstream, specificEntropy(refState));
+    annotation (Inline=true, Documentation(info="<html>
 <p>
 This function calculates the specific enthalpy of R134a for an isentropic pressure change
 from refState.p to p_downstream (e.g., use setState_phX function for input of refState).
@@ -1600,10 +1563,6 @@ h_is = isentropicEnthalpy(p_downstream, Medium.setState_phX(p_upstream, h_upstre
 eta_is = (h_is-h_upstream)/(h_downstream - h_upstream);
 </pre></blockquote>
 
-<h4>Restrictions</h4>
-<p>
-The isentropic efficiency function should not be applied in liquid region.
-</p>
 </html>"));
   end isentropicEnthalpy;
 
@@ -1839,81 +1798,65 @@ The function shall only be used for one-phase inputs since the fundamental equat
     output Integer error "Error flag: trouble if different from 0";
 
   protected
-    constant Real p_breaks[:]=Modelica.Media.R134a.R134aData.pbreaks
-      "Grid points of reduced pressure";
-    constant Real dl_coef[:, 4]=Modelica.Media.R134a.R134aData.dlcoef
-      "Coefficients of cubic spline for rho_liq(p)";
-    constant Real dv_coef[:, 4]=Modelica.Media.R134a.R134aData.dvcoef
-      "Coefficients of cubic spline for rho_vap(p)";
-    constant Real sl_coef[:, 4]=Modelica.Media.R134a.R134aData.slcoef
-      "Coefficients of cubic spline for s_liq(p)";
-    constant Real sv_coef[:, 4]=Modelica.Media.R134a.R134aData.svcoef
-      "Coefficients of cubic spline for s_vap(p)";
-    constant Real T_coef[:, 4]=Modelica.Media.R134a.R134aData.Tcoef
-      "Coefficients of cubic spline for Tsat(p)";
-    Integer i "Newton iteration number";
+    constant SI.SpecificHeatCapacity cp_start=1300
+      "Heat capacity for the first estimate of the enthalpy";
+    constant SI.SpecificEntropy ds_start=5
+      "Difference in s from which the Newton iteration in d and T takes over";
+    SaturationProperties sat(psat=p, Tsat=0) "Saturation pressure";
+    SpecificEnthalpy h "Specific enthalpy";
+    SpecificEntropy s0 "Entropy of the start point";
+    Temperature T0 "Temperature of the start point";
+    Integer i "Iteration number";
     Real ds "Difference in s";
     Real dp "Difference in p";
     Real det "Determinant";
-    Real deld "Density change";
-    Real delt "Temperature change";
     Modelica.Media.Common.HelmholtzDerivs f
       "Dimensionless Helmholtz function and derivatives w.r.t. dimensionless d and T";
     Modelica.Media.Common.NewtonDerivatives_ps nDerivs "Newton derivatives";
-    Boolean liquid "Is liquid";
-    Boolean supercritical "Is supercritical";
     Boolean found "Iteration converged";
-    Integer int "Interval number";
-    Real pred "Reduced pressure";
-    Real localx "Abscissa of local spline";
-    Real sl "Liquid entropy";
-    Real sv "Vapor entropy";
   algorithm
-    i := 0;
     error := 0;
-    found := false;
-    pred := p/Modelica.Media.R134a.R134aData.data.FPCRIT;
-    (int,error) := Modelica.Media.R134a.Common.FindInterval(pred, p_breaks);
-    localx := pred - p_breaks[int];
-    // set decent initial guesses for d and T
-    supercritical := p > Modelica.Media.R134a.R134aData.data.FPCRIT;
-    if supercritical then
-      d := Modelica.Media.R134a.R134aData.data.FDCRIT + 500.0;
-      T := Modelica.Media.R134a.R134aData.data.FTCRIT + 10.0;
+    // start: heating or cooling at constant pressure from saturation or from the critical point
+    if p > Modelica.Media.R134a.R134aData.data.FPCRIT then
+      h := Modelica.Media.R134a.R134aData.data.HCRIT;
+      s0 := Modelica.Media.R134a.R134aData.data.SCRIT;
+      T0 := Modelica.Media.R134a.R134aData.data.FTCRIT;
     else
-      sl := Modelica.Media.R134a.R134aData.data.SCRIT*Modelica.Media.R134a.Common.CubicSplineEval(localx, sl_coef[int,
-        1:4]);
-      sv := Modelica.Media.R134a.R134aData.data.SCRIT*Modelica.Media.R134a.Common.CubicSplineEval(localx, sv_coef[int,
-        1:4]);
-      liquid := s < sl;
-      if liquid then
-        d := Modelica.Media.R134a.R134aData.data.FDCRIT*Modelica.Media.R134a.Common.CubicSplineEval(localx, dl_coef[int,
-          1:4])*1.1;
-        //1.05
-        T := Modelica.Media.R134a.Common.CubicSplineEval(localx, T_coef[int, 1:4])*0.9;
-        //0.95
-      else
-        d := Modelica.Media.R134a.R134aData.data.FDCRIT*Modelica.Media.R134a.Common.CubicSplineEval(localx, dv_coef[int,
-          1:4])*0.8;
-        //0.9
-        T := Modelica.Media.R134a.Common.CubicSplineEval(localx, T_coef[int, 1:4])*1.1 + 0.5*(s -
-          sv);
+      T0 := saturationTemperature(p);
+      s0 := bubbleEntropy(sat);
+      h := bubbleEnthalpy(sat);
+      if s > s0 then
+        s0 := dewEntropy(sat);
+        h := dewEnthalpy(sat);
       end if;
     end if;
+    h := h + cp_start*T0*(exp((s - s0)/cp_start) - 1);
 
-    while ((i < 100) and not found) loop
+    // approach through the enthalpy, whose derivative w.r.t. s at constant p is T
+    i := 0;
+    found := false;
+    while ((i < 20) and not found) loop
+      (d,T) := dtofphOnePhase(p, h, 1e-2, 1e-2);
+      f := f_R134a(d=d, T=T);
+      nDerivs := Modelica.Media.Common.Helmholtz_ps(f);
+      ds := nDerivs.s - s;
+      found := abs(ds) <= ds_start;
+      h := h - T*ds;
+      i := i + 1;
+    end while;
+
+    // Newton iteration in d and T
+    i := 0;
+    found := false;
+    while ((i < 50) and not found) loop
       f := f_R134a(d=d, T=T);
       nDerivs := Modelica.Media.Common.Helmholtz_ps(f);
       ds := nDerivs.s - s;
       dp := nDerivs.p - p;
-      if ((abs(ds/s) <= dels) and (abs(dp/p) <= delp)) then
-        found := true;
-      end if;
+      found := abs(ds) <= dels and abs(dp) <= delp;
       det := nDerivs.st*nDerivs.pd - nDerivs.pt*nDerivs.sd;
-      delt := (nDerivs.pd*ds - nDerivs.sd*dp)/det;
-      deld := (nDerivs.st*dp - nDerivs.pt*ds)/det;
-      T := T - delt;
-      d := d - deld;
+      T := T - (nDerivs.pd*ds - nDerivs.sd*dp)/det;
+      d := d - (nDerivs.st*dp - nDerivs.pt*ds)/det;
       i := i + 1;
     end while;
     if not found then
@@ -1924,7 +1867,7 @@ The function shall only be used for one-phase inputs since the fundamental equat
 <p>This function calculates the density and temperature of R134a from absolute pressure and specific entropy in one-phase region. The function calls the fundamental helmholtz equation of Tillner-Roth (1994) which is requiring density and temperature for input. Thus, a newton iteration is performed to determine density and temperature. The newton iteration stops if the inputs for pressure difference delp and specific entropy difference dels are larger than the actual differences derived from the newton iteration.
 </p>
 <h4>Restrictions</h4>
-The function shall only be used for one-phase inputs since the fundamental equation is not valid for two-phase states. The iteration could fail for liquid states with high pressures.
+The function shall only be used for one-phase inputs since the fundamental equation is not valid for two-phase states.
 </html>"));
   end dtofpsOnePhase;
 
@@ -2090,6 +2033,108 @@ This function computes the number of phases for R134a depending on the inputs fo
 </html>"));
   end getPhase_ps;
 
+  function sofph "Specific entropy from pressure and specific enthalpy, with the density and temperature of the same state"
+    extends Modelica.Icons.Function;
+    input AbsolutePressure p "Pressure";
+    input SpecificEnthalpy h "Specific enthalpy";
+    input Density d "Density at p and h";
+    input Temperature T "Temperature at p and h";
+    output SpecificEntropy s "Specific entropy";
+
+  protected
+    Modelica.Media.Common.HelmholtzDerivs f "Helmholtz derivatives";
+    Modelica.Media.R134a.Common.PhaseBoundaryProperties liq "Properties on liquid phase boundary";
+    SaturationProperties sat "Saturation temperature and pressure";
+    Modelica.Media.R134a.Common.PhaseBoundaryProperties vap "Properties on vapor phase boundary";
+
+    SI.MassFraction x "Vapor quality";
+
+  algorithm
+    if TRANSFORM.Media.Fluids.R134a.R134a_ph.getPhase_ph(p, h) == 2 then
+      sat.psat := p;
+      sat.Tsat := TRANSFORM.Media.Fluids.R134a.R134a_ph.saturationTemperature(p);
+      liq := TRANSFORM.Media.Fluids.R134a.R134a_ph.R134a_liqofdT(T=T);
+      vap := TRANSFORM.Media.Fluids.R134a.R134a_ph.R134a_vapofdT(T=T);
+      x := if liq.h <> vap.h then (h - liq.h)/(vap.h - liq.h) else if
+        h >= vap.h then 1 else 0;
+      s := liq.s + x*(vap.s - liq.s);
+    else
+      f := TRANSFORM.Media.Fluids.R134a.R134a_ph.f_R134a(d, T);
+      s := Modelica.Media.R134a.R134aData.R_s*(f.tau*f.ftau - f.f);
+    end if;
+
+    annotation (
+      Inline=false,
+      derivative(noDerivative=d, noDerivative=T) = sofph_der,
+      Documentation(info="<html>
+<p>This function calculates the specific entropy of R134a. Density and temperature are inputs so that they are not calculated again.</p>
+</html>"));
+  end sofph;
+
+  function sofph_der "Time derivative of sofph"
+    extends Modelica.Icons.Function;
+    input AbsolutePressure p "Pressure";
+    input SpecificEnthalpy h "Specific enthalpy";
+    input Density d "Density at p and h";
+    input Temperature T "Temperature at p and h";
+    input Real p_der "Time derivative of the pressure";
+    input Real h_der "Time derivative of the specific enthalpy";
+    output Real s_der "Time derivative of the specific entropy";
+  algorithm
+    s_der := (h_der - p_der/d)/T;
+    annotation (Inline=false, Documentation(info="<html>
+<p>From T ds = dh - dp/d, which holds for liquid, vapor and their mixture.</p>
+</html>"));
+  end sofph_der;
+
+  function hofps "Specific enthalpy from pressure and specific entropy"
+    extends Modelica.Icons.Function;
+    input AbsolutePressure p "Pressure";
+    input SpecificEntropy s "Specific entropy";
+    output SpecificEnthalpy h "Specific enthalpy";
+
+  protected
+    Density d "Density";
+    Temperature T "Temperature";
+    Modelica.Media.Common.HelmholtzDerivs f "Helmholtz derivatives";
+  algorithm
+    if TRANSFORM.Media.Fluids.R134a.R134a_ph.getPhase_ps(p, s) == 1 then
+      (d,T) := TRANSFORM.Media.Fluids.R134a.R134a_ph.dtofpsOnePhase(
+            p=p,
+            s=s,
+            delp=1e-2,
+            dels=1e-5);
+      f := TRANSFORM.Media.Fluids.R134a.R134a_ph.f_R134a(d=d, T=T);
+      h := Modelica.Media.R134a.R134aData.R_s*T*(f.tau*f.ftau + f.delta*f.fdelta);
+    else
+      h := TRANSFORM.Media.Fluids.R134a.R134a_ph.hofpsTwoPhase(p, s);
+    end if;
+    annotation (
+      Inline=false,
+      derivative=hofps_der,
+      Documentation(info="<html>
+<p>This function calculates the specific enthalpy of R134a from absolute pressure and specific entropy, for example behind an ideal compressor.</p>
+</html>"));
+  end hofps;
+
+  function hofps_der "Time derivative of hofps"
+    extends Modelica.Icons.Function;
+    input AbsolutePressure p "Pressure";
+    input SpecificEntropy s "Specific entropy";
+    input Real p_der "Time derivative of the pressure";
+    input Real s_der "Time derivative of the specific entropy";
+    output Real h_der "Time derivative of the specific enthalpy";
+  protected
+    Density d "Density";
+    Temperature T "Temperature";
+  algorithm
+    (d,T) := TRANSFORM.Media.Fluids.R134a.R134a_ph.dt_ph(p, TRANSFORM.Media.Fluids.R134a.R134a_ph.hofps(p, s));
+    h_der := T*s_der + p_der/d;
+    annotation (Inline=false, Documentation(info="<html>
+<p>From dh = T ds + dp/d, which holds for liquid, vapor and their mixture.</p>
+</html>"));
+  end hofps_der;
+
   function hofpsTwoPhase
     "Isentropic specific enthalpy in two phase region h(p,s)"
     extends Modelica.Icons.Function;
@@ -2133,12 +2178,12 @@ This function computes the specific enthalpy in two-phase for R134a depending on
     SI.Density d_liq "Liquid density";
     Modelica.Media.Common.HelmholtzDerivs f "Helmholtz derivatives";
   algorithm
-    if T < Modelica.Media.R134a.R134aData.data.TCRIT then
+    if T < Modelica.Media.R134a.R134aData.data.FTCRIT then
       d_liq := bubbleDensity(setSat_T(T));
       T_liq := T;
     else
-      d_liq := Modelica.Media.R134a.R134aData.data.DCRIT;
-      T_liq := Modelica.Media.R134a.R134aData.data.TCRIT;
+      d_liq := Modelica.Media.R134a.R134aData.data.FDCRIT;
+      T_liq := Modelica.Media.R134a.R134aData.data.FTCRIT;
     end if;
     f := f_R134a(d_liq, T_liq);
     liq := Modelica.Media.R134a.Common.helmholtzToBoundaryProps(f);
@@ -2158,12 +2203,12 @@ This function computes the specific enthalpy in two-phase for R134a depending on
     SI.Density d_vap "Vapor density";
     Modelica.Media.Common.HelmholtzDerivs f "Helmholtz derivatives";
   algorithm
-    if T < Modelica.Media.R134a.R134aData.data.TCRIT then
+    if T < Modelica.Media.R134a.R134aData.data.FTCRIT then
       d_vap := dewDensity(setSat_T(T));
       T_vap := T;
     else
-      d_vap := Modelica.Media.R134a.R134aData.data.DCRIT;
-      T_vap := Modelica.Media.R134a.R134aData.data.TCRIT;
+      d_vap := Modelica.Media.R134a.R134aData.data.FDCRIT;
+      T_vap := Modelica.Media.R134a.R134aData.data.FTCRIT;
     end if;
     f := f_R134a(d_vap, T_vap);
     vap := Modelica.Media.R134a.Common.helmholtzToBoundaryProps(f);

@@ -26,7 +26,7 @@ equation
     experiment(
       StopTime=1000,
       __Dymola_NumberOfIntervals=1000,
-      Tolerance=1e-06,
+      Tolerance=3e-07,
       __Dymola_Algorithm="Esdirk45a"),
     __Dymola_experimentSetupOutput);
 end Test;

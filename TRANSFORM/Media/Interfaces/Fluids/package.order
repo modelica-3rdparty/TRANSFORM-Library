@@ -4,3 +4,4 @@ PartialPureSubstance
 PartialLinearFluid
 PartialSinglePhaseMedium
 TableBased
+PartialTabulatedTwoPhaseMedium

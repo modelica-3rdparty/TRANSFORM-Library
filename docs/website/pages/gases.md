@@ -3,7 +3,7 @@ title: Helium-xenon mixture and gases of CoolProp
 class: TRANSFORM.Media.IdealGases.MixtureGases.HeXe
 kind: material
 summary: A mixture of helium and xenon of any composition as an ideal gas, and carbon dioxide, helium, hydrogen, parahydrogen and nitrogen as real fluids from the property program CoolProp. Fluid models take one of these packages as their `Medium`.
-limit: The default composition of `HeXe` is 50 % of each gas by mass, which is 7.8 g/mol. Set `reference_X` for your mixture. The five real fluids need the extra library ExternalMedia.
+limit: The default composition of `HeXe` is 50 % of each gas by mass, which is 7.8 g/mol. Set `reference_X` for your mixture. The five media of CoolProp need the extra library ExternalMedia.
 scope:
   code: Conductivity of helium-xenon against published tables, and its viscosity against a hand calculation
   validation: No measurement compared yet
@@ -47,13 +47,13 @@ references:
 | Helium with xenon in a gas turbine cycle, any composition, no liquid | `HeXe` |
 | The conductivity of such a mixture alone | `thermalConductivity_HeXe` in `IdealGases.Common.Functions` |
 | Carbon dioxide from 0.5 to 400 bar, also liquid and above the critical point | `CarbonDioxide_ph` in `TRANSFORM.Media.Fluids.CarbonDioxide`, which needs no extra library |
-| Carbon dioxide outside that range | `CarbonDioxide` |
-| Helium with the behavior of a real gas, or liquid | `Helium` |
-| Hydrogen as a gas at room temperature and above | `Hydrogen` |
-| Hydrogen from a storage tank for the liquid | `ParaHydrogen` |
-| Nitrogen, liquid or gas | `Nitrogen` |
+| Helium with the behavior of a real gas, or liquid from 2.2 K, 0.1 to 400 bar | `Helium_ph` in `TRANSFORM.Media.Fluids.Helium` |
+| Hydrogen as a gas at room temperature and above, 0.1 to 400 bar | `Hydrogen_ph` in `TRANSFORM.Media.Fluids.Hydrogen` |
+| Hydrogen from a storage tank for the liquid, 0.1 to 400 bar | `ParaHydrogen_ph` in `TRANSFORM.Media.Fluids.ParaHydrogen` |
+| Nitrogen, liquid or gas, 0.2 to 400 bar | `Nitrogen_ph` in `TRANSFORM.Media.Fluids.Nitrogen` |
+| One of these five outside its range | `CarbonDioxide`, `Helium`, `Hydrogen`, `ParaHydrogen` or `Nitrogen` in `TRANSFORM.Media.ExternalMedia.CoolProp` |
 
-- The last five are in `TRANSFORM.Media.ExternalMedia.CoolProp` and need an extra library, see below.
+- The packages whose names end in `_ph` need no extra library. The media of CoolProp do, see below.
 - For helium, nitrogen, hydrogen or carbon dioxide as an ideal gas take the packages in `Modelica.Media.IdealGases.SingleGases` of the Modelica Standard Library. They need no extra library.
 
 ## Equations
@@ -86,7 +86,7 @@ The index 12 is the pair of unlike atoms. $\sigma$ is the diameter for collision
 | Pressure of `HeXe` | Low enough for an ideal gas | No message |
 
 - **Prandtl number.** That of helium-xenon of 40 g/mol is about 0.23, far below the 0.7 of air. Many heat transfer correlations are not made for it; look at their range.
-- **`ParaHydrogen`** uses the surface tension constants of normal hydrogen, whose critical temperature is 0.2 K higher. Near the critical point the surface tension is too large.
+- **`Helium` of CoolProp** has a jump of 2 % in the viscosity at 100 K, and next to the critical point a conductivity that is far off or has no value. `Helium_ph` has neither.
 - **The message comes from the components.** A function of a package that you call alone gives a number outside these ranges, without a message.
 - **`CarbonDioxide` near the critical point** has properties that change fast. Take short volumes there.
 

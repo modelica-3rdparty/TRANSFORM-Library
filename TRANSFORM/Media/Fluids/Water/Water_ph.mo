@@ -1,0 +1,127 @@
+within TRANSFORM.Media.Fluids.Water;
+package Water_ph "Water and steam from property tables, with pressure and specific enthalpy as states"
+  extends TRANSFORM.Media.Interfaces.Fluids.PartialTabulatedTwoPhaseMedium(
+    mediumName="Water_ph",
+    substanceNames={"water"},
+    SpecificEnthalpy(start=h_default, nominal=5.0e5),
+    Density(start=150, nominal=500),
+    AbsolutePressure(start=p_default, nominal=10e5),
+    Temperature(start=T_default, nominal=500),
+    fluidConstants=waterConstants,
+    h_default=84007.3,
+    p_critical=22064000,
+    T_critical=647.096,
+    p_min=620,
+    p_max=1000e5,
+    h_max=7.4e6,
+    sigma_a={0.2358,-0.147375},
+    sigma_n={1.256,2.256});
+
+  constant Modelica.Media.Interfaces.Types.TwoPhase.FluidConstants[1] waterConstants(
+    each chemicalFormula="H2O",
+    each structureFormula="H2O",
+    each iupacName="oxidane",
+    each casRegistryNumber="7732-18-5",
+    each molarMass=0.018015268,
+    each criticalMolarVolume=0.018015268/322,
+    each triplePointTemperature=273.16,
+    each triplePointPressure=611.657,
+    each meltingPoint=273.15,
+    each normalBoilingPoint=373.124,
+    each acentricFactor=0.344,
+    each criticalTemperature=T_critical,
+    each criticalPressure=p_critical,
+    each dipoleMoment=1.8,
+    each hasCriticalData=true) "Constants of the fluid";
+
+  redeclare pure function extends props_ph "All properties from pressure and specific enthalpy"
+  external "C" TRANSFORM_Water_ph(p, h, y)
+    annotation (Include="#include \"TRANSFORM_Water.h\"", IncludeDirectory="modelica://TRANSFORM/Resources/Include");
+    annotation (Documentation(info="<html>
+<p>This function reads all properties from the tables in one call.</p>
+</html>"));
+  end props_ph;
+
+  redeclare pure function extends sat_p "Properties of boiling liquid and saturated vapor from pressure"
+  external "C" TRANSFORM_Water_sat(p, y)
+    annotation (Include="#include \"TRANSFORM_Water.h\"", IncludeDirectory="modelica://TRANSFORM/Resources/Include");
+    annotation (Documentation(info="<html>
+<p>This function reads the saturation line from the tables in one call.</p>
+</html>"));
+  end sat_p;
+
+  redeclare pure function extends find_h_pT "Specific enthalpy from pressure and temperature"
+  external "C" h = TRANSFORM_Water_h_pT(p, T)
+    annotation (Include="#include \"TRANSFORM_Water.h\"", IncludeDirectory="modelica://TRANSFORM/Resources/Include");
+    annotation (Documentation(info="<html>
+<p>This function searches the specific enthalpy in the tables.</p>
+</html>"));
+  end find_h_pT;
+
+  redeclare pure function extends find_h_ps "Specific enthalpy from pressure and specific entropy"
+  external "C" h = TRANSFORM_Water_h_ps(p, s)
+    annotation (Include="#include \"TRANSFORM_Water.h\"", IncludeDirectory="modelica://TRANSFORM/Resources/Include");
+    annotation (Documentation(info="<html>
+<p>This function searches the specific enthalpy in the tables.</p>
+</html>"));
+  end find_h_ps;
+
+  redeclare pure function extends find_p_T "Boiling pressure from temperature"
+  external "C" p = TRANSFORM_Water_psat(T)
+    annotation (Include="#include \"TRANSFORM_Water.h\"", IncludeDirectory="modelica://TRANSFORM/Resources/Include");
+    annotation (Documentation(info="<html>
+<p>This function searches the boiling pressure in the tables.</p>
+</html>"));
+  end find_p_T;
+
+  redeclare pure function extends find_p_dT "Pressure from density and temperature"
+  external "C" p = TRANSFORM_Water_p_dT(d, T)
+    annotation (Include="#include \"TRANSFORM_Water.h\"", IncludeDirectory="modelica://TRANSFORM/Resources/Include");
+    annotation (Documentation(info="<html>
+<p>This function searches the pressure in the tables.</p>
+</html>"));
+  end find_p_dT;
+
+  redeclare pure function extends find_h_dT "Specific enthalpy from density and temperature"
+  external "C" h = TRANSFORM_Water_h_dT(d, T)
+    annotation (Include="#include \"TRANSFORM_Water.h\"", IncludeDirectory="modelica://TRANSFORM/Resources/Include");
+    annotation (Documentation(info="<html>
+<p>This function searches the specific enthalpy in the tables.</p>
+</html>"));
+  end find_h_dT;
+
+  annotation (Documentation(info="<html>
+<p>Water as liquid, steam, mixture of both and above the critical point (373.95 &deg;C, 220.64 bar). It covers the same states as <code>Modelica.Media.Water.StandardWater</code> and can take its place. The properties come from tables that are part of this library: no other library or program is needed.</p>
+<h4>Range</h4>
+<ul>
+<li>Pressure: 0.0062 to 1000 bar.</li>
+<li>Temperature: from -1 &deg;C to a specific enthalpy of 7.4 MJ/kg, about 2008 &deg;C. The equations are made for up to 1000 &deg;C; above that they are extrapolated.</li>
+</ul>
+<p>The run stops with a message outside this range. The medium knows no ice: liquid that is colder than its freezing point stays liquid.</p>
+<h4>Difference to StandardWater</h4>
+<ul>
+<li>The equations are the formulation for general and scientific use (IAPWS-95). <code>StandardWater</code> has the industrial formulation (IF97), which was fitted to it. Both have the same zero of enthalpy and entropy.</li>
+<li>Above 100 bar <code>StandardWater</code> ends at 800 &deg;C.</li>
+<li>One call gives all properties of a state with their derivatives.</li>
+</ul>
+<p>All components of one circuit need the same medium.</p>
+<h4>Method</h4>
+<p>The tables are part of the C code of the medium, so that a compiled model needs no file. They hold cubic splines for temperature, density, entropy, viscosity and thermal conductivity as functions of pressure and specific enthalpy. The lines of the grid follow the boiling line and meet at the critical point, so that no spline crosses the boiling line. All derivatives come from the same splines, so that the mass and energy of a volume fit to its density.</p>
+<h4>Limits</h4>
+<ul>
+<li>The variable phase of a state is 0, not known, so that boiling starts no event. With <code>smoothModel = false</code> it is 1 or 2.</li>
+<li>Next to the critical point (within 0.03&nbsp;% of the critical pressure) the derivatives by pressure are mean values of a narrow band. At the point itself heat capacity, conductivity and velocity of sound are not exact.</li>
+<li>In OpenModelica a <code>constant</code>, or a parameter that fixes the structure of a model, cannot be calculated with this medium: it cannot call C code while it translates. Other parameters and start values can.</li>
+<li>In a mixture of liquid and vapor the heat capacities, the expansion coefficient and the isothermal compressibility return 0.</li>
+</ul>
+<h4>References</h4>
+<p>The tables are made with the script <code>Resources/python/make_fluid_tables.py</code> from CoolProp, which uses:</p>
+<ul>
+<li>Equation of state: W. Wagner, A. Pru&szlig;, J. Phys. Chem. Ref. Data 31 (2002) 387-535.</li>
+<li>Viscosity: M. L. Huber et al., J. Phys. Chem. Ref. Data 38 (2009) 101-125.</li>
+<li>Thermal conductivity: M. L. Huber et al., J. Phys. Chem. Ref. Data 41 (2012) 033102.</li>
+<li>Surface tension: IAPWS R1-76, revised release of 2014.</li>
+<li>CoolProp: I. H. Bell et al., Ind. Eng. Chem. Res. 53 (2014) 2498-2508.</li>
+</ul>
+</html>"));
+end Water_ph;

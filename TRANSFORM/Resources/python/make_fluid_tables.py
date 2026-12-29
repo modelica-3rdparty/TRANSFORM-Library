@@ -30,6 +30,7 @@ FLUIDS = {
     "Nitrogen": dict(name="Nitrogen", p=(0.2e5, 0.2e5, 400e5), h_max=2.3e6, stretch=(5.0, 6.0), n=(120, 120)),
     "Hydrogen": dict(name="Hydrogen", p=(0.1e5, 0.1e5, 400e5), h_max=15.0e6, stretch=(5.0, 7.0), n=(120, 120)),
     "ParaHydrogen": dict(name="ParaHydrogen", p=(0.1e5, 0.1e5, 400e5), h_max=15.5e6, stretch=(5.0, 7.0), n=(120, 120)),
+    "Water": dict(name="Water", p=(620, 620, 1000e5), h_max=7.4e6, stretch=(2.5, 5.5), n=(120, 120)),
 }
 LAMBDA_MAX = 1.0  # the conductivity has no upper bound at the critical point
 
@@ -121,6 +122,8 @@ class Fluid:
 
     def coldest(self, p):
         """Cold end of the liquid: 0.05 % above the melting line"""
+        if self.name == "Water":  # so that 0 degC lies inside: at low pressure the liquid is there a little below freezing
+            return 272.15
         try:
             T = self.melting.melting_line(C.iT, C.iP, p) + self.Tt - self.melting.Ttriple()
         except ValueError:  # below the triple pressure of the melting line
@@ -227,7 +230,7 @@ class Fluid:
                 if abs(s.hmass() - h) > 1e-6 * self.R * self.Tc:
                     raise ValueError
             except ValueError:
-                T = self.coldest(p) / 1.001, self.Tc * 1.6
+                T = self.coldest(p) / 1.001, self.saturation(p, 0).T() if patch == 0 and not crit else self.Tc * 1.6
                 if patch in (1, 3):
                     T = self.Tc * 0.3, 1.2 * self.T_hot(p)
                 self.by_temperature(q, h, patch, *T)
@@ -352,8 +355,9 @@ def main():
             b.write(np.round((c - lo) / step - 2e9).astype("<i4").tobytes())
         data = b.getvalue()
     with open(out, "w", newline="\n") as h:
-        h.write((HEADER.replace("KEY", key.upper()) + text(data) + FUNCTIONS).replace("NAME", key))
-    s = f.at_T(101325, 293.15, C.iphase_gas)
+        # not in the tables themselves: their text may hold the same letters by chance
+        h.write(HEADER.replace("KEY", key.upper()).replace("NAME", key) + text(data) + FUNCTIONS.replace("NAME", key))
+    s = f.at_T(101325, 293.15, C.iphase_not_imposed)
     print(key, os.path.getsize(out), "bytes; constants for the package: p_critical %.10g T_critical %.10g d_critical %.8g molar mass %.8g h_default %.7g triple %.7g K %.8g Pa" % (f.pc, f.Tc, f.dc, f.s.molar_mass(), s.hmass(), f.Tt, f.pt),
           "\n  cold end: %s" % ["%.3g bar %.2f K %.4g J/kg, line %.4g" % (r / 1e5, f.coldest(r), f.far(r, 2 if r > f.pc else 0), f.edge(r, 2 if r > f.pc else 0)) for r in (f.p_liquid, 0.5 * f.pc, 2 * f.pc, 50e5, 200e5, 400e5)],
           "\n  hot end: %s" % ["%.3g bar %.1f K" % (r / 1e5, f.T_hot(r)) for r in (f.p_min, 50e5, 400e5)])

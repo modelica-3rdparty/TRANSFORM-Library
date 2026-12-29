@@ -141,7 +141,8 @@ molten-fluoride-salts | material | M.Fluids.FLiBe.LinearFLiBe_pT | M.Fluids.FLiB
 molten-chloride-and-nitrate-salts | material | M.Fluids.NaNO3KNO3.LinearNaNO3KNO3_6040mass_pT | M.Fluids.NaNO3KNO3.* M.Fluids.KClMgCl2.* M.Fluids.NaClKClMgCl2.*
 liquid-metals | material | M.Fluids.Sodium.LinearSodium_pT | M.Fluids.Sodium.* M.Fluids.NaK.* M.Fluids.Lithium.* M.Fluids.PbLi.*
 heat-transfer-oils | material | M.Fluids.Therminol_66.LinearTherminol66_A_250C | M.Fluids.Therminol_66.* M.Fluids.DOWTHERM.* M.Fluids.EthyleneGlycol.* M.Fluids.Incompressible.*
-hot-water | material | M.Fluids.Water.LinearWaterHot_pT | M.Fluids.Water.*
+water-from-tables | material | M.Fluids.Water.Water_ph |
+hot-water | material | M.Fluids.Water.LinearWaterHot_pT | M.Fluids.Water.Utilities_WaterHot.*
 refrigerant-r134a | material | M.Fluids.R134a.R134a_ph | M.Fluids.R134a.*
 gases | material | M.IdealGases.MixtureGases.HeXe | M.IdealGases.* M.ExternalMedia.*
 steels-and-alloys | material | M.Solids.SS316 | M.Solids.SS304 M.Solids.SS304_TRACE M.Solids.SS316_TRACE M.Solids.Inconel625 M.Solids.Inconel690 M.Solids.AlloyN M.Solids.Hastelloy_N_Haynes M.Solids.HT9 M.Solids.Cr225Mo1

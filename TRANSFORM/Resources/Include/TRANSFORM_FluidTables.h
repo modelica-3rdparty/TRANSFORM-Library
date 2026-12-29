@@ -484,11 +484,10 @@ static double TRANSFORM_FluidTables_psat(const char* const* text, double T) { re
 static double TRANSFORM_FluidTables_h_pT(const char* const* text, double p, double T) { return TRANSFORM_FT_h(TRANSFORM_FT_get(text), p, T, FT_T); }
 static double TRANSFORM_FluidTables_h_ps(const char* const* text, double p, double s) { return TRANSFORM_FT_h(TRANSFORM_FT_get(text), p, s, FT_S); }
 
-/* pressure from density and temperature */
-static double TRANSFORM_FluidTables_p_dT(const char* const* text, double d, double T) {
-  const TRANSFORM_FT_Table* t = TRANSFORM_FT_get(text);
+/* pressure from density and temperature; unfrozen: only a pressure at which the liquid is not frozen, or -1 */
+static double TRANSFORM_FT_p_dT(const TRANSFORM_FT_Table* t, double d, double T, int unfrozen) {
   double o[FT_NOUT], s[14], lo = 1, hi = 10 * t->pmax, p = d * t->R * T, step, g, ps = 0;
-  int i, cold = 0;
+  int i, cold = 0, frozen = 0;
   if (T < t->Tc) {
     ps = TRANSFORM_FT_psat_dT(t, T);
     TRANSFORM_FT_sat(t, ps, s);
@@ -501,9 +500,17 @@ static double TRANSFORM_FluidTables_p_dT(const char* const* text, double d, doub
     if (d > s[4]) { lo = ps; p = ps; } else { hi = ps; if (p > ps) p = ps; }
   }
   for (i = 0; i < 200; i++) {
-    double dT, dhp;
+    double dT, dhp, h;
     if (!(p > lo && p < hi) || i > 30) p = 0.5 * (lo + hi); /* Newton can jump to and fro between two pressures */
-    TRANSFORM_FT_ph(t, p, T < t->Tc && d <= s[10] && p >= ps ? s[8] : TRANSFORM_FT_h(t, p, T, FT_T), o);
+    h = T < t->Tc && d <= s[10] && p >= ps ? s[8] : TRANSFORM_FT_h(t, p, T, FT_T);
+    TRANSFORM_FT_ph(t, p, h, o);
+    if (unfrozen && p > ps && h < o[FT_HLOW] - 0.01) { /* below the melting line, where the tables only go on: the pressure is lower */
+      frozen = 1;
+      hi = p;
+      p = 0.5 * (lo + hi);
+      if (hi - lo < 1e-13 * hi) return -1;
+      continue;
+    }
     if (T < t->Tc && !cold && d > s[4] && p <= ps) o[FT_D] = s[4];
     if (o[FT_D] > d) hi = p; else lo = p;
     dhp = (1 + T * o[FT_DDH] * o[FT_CP] / o[FT_D]) / o[FT_D]; /* dh/dp at constant T */
@@ -514,7 +521,13 @@ static double TRANSFORM_FluidTables_p_dT(const char* const* text, double d, doub
     if (hi - lo < 1e-13 * hi) break;
     p = g > 0 ? p + step : 0.5 * (lo + hi);
   }
+  if (frozen && fabs(o[FT_D] / d - 1) > 1e-6) return -1;
   return p;
+}
+static double TRANSFORM_FluidTables_p_dT(const char* const* text, double d, double T) {
+  const TRANSFORM_FT_Table* t = TRANSFORM_FT_get(text);
+  double p = TRANSFORM_FT_p_dT(t, d, T, 1);
+  return p > 0 ? p : TRANSFORM_FT_p_dT(t, d, T, 0); /* the medium stops the run there */
 }
 
 /* specific enthalpy from density and temperature: in a mixture from the specific volume */

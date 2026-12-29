@@ -3,7 +3,7 @@ title: Water and steam from tables
 class: TRANSFORM.Media.Fluids.Water.Water_ph
 kind: material
 summary: Water as liquid, steam, mixture and above the critical point, from tables that come with the library. It heats, boils, condenses and cools like the water of the Modelica Standard Library.
-limit: In OpenModelica a `constant` or a parameter that fixes the structure of a model cannot be calculated with this medium. All components of one circuit need the same water.
+limit: In OpenModelica a `constant`, a parameter that fixes the structure of a model, or a state from fixed numbers such as `setState_pT(5e5, 300)` cannot be calculated with this medium; a state from parameters can. All components of one circuit need the same water.
 scope:
   code: Density, enthalpy, viscosity and conductivity against CoolProp and the water of the Modelica Standard Library
   validation: No measurement compared yet

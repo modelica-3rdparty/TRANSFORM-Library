@@ -1082,6 +1082,6 @@ partial package PartialTabulatedTwoPhaseMedium "Fluid with liquid, vapor and sup
 <p>This package is the base of pure fluids whose properties are read from tables, such as <a href=\"modelica://TRANSFORM.Media.Fluids.CarbonDioxide.CarbonDioxide_ph\">CarbonDioxide_ph</a>. Pressure and specific enthalpy are the states.</p>
 <p>A fluid extends it, sets the constants and redeclares seven functions: props_ph, sat_p and the functions whose names begin with find_. They call the C functions of the fluid. Resources/python/make_fluid_tables.py makes the C header with its tables.</p>
 <p>The run stops with a message when the state of a volume leaves the tables.</p>
-<p>In OpenModelica a constant or structural parameter cannot be calculated with these fluids.</p>
+<p>In OpenModelica a constant, a structural parameter or a state from fixed numbers cannot be calculated with these fluids; a state from parameters can.</p>
 </html>"));
 end PartialTabulatedTwoPhaseMedium;

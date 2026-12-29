@@ -86,7 +86,7 @@ partial model SteamTurbineBase "Base model for steam turbines"
   SI.Torque tau "Net torque acting on the turbine";
   SI.AngularVelocity omega "Shaft angular velocity";
   SI.MassFlowRate m_flow(start=m_flow_start) "Mass flow rate";
-  Medium.SpecificEnthalpy h_in(start=h_a_start) "Inlet enthalpy";
+  Medium.SpecificEnthalpy h_in "Inlet enthalpy, that of the volume before the turbine: no start value, which would replace that of the volume";
   Medium.SpecificEnthalpy h_out(start=h_b_start) "Outlet enthalpy";
   Medium.SpecificEnthalpy h_is(start=h_b_start) "Isentropic outlet enthalpy";
   Medium.AbsolutePressure p_in(start=p_a_start) "Inlet pressure";

@@ -11,7 +11,7 @@ package Water_ph "Water and steam from property tables, with pressure and specif
     h_default=84007.3,
     p_critical=22064000,
     T_critical=647.096,
-    p_min=620,
+    p_min=1000,
     p_max=1000e5,
     h_max=7.4e6,
     sigma_a={0.2358,-0.147375},
@@ -91,29 +91,32 @@ package Water_ph "Water and steam from property tables, with pressure and specif
   end find_h_dT;
 
   annotation (Documentation(info="<html>
-<p>Water as liquid, steam, mixture of both and above the critical point (373.95 &deg;C, 220.64 bar). It covers the same states as <code>Modelica.Media.Water.StandardWater</code> and can take its place. The properties come from tables that are part of this library: no other library or program is needed.</p>
-<h4>Range</h4>
+<p>Water as liquid, steam, mixture of both and above the critical point (373.95 &deg;C, 220.64 bar). It covers heating, boiling, condensing and cooling like <code>Modelica.Media.Water.StandardWater</code>. The properties come from tables that are part of this library: no other library or program is needed.</p>
+<h4>Assumptions and limits</h4>
+<table border=\"1\" cellspacing=\"0\" cellpadding=\"2\">
+<tr><th>Quantity</th><th>Range</th></tr>
+<tr><td>Pressure</td><td>0.01 to 1000 bar</td></tr>
+<tr><td>Temperature</td><td>From -1 &deg;C to a specific enthalpy of 7.4 MJ/kg, about 2008 &deg;C. The equations are made for up to 1000 &deg;C; above that they are extrapolated.</td></tr>
+</table>
+<p>A volume outside this range stops the run with a message. The medium knows no ice: liquid that is colder than its freezing point stays liquid.</p>
 <ul>
-<li>Pressure: 0.0062 to 1000 bar.</li>
-<li>Temperature: from -1 &deg;C to a specific enthalpy of 7.4 MJ/kg, about 2008 &deg;C. The equations are made for up to 1000 &deg;C; above that they are extrapolated.</li>
+<li>The variable phase of a state is 0, not known, so that boiling starts no event. With <code>smoothModel = false</code> it is 1 or 2.</li>
+<li>Within 0.005&nbsp;% of the critical pressure, density and temperature at a given specific enthalpy change in a straight line with the pressure. At the critical point itself heat capacity, conductivity and velocity of sound are not exact; the conductivity ends at 1 W/(m.K) there.</li>
+<li>Within 10 J/kg of the line where boiling starts and of that where it ends, the kinks of temperature and density are rounded, so that a solver can pass them without an event. The change is that of a shift in specific enthalpy of 2.5 J/kg at most.</li>
+<li>In OpenModelica a <code>constant</code>, or a parameter that fixes the structure of a model, cannot be calculated with this medium: it cannot call C code while it translates. Other parameters and start values can.</li>
+<li>In a mixture of liquid and vapor the heat capacity at constant pressure is the mean of both, weighted by mass. The heat capacity at constant volume, the expansion coefficient and the isothermal compressibility return 0 there.</li>
 </ul>
-<p>The run stops with a message outside this range. The medium knows no ice: liquid that is colder than its freezing point stays liquid.</p>
-<h4>Difference to StandardWater</h4>
+<h4>Use</h4>
 <ul>
 <li>The equations are the formulation for general and scientific use (IAPWS-95). <code>StandardWater</code> has the industrial formulation (IF97), which was fitted to it. Both have the same zero of enthalpy and entropy.</li>
 <li>Above 100 bar <code>StandardWater</code> ends at 800 &deg;C.</li>
-<li>One call gives all properties of a state with their derivatives.</li>
+<li><code>StandardWater</code> begins at 0.0061 bar, this medium at 0.01 bar.</li>
+<li>A model needs a change if it uses names that only <code>StandardWater</code> has, such as the variable <code>phase</code> of a volume or the input <code>region</code> of its functions.</li>
+<li>States and saturation properties of one medium are not used with the other: near the boiling point the smallest difference turns liquid into steam.</li>
 </ul>
 <p>All components of one circuit need the same medium.</p>
-<h4>Method</h4>
+<h4>Implementation</h4>
 <p>The tables are part of the C code of the medium, so that a compiled model needs no file. They hold cubic splines for temperature, density, entropy, viscosity and thermal conductivity as functions of pressure and specific enthalpy. The lines of the grid follow the boiling line and meet at the critical point, so that no spline crosses the boiling line. All derivatives come from the same splines, so that the mass and energy of a volume fit to its density.</p>
-<h4>Limits</h4>
-<ul>
-<li>The variable phase of a state is 0, not known, so that boiling starts no event. With <code>smoothModel = false</code> it is 1 or 2.</li>
-<li>Next to the critical point (within 0.03&nbsp;% of the critical pressure) the derivatives by pressure are mean values of a narrow band. At the point itself heat capacity, conductivity and velocity of sound are not exact.</li>
-<li>In OpenModelica a <code>constant</code>, or a parameter that fixes the structure of a model, cannot be calculated with this medium: it cannot call C code while it translates. Other parameters and start values can.</li>
-<li>In a mixture of liquid and vapor the heat capacities, the expansion coefficient and the isothermal compressibility return 0.</li>
-</ul>
 <h4>References</h4>
 <p>The tables are made with the script <code>Resources/python/make_fluid_tables.py</code> from CoolProp, which uses:</p>
 <ul>

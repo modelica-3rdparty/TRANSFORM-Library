@@ -2,7 +2,7 @@
 title: Water and steam from tables
 class: TRANSFORM.Media.Fluids.Water.Water_ph
 kind: material
-summary: Water as liquid, steam, mixture and above the critical point, from tables that come with the library. It covers the same states as the water of the Modelica Standard Library and can take its place.
+summary: Water as liquid, steam, mixture and above the critical point, from tables that come with the library. It heats, boils, condenses and cools like the water of the Modelica Standard Library.
 limit: In OpenModelica a `constant` or a parameter that fixes the structure of a model cannot be calculated with this medium. All components of one circuit need the same water.
 scope:
   code: Density, enthalpy, viscosity and conductivity against CoolProp and the water of the Modelica Standard Library
@@ -10,7 +10,7 @@ scope:
 not_applicable:
   calculation: The properties are read from tables. Nothing is divided in space or time.
 none:
-  code: "The tests `Water_States`, `Water_StandardWater`, `Water_HeatedAndCooled`, `Water_Derivatives` and `Water_SaturationAndLimits` in `TRANSFORMTest.Media.Fluids` compare the medium with CoolProp and with `StandardWater`. The table below gives the differences."
+  code: "The tests `Water_States`, `Water_StandardWater`, `Water_HeatedAndCooled`, `Water_Derivatives`, `Water_SaturationAndLimits` and `Water_Edges` in `TRANSFORMTest.Media.Fluids` compare the medium with CoolProp and with `StandardWater`. The table below gives the differences."
   validation: The equations behind the tables are themselves fitted to measurements. No measurement has been compared directly yet.
 not_covered: |
   - Measurements.
@@ -38,7 +38,7 @@ There are four tables: liquid side and steam side, each below and above the crit
 
 $$u = \left|\ln\frac{p}{p_c}\right|^{1/3}, \qquad x = \frac{1}{a}\ln\left(1 + (e^a - 1)\,\frac{h - h_e(p)}{h_f(p) - h_e(p)}\right)$$
 
-Above $p_c$, $h_e$ is the enthalpy at the critical entropy. The constant $a$ is 2.5 for the liquid and 5.5 for the steam. No table reaches across the boiling line, so its kink stays sharp. Between the points the tables are cubic splines.
+Above $p_c$, $h_e$ is the enthalpy at the critical entropy. The constant $a$ is 2.5 for the liquid and 5.5 for the steam. No table reaches across the boiling line. Between the points the tables are cubic splines.
 
 A mixture follows from both sides of the boiling line with the steam quality $x_s$:
 
@@ -50,26 +50,32 @@ $h_l$, $\rho_l$ belong to the boiling liquid, $h_v$, $\rho_v$ to the saturated s
 
 | Quantity | Range | Outside |
 | --- | --- | --- |
-| Pressure | 0.0062 to 1000 bar | Stop with a message |
+| Pressure | 0.01 to 1000 bar | Stop with a message |
 | Lowest temperature | -1 °C | Stop with a message |
 | Highest specific enthalpy | 7.4 MJ/kg, about 2008 °C | Stop with a message |
 
+A volume stops the run at these limits. A function that is called alone, such as `density_pT`, goes on without a message.
+
 - **There is no ice.** Liquid below its freezing point stays liquid.
 - **Above 1000 °C** the equation of state is extrapolated. Up to 100 bar and 2000 °C its density differs from the industrial formulation, which is made for that range, by 0.003 %.
-- **At the critical point** heat capacity, conductivity and velocity of sound are not exact.
-- **Mixture:** the heat capacities, the expansion coefficient and the compressibility return 0.
+- **At the critical point** heat capacity, conductivity and velocity of sound are not exact. The conductivity ends at 1 W/(m·K) there.
+- **Where boiling starts and ends** density and temperature have a kink. It is rounded over 10 J/kg on both sides, which is 0.002 K of liquid.
+- **Mixture:** the heat capacity at constant pressure is the mean of liquid and steam, weighted by mass, as in `StandardWater`. The heat capacity at constant volume, the expansion coefficient and the compressibility return 0.
 
 | Difference between `Water_ph` and `StandardWater` | Size |
 | --- | --- |
-| Temperature at the same pressure and enthalpy, 1, 155 and 300 bar | Up to 0.14 K |
-| Density at the same pressure and enthalpy, one phase | Up to 0.05 % |
+| Temperature at the same pressure and enthalpy, 1, 155 and 300 bar | Up to 0.15 K |
+| Density at the same pressure and enthalpy, liquid or steam | Up to 0.05 % |
+| Density of a mixture just after boiling starts, 1 bar | Up to 0.5 %, because it changes so fast there |
+| Density within 30 K and 15 % in pressure of the critical point | Up to 2 % |
 | Boiling temperature, 0.01 to 200 bar | Up to 0.008 K |
 | Conductivity of steam at 70 bar, 610 to 660 K | 2 %: `StandardWater` uses an older formula |
 
 ## Use
 
 - **Change over** by naming `TRANSFORM.Media.Fluids.Water.Water_ph` as the `Medium` of all components of the circuit. Start values stay: enthalpy and entropy have the same zero.
-- **Do not connect** this medium with `StandardWater`.
+- **Do not connect** this medium with `StandardWater`, and do not use a boiling temperature of one with the other: the smallest difference turns liquid into steam.
+- **Names that only `StandardWater` has,** such as the variable `phase` of a volume or the input `region` of its functions, are missing.
 - **Boiling starts no event.** The stored `phase` of a state is 0, not known. With `Water_ph(smoothModel=false)` it is 1 or 2.
 
 ## Example

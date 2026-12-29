@@ -30,7 +30,9 @@ FLUIDS = {
     "Nitrogen": dict(name="Nitrogen", p=(0.2e5, 0.2e5, 400e5), h_max=2.3e6, stretch=(5.0, 6.0), n=(120, 120)),
     "Hydrogen": dict(name="Hydrogen", p=(0.1e5, 0.1e5, 400e5), h_max=15.0e6, stretch=(5.0, 7.0), n=(120, 120)),
     "ParaHydrogen": dict(name="ParaHydrogen", p=(0.1e5, 0.1e5, 400e5), h_max=15.5e6, stretch=(5.0, 7.0), n=(120, 120)),
-    "Water": dict(name="Water", p=(620, 620, 1000e5), h_max=7.4e6, stretch=(2.5, 5.5), n=(120, 120)),
+    # In the last interval of the pressure the splines are less exact, too much for the density of cold water, which
+    # hardly depends on the pressure: the package Water_ph stops at 1000 Pa.
+    "Water": dict(name="Water", p=(620, 620, 1000e5), h_max=7.4e6, stretch=(2.5, 5.5), n=(150, 120)),
 }
 LAMBDA_MAX = 1.0  # the conductivity has no upper bound at the critical point
 

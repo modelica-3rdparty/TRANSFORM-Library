@@ -92,22 +92,23 @@ package Helium_ph "Helium from property tables, with pressure and specific entha
 
   annotation (Documentation(info="<html>
 <p>Helium-4 as gas, liquid, mixture of both and above the critical point (5.195 K, 2.28 bar). The properties come from tables that are part of this library: no other library or program is needed.</p>
-<h4>Range</h4>
-<ul>
-<li>Pressure: 0.1 to 400 bar.</li>
-<li>Temperature: from 2.2 K, a little above the temperature at which helium becomes superfluid, or from the melting line (8.2 K at 400 bar) to specific enthalpies of 10.4 MJ/kg, about 2000 K. The equations for viscosity and conductivity are made for up to 1500 K.</li>
-</ul>
+<h4>Assumptions and limits</h4>
+<table border=\"1\" cellspacing=\"0\" cellpadding=\"2\">
+<tr><th>Quantity</th><th>Range</th></tr>
+<tr><td>Pressure</td><td>0.1 to 400 bar.</td></tr>
+<tr><td>Temperature</td><td>From 2.2 K, a little above the temperature at which helium becomes superfluid, or from the melting line (8.2 K at 400 bar) to specific enthalpies of 10.4 MJ/kg, about 2000 K. The equations for viscosity and conductivity are made for up to 1500 K.</td></tr>
+</table>
 <p>The run stops with a message outside this range.</p>
-<h4>Method</h4>
-<p>The tables are part of the C code of the medium, so that a compiled model needs no file. They hold cubic splines for temperature, density, entropy, viscosity and thermal conductivity as functions of pressure and specific enthalpy. The lines of the grid follow the boiling line and meet at the critical point, so that no spline crosses the boiling line. All derivatives come from the same splines, so that the mass and energy of a volume fit to its density.</p>
-<p>Specific enthalpy is 0 for boiling liquid at 1 atm.</p>
-<h4>Limits</h4>
 <ul>
 <li>The variable phase of a state is 0, not known, so that boiling starts no event. With <code>smoothModel = false</code> it is 1 or 2.</li>
-<li>Next to the critical point (within 0.03&nbsp;% of the critical pressure) the derivatives by pressure are mean values of a narrow band. At the point itself heat capacity, conductivity and velocity of sound are not exact.</li>
+<li>Within 0.005&nbsp;% of the critical pressure, density and temperature at a given specific enthalpy change in a straight line with the pressure. At the critical point itself heat capacity, conductivity and velocity of sound are not exact; the conductivity ends at 1 W/(m.K) there.</li>
+<li>Within 10 J/kg of the line where boiling starts and of that where it ends, the kinks of temperature and density are rounded, so that a solver can pass them without an event. The change is that of a shift in specific enthalpy of 2.5 J/kg at most.</li>
 <li>In OpenModelica a <code>constant</code>, or a parameter that fixes the structure of a model, cannot be calculated with this medium: it cannot call C code while it translates. Other parameters and start values can.</li>
-<li>In a mixture of liquid and vapor the heat capacities, the expansion coefficient and the isothermal compressibility return 0.</li>
+<li>In a mixture of liquid and vapor the heat capacity at constant pressure is the mean of both, weighted by mass. The heat capacity at constant volume, the expansion coefficient and the isothermal compressibility return 0 there.</li>
 </ul>
+<h4>Implementation</h4>
+<p>The tables are part of the C code of the medium, so that a compiled model needs no file. They hold cubic splines for temperature, density, entropy, viscosity and thermal conductivity as functions of pressure and specific enthalpy. The lines of the grid follow the boiling line and meet at the critical point, so that no spline crosses the boiling line. All derivatives come from the same splines, so that the mass and energy of a volume fit to its density.</p>
+<p>Specific enthalpy is 0 for boiling liquid at 1 atm.</p>
 <h4>References</h4>
 <p>The tables are made with the script <code>Resources/python/make_fluid_tables.py</code> from CoolProp, which uses:</p>
 <ul>

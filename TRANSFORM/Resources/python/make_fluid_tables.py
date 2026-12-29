@@ -120,26 +120,27 @@ class Fluid:
         return self.sublimation(p * self.pt / self.p_liquid) + self.T_low - self.Tt
 
     def coldest(self, p):
-        """Cold end of the liquid: 0.2 % above the melting line"""
+        """Cold end of the liquid: 0.05 % above the melting line"""
         try:
             T = self.melting.melting_line(C.iT, C.iP, p) + self.Tt - self.melting.Ttriple()
         except ValueError:  # below the triple pressure of the melting line
             T = 0
         if self.name == "Helium":  # melts below its lowest temperature up to 22 bar: without a kink
             return 1.002 * 0.5 * (T + self.Tt + np.sqrt((T - self.Tt) ** 2 + 0.2**2))
-        return 1.002 * max(T, self.Tt)
+        return 1.0005 * max(T, self.Tt)
 
     def edge(self, p, patch):
         """Specific enthalpy at the saturation line, or what continues it"""
         if patch == 4 and p < self.p_liquid * (1 - 1e-12):
             return self.at_T(p, self.coldest_gas(p), C.iphase_gas).hmass()
         if patch in (2, 3) or p >= self.pc * (1 - 1e-9):
-            if p <= self.pc * (1 + 1e-9):
-                return self.hc
+            if p <= self.pc * 1.001:  # there the search from p and s is not exact
+                return self.hc + (p - self.pc) / self.dc
             self.s.unspecify_phase()
             self.s.update(C.PSmass_INPUTS, p, self.sc)
             return self.s.hmass()
-        return self.saturation(p, 0 if patch == 0 else 1).hmass()
+        T = self.saturation(p, 0 if patch == 0 else 1).T()
+        return self.at_T(p, T, C.iphase_liquid if patch == 0 else C.iphase_gas).hmass() if p < 0.99 * self.pc else self.s.hmass()
 
     def far(self, p, patch):
         if patch in (1, 3, 4):
@@ -188,6 +189,21 @@ class Fluid:
         f = lambda T: self.at_T(p, T, phase).hmass() - h
         f(brentq(f, T0, T1, xtol=1e-12, rtol=1e-15))
 
+    def polish(self, p, h):
+        """Takes the state of a search to p and h as exactly as the equation of state allows: where the liquid is close
+        to freezing its layer in the table is thin, and small errors would show in the derivatives"""
+        s = self.s
+        T, d = s.T(), s.rhomass()
+        s.specify_phase(C.iphase_gas)  # evaluates the equation of state as it is
+        for _ in range(3):
+            s.update(C.DmassT_INPUTS, d, T)
+            a, b = s.first_partial_deriv(C.iP, C.iT, C.iDmass), s.first_partial_deriv(C.iP, C.iDmass, C.iT)
+            e, f = s.first_partial_deriv(C.iHmass, C.iT, C.iDmass), s.first_partial_deriv(C.iHmass, C.iDmass, C.iT)
+            x, y, det = p - s.p(), h - s.hmass(), a * f - b * e
+            T, d = T + (f * x - b * y) / det, d + (a * y - e * x) / det
+        s.update(C.DmassT_INPUTS, d, T)
+        s.unspecify_phase()
+
     def state(self, p, patch, h, first):
         """Sets the state at p and h; first: on the edge of the patch"""
         s = self.s
@@ -215,6 +231,8 @@ class Fluid:
                 if patch in (1, 3):
                     T = self.Tc * 0.3, 1.2 * self.T_hot(p)
                 self.by_temperature(q, h, patch, *T)
+        if not (abs(p / self.pc - 1) < 0.02 and abs(s.T() / self.Tc - 1) < 0.1):
+            self.polish(p, h)
         return s
 
     def T_hot(self, p):

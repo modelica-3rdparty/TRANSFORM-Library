@@ -30,6 +30,15 @@ typedef struct TRANSFORM_FT_Table {
 enum { FT_T, FT_D, FT_S, FT_ETA, FT_LAM, FT_DDH, FT_DDP, FT_CP, FT_DTH, FT_DTP, FT_X, FT_PHASE, FT_HLOW, FT_NOUT };
 
 static TRANSFORM_FT_Table* TRANSFORM_FT_first = NULL;
+/* reads and extends the list of tables so that several threads can do it at the same time */
+#if defined(_MSC_VER)
+#include <intrin.h>
+#define TRANSFORM_FT_READ() ((TRANSFORM_FT_Table*)_InterlockedCompareExchangePointer((void* volatile*)&TRANSFORM_FT_first, NULL, NULL))
+#define TRANSFORM_FT_ADD(t) (_InterlockedCompareExchangePointer((void* volatile*)&TRANSFORM_FT_first, (t), (t)->next) == (void*)(t)->next)
+#else
+#define TRANSFORM_FT_READ() __atomic_load_n(&TRANSFORM_FT_first, __ATOMIC_ACQUIRE)
+#define TRANSFORM_FT_ADD(t) __sync_bool_compare_and_swap(&TRANSFORM_FT_first, (t)->next, (t))
+#endif
 
 static const char* TRANSFORM_FT_take(const char** at, size_t n) {
   const char* p = *at;
@@ -45,7 +54,7 @@ static const TRANSFORM_FT_Table* TRANSFORM_FT_get(const char* const* text) {
   size_t size = 0;
   int n[6], k;
   double d[14];
-  for (t = TRANSFORM_FT_first; t != NULL; t = t->next)
+  for (t = TRANSFORM_FT_READ(); t != NULL; t = t->next)
     if (t->key == text) return t;
   for (k = 0; text[k] != NULL; k++) size += strlen(text[k]) / 5 * 4;
   t = (TRANSFORM_FT_Table*)calloc(1, sizeof(TRANSFORM_FT_Table));
@@ -94,8 +103,7 @@ static const TRANSFORM_FT_Table* TRANSFORM_FT_get(const char* const* text) {
     t->sc[k] = (const double*)TRANSFORM_FT_take(&at, 16 * TRANSFORM_FT_N);
     t->c[k] = (const int*)TRANSFORM_FT_take(&at, 4 * (size_t)TRANSFORM_FT_N * (size_t)t->nu[k] * (size_t)t->nx);
   }
-  t->next = TRANSFORM_FT_first;
-  TRANSFORM_FT_first = t; /* last: another thread sees whole tables or none */
+  do t->next = TRANSFORM_FT_READ(); while (!TRANSFORM_FT_ADD(t)); /* last: another thread sees whole tables or none */
   return t;
 }
 

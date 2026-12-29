@@ -1019,7 +1019,7 @@ partial package PartialTabulatedTwoPhaseMedium "Fluid with liquid, vapor and sup
   algorithm
     y := props_ph(p_dT(d, T), h_dT(d, T));
     // one phase: d(d) = y[7]*dp + y[6]*dh with dh = y[8]*(dT - y[10]*dp); mixture: the pressure follows the temperature
-    p_der := if y[13] > 1.5 then T_der/y[10] else (d_der - y[6]*y[8]*T_der)/(y[7] - y[6]*y[8]*y[10]);
+    p_der := if y[12] > 1.5 then T_der/y[10] else (d_der - y[6]*y[8]*T_der)/(y[7] - y[6]*y[8]*y[10]);
     annotation (Inline=false, Documentation(info="<html>
 <p>This function gives the time derivative of the pressure.</p>
 </html>"));

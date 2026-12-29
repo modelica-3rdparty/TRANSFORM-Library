@@ -502,7 +502,7 @@ static double TRANSFORM_FluidTables_p_dT(const char* const* text, double d, doub
   }
   for (i = 0; i < 200; i++) {
     double dT, dhp;
-    if (!(p > lo && p < hi)) p = 0.5 * (lo + hi);
+    if (!(p > lo && p < hi) || i > 30) p = 0.5 * (lo + hi); /* Newton can jump to and fro between two pressures */
     TRANSFORM_FT_ph(t, p, T < t->Tc && d <= s[10] && p >= ps ? s[8] : TRANSFORM_FT_h(t, p, T, FT_T), o);
     if (T < t->Tc && !cold && d > s[4] && p <= ps) o[FT_D] = s[4];
     if (o[FT_D] > d) hi = p; else lo = p;

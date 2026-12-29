@@ -1,10 +1,9 @@
 within TRANSFORM.Fluid.FittingsAndResistances.BaseClasses;
 partial model PartialResistancenew "Base class for flow resistances with the upstream fluid state"
+  // No start value for h_outflow: it is the enthalpy of the volume beside the fitting, whose own start value it would replace
   extends PartialResistanceInterface(port_a(
-    m_flow(min=if allowFlowReversal then -Modelica.Constants.inf else 0),
-    h_outflow(start=Medium.h_default)),
-    port_b(m_flow(max=if allowFlowReversal then +Modelica.Constants.inf else 0),
-    h_outflow(start=Medium.h_default)));
+    m_flow(min=if allowFlowReversal then -Modelica.Constants.inf else 0)),
+    port_b(m_flow(max=if allowFlowReversal then +Modelica.Constants.inf else 0)));
 
   parameter Boolean allowFlowReversal=true
     "= false tells the solver that fluid flows only from port_a to port_b; it does not stop a reversed flow"

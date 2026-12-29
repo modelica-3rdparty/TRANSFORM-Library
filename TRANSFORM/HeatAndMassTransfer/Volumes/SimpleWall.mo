@@ -18,10 +18,11 @@ model SimpleWall "Lumped plane wall model"
   parameter Boolean exposeState_b=false
     "= true to define T at port_b, false to define Q_flow"
     annotation (Dialog(group="Model Structure", tab="Advanced"));
-  Interfaces.HeatPort_Flow port_a(T(start=T_start)) "Heat port at one face of the wall" annotation (Placement(
+  // No start temperature at the ports: beside a volume it would replace the start value of that volume
+  Interfaces.HeatPort_Flow port_a "Heat port at one face of the wall" annotation (Placement(
         transformation(extent={{-110,-10},{-90,10}}), iconTransformation(extent=
            {{-110,-10},{-90,10}})));
-  Interfaces.HeatPort_Flow port_b(T(start=T_start)) "Heat port at the opposite face of the wall" annotation (Placement(
+  Interfaces.HeatPort_Flow port_b "Heat port at the opposite face of the wall" annotation (Placement(
         transformation(extent={{90,-10},{110,10}}), iconTransformation(extent={{
             90,-10},{110,10}})));
   // With one port at the wall temperature, material.T is a face temperature: R needs lambda at the mean of the two faces

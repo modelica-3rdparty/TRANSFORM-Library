@@ -304,11 +304,12 @@ model GenericPipe_MultiTransferSurface "Pipe model in nV volumes with any number
       exposeState_a and exposeState_b then {m_flows_start[i] for i in 1:nV}/nParallel elseif
       exposeState_a and not exposeState_b then {m_flows_start[i] for i in 2:nV + 1}/nParallel
        else {m_flows_start[i] for i in 2:nV}/nParallel "Start mass flow rate of each flow segment, one pipe";
-  // Each wall temperature starts at the value of the volume that it equals: a tool may take the start of either
+  // Ts_wall and Ts_wallFM have no start value: they equal the temperature of the solid at the heat port or of the fluid,
+  // and a tool would take their start value instead of the one of that solid or fluid
   final parameter SI.Temperature[nV] Ts_wall_start=if use_Ts_start then Ts_start else {Medium.temperature_phX(
       ps_start[i],
       hs_start[i],
-      Xs_start[i, 1:Medium.nXi]) for i in 1:nV} "Start wall temperatures";
+      Xs_start[i, 1:Medium.nXi]) for i in 1:nV} "Deprecated: not used, removed in 2.0.0";
   final parameter SI.Temperature[nFM + 1] Ts_wallFM_start=if useLumpedPressure then if not
       exposeState_a and not exposeState_b then {Ts_wall_start[1],Ts_wall_start[iLumped],Ts_wall_start[nV]}
        elseif exposeState_a and exposeState_b then {Ts_wall_start[1],Ts_wall_start[nV]} elseif
@@ -323,7 +324,7 @@ model GenericPipe_MultiTransferSurface "Pipe model in nV volumes with any number
       Ts_wall_start) elseif not exposeState_b then cat(
       1,
       Ts_wall_start,
-      {Ts_wall_start[nV]}) else Ts_wall_start "Start wall temperatures for flowModel";
+      {Ts_wall_start[nV]}) else Ts_wall_start "Deprecated: not used, removed in 2.0.0";
   Medium.ThermodynamicState state_a "State defined by the volume outside port_a";
   Medium.ThermodynamicState state_b "State defined by the volume outside port_b";
   // Flow quantities
@@ -335,7 +336,7 @@ model GenericPipe_MultiTransferSurface "Pipe model in nV volumes with any number
     "Trace substance flow rates across segment boundaries";
   SI.Velocity[nV] vs={0.5*(m_flows[i] + m_flows[i + 1])/mediums[i].d/geometry.crossAreas[i]
       for i in 1:nV} "Mean velocity in each volume";
-  SI.Temperature[nV,geometry.nSurfaces] Ts_wall(start=transpose(TRANSFORM.Math.fillArray_1D(Ts_wall_start,geometry.nSurfaces)))
+  SI.Temperature[nV,geometry.nSurfaces] Ts_wall
     "Wall temperature, or fluid temperature without heat transfer";
   SI.Power[nV] Wb_flows "Mechanical power, p*der(V) etc.";
   HeatAndMassTransfer.Interfaces.HeatPort_Flow heatPorts[nV,geometry.nSurfaces]
@@ -385,7 +386,7 @@ model GenericPipe_MultiTransferSurface "Pipe model in nV volumes with any number
 protected
   HeatAndMassTransfer.Interfaces.HeatPort_State[nV,geometry.nSurfaces] heatPorts_int;
   Medium.ThermodynamicState[nFM + 1] statesFM "state vector for flowModel model";
-  SI.Temperature[nFM + 1] Ts_wallFM(start=Ts_wallFM_start)
+  SI.Temperature[nFM + 1] Ts_wallFM
     "Mean wall temperatures of heat transfer surface";
   SI.Velocity[nFM + 1] vsFM "Mean velocities in flow segments";
   // An open end takes the density of the fluid that crosses it: what enters has the enthalpy and composition behind the port, what

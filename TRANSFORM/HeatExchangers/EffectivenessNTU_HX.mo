@@ -54,10 +54,10 @@ model EffectivenessNTU_HX "Steady effectiveness-NTU heat exchanger model that ca
   SItf.NonDim NTU "Number of transfer units";
   SItf.NonDim epsilon "Effectiveness";
 
+  // No start pressures at the ports: they are those of the volumes beside them and would replace their start values
   TRANSFORM.Fluid.Interfaces.FluidPort_Flow port_a1(
     redeclare package Medium = Medium_1,
     m_flow(start=m_flow_start_1),
-    p(start=p_start_1),
     h_outflow(start=Medium_1.specificEnthalpy_pTX(
           p_start_1,
           T_start_1,
@@ -67,7 +67,6 @@ model EffectivenessNTU_HX "Steady effectiveness-NTU heat exchanger model that ca
   TRANSFORM.Fluid.Interfaces.FluidPort_Flow port_b1(
     redeclare package Medium = Medium_1,
     m_flow(start=-m_flow_start_1),
-    p(start=p_start_1),
     h_outflow(start=Medium_1.specificEnthalpy_pTX(
           p_start_1,
           T_start_1,
@@ -77,7 +76,6 @@ model EffectivenessNTU_HX "Steady effectiveness-NTU heat exchanger model that ca
   TRANSFORM.Fluid.Interfaces.FluidPort_Flow port_a2(
     redeclare package Medium = Medium_2,
     m_flow(start=m_flow_start_2),
-    p(start=p_start_2),
     h_outflow(start=Medium_2.specificEnthalpy_pTX(
           p_start_2,
           T_start_2,
@@ -86,7 +84,6 @@ model EffectivenessNTU_HX "Steady effectiveness-NTU heat exchanger model that ca
   TRANSFORM.Fluid.Interfaces.FluidPort_Flow port_b2(
     redeclare package Medium = Medium_2,
     m_flow(start=-m_flow_start_2),
-    p(start=p_start_2),
     h_outflow(start=Medium_2.specificEnthalpy_pTX(
           p_start_2,
           T_start_2,

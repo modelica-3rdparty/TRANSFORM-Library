@@ -6,10 +6,10 @@ partial model PartialCompressor "Base model for compressors"
     h_outflow(start=h_a_start)) "Low pressure port (inlet)" annotation (Placement(
         transformation(extent={{-120,40},{-80,80}}, rotation=0),
         iconTransformation(extent={{-110,50},{-90,70}})));
+  // No start pressure at the outlet port: it is the pressure of the volume beside it and would replace the start value of that volume
   Interfaces.FluidPort_Flow port_b(
     redeclare package Medium = Medium,
-    m_flow(max=if allowFlowReversal then +Modelica.Constants.inf else 0),
-    p(start=p_b_start)) "High pressure port (outlet)" annotation (Placement(
+    m_flow(max=if allowFlowReversal then +Modelica.Constants.inf else 0)) "High pressure port (outlet)" annotation (Placement(
         transformation(extent={{80,40},{120,80}}, rotation=0),
         iconTransformation(extent={{90,50},{110,70}})));
   Modelica.Mechanics.Rotational.Interfaces.Flange_b shaft_a "Shaft at the port_a end" annotation (
@@ -87,7 +87,7 @@ partial model PartialCompressor "Base model for compressors"
   SI.Torque tau "Net torque acting on the compressor";
   SI.AngularVelocity omega "Shaft angular velocity";
   SI.MassFlowRate m_flow(start=m_flow_start) "Mass flow rate";
-  Medium.SpecificEnthalpy h_in(start=h_a_start) "Inlet enthalpy";
+  Medium.SpecificEnthalpy h_in "Inlet enthalpy, that of the volume before the compressor: no start value, which would replace that of the volume";
   Medium.SpecificEnthalpy h_out "Outlet enthalpy";
   Medium.SpecificEnthalpy h_is "Isentropic outlet enthalpy";
   Medium.SpecificEnthalpy dh_ideal "Ideal enthalpy change";

@@ -59,6 +59,8 @@ package Medium_BOP = Modelica.Media.Water.StandardWater;
   Data.data_SHX data_SHX
     annotation (Placement(transformation(extent={{-100,80},{-80,100}})));
   Fluid.Volumes.MixingVolume steamMixer(
+    p_start=data_SHX.p_outlet_tube,
+    T_start=data_SHX.T_outlet_tube,
     nPorts_a=1,
     redeclare model Geometry =
         Fluid.ClosureRelations.Geometry.Models.LumpedVolume.GenericVolume (V=1),

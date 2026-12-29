@@ -779,7 +779,11 @@ class Tables:
             h.write(re.sub(r"@(\w+)", lambda m: calls[m.group(1)], PROGRAM))
         with open(os.path.join(folder, "ModelicaUtilities.h"), "w") as h:
             h.write("void ModelicaError(const char* s);\n")
-        r = subprocess.run([*compiler(), "-O2", "-w", "-I", folder, "-I", include, source, "-o", self.program, "-lm"], capture_output=True, text=True)
+        command = compiler()
+        # on Windows a compiler that is not on the PATH does not find its own libraries, and waits without a message
+        path = os.path.dirname(shutil.which(command[0])) + os.pathsep + os.environ.get("PATH", "")
+        r = subprocess.run([*command, "-O2", "-w", "-I", folder, "-I", include, source, "-o", self.program, "-lm"], capture_output=True, text=True,
+                           env={**os.environ, "PATH": path})
         if r.returncode:
             raise Refused("The tables were not compared with CoolProp: the C compiler stopped with " + (r.stderr[:1000] or "code %d" % r.returncode))
 

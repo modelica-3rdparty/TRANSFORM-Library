@@ -58,17 +58,20 @@ A volume stops the run at these limits. A function that is called alone, such as
 
 - **There is no ice.** Liquid below its freezing point stays liquid.
 - **Above 1000 °C** the equation of state is extrapolated. Up to 100 bar and 2000 °C its density differs from the industrial formulation, which is made for that range, by 0.003 %.
-- **At the critical point** heat capacity, conductivity and velocity of sound are not exact. The conductivity ends at 1 W/(m·K) there.
-- **Where boiling starts and ends** density and temperature have a kink. It is rounded over 10 J/kg on both sides, which is 0.002 K of liquid.
+- **At the critical point** heat capacity, conductivity and velocity of sound are not exact. The conductivity ends at 1 W/(m·K) there. Pressure and temperature do not fix the state.
+- **Where boiling starts and ends** density and temperature have a kink. It is rounded over 10 J/kg or less on both sides, narrower at low pressure, where a little heat makes much steam. This changes the density by 0.05 % and the temperature by 0.002 K at most.
 - **Mixture:** the heat capacity at constant pressure is the mean of liquid and steam, weighted by mass, as in `StandardWater`. The heat capacity at constant volume, the expansion coefficient and the compressibility return 0.
 
 | Difference between `Water_ph` and `StandardWater` | Size |
 | --- | --- |
 | Temperature at the same pressure and enthalpy, 1, 155 and 300 bar | Up to 0.15 K |
 | Density at the same pressure and enthalpy, liquid or steam | Up to 0.05 % |
-| Density of a mixture just after boiling starts, 1 bar | Up to 0.5 %, because it changes so fast there |
+| Specific enthalpy at which boiling starts or ends, 0.01 to 165 bar | Up to 0.24 kJ/kg |
+| Density of a mixture that has just begun to boil | Several percent at 1 bar and more in a vacuum, because of that difference |
 | Density within 30 K and 15 % in pressure of the critical point | Up to 2 % |
 | Boiling temperature, 0.01 to 200 bar | Up to 0.008 K |
+| Conductivity of a mixture, and the Nusselt number that a boiling volume shows | Up to a factor of 4. It has no physical meaning in a mixture; the correlations for boiling do not use it. One for a single phase does, and gives another heat transfer in a boiling volume |
+| Heat transfer coefficient and wall temperature in the examples with boiling | Up to 4 % and 1.8 K |
 | Conductivity of steam at 70 bar, 610 to 660 K | 2 %: `StandardWater` uses an older formula |
 
 ## Use

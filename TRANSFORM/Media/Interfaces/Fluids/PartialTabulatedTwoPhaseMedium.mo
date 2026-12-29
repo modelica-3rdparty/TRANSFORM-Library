@@ -30,7 +30,8 @@ partial package PartialTabulatedTwoPhaseMedium "Fluid with liquid, vapor and sup
     h(stateSelect=if preferredMediumStates then StateSelect.prefer else StateSelect.default),
     p(stateSelect=if preferredMediumStates then StateSelect.prefer else StateSelect.default)) "Base properties"
   equation
-    assert(p >= p_min and p <= p_max, "The pressure of " + mediumName + ", " + String(p) + " Pa, is outside the tables: " + String(p_min) + " to " + String(p_max) + " Pa.");
+    // a pressure from density and temperature is a little too low next to the start of boiling
+    assert(p >= p_min*(1 - 1e-5) and p <= p_max, "The pressure of " + mediumName + ", " + String(p) + " Pa, is outside the tables: " + String(p_min) + " to " + String(p_max) + " Pa.");
     assert(h >= item_ph(p, h, props_ph(p, h), 13) and h <= h_max, "The specific enthalpy of " + mediumName + ", " + String(h) + " J/kg at " + String(p)
        + " Pa, is outside the tables: they go from the temperature at which it freezes, or their lowest temperature, to " + String(h_max) + " J/kg.");
     MM = fluidConstants[1].molarMass;
@@ -896,7 +897,8 @@ partial package PartialTabulatedTwoPhaseMedium "Fluid with liquid, vapor and sup
   algorithm
     // colder than gas can be, h_pT goes on with the heat capacity at the cold end of the gas
     y := props_ph(p, if p < p_liquid then max(h_pT(p, T), value_sat(p, sat_p(p), 5)) else h_pT(p, T));
-    h_der := y[8]*(T_der - y[10]*p_der);
+    // slope of the temperature: next to the boiling line it is not 1/cp
+    h_der := (T_der - y[10]*p_der)*(if y[9] > 0 then 1/y[9] else y[8]);
     annotation (Inline=false, Documentation(info="<html>
 <p>The jump at the boiling temperature has no derivative and is left out.</p>
 </html>"));
@@ -1017,10 +1019,14 @@ partial package PartialTabulatedTwoPhaseMedium "Fluid with liquid, vapor and sup
     output Real p_der "Time derivative of the pressure";
   protected
     Real y[15] "Properties";
+    Real z[14] "Properties of the saturation line";
+    Real c "Slope of the specific enthalpy over the temperature";
   algorithm
     y := props_ph(p_dT(d, T), h_dT(d, T));
-    // one phase: d(d) = y[7]*dp + y[6]*dh with dh = y[8]*(dT - y[10]*dp); mixture: the pressure follows the temperature
-    p_der := if y[12] > 1.5 then T_der/y[10] else (d_der - y[6]*y[8]*T_der)/(y[7] - y[6]*y[8]*y[10]);
+    z := sat_p(p_dT(d, T));
+    c := if y[9] > 0 then 1/y[9] else y[8];
+    // one phase: d(d) = y[7]*dp + y[6]*dh with dh = c*(dT - y[10]*dp); mixture: the pressure follows the boiling temperature
+    p_der := if y[12] > 1.5 then T_der/z[2] else (d_der - y[6]*c*T_der)/(y[7] - y[6]*c*y[10]);
     annotation (Inline=false, Documentation(info="<html>
 <p>This function gives the time derivative of the pressure.</p>
 </html>"));
@@ -1060,10 +1066,12 @@ partial package PartialTabulatedTwoPhaseMedium "Fluid with liquid, vapor and sup
     output Real h_der "Time derivative of the specific enthalpy";
   protected
     Real y[15] "Properties";
+    Real c "Slope of the specific enthalpy over the temperature";
   algorithm
     y := props_ph(p_dT(d, T), h_dT(d, T));
+    c := if y[9] > 0 then 1/y[9] else y[8];
     // one phase: by the temperature, because the density of water has a maximum; mixture: by the density
-    h_der := if y[12] > 1.5 then (d_der - y[15]*p_dT_der(d, T, d_der, T_der))/y[14] else y[8]*(T_der - y[10]*p_dT_der(d, T, d_der, T_der));
+    h_der := if y[12] > 1.5 then (d_der - y[15]*p_dT_der(d, T, d_der, T_der))/y[14] else c*(T_der - y[10]*p_dT_der(d, T, d_der, T_der));
     annotation (Inline=false, Documentation(info="<html>
 <p>This function gives the time derivative of the specific enthalpy.</p>
 </html>"));

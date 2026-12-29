@@ -269,10 +269,13 @@ static void TRANSFORM_FT_liquid(const TRANSFORM_FT_Table* t, const TRANSFORM_FT_
 }
 
 /* The slopes of temperature and density jump where boiling starts or ends. A solver can stay at such a corner for
-   thousands of steps when a volume moves slowly along it. The corner is rounded over TRANSFORM_FT_ROUND on both sides:
-   with u = h - edge and S(u) = (u + w)^2 / (4 w), y = one-phase(edge + u - S) + mixture(edge + S) - y(edge). The values change
-   as much as for a shift in h of w / 4 at most, and the slopes stay exactly those of the values. */
+   thousands of steps when a volume moves slowly along it. The corner is rounded over w on both sides:
+   with u = h - edge and S(u) = (u + w)^2 / (4 w), y = one-phase(edge + u - S) + mixture(edge + S) - y(edge). The change is largest at
+   the edge, where one side is taken w / 4 further, and the slopes stay exactly those of the values.
+   At low pressure little heat makes much vapor: where boiling starts, w is smaller, so that the density of the liquid changes
+   by less than TRANSFORM_FT_ROUND_D. */
 #define TRANSFORM_FT_ROUND 10.0 /* J/kg */
+#define TRANSFORM_FT_ROUND_D 5e-4
 
 static void TRANSFORM_FT_inside(const TRANSFORM_FT_Table* t, double p, double h, double* o) {
   TRANSFORM_FT_Pos q;
@@ -295,9 +298,15 @@ static void TRANSFORM_FT_inside(const TRANSFORM_FT_Table* t, double p, double h,
   else
     TRANSFORM_FT_mixture(y, yp, z, zp, e, ep, c, h, o);
   o[FT_DDH1] = o[FT_DDH]; o[FT_DDP1] = o[FT_DDP]; /* of the fluid itself, for its properties */
+  k = h < 0.5 * (e[0] + e[1]) ? 0 : 1;
   w = TRANSFORM_FT_ROUND; wp = 0;
+  if (k == 0) { /* 1 / w = 1 / w + 1 / b with the width b that changes the density by TRANSFORM_FT_ROUND_D */
+    double v1 = exp(-y[1]), v2 = exp(-z[1]), v1p = -v1 * yp[1], v2p = -v2 * zp[1], r = e[1] - e[0], b = 4 * TRANSFORM_FT_ROUND_D * v1 * r / (v2 - v1);
+    double bp = b * (v1p / v1 + (ep[1] - ep[0]) / r - (v2p - v1p) / (v2 - v1));
+    w = 1 / (1 / w + 1 / b); wp = w * w * bp / (b * b);
+  }
   if (e[1] - e[0] < 8 * w) { w = (e[1] - e[0]) / 8; wp = (ep[1] - ep[0]) / 8; } /* next to the critical point */
-  k = fabs(h - e[0]) < w ? 0 : fabs(h - e[1]) < w ? 1 : -1;
+  if (fabs(h - e[k]) >= w) k = -1;
   if (k >= 0) {
     static const int value[3] = {FT_T, FT_D, FT_S}, by_p[2] = {FT_DTP, FT_DDP}, by_h[2] = {FT_DTH, FT_DDH};
     double a[FT_NOUT], b[FT_NOUT], r[FT_NOUT], u = h - e[k];
@@ -346,7 +355,7 @@ static void TRANSFORM_FT_ph(const TRANSFORM_FT_Table* t, double p, double h, dou
       TRANSFORM_FT_inside(t, t->pc + w, h, b);
       for (i = 0; i < 5; i++) o[line[i]] = a[line[i]] + r * (b[line[i]] - a[line[i]]);
       o[FT_DDP] = (b[FT_D] - a[FT_D]) / (2 * w);
-      if (fabs(p - t->pc) < 0.1 * w) o[FT_DDP1] = o[FT_DDP];
+      o[FT_DDP1] = o[FT_DDP]; o[FT_DDH1] = o[FT_DDH];
       o[FT_DTP] = (b[FT_T] - a[FT_T]) / (2 * w);
     }
   }
@@ -405,6 +414,14 @@ static double TRANSFORM_FT_h(const TRANSFORM_FT_Table* t, double p, double v, in
     if (!(h > lo && h < hi) || i > 30) h = 0.5 * (lo + hi);
   }
   return h;
+}
+
+/* boiling pressure for a state of density and temperature. Where boiling starts, the rounded temperature is a little below the
+   boiling point: at the lowest pressure with liquid this still means that pressure. */
+static double TRANSFORM_FT_psat(const TRANSFORM_FT_Table* t, double T);
+static double TRANSFORM_FT_psat_dT(const TRANSFORM_FT_Table* t, double T) {
+  double p = TRANSFORM_FT_psat(t, T);
+  return p < t->plow && p > (1 - 1e-4) * t->plow ? t->plow : p;
 }
 
 static double TRANSFORM_FT_psat(const TRANSFORM_FT_Table* t, double T) {
@@ -473,7 +490,7 @@ static double TRANSFORM_FluidTables_p_dT(const char* const* text, double d, doub
   double o[FT_NOUT], s[14], lo = 1, hi = 10 * t->pmax, p = d * t->R * T, step, g, ps = 0;
   int i, cold = 0;
   if (T < t->Tc) {
-    ps = TRANSFORM_FT_psat(t, T);
+    ps = TRANSFORM_FT_psat_dT(t, T);
     TRANSFORM_FT_sat(t, ps, s);
     cold = t->pmin == t->plow && T < s[0] * (1 - 1e-9); /* colder than boiling liquid at the lowest pressure: compared with liquid at that T */
     if (cold) {
@@ -505,7 +522,7 @@ static double TRANSFORM_FluidTables_h_dT(const char* const* text, double d, doub
   const TRANSFORM_FT_Table* t = TRANSFORM_FT_get(text);
   double s[14], p;
   if (T < t->Tc) {
-    p = TRANSFORM_FT_psat(t, T);
+    p = TRANSFORM_FT_psat_dT(t, T);
     TRANSFORM_FT_sat(t, p, s);
     if (d <= s[4] && d >= s[10] && T >= s[0] * (1 - 1e-9)) return s[2] + (1 / d - 1 / s[4]) / (1 / s[10] - 1 / s[4]) * (s[8] - s[2]);
   }

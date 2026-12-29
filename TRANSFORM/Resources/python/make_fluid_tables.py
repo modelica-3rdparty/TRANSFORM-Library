@@ -2,8 +2,19 @@
 
     python make_fluid_tables.py Helium ../Include/TRANSFORM_Helium.h
 
+and those of a further pure fluid for a library of your own, with its Modelica package:
+
+    python make_fluid_tables.py --new Ammonia --package MyLibrary.Media.Ammonia --out folder
+
+The second form writes Ammonia.mo, for the folder of MyLibrary.Media, and TRANSFORM_Ammonia.h with
+TRANSFORM_FluidTables.h, for MyLibrary/Resources/Include. The fluid is any pure fluid for which CoolProp has viscosity
+and thermal conductivity; its name is that of CoolProp. The range is that of the equations of CoolProp, from 0.1 bar or
+the triple point to 400 bar; --p-min, --p-max (Pa), --T-min and --T-max (K) change it. At the end the tables are compared with
+CoolProp at points between their own. The exit code is 0 if all differences are within the limits in LIMITS, and 1 with a
+sentence that says what is wrong if not. The comparison needs a C compiler (gcc or clang; CC names another one).
+
 Needs numpy, scipy and CoolProp. Writes a C header with the tables as text; Resources/Include/TRANSFORM_FluidTables.h
-reads them. A new fluid needs an entry in FLUIDS and a package like TRANSFORM.Media.Fluids.Helium.Helium_ph.
+reads them.
 Five patches in pressure and specific enthalpy, each a cubic B-spline in two coordinates:
   0, 1: liquid and vapor side below the critical pressure pc, first coordinate ln(pc/p)^(1/3)
   2, 3: the same above it, first coordinate ln(p/pc)^(1/3)
@@ -14,7 +25,7 @@ relative to the distance of the far end (cold: just above the melting line; hot:
 points lie close together at the line.
 The coefficients are stored as 32-bit integers, scaled for each patch and property.
 """
-import io, os, struct, sys
+import argparse, io, json, os, re, shlex, shutil, struct, subprocess, sys, tempfile
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
@@ -34,7 +45,15 @@ FLUIDS = {
     # hardly depends on the pressure: the package Water_ph stops at 1000 Pa.
     "Water": dict(name="Water", p=(620, 620, 1000e5), h_max=7.4e6, stretch=(2.5, 5.5), n=(150, 120)),
 }
+# for a further fluid: stretching and points, tried in this order until the tables follow CoolProp within LIMITS
+GRIDS = (dict(stretch=(5.0, 6.0), n=(120, 120)), dict(stretch=(3.5, 6.0), n=(120, 160)), dict(stretch=(3.5, 6.0), n=(160, 200)))
 LAMBDA_MAX = 1.0  # the conductivity has no upper bound at the critical point
+PROCESSES = min(16, os.cpu_count() or 1)
+INCLUDE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "Include")
+
+
+class Refused(Exception):
+    """Something the user has to know or change, in one sentence"""
 
 
 class Fluid:
@@ -45,7 +64,7 @@ class Fluid:
         s = self.s = C.AbstractState("HEOS", self.name)
         self.pc, self.Tc, self.dc = s.p_critical(), s.T_critical(), s.rhomass_critical()
         # the melting line of hydrogen in CoolProp lies below its triple point: that of parahydrogen, moved to it
-        self.melting = C.AbstractState("HEOS", "ParaHydrogen") if key == "Hydrogen" else s
+        self.melting = C.AbstractState("HEOS", "ParaHydrogen") if self.name == "Hydrogen" else s
         self.R = s.gas_constant() / s.molar_mass()
         s.update(C.DmassT_INPUTS, self.dc, self.Tc)
         self.hc, self.sc, self.p_crit = s.hmass(), s.smass(), s.p()  # the equation of state at its critical point
@@ -53,6 +72,9 @@ class Fluid:
         self.gas = self.p_liquid > self.p_min
         if self.gas:
             self.T_low = self.saturation(self.p_liquid, 1).T()
+        # lowest temperature; a melting line that starts below it goes over to it without a kink
+        self.T_floor = max(self.Tt, f.get("T_min") or 0)
+        self.smooth = 0 < self.melts(self.p_min) < self.T_floor * (1 - 1e-4)
 
     def viscosity(self):
         """Dynamic viscosity. For helium the correlation of Arp, McCarty and Friend (NIST Technical Note 1334) goes over
@@ -122,17 +144,50 @@ class Fluid:
         """Cold end of the gas where there is no liquid"""
         return self.sublimation(p * self.pt / self.p_liquid) + self.T_low - self.Tt
 
+    def melts(self, p):
+        """Temperature of the melting line, 0 where CoolProp has none"""
+        try:
+            return self.melting.melting_line(C.iT, C.iP, p) + self.Tt - self.melting.Ttriple()
+        except ValueError:  # below the triple pressure of the melting line
+            return 0
+
     def coldest(self, p):
         """Cold end of the liquid: 0.05 % above the melting line"""
-        if self.name == "Water":  # so that 0 degC lies inside: at low pressure the liquid is there a little below freezing
+        if self.name == "Water" and self.T_floor == self.Tt:  # so that 0 degC lies inside: at low pressure the liquid is there a little below freezing
             return 272.15
-        try:
-            T = self.melting.melting_line(C.iT, C.iP, p) + self.Tt - self.melting.Ttriple()
-        except ValueError:  # below the triple pressure of the melting line
-            T = 0
+        T = self.melts(p)
         if self.name == "Helium":  # melts below its lowest temperature up to 22 bar: without a kink
-            return 1.002 * 0.5 * (T + self.Tt + np.sqrt((T - self.Tt) ** 2 + 0.2**2))
-        return 1.0005 * max(T, self.Tt)
+            return 1.002 * 0.5 * (T + self.T_floor + np.sqrt((T - self.T_floor) ** 2 + 0.2**2))
+        if self.smooth:
+            return 1.0005 * 0.5 * (T + self.T_floor + np.sqrt((T - self.T_floor) ** 2 + (0.01 * self.T_floor) ** 2))
+        return 1.0005 * max(T, self.T_floor)
+
+    def isentrope(self, p):
+        """Specific enthalpy at the entropy of the critical point"""
+        s = self.s
+        try:
+            s.unspecify_phase()
+            s.update(C.PSmass_INPUTS, p, self.sc)
+            h, T, d = s.hmass(), s.T(), s.rhomass()
+            s.specify_phase(C.iphase_gas)  # evaluates the equation of state as it is
+            s.update(C.DmassT_INPUTS, d, T)
+            if abs(s.p() / p - 1) < 1e-6 and abs(s.smass() - self.sc) < 2e-5 * self.R and s.first_partial_deriv(C.iP, C.iDmass, C.iT) > 0:
+                return h
+        except ValueError:
+            pass
+        T, d = self.Tc, self.dc  # the search failed: in small steps from the critical point
+        s.specify_phase(C.iphase_gas)
+        for q in self.p_crit * (p / self.p_crit) ** (np.arange(1, 201) / 200):
+            for _ in range(4):
+                s.update(C.DmassT_INPUTS, d, T)
+                a, b = s.first_partial_deriv(C.iP, C.iT, C.iDmass), s.first_partial_deriv(C.iP, C.iDmass, C.iT)
+                e, f = s.first_partial_deriv(C.iSmass, C.iT, C.iDmass), s.first_partial_deriv(C.iSmass, C.iDmass, C.iT)
+                x, y, det = q - s.p(), self.sc - s.smass(), a * f - b * e
+                T, d = T + (f * x - b * y) / det, d + (a * y - e * x) / det
+        s.update(C.DmassT_INPUTS, d, T)
+        if not abs(s.p() / p - 1) < 1e-6:
+            raise ValueError("CoolProp finds no state at %.4g bar and the entropy of the critical point" % (p / 1e5))
+        return s.hmass()
 
     def edge(self, p, patch):
         """Specific enthalpy at the saturation line, or what continues it"""
@@ -141,11 +196,13 @@ class Fluid:
         if patch in (2, 3) or p >= self.pc * (1 - 1e-9):
             if p <= self.pc * 1.001:  # there the search from p and s is not exact
                 return self.hc + (p - self.pc) / self.dc
-            self.s.unspecify_phase()
-            self.s.update(C.PSmass_INPUTS, p, self.sc)
-            return self.s.hmass()
+            return self.isentrope(p)
         T = self.saturation(p, 0 if patch == 0 else 1).T()
-        return self.at_T(p, T, C.iphase_liquid if patch == 0 else C.iphase_gas).hmass() if p < 0.99 * self.pc else self.s.hmass()
+        h = self.s.hmass()
+        try:
+            return self.at_T(p, T, C.iphase_liquid if patch == 0 else C.iphase_gas).hmass() if p < 0.99 * self.pc else h
+        except ValueError:  # the search from p and T fails for some fluids a little below the critical point
+            return h
 
     def far(self, p, patch):
         if patch in (1, 3, 4):
@@ -208,9 +265,35 @@ class Fluid:
             T, d = T + (f * x - b * y) / det, d + (a * y - e * x) / det
         s.update(C.DmassT_INPUTS, d, T)
         s.unspecify_phase()
+        if not s.first_partial_deriv(C.iP, C.iDmass, C.iT) > 0:  # some equations have such a state at the same p and h too
+            raise ValueError("CoolProp finds a state that is not stable at %.4g bar and %.6g J/kg" % (p / 1e5, h))
+
+    def from_neighbor(self, p, h):
+        """State at p and h, reached in small steps from the last one at the same pressure. It needs no search, so it works
+        where those of CoolProp fail"""
+        s = self.s
+        h0, T, d = self.last
+        s.specify_phase(C.iphase_gas)  # evaluates the equation of state as it is
+        s.update(C.DmassT_INPUTS, d, T)
+        for x in np.linspace(h0, h, 21)[1:]:
+            self.polish(p, x)
+        s.unspecify_phase()
+        if not (abs(s.p() / p - 1) < 1e-6 and abs(s.hmass() - h) < 1e-6 * self.R * self.Tc and s.rhomass() > 0):
+            raise ValueError("CoolProp finds no state at %.4g bar and %.6g J/kg" % (p / 1e5, h))
 
     def state(self, p, patch, h, first):
         """Sets the state at p and h; first: on the edge of the patch"""
+        try:
+            self.search(p, patch, h, first)
+        except ValueError:
+            if first:
+                self.near_critical(p, h)
+            else:
+                self.from_neighbor(p, h)
+        self.last = h, self.s.T(), self.s.rhomass()
+        return self.s
+
+    def search(self, p, patch, h, first):
         s = self.s
         crit = abs(p / self.pc - 1) < 1e-9
         if first and crit:
@@ -238,7 +321,6 @@ class Fluid:
                 self.by_temperature(q, h, patch, *T)
         if not (abs(p / self.pc - 1) < 0.02 and abs(s.T() / self.Tc - 1) < 0.1):
             self.polish(p, h)
-        return s
 
     def T_hot(self, p):
         self.s.unspecify_phase()
@@ -255,11 +337,29 @@ class Fluid:
 _fluids = {}
 
 
-def row(job):
-    key, p, patch, x = job
+def start(key, entry):
+    """Tells a new process the entry of a fluid that is not in FLUIDS"""
+    FLUIDS[key] = entry
+
+
+def fluid(key):
     if key not in _fluids:
         _fluids[key] = Fluid(key)
-    f = _fluids[key]
+    return _fluids[key]
+
+
+def value(calculate):
+    """A viscosity or conductivity from CoolProp, or nan where its equation has none"""
+    try:
+        v = calculate()
+    except ValueError:
+        return np.nan
+    return v if v > 0 else np.nan
+
+
+def row(job):
+    key, p, patch, x = job
+    f = fluid(key)
     hot = patch in (1, 3, 4)
     e, far, a = f.edge(p, patch), f.far(p, patch), f.stretch[1 if hot else 0]
     out = np.empty((5, len(x)))
@@ -267,9 +367,7 @@ def row(job):
         s = f.state(p, patch, e + (far - e) * q, i == 0)
         # vapor: without the logarithm of the pressure in density and entropy
         g = np.log(p) if hot else 0.0
-        out[:, i] = (s.T(), np.log(s.rhomass()) - g, s.smass() + f.R * g, np.log(f.viscosity()), np.log(min(f.conductivity(), LAMBDA_MAX)))
-    if not np.isfinite(out).all():
-        raise ValueError("%s: no value at %g Pa in patch %d, points %s" % (key, p, patch, np.unique(np.where(~np.isfinite(out))[1])))
+        out[:, i] = (s.T(), np.log(s.rhomass()) - g, s.smass() + f.R * g, np.log(value(f.viscosity)), np.log(min(value(f.conductivity), LAMBDA_MAX)))
     return e, far, out
 
 
@@ -318,8 +416,8 @@ def text(data):
     return "".join('"%s",\n' % s[i : i + 2000] for i in range(0, len(s), 2000))
 
 
-def main():
-    key, out = sys.argv[1:3]
+def make_header(key, out):
+    """Writes the header with the tables of the fluid FLUIDS[key]"""
     f = Fluid(key)
     nu, nx = f.n
     nl = max(12, nu // 4) if f.gas else 0
@@ -333,8 +431,13 @@ def main():
     press = [below, below, above, above, np.append((f.p_min * np.exp(g))[:-1], f.p_liquid) if f.gas else g]
     patches = range(5 if f.gas else 4)
     jobs = [(key, p, k, x) for k in patches for p in press[k]]
-    with ProcessPoolExecutor(16) as ex:
+    with ProcessPoolExecutor(PROCESSES, initializer=start, initargs=(key, FLUIDS[key])) as ex:
         rows = list(ex.map(row, jobs, chunksize=4))
+    none = [(j[1], r[2][0, i]) for r, j in zip(rows, jobs) for i in np.unique(np.where(~np.isfinite(r[2]))[1])]
+    if none:
+        lo, hi = np.min(none, 0), np.max(none, 0)
+        raise ValueError("CoolProp gives no viscosity or no conductivity at %d of %d points, at %.4g to %.4g bar and %.4g to %.4g K. A smaller range may avoid them"
+                         " (--p-min, --p-max, --T-min, --T-max)" % (len(none), len(jobs) * nx, lo[0] / 1e5, hi[0] / 1e5, lo[1], hi[1]))
     parts = [[r for r, j in zip(rows, jobs) if j[2] == k] for k in patches]
     with io.BytesIO() as b:
         b.write(struct.pack("<6i", 0, nu, nu, nl, nx, 5))
@@ -359,11 +462,514 @@ def main():
     with open(out, "w", newline="\n") as h:
         # not in the tables themselves: their text may hold the same letters by chance
         h.write(HEADER.replace("KEY", key.upper()).replace("NAME", key) + text(data) + FUNCTIONS.replace("NAME", key))
+    return f
+
+
+def print_constants(f, key, out):
     s = f.at_T(101325, 293.15, C.iphase_not_imposed)
     print(key, os.path.getsize(out), "bytes; constants for the package: p_critical %.10g T_critical %.10g d_critical %.8g molar mass %.8g h_default %.7g triple %.7g K %.8g Pa" % (f.pc, f.Tc, f.dc, f.s.molar_mass(), s.hmass(), f.Tt, f.pt),
           "\n  cold end: %s" % ["%.3g bar %.2f K %.4g J/kg, line %.4g" % (r / 1e5, f.coldest(r), f.far(r, 2 if r > f.pc else 0), f.edge(r, 2 if r > f.pc else 0)) for r in (f.p_liquid, 0.5 * f.pc, 2 * f.pc, 50e5, 200e5, 400e5)],
           "\n  hot end: %s" % ["%.3g bar %.1f K" % (r / 1e5, f.T_hot(r)) for r in (f.p_min, 50e5, 400e5)])
 
 
+# ---- a new fluid for a library of the user ----
+
+KEYWORDS = """algorithm and annotation block break class connect connector constant constrainedby der discrete each else elseif
+elsewhen encapsulated end enumeration equation expandable extends external false final flow for function if import impure in
+initial inner input loop model not operator or outer output package parameter partial protected public pure record redeclare
+replaceable return stream then true type when while within""".split()
+
+
+def find_fluid(name):
+    """The name CoolProp uses for a pure fluid with all properties the tables need"""
+    mixtures = C.get_global_param_string("predefined_mixtures").upper().split(",")
+    if "&" in name or "[" in name or name.upper() in mixtures:
+        raise Refused("%s is a mixture. Tables can be made for pure fluids only." % name)
+    try:
+        if "::" in name:
+            raise ValueError
+        data = json.loads(C.get_fluid_param_string(name, "JSON"))[0]
+    except ValueError:
+        raise Refused("CoolProp has no pure fluid with the name %s. Its fluids are: %s." % (name, ", ".join(sorted(C.FluidsList(), key=str.lower)))) from None
+    if data["EOS"][0]["pseudo_pure"]:
+        raise Refused("%s is a mixture that CoolProp describes like a pure fluid. Tables can be made for pure fluids only." % name)
+    name = data["INFO"]["NAME"]
+    s = C.AbstractState("HEOS", name)
+    s.specify_phase(C.iphase_gas)
+    s.update(C.DmassT_INPUTS, 0.1 * s.rhomass_critical(), 1.2 * s.T_critical())
+    for what, value in (("viscosity", s.viscosity), ("thermal conductivity", s.conductivity)):
+        try:
+            value()
+        except ValueError:
+            raise Refused("CoolProp has no equation for the %s of %s." % (what, name)) from None
+    return name
+
+
+def split_package(path):
+    """Library, enclosing package and name of the new package. The name is made valid: n-Propane becomes nPropane"""
+    *outer, name = path.split(".")
+    name = re.sub(r"\W", "", name, flags=re.ASCII)
+    if name[:1].isdigit():
+        name = "_" + name
+    for part in outer + [name]:
+        if not re.fullmatch(r"[A-Za-z_]\w*", part, flags=re.ASCII) or part in KEYWORDS:
+            raise Refused("%s is not the name of a Modelica package: '%s' cannot be a part of it." % (path, part))
+    if name.lower() in [k.lower() for k in (*FLUIDS, "FluidTables", "FT")]:
+        raise Refused("TRANSFORM has C code with the name TRANSFORM_%s already: give the package another name, for example My%s." % (name, name))
+    return (outer + [name])[0], ".".join(outer), name
+
+
+def new_entry(name, p_min=None, p_max=None, T_max=None, T_min=None):
+    """Range and grid for a fluid: that of the equations in CoolProp, from 0.1 bar or the triple point to 400 bar"""
+    s = C.AbstractState("HEOS", name)
+    pc, pt = s.p_critical(), s.trivial_keyed_output(C.iP_triple)
+    p_min = p_min or float("%.4g" % max(1.02 * pt, 0.1e5))
+    p_max = p_max or min(400e5, s.pmax())
+    T_max = T_max or s.Tmax()
+    if not 1.001 * pt <= p_min < 0.9 * pc:
+        raise Refused("The lowest pressure of %s, %g Pa, has to lie between the triple point, %g Pa, and 0.9 times the critical pressure, %g Pa (--p-min)." % (name, p_min, pt, 0.9 * pc))
+    if not p_max > 1.05 * pc:
+        raise Refused("The highest pressure of %s, %g Pa, has to be more than 1.05 times the critical pressure, %g Pa (--p-max). The equation in CoolProp is made for up to %g Pa." % (name, p_max, 1.05 * pc, s.pmax()))
+    vapor = []
+    for p in p_min * (0.99 * pc / p_min) ** np.linspace(0, 1, 30):
+        s.update(C.PQ_INPUTS, p, 1)
+        vapor.append(s.hmass())
+    try:
+        s.update(C.PT_INPUTS, p_min, 0.999 * T_max)
+    except ValueError as e:
+        raise Refused("CoolProp has no state of %s at %g Pa and the highest temperature, %g K (--T-max): %s" % (name, p_min, T_max, e)) from None
+    h_max = float("%.6g" % s.hmass())
+    if not h_max > max(vapor) + 0.2 * s.gas_constant() / s.molar_mass() * s.T_critical():
+        raise Refused("The highest temperature of %s, %g K, is too low: the gas has to be hotter than saturated vapor at every pressure (--T-max)." % (name, T_max))
+    if T_min:
+        s.update(C.PQ_INPUTS, p_min, 0)
+        if not s.Ttriple() <= T_min < 0.98 * s.T():
+            raise Refused("The lowest temperature of %s, %g K, has to lie between the triple point, %g K, and 0.98 times the boiling point at the lowest pressure, %g K (--T-min)." % (name, T_min, s.Ttriple(), 0.98 * s.T()))
+    return dict(name=name, p=(p_min, p_min, p_max), h_max=h_max, T_min=T_min, **GRIDS[0])
+
+
+PACKAGE = """package NAME "FLUID from property tables, with pressure and specific enthalpy as states"
+  extends TRANSFORM.Media.Interfaces.Fluids.PartialTabulatedTwoPhaseMedium(
+    mediumName="NAME",
+    substanceNames={"FLUID"},
+    SpecificEnthalpy(start=h_default, nominal=@h_nominal),
+    Density(start=10, nominal=@d_nominal),
+    AbsolutePressure(start=p_default, nominal=@p_nominal),
+    Temperature(start=T_default, nominal=@T_nominal),
+    fluidConstants=constantsOfFluid,
+@default    h_default=@h_default,
+    p_critical=@pc,
+    T_critical=@Tc,
+    p_min=@p_min,
+    p_max=@p_max,
+    h_max=@h_max,
+    sigma_a=@sigma_a,
+    sigma_n=@sigma_n);
+
+@absent  constant Modelica.Media.Interfaces.Types.TwoPhase.FluidConstants[1] constantsOfFluid(
+    each chemicalFormula="@formula",
+    each structureFormula="@structure",
+    each iupacName="FLUID",
+    each casRegistryNumber="@cas",
+    each molarMass=@M,
+    each criticalMolarVolume=@M/@dc,
+    each triplePointTemperature=@Tt,
+    each triplePointPressure=@pt,
+    each meltingPoint=@Tt,
+    each normalBoilingPoint=@Tb,
+    each acentricFactor=@acentric,
+    each criticalTemperature=T_critical,
+    each criticalPressure=p_critical,
+    each dipoleMoment=0,
+    each hasDipoleMoment=false,
+    each hasAcentricFactor=true,
+    each hasCriticalData=true) "Constants of the fluid@note";
+"""
+FUNCTION = """
+  redeclare pure function extends @name "@title"
+  external "C" @call
+    annotation (Include="#include \\"TRANSFORM_NAME.h\\"", IncludeDirectory="modelica://LIBRARY/Resources/Include");
+    annotation (Documentation(info="<html>
+<p>This function @text.</p>
+</html>"));
+  end @name;
+"""
+CALLS = (
+    ("props_ph", "All properties from pressure and specific enthalpy", "TRANSFORM_NAME_ph(p, h, y)", "reads all properties from the tables in one call"),
+    ("sat_p", "Properties of boiling liquid and saturated vapor from pressure", "TRANSFORM_NAME_sat(p, y)", "reads the saturation line from the tables in one call"),
+    ("find_h_pT", "Specific enthalpy from pressure and temperature", "h = TRANSFORM_NAME_h_pT(p, T)", "searches the specific enthalpy in the tables"),
+    ("find_h_ps", "Specific enthalpy from pressure and specific entropy", "h = TRANSFORM_NAME_h_ps(p, s)", "searches the specific enthalpy in the tables"),
+    ("find_p_T", "Boiling pressure from temperature", "p = TRANSFORM_NAME_psat(T)", "searches the boiling pressure in the tables"),
+    ("find_p_dT", "Pressure from density and temperature", "p = TRANSFORM_NAME_p_dT(d, T)", "searches the pressure in the tables"),
+    ("find_h_dT", "Specific enthalpy from density and temperature", "h = TRANSFORM_NAME_h_dT(d, T)", "searches the specific enthalpy in the tables"),
+)
+NO_SURFACE_TENSION = ("CoolProp has no surface tension for this fluid. The function surfaceTension gives 0: do not use models of boiling or of drops"
+                      " that need it, unless sigma_a and sigma_n are set in the package.")
+DOCUMENTATION = """
+  annotation (Documentation(info="<html>
+<p>FLUID as gas, liquid, mixture of both and above the critical point (@Tc_short K, @pc_bar bar). The properties come from tables in the C code of the medium.</p>
+<h4>Assumptions and limits</h4>
+<table border=\\"1\\" cellspacing=\\"0\\" cellpadding=\\"2\\">
+<tr><th>Quantity</th><th>Range</th></tr>
+<tr><td>Pressure</td><td>@p_low to @p_high bar.</td></tr>
+<tr><td>Temperature</td><td>From @cold to a specific enthalpy of @h_short J/kg, which is @hot_low K at the lowest and @hot_high K at the highest pressure.</td></tr>
+</table>
+<p>The run stops with a message outside this range. The equation of state is made for up to @T_eos K and @p_eos bar; beyond that the values are extrapolated.</p>
+@more<p>For what holds for all fluids from tables see <a href=\\"modelica://TRANSFORM.Media.Interfaces.Fluids.PartialTabulatedTwoPhaseMedium\\">PartialTabulatedTwoPhaseMedium</a>.</p>
+<h4>References</h4>
+<p>The tables are made with <code>Resources/python/make_fluid_tables.py</code> of TRANSFORM from CoolProp @version (I. H. Bell et al., Ind. Eng. Chem. Res. 53 (2014) 2498-2508). The sources of the equations, as in the bibliography of CoolProp:</p>
+<ul>
+@sources
+</ul>
+</html>"));
+end NAME;
+"""
+
+
+def digit(x):
+    """A number with one digit, for a nominal value"""
+    return "%g" % float("%.0e" % x)
+
+
+def package_text(f, library, outer, name):
+    """The Modelica package of a fluid with new tables"""
+    s, info = f.s, json.loads(C.get_fluid_param_string(f.name, "JSON"))[0]
+    tension = info["ANCILLARIES"].get("surface_tension")
+    more, note, default = "", "", ""
+    p0, T0 = 101325, 293.15
+    if not f.p_min <= p0 <= f.p_max:
+        p0 = float("%.4g" % (1.1 * f.p_min))
+        default += "    p_default=%r,\n" % p0
+    T_low, T_high = 1.01 * f.coldest(p0), 0.99 * f.T_hot(p0)
+    if not T_low <= T0 <= T_high:
+        T0 = float("%.5g" % min(max(T0, T_low), T_high))
+        default += "    T_default=%r,\n" % T0
+    h_default = f.at_T(p0, T0, C.iphase_not_imposed).hmass()
+    p = max(f.p_min, 0.1 * f.pc)
+    latent = f.saturation(p, 1).hmass() - f.saturation(p, 0).hmass()
+    if f.pt < 101325:
+        Tb = f.saturation(101325, 0).T()
+    else:
+        Tb, note = f.Tt, ". It does not boil at 1 atm: the triple point stands for the normal boiling point"
+    if not f.s.has_melting_line():
+        more += "<p>CoolProp has no melting line for this fluid: at high pressure the coldest states of the tables can lie below the temperature at which it freezes.</p>\n"
+    if not tension:
+        more += "<p>%s</p>\n" % NO_SURFACE_TENSION
+    sources = []
+    for title, key in (("Equation of state", "EOS"), ("Viscosity", "VISCOSITY"), ("Thermal conductivity", "CONDUCTIVITY"), ("Surface tension", "SURFACE_TENSION")):
+        if key != "SURFACE_TENSION" or tension:
+            sources.append("<li>%s: %s</li>" % (title, C.get_BibTeXKey(f.name, key)))
+    formula = info["INFO"].get("FORMULA", "")
+    numbers = dict(
+        h_nominal=digit(latent), d_nominal=digit(1.5 * f.dc), p_nominal=digit(0.3 * f.pc), T_nominal=digit(f.Tc), default=default, h_default="%.7g" % h_default,
+        pc=repr(f.pc), Tc=repr(f.Tc), p_min=repr(f.p_min), p_max=repr(f.p_max), h_max=repr(f.h_max),
+        sigma_a="{%s}" % ", ".join(map(repr, tension["a"])) if tension else "fill(0.0, 0)", sigma_n="{%s}" % ", ".join(map(repr, tension["n"])) if tension else "fill(0.0, 0)",
+        absent="" if tension else '  constant Boolean hasSurfaceTension=false "= false: the surface tension is not known and given as 0";\n\n',
+        formula="" if formula == "N/A" else re.sub(r"_\{1\}|[_{}]", "", formula), structure=info["INFO"].get("SMILES", "").replace("\\", "\\\\"), cas=info["INFO"]["CAS"],
+        M=repr(s.molar_mass()), dc="%.8g" % f.dc, Tt=repr(f.Tt), pt=repr(f.pt), Tb="%.7g" % Tb, acentric=repr(s.acentric_factor()), note=note,
+        Tc_short="%.6g" % f.Tc, h_short="%.4g" % f.h_max, pc_bar="%.4g" % (f.pc / 1e5), p_low="%.4g" % (f.p_min / 1e5), p_high="%.4g" % (f.p_max / 1e5), T_eos="%.5g" % s.Tmax(), p_eos="%.4g" % (s.pmax() / 1e5),
+        cold="%.4g K (%.4g K at the highest pressure)" % (f.coldest(f.p_min), f.coldest(f.p_max)), hot_low="%.4g" % f.T_hot(f.p_min), hot_high="%.4g" % f.T_hot(f.p_max),
+        more=more, version=C.get_global_param_string("version"), sources="\n".join(sources))
+    text = "within %s;\n" % outer + PACKAGE
+    for call in CALLS:
+        part = FUNCTION
+        for key, value in zip(("name", "title", "call", "text"), call):
+            part = part.replace("@" + key, value)
+        text += part
+    text += DOCUMENTATION
+    text = re.sub(r"@(\w+)", lambda m: numbers[m.group(1)], text)
+    for key, value in (("NAME", name), ("LIBRARY", library), ("FLUID", f.name)):
+        text = re.sub(r"(?<![A-Za-z])%s(?![A-Za-z])" % key, lambda m: value, text)
+    return text
+
+
+# ---- comparison of the tables with CoolProp ----
+
+# Largest differences allowed away from the critical point and next to it: |p/pc - 1| < 0.1 and |T/Tc - 1| < 0.03 together.
+# Specific enthalpies and entropies count as the change of temperature they stand for at constant pressure. Next to it the
+# limits are those that the fluids of TRANSFORM keep.
+LIMITS = {
+    "temperature": ("K", 0.01, 0.01),
+    "density": ("%", 0.05, 0.5),
+    "entropy": ("K", 0.01, 0.01),
+    "viscosity": ("%", 2.0, 2.0),
+    "conductivity": ("%", 2.0, 5.0),
+    "heat capacity": ("%", 2.0, 15.0),
+    "boiling temperature": ("K", 0.01, 0.01),
+    "density, boiling line": ("%", 0.05, 0.5),
+    "enthalpy, boiling line": ("K", 0.01, 0.01),
+    "h from p and T": ("K", 0.01, 0.01),
+    "h from p and s": ("K", 0.01, 0.01),
+    "p, h from d and T": ("%", 0.05, 0.5),
+    "slope of density by h": ("%", 0.1, 0.5),
+    "slope of density by p": ("%", 0.1, 0.5),
+}
+# Nearer to the critical pressure than this part of it the tables are a straight line over the pressure. Next to the critical
+# temperature, viscosity, conductivity, heat capacity and slopes have no bound there and are not compared.
+CRITICAL = 1e-4
+LINE = 10.0  # J/kg: nearer to the boiling line the tables are rounded
+PROGRAM = """#include <stdio.h>
+#include "TRANSFORM_NAME.h"
+void ModelicaError(const char* s) { fprintf(stderr, "%s", s); exit(1); }
+int main(void) {
+  char c;
+  double a, b, y[16];
+  int i, n;
+  while (scanf(" %c %lf %lf", &c, &a, &b) == 3) {
+    n = 1;
+    if (c == 'h') { TRANSFORM_NAME_ph(a, b, y); n = FT_NOUT; }
+    if (c == 'l') { TRANSFORM_NAME_sat(a, y); n = 14; }
+    if (c == 'T') y[0] = TRANSFORM_NAME_h_pT(a, b);
+    if (c == 's') y[0] = TRANSFORM_NAME_h_ps(a, b);
+    if (c == 'p') y[0] = TRANSFORM_NAME_psat(a);
+    if (c == 'd') { y[0] = TRANSFORM_NAME_p_dT(a, b); y[1] = TRANSFORM_NAME_h_dT(a, b); n = 2; }
+    for (i = 0; i < n; i++) printf("%.17g ", y[i]);
+    printf("\\n");
+  }
+  return 0;
+}
+"""
+
+
+class Tables:
+    """The tables of a header, read by the C code that a model uses"""
+
+    def __init__(self, header, folder):
+        name = re.fullmatch(r"TRANSFORM_(\w+)\.h", os.path.basename(header)).group(1)
+        compiler = shlex.split(os.environ.get("CC", "")) or [c for c in ("gcc", "clang", "cc") if shutil.which(c)][:1]
+        if not compiler or not shutil.which(compiler[0]):
+            raise Refused("The tables were not compared with CoolProp: that needs a C compiler, and there is none (gcc or clang; the environment variable CC names another one).")
+        source, self.program = os.path.join(folder, "tables.c"), os.path.join(folder, "tables.exe")
+        with open(source, "w") as h:
+            h.write(PROGRAM.replace("NAME", name))
+        with open(os.path.join(folder, "ModelicaUtilities.h"), "w") as h:
+            h.write("void ModelicaError(const char* s);\n")
+        r = subprocess.run([*compiler, "-O2", "-w", "-I", folder, "-I", os.path.dirname(os.path.abspath(header)), source, "-o", self.program, "-lm"], capture_output=True, text=True)
+        if r.returncode:
+            raise Refused("The tables were not compared with CoolProp: the C compiler stopped with\n" + r.stderr[:1000])
+
+    def __call__(self, what, a, b=0.0):
+        a, b = np.broadcast_arrays(np.asarray(a, float), b)
+        lines = "".join("%s %.17g %.17g\n" % (what, x, y) for x, y in zip(a.ravel(), b.ravel()))
+        r = subprocess.run([self.program], input=lines, capture_output=True, text=True)
+        if r.returncode:
+            raise Refused("The C code of the tables stopped: " + (r.stderr or "code %d" % r.returncode))
+        return np.array([x.split() for x in r.stdout.splitlines()], float).T.reshape(-1, *a.shape)
+
+
+def between(job):
+    """Points at one pressure in the middle between the points of a table: specific enthalpies, a thousandth of the distance
+    of the points as step for differences, and the edge of the patch"""
+    key, p, patch, x = job
+    f = fluid(key)
+    e, far, a = f.edge(p, patch), f.far(p, patch), f.stretch[patch % 2]
+    step = 1e-3 * abs(far - e) * a * np.exp(a * x) / (np.exp(a) - 1) * (x[1] - x[0])
+    return e + (far - e) * (np.exp(a * x) - 1) / (np.exp(a) - 1), step, np.full(len(x), e)
+
+
+def exact(job):
+    """Properties from CoolProp at p and h: T, d, s, viscosity, conductivity, cp. The state that CoolProp finds is put into its
+    equation of state again, because the search sometimes ends at another state or at one that is not stable. Where that
+    happens, or it finds none, the search starts at the state of the tables (T, d)"""
+    key, p, h, T, d = job
+    f = fluid(key)
+    s, out = f.s, np.full((6, len(h)), np.nan)
+    for i in range(len(h)):
+        for own in (True, False):
+            try:
+                if own:
+                    s.unspecify_phase()
+                    s.update(C.HmassP_INPUTS, h[i], p)
+                    if s.phase() == C.iphase_twophase:
+                        break
+                else:
+                    s.specify_phase(C.iphase_gas)
+                    s.update(C.DmassT_INPUTS, d[i], T[i])
+                f.polish(p, h[i])
+                if abs(s.hmass() - h[i]) < 1e-7 * f.R * f.Tc and abs(s.p() / p - 1) < 1e-7:
+                    # with the corrections of this script for helium
+                    out[:, i] = s.T(), s.rhomass(), s.smass(), f.viscosity(), f.conductivity(), s.cpmass()
+                    break
+            except ValueError:
+                pass
+    return out
+
+
+def exact_line(job):
+    """T and for boiling liquid and saturated vapor h, d, s, cp at p from CoolProp"""
+    key, p = job
+    f = fluid(key)
+    out = []
+    try:
+        for q in (0, 1):
+            s = f.saturation(p, q)
+            out += [s.T(), s.hmass(), s.rhomass(), s.smass(), s.cpmass()]
+        return out
+    except ValueError:
+        return [np.nan] * 10
+
+
+def compare(key, header):
+    """Largest differences between the tables in a header and CoolProp: for each quantity of LIMITS those away from the
+    critical point and next to it, each with pressure and temperature; and the share of points without a value in CoolProp"""
+    f = Fluid(key)
+    nu, nx = f.n
+    middle = (np.arange(nu - 1) + 0.5) / (nu - 1)
+    x = (np.arange(nx - 1) + 0.5) / (nx - 1)
+    below = f.pc * np.exp(-np.log(f.pc / f.p_min) * middle**3)
+    above = f.pc * np.exp(np.log(f.p_max / f.pc) * middle**3)
+    found = {}
+
+    def note(what, error, p, T, valid=True):
+        error, p, T, valid = np.broadcast_arrays(np.abs(error), p, T, valid)
+        error = np.where(np.isfinite(error), error, np.inf)
+        near = (np.abs(p / f.pc - 1) < 0.1) & (np.abs(T / f.Tc - 1) < 0.03)
+        for i, part in enumerate((~near, near)):
+            part = part & valid
+            if part.any():
+                k = np.argmax(np.where(part, error, -1))
+                old = found.setdefault(what, [None, None])
+                if old[i] is None or error.flat[k] > old[i][0]:
+                    old[i] = float(error.flat[k]), float(p.flat[k]), float(T.flat[k])
+
+    with tempfile.TemporaryDirectory() as folder, ProcessPoolExecutor(PROCESSES, initializer=start, initargs=(key, FLUIDS[key])) as ex:
+        tables = Tables(header, folder)
+        jobs = [(key, p, k, x) for k in range(4) for p in (below if k < 2 else above)]
+        h, dh, edge = np.moveaxis(np.array(list(ex.map(between, jobs, chunksize=4))), 1, 0)
+        p = np.array([j[1] for j in jobs])[:, None]
+        y = tables("h", p + 0 * h, h)
+        T, d, s, eta, lam, cp = np.moveaxis(np.array(list(ex.map(exact, [(key, *j) for j in zip(p[:, 0], h, y[0], y[1])], chunksize=4))), 1, 0)
+        line = np.array(list(ex.map(exact_line, [(key, q) for q in below], chunksize=4))).T
+        known = np.isfinite(T) & np.isfinite(cp)
+        known &= ~((np.abs(h - edge) < LINE) & (p < f.pc))
+        note("temperature", y[0] - T, p, T, known)
+        note("density", 100 * (y[1] / d - 1), p, T, known)
+        note("entropy", (y[2] - s) * T / cp, p, T, known)
+        pole = (np.abs(p / f.pc - 1) < CRITICAL) & (np.abs(T / f.Tc - 1) < 0.03)
+        note("heat capacity", 100 * (y[7] / cp - 1), p, T, known & ~pole)
+        note("viscosity", 100 * (y[3] / eta - 1), p, T, known & ~pole)
+        note("conductivity", 100 * (y[4] / np.minimum(lam, LAMBDA_MAX) - 1), p, T, known & ~pole)
+        # reverse functions; a temperature within 0.01 K of the boiling point could belong to liquid and vapor
+        boil = np.concatenate([line[0], line[0], np.full(2 * len(above), np.nan)])[:, None]
+        apart = known & ~(np.abs(T - boil) < 0.01)
+        t = np.where(known, T, f.Tc)
+        note("h from p and T", (tables("T", p + 0 * h, t)[0] - h) / cp, p, T, apart)
+        note("h from p and s", (tables("s", p + 0 * h, np.where(known, s, f.sc))[0] - h) / cp, p, T, known)
+        back = tables("h", *tables("d", np.where(known, d, f.dc), t))
+        note("p, h from d and T", 100 * (back[1] / d - 1), p, T, apart)
+        note("temperature", back[0] - T, p, T, apart)
+        # slopes of the density against differences of the density, except where it is a straight line next to pc
+        slope = known & ~(np.abs(p / f.pc - 1) < CRITICAL)
+        dp = 1e-3 * p * 3 * np.abs(np.log(p / f.pc)) ** (2 / 3) * np.where(p < f.pc, np.log(f.pc / f.p_min), np.log(f.p_max / f.pc)) ** (1 / 3) / (nu - 1)
+        edges = edge.reshape(4, nu - 1, -1)
+        for k, q in enumerate((below, below, above, above)):  # with the pressure the edge moves: no more than the step in h
+            dp = dp + 0 * h
+            part = slice(k * (nu - 1), (k + 1) * (nu - 1))
+            dp[part] = np.minimum(dp[part], dh[part] / np.abs(np.gradient(edges[k], q, axis=0)))
+        for what, k, a, b, unit in (("slope of density by h", 5, 0 * h, dh, 1e-3 / (f.R * f.Tc)), ("slope of density by p", 6, dp, 0 * h, 1e-3 / f.pc)):
+            sides = tables("h", p + a, h + b), tables("h", p - a, h - b)
+            rounded = np.any([side[k] != side[k + 8] for side in sides], 0)  # the boiling line is too near for a difference
+            difference = (sides[0][1] - sides[1][1]) / (2 * (a + b))
+            note(what, 100 * (y[k] - difference) / np.maximum(np.abs(difference), unit * d), p, T, slope & ~rounded)
+        # boiling line, and mixtures on it
+        o, there = tables("l", below), np.isfinite(line).all(0)
+        note("boiling temperature", o[0] - line[0], below, line[0], there)
+        for k in (0, 1):
+            note("density, boiling line", 100 * (o[4 + 6 * k] / line[2 + 5 * k] - 1), below, line[0], there)
+            note("enthalpy, boiling line", (o[2 + 6 * k] - line[1 + 5 * k]) / line[4 + 5 * k], below, line[0], there)
+            note("entropy", (o[6 + 6 * k] - line[3 + 5 * k]) * line[0] / line[4 + 5 * k], below, line[0], there)
+        for q in (0.1, 0.5, 0.9):
+            m = tables("h", below, line[1] + q * (line[6] - line[1]))
+            apart = there & (np.minimum(q, 1 - q) * (line[6] - line[1]) > LINE)
+            note("density", 100 * (m[1] * ((1 - q) / line[2] + q / line[7]) - 1), below, line[0], apart)
+            note("temperature", m[0] - line[0], below, line[0], apart)
+        slope = (line[0] - tables("l", below * (1 - 1e-6))[0]) / 1e-6 / below  # of the boiling point over the pressure
+        note("boiling temperature", (tables("p", line[0])[0] - below) * slope, below, line[0], there)
+    return found, 1 - np.mean(np.isfinite(T)), h.size
+
+
+def report(key, header):
+    """Prints the comparison with CoolProp and returns what is beyond its limit, in words"""
+    found, missing, n = compare(key, header)
+    print("Largest differences from CoolProp %s at %d points between those of the tables" % (C.get_global_param_string("version"), n))
+    print("%-24s %-34s %-34s %s" % ("", "away from the critical point", "next to the critical point", "limits"))
+    bad = []
+    for what, (unit, *limits) in LIMITS.items():
+        cells = []
+        for value, limit, where in zip(found.get(what, (None, None)), limits, ("", ", next to the critical point")):
+            cells.append("-" if value is None else "%.2g %s (%.4g bar, %.4g K)" % (value[0], unit, value[1] / 1e5, value[2]))
+            if value is not None and not value[0] <= limit:
+                bad.append("%s %s, limit %g %s%s" % (what, cells[-1], limit, unit, where))
+        print("%-24s %-34s %-34s %g, %g %s" % (what, *cells, *limits, unit))
+    if missing > 0:
+        print("Not compared: %.2g %% of the points, where CoolProp gives no state" % (100 * missing))
+    if missing > 0.01:
+        bad.append("CoolProp gave no state at %.1f %% of the points" % (100 * missing))
+    return bad
+
+
+def new_fluid(name, package, out, p_min=None, p_max=None, T_max=None, T_min=None):
+    """Tables and package of a further fluid, and their comparison with CoolProp"""
+    source = find_fluid(name)
+    library, outer, name = split_package(package)
+    FLUIDS[name] = new_entry(source, p_min, p_max, T_max, T_min)
+    os.makedirs(out, exist_ok=True)
+    model, header, reader = (os.path.join(out, x) for x in (name + ".mo", "TRANSFORM_%s.h" % name, "TRANSFORM_FluidTables.h"))
+    if os.path.abspath(out) != INCLUDE:
+        shutil.copyfile(os.path.join(INCLUDE, os.path.basename(reader)), reader)
+    bad = []
+    for grid in GRIDS:
+        FLUIDS[name].update(grid)
+        try:
+            f = make_header(name, header)
+            text = package_text(f, library, outer, name)
+        except (ValueError, RuntimeError) as e:
+            if bad:
+                break
+            raise Refused("No tables for %s: %s" % (source, str(e).split("\n")[0])) from None
+        with open(model, "w", encoding="utf-8", newline="\n") as h:
+            h.write(text)
+        print("Written with %d x %d points: %s, %s, %s" % (*grid["n"], model, header, reader), flush=True)
+        bad = report(name, header)
+        if not bad:
+            break
+        print("Not within the limits: %s." % "; ".join(bad), flush=True)
+    if bad:
+        raise Refused("The tables of %s do not follow CoolProp within the limits: %s. The files are kept, but use them only if this does not matter to you."
+                      " A smaller range may help (--p-min, --p-max, --T-min, --T-max)." % (source, "; ".join(bad)))
+    if not json.loads(C.get_fluid_param_string(source, "JSON"))[0]["ANCILLARIES"].get("surface_tension"):
+        print(NO_SURFACE_TENSION)
+    print("The tables of %s follow CoolProp within the limits. Put %s.mo next to the package.mo of %s, its name into the package.order there, and the two .h files into the folder Resources/Include of %s."
+          % (source, name, outer or "a library", library))
+
+
+def main(argv=None):
+    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    a.add_argument("fluid", nargs="?", help="fluid of TRANSFORM: " + ", ".join(FLUIDS))
+    a.add_argument("header", nargs="?", help="C header to write for it")
+    a.add_argument("--new", metavar="NAME", help="name in CoolProp of a further pure fluid")
+    a.add_argument("--package", help="full name of the package to make for it")
+    a.add_argument("--out", metavar="FOLDER", help="folder for the files of the new fluid")
+    a.add_argument("--p-min", type=float, help="lowest pressure in Pa")
+    a.add_argument("--p-max", type=float, help="highest pressure in Pa")
+    a.add_argument("--T-min", type=float, help="lowest temperature in K, if not the freezing point")
+    a.add_argument("--T-max", type=float, help="highest temperature at the lowest pressure in K")
+    o = a.parse_args(argv)
+    if o.new:
+        if o.fluid or not (o.package and o.out):
+            a.error("--new needs --package and --out, and no other name")
+        try:
+            new_fluid(o.new, o.package, o.out, o.p_min, o.p_max, o.T_max, o.T_min)
+        except Refused as e:
+            sys.stdout.flush()
+            print(e, file=sys.stderr)
+            return 1
+    else:
+        if not o.header or o.fluid not in FLUIDS or o.package or o.out or o.p_min or o.p_max or o.T_max or o.T_min:
+            a.error("give a fluid of TRANSFORM and a header, or --new with --package and --out")
+        print_constants(make_header(o.fluid, o.header), o.fluid, o.header)
+    return 0
+
+
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

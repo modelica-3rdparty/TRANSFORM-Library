@@ -27,7 +27,7 @@ typedef struct TRANSFORM_FT_Table {
 } TRANSFORM_FT_Table;
 
 /* order of the values given to Modelica */
-enum { FT_T, FT_D, FT_S, FT_ETA, FT_LAM, FT_DDH, FT_DDP, FT_CP, FT_DTH, FT_DTP, FT_X, FT_PHASE, FT_HLOW, FT_NOUT };
+enum { FT_T, FT_D, FT_S, FT_ETA, FT_LAM, FT_DDH, FT_DDP, FT_CP, FT_DTH, FT_DTP, FT_X, FT_PHASE, FT_HLOW, FT_DDH1, FT_DDP1, FT_NOUT };
 
 static TRANSFORM_FT_Table* TRANSFORM_FT_first = NULL;
 /* reads and extends the list of tables so that several threads can do it at the same time */
@@ -210,18 +210,27 @@ static void TRANSFORM_FT_single(const TRANSFORM_FT_Table* t, const TRANSFORM_FT_
   }
 }
 
-/* both ends of a mixture at p, below the critical pressure: values y and z, enthalpies h, with their slopes.
+/* heat capacity at the edge of patch k, from the slope of the temperature there; h: specific enthalpy of the edge */
+static double TRANSFORM_FT_edge_cp(const TRANSFORM_FT_Table* t, const TRANSFORM_FT_Pos* q, int k, double h, double slope) {
+  int hot = k != 0;
+  double x, d = slope * t->E[hot] / (t->a[hot] * ((hot ? t->hmax : TRANSFORM_FT_edge(t->cold[k], q, &x)) - h));
+  return d < 1e-9 ? 1e9 : 1 / d;
+}
+
+/* both ends of a mixture at p, below the critical pressure: values y and z, enthalpies h, with their slopes, heat capacities c.
    Below the lowest pressure with liquid the cold end of the gas is the line at which solid forms. A state colder than
    that is outside the range; it goes on like a mixture with that liquid, so that nothing jumps. */
-static void TRANSFORM_FT_ends(const TRANSFORM_FT_Table* t, double p, double* y, double* yp, double* z, double* zp, double* h, double* hp, TRANSFORM_FT_Pos* q) {
+static void TRANSFORM_FT_ends(const TRANSFORM_FT_Table* t, double p, double* y, double* yp, double* z, double* zp, double* h, double* hp, double* c, TRANSFORM_FT_Pos* q) {
   double w[TRANSFORM_FT_N];
   int gas = p < t->plow, j;
   TRANSFORM_FT_pressure(t, gas ? t->plow : p, 0, q);
   h[0] = TRANSFORM_FT_edge(t->edge[0], q, hp);
   TRANSFORM_FT_eval(t, q, 0, 0, y, yp, w);
+  c[0] = TRANSFORM_FT_edge_cp(t, q, 0, h[0], w[0]);
   if (gas) TRANSFORM_FT_pressure(t, p, 1, q);
   h[1] = TRANSFORM_FT_edge(t->edge[gas ? 4 : 1], q, hp + 1);
   TRANSFORM_FT_eval(t, q, gas ? 4 : 1, 0, z, zp, w);
+  c[1] = TRANSFORM_FT_edge_cp(t, q, gas ? 4 : 1, h[1], w[0]);
   if (gas) {
     double r = h[1] - h[0];
     for (j = 0; j < TRANSFORM_FT_N; j++) yp[j] = 0;
@@ -231,47 +240,95 @@ static void TRANSFORM_FT_ends(const TRANSFORM_FT_Table* t, double p, double* y, 
   }
 }
 
-static void TRANSFORM_FT_inside(const TRANSFORM_FT_Table* t, double p, double h, double* o) {
-  TRANSFORM_FT_Pos q;
-  double y[TRANSFORM_FT_N], yp[TRANSFORM_FT_N], z[TRANSFORM_FT_N], zp[TRANSFORM_FT_N], e[2], ep[2], x, xp, v1, v2, v, vp;
-  int gas = p < t->plow;
-  if (p >= t->pc) {
-    TRANSFORM_FT_pressure(t, p, 0, &q);
-    o[FT_HLOW] = TRANSFORM_FT_edge(t->cold[2], &q, ep);
-    e[0] = TRANSFORM_FT_edge(t->edge[2], &q, ep);
-    TRANSFORM_FT_single(t, &q, h <= e[0] ? 2 : 3, h, e[0], ep[0], o);
-    return;
-  }
-  TRANSFORM_FT_ends(t, p, y, yp, z, zp, e, ep, &q);
-  o[FT_HLOW] = gas ? e[1] : TRANSFORM_FT_edge(t->cold[0], &q, &x);
-  if (h >= e[1]) {
-    TRANSFORM_FT_single(t, &q, gas ? 4 : 1, h, e[1], ep[1], o);
-    return;
-  }
-  if (h <= e[0]) {
-    if (gas) TRANSFORM_FT_pressure(t, t->plow, 0, &q);
-    TRANSFORM_FT_single(t, &q, 0, h, e[0], ep[0], o);
-    if (gas) { /* outside the range: moved to meet the mixture */
-      double w[TRANSFORM_FT_N], wp[TRANSFORM_FT_N], wx[TRANSFORM_FT_N];
-      TRANSFORM_FT_eval(t, &q, 0, 0, w, wp, wx);
-      o[FT_T] += y[0] - w[0];
-      o[FT_S] += y[2] - w[2];
-      o[FT_DDP] = o[FT_DTP] = 0;
-    }
-    return;
-  }
-  x = (h - e[0]) / (e[1] - e[0]);
-  xp = -(ep[0] * (1 - x) + x * ep[1]) / (e[1] - e[0]);
-  v1 = exp(-y[1]); v2 = exp(-z[1]);
-  v = v1 + x * (v2 - v1);
-  vp = -v1 * yp[1] * (1 - x) - x * v2 * zp[1] + xp * (v2 - v1);
+/* the mixture at p, h between its ends */
+static void TRANSFORM_FT_mixture(const double* y, const double* yp, const double* z, const double* zp, const double* e, const double* ep, const double* c, double h, double* o) {
+  double x = (h - e[0]) / (e[1] - e[0]), xp = -(ep[0] * (1 - x) + x * ep[1]) / (e[1] - e[0]);
+  double v1 = exp(-y[1]), v2 = exp(-z[1]), v = v1 + x * (v2 - v1), vp = -v1 * yp[1] * (1 - x) - x * v2 * zp[1] + xp * (v2 - v1);
   o[FT_T] = y[0]; o[FT_D] = 1 / v; o[FT_S] = y[2] + x * (z[2] - y[2]);
   /* transport properties of the mixture: weighted by mass, fluidity as in the homogeneous model */
   o[FT_ETA] = 1 / ((1 - x) * exp(-y[3]) + x * exp(-z[3]));
   o[FT_LAM] = (1 - x) * exp(y[4]) + x * exp(z[4]);
   o[FT_DDH] = -(v2 - v1) / (e[1] - e[0]) / (v * v);
   o[FT_DDP] = -vp / (v * v);
-  o[FT_CP] = 0; o[FT_DTH] = 0; o[FT_DTP] = yp[0]; o[FT_X] = x; o[FT_PHASE] = 2;
+  o[FT_CP] = c[0] + x * (c[1] - c[0]); /* so that it does not jump where boiling starts or ends */
+  o[FT_DTH] = 0; o[FT_DTP] = yp[0]; o[FT_X] = x; o[FT_PHASE] = 2;
+}
+
+/* the state on the cold side of the mixture */
+static void TRANSFORM_FT_liquid(const TRANSFORM_FT_Table* t, const TRANSFORM_FT_Pos* q, int gas, double h, const double* e, const double* ep, const double* y, double* o) {
+  TRANSFORM_FT_Pos at;
+  if (gas) { TRANSFORM_FT_pressure(t, t->plow, 0, &at); q = &at; }
+  TRANSFORM_FT_single(t, q, 0, h, e[0], ep[0], o);
+  if (gas) { /* outside the range: moved to meet the mixture */
+    double w[TRANSFORM_FT_N], wp[TRANSFORM_FT_N], wx[TRANSFORM_FT_N];
+    TRANSFORM_FT_eval(t, q, 0, 0, w, wp, wx);
+    o[FT_T] += y[0] - w[0];
+    o[FT_S] += y[2] - w[2];
+    o[FT_DDP] = o[FT_DTP] = 0;
+  }
+}
+
+/* The slopes of temperature and density jump where boiling starts or ends. A solver can stay at such a corner for
+   thousands of steps when a volume moves slowly along it. The corner is rounded over w on both sides:
+   with u = h - edge and S(u) = (u + w)^2 / (4 w), y = one-phase(edge + u - S) + mixture(edge + S) - y(edge). The change is largest at
+   the edge, where one side is taken w / 4 further, and the slopes stay exactly those of the values.
+   At low pressure little heat makes much vapor: where boiling starts, w is smaller, so that the density of the liquid changes
+   by less than TRANSFORM_FT_ROUND_D. */
+#define TRANSFORM_FT_ROUND 10.0 /* J/kg */
+#define TRANSFORM_FT_ROUND_D 5e-4
+
+static void TRANSFORM_FT_inside(const TRANSFORM_FT_Table* t, double p, double h, double* o) {
+  TRANSFORM_FT_Pos q;
+  double y[TRANSFORM_FT_N], yp[TRANSFORM_FT_N], z[TRANSFORM_FT_N], zp[TRANSFORM_FT_N], e[2], ep[2], c[2], x, w, wp;
+  int gas = p < t->plow, k;
+  if (p >= t->pc) {
+    TRANSFORM_FT_pressure(t, p, 0, &q);
+    o[FT_HLOW] = TRANSFORM_FT_edge(t->cold[2], &q, ep);
+    e[0] = TRANSFORM_FT_edge(t->edge[2], &q, ep);
+    TRANSFORM_FT_single(t, &q, h <= e[0] ? 2 : 3, h, e[0], ep[0], o);
+    o[FT_DDH1] = o[FT_DDH]; o[FT_DDP1] = o[FT_DDP];
+    return;
+  }
+  TRANSFORM_FT_ends(t, p, y, yp, z, zp, e, ep, c, &q);
+  o[FT_HLOW] = gas ? e[1] : TRANSFORM_FT_edge(t->cold[0], &q, &x);
+  if (h >= e[1])
+    TRANSFORM_FT_single(t, &q, gas ? 4 : 1, h, e[1], ep[1], o);
+  else if (h <= e[0])
+    TRANSFORM_FT_liquid(t, &q, gas, h, e, ep, y, o);
+  else
+    TRANSFORM_FT_mixture(y, yp, z, zp, e, ep, c, h, o);
+  o[FT_DDH1] = o[FT_DDH]; o[FT_DDP1] = o[FT_DDP]; /* of the fluid itself, for its properties */
+  k = h < 0.5 * (e[0] + e[1]) ? 0 : 1;
+  w = TRANSFORM_FT_ROUND; wp = 0;
+  if (k == 0) { /* 1 / w = 1 / w + 1 / b with the width b that changes the density by TRANSFORM_FT_ROUND_D */
+    double v1 = exp(-y[1]), v2 = exp(-z[1]), v1p = -v1 * yp[1], v2p = -v2 * zp[1], r = e[1] - e[0], b = 4 * TRANSFORM_FT_ROUND_D * v1 * r / (v2 - v1);
+    double bp = b * (v1p / v1 + (ep[1] - ep[0]) / r - (v2p - v1p) / (v2 - v1));
+    w = 1 / (1 / w + 1 / b); wp = w * w * bp / (b * b);
+  }
+  if (e[1] - e[0] < 8 * w) { w = (e[1] - e[0]) / 8; wp = (ep[1] - ep[0]) / 8; } /* next to the critical point */
+  if (fabs(h - e[k]) >= w) k = -1;
+  if (k >= 0) {
+    static const int value[3] = {FT_T, FT_D, FT_S}, by_p[2] = {FT_DTP, FT_DDP}, by_h[2] = {FT_DTH, FT_DDH};
+    double a[FT_NOUT], b[FT_NOUT], r[FT_NOUT], u = h - e[k];
+    double S = (u + w) * (u + w) / (4 * w), Su = (u + w) / (2 * w), Sp = -Su * ep[k] + (w * w - u * u) / (4 * w * w) * wp;
+    int i;
+    /* the part in one phase, moved by v, and that in the mixture, moved by u - v; both with their slopes by p and h */
+    double v = k == 0 ? u - S : S, vh = k == 0 ? 1 - Su : Su, vp = k == 0 ? -ep[0] - Sp : Sp;
+    if (k == 1) {
+      TRANSFORM_FT_single(t, &q, gas ? 4 : 1, e[1] + v, e[1], ep[1], a);
+      TRANSFORM_FT_single(t, &q, gas ? 4 : 1, e[1], e[1], ep[1], r);
+    } else {
+      TRANSFORM_FT_liquid(t, &q, gas, e[0] + v, e, ep, y, a);
+      TRANSFORM_FT_liquid(t, &q, gas, e[0], e, ep, y, r);
+    }
+    TRANSFORM_FT_mixture(y, yp, z, zp, e, ep, c, e[k] + u - v, b);
+    for (i = 0; i < 3; i++) o[value[i]] = a[value[i]] + b[value[i]] - r[value[i]];
+    for (i = 0; i < 2; i++) {
+      double ah = a[by_h[i]], bh = b[by_h[i]];
+      o[by_h[i]] = ah * vh + bh * (1 - vh);
+      o[by_p[i]] = a[by_p[i]] + ah * (ep[k] + vp) + b[by_p[i]] + bh * (-vp) - r[by_p[i]] - r[by_h[i]] * ep[k];
+    }
+  }
 }
 
 /* all values at p, h */
@@ -285,16 +342,20 @@ static void TRANSFORM_FT_ph(const TRANSFORM_FT_Table* t, double p, double h, dou
   } else if (p < t->pmin) { /* like an ideal gas */
     double r = (p > 1 ? p : 1) / t->pmin;
     TRANSFORM_FT_inside(t, t->pmin, h, o);
-    o[FT_D] *= r; o[FT_DDH] *= r; o[FT_DDP] = p > 1 ? o[FT_D] / p : 0;
+    o[FT_D] *= r; o[FT_DDH] *= r; o[FT_DDH1] *= r; o[FT_DDP] = o[FT_DDP1] = p > 1 ? o[FT_D] / p : 0;
     o[FT_S] -= t->R * log(r);
   } else {
-    double w = 3e-4 * t->pc;
+    double w = 5e-5 * t->pc;
     TRANSFORM_FT_inside(t, p, h, o);
-    if (fabs(p - t->pc) < w) { /* the coordinate has no slope at the critical pressure: mean slope of a narrow band */
-      double a[FT_NOUT], b[FT_NOUT];
-      TRANSFORM_FT_inside(t, p - w, h, a);
-      TRANSFORM_FT_inside(t, p + w, h, b);
+    if (fabs(p - t->pc) < w) { /* the coordinate has no slope at the critical pressure: straight between both sides of a narrow band */
+      static const int line[5] = {FT_T, FT_D, FT_S, FT_DTH, FT_DDH};
+      double a[FT_NOUT], b[FT_NOUT], r = (p - t->pc + w) / (2 * w);
+      int i;
+      TRANSFORM_FT_inside(t, t->pc - w, h, a);
+      TRANSFORM_FT_inside(t, t->pc + w, h, b);
+      for (i = 0; i < 5; i++) o[line[i]] = a[line[i]] + r * (b[line[i]] - a[line[i]]);
       o[FT_DDP] = (b[FT_D] - a[FT_D]) / (2 * w);
+      o[FT_DDP1] = o[FT_DDP]; o[FT_DDH1] = o[FT_DDH];
       o[FT_DTP] = (b[FT_T] - a[FT_T]) / (2 * w);
     }
   }
@@ -303,11 +364,11 @@ static void TRANSFORM_FT_ph(const TRANSFORM_FT_Table* t, double p, double h, dou
 /* saturation at p: T, dT/dp, and for liquid and vapor h, d, s with their slopes, 14 values.
    Below the lowest pressure with liquid: the cold end of the gas. */
 static void TRANSFORM_FT_sat(const TRANSFORM_FT_Table* t, double p, double* o) {
-  double y[2][TRANSFORM_FT_N], yp[2][TRANSFORM_FT_N], h[2], hp[2], pmax = t->pc * (1 - 1e-9);
+  double y[2][TRANSFORM_FT_N], yp[2][TRANSFORM_FT_N], h[2], hp[2], c[2], pmax = t->pc * (1 - 1e-9);
   TRANSFORM_FT_Pos q;
   int k, out = p < t->pmin || p > pmax;
   p = p < t->pmin ? t->pmin : p > pmax ? pmax : p;
-  TRANSFORM_FT_ends(t, p, y[0], yp[0], y[1], yp[1], h, hp, &q);
+  TRANSFORM_FT_ends(t, p, y[0], yp[0], y[1], yp[1], h, hp, c, &q);
   o[0] = y[0][0];
   o[1] = out ? 0 : yp[0][0];
   for (k = 0; k < 2; k++) {
@@ -344,7 +405,7 @@ static double TRANSFORM_FT_h(const TRANSFORM_FT_Table* t, double p, double v, in
   for (i = 0; i < 100; i++) { /* Newton's method, kept between two bounds */
     TRANSFORM_FT_ph(t, p, h, o);
     if (o[what] > v) hi = h; else lo = h;
-    step = (v - o[what]) * (what == FT_T ? o[FT_CP] : o[FT_T]);
+    step = (v - o[what]) * (what == FT_S ? o[FT_T] : o[FT_DTH] > 0 ? 1 / o[FT_DTH] : o[FT_CP]);
     if (fabs(step) < 1.5e-4 || hi - lo < 1.5e-4) {
       h += step;
       return h < lo ? lo : h > hi ? hi : h;
@@ -353,6 +414,14 @@ static double TRANSFORM_FT_h(const TRANSFORM_FT_Table* t, double p, double v, in
     if (!(h > lo && h < hi) || i > 30) h = 0.5 * (lo + hi);
   }
   return h;
+}
+
+/* boiling pressure for a state of density and temperature. Where boiling starts, the rounded temperature is a little below the
+   boiling point: at the lowest pressure with liquid this still means that pressure. */
+static double TRANSFORM_FT_psat(const TRANSFORM_FT_Table* t, double T);
+static double TRANSFORM_FT_psat_dT(const TRANSFORM_FT_Table* t, double T) {
+  double p = TRANSFORM_FT_psat(t, T);
+  return p < t->plow && p > (1 - 1e-3) * t->plow ? t->plow : p;
 }
 
 static double TRANSFORM_FT_psat(const TRANSFORM_FT_Table* t, double T) {
@@ -419,18 +488,23 @@ static double TRANSFORM_FluidTables_h_ps(const char* const* text, double p, doub
 static double TRANSFORM_FluidTables_p_dT(const char* const* text, double d, double T) {
   const TRANSFORM_FT_Table* t = TRANSFORM_FT_get(text);
   double o[FT_NOUT], s[14], lo = 1, hi = 10 * t->pmax, p = d * t->R * T, step, g, ps = 0;
-  int i;
+  int i, cold = 0;
   if (T < t->Tc) {
-    ps = TRANSFORM_FT_psat(t, T);
+    ps = TRANSFORM_FT_psat_dT(t, T);
     TRANSFORM_FT_sat(t, ps, s);
-    if (d <= s[4] && d >= s[10] && ps > t->pmin) return ps;
+    cold = t->pmin == t->plow && T < s[0] * (1 - 1e-9); /* colder than boiling liquid at the lowest pressure: compared with liquid at that T */
+    if (cold) {
+      TRANSFORM_FT_ph(t, ps, TRANSFORM_FT_h(t, ps, T, FT_T), o);
+      s[4] = o[FT_D];
+    }
+    if (d <= s[4] && d >= s[10]) return ps;
     if (d > s[4]) { lo = ps; p = ps; } else { hi = ps; if (p > ps) p = ps; }
   }
   for (i = 0; i < 200; i++) {
     double dT, dhp;
-    if (!(p > lo && p < hi)) p = 0.5 * (lo + hi);
+    if (!(p > lo && p < hi) || i > 30) p = 0.5 * (lo + hi); /* Newton can jump to and fro between two pressures */
     TRANSFORM_FT_ph(t, p, T < t->Tc && d <= s[10] && p >= ps ? s[8] : TRANSFORM_FT_h(t, p, T, FT_T), o);
-    if (T < t->Tc && d > s[4] && p <= ps) o[FT_D] = s[4];
+    if (T < t->Tc && !cold && d > s[4] && p <= ps) o[FT_D] = s[4];
     if (o[FT_D] > d) hi = p; else lo = p;
     dhp = (1 + T * o[FT_DDH] * o[FT_CP] / o[FT_D]) / o[FT_D]; /* dh/dp at constant T */
     g = o[FT_DDP] + o[FT_DDH] * dhp;
@@ -448,9 +522,9 @@ static double TRANSFORM_FluidTables_h_dT(const char* const* text, double d, doub
   const TRANSFORM_FT_Table* t = TRANSFORM_FT_get(text);
   double s[14], p;
   if (T < t->Tc) {
-    p = TRANSFORM_FT_psat(t, T);
+    p = TRANSFORM_FT_psat_dT(t, T);
     TRANSFORM_FT_sat(t, p, s);
-    if (d <= s[4] && d >= s[10] && p > t->pmin) return s[2] + (1 / d - 1 / s[4]) / (1 / s[10] - 1 / s[4]) * (s[8] - s[2]);
+    if (d <= s[4] && d >= s[10] && T >= s[0] * (1 - 1e-9)) return s[2] + (1 / d - 1 / s[4]) / (1 / s[10] - 1 / s[4]) * (s[8] - s[2]);
   }
   p = TRANSFORM_FluidTables_p_dT(text, d, T);
   return TRANSFORM_FT_h(t, p, T, FT_T);

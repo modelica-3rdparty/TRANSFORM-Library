@@ -30,7 +30,8 @@ partial package PartialTabulatedTwoPhaseMedium "Fluid with liquid, vapor and sup
     h(stateSelect=if preferredMediumStates then StateSelect.prefer else StateSelect.default),
     p(stateSelect=if preferredMediumStates then StateSelect.prefer else StateSelect.default)) "Base properties"
   equation
-    assert(p >= p_min and p <= p_max, "The pressure of " + mediumName + ", " + String(p) + " Pa, is outside the tables: " + String(p_min) + " to " + String(p_max) + " Pa.");
+    // a pressure from density and temperature is a little too low next to the start of boiling
+    assert(p >= p_min*(1 - 1e-5) and p <= p_max, "The pressure of " + mediumName + ", " + String(p) + " Pa, is outside the tables: " + String(p_min) + " to " + String(p_max) + " Pa.");
     assert(h >= item_ph(p, h, props_ph(p, h), 13) and h <= h_max, "The specific enthalpy of " + mediumName + ", " + String(h) + " J/kg at " + String(p)
        + " Pa, is outside the tables: they go from the temperature at which it freezes, or their lowest temperature, to " + String(h_max) + " J/kg.");
     MM = fluidConstants[1].molarMass;
@@ -475,13 +476,13 @@ partial package PartialTabulatedTwoPhaseMedium "Fluid with liquid, vapor and sup
   algorithm
     cp := item_ph(state.p, state.h, props_ph(state.p, state.h), 8);
     annotation (Inline=true, Documentation(info="<html>
-<p>This function gives the specific heat capacity at constant pressure. It is infinite in a mixture of liquid and vapor; 0 is returned there.</p>
+<p>This function gives the specific heat capacity at constant pressure. In a mixture of liquid and vapor it is the mean of both, weighted by mass: heat is taken up at constant temperature there, so that the value only serves for correlations.</p>
 </html>"));
   end specificHeatCapacityCp;
 
   redeclare function extends density_derp_h "Derivative of density by pressure at constant specific enthalpy"
   algorithm
-    ddph := item_ph(state.p, state.h, props_ph(state.p, state.h), 7);
+    ddph := item_ph(state.p, state.h, props_ph(state.p, state.h), 15);
     annotation (Inline=true, Documentation(info="<html>
 <p>This function gives the derivative of density by pressure at constant specific enthalpy of a state.</p>
 </html>"));
@@ -489,7 +490,7 @@ partial package PartialTabulatedTwoPhaseMedium "Fluid with liquid, vapor and sup
 
   redeclare function extends density_derh_p "Derivative of density by specific enthalpy at constant pressure"
   algorithm
-    ddhp := item_ph(state.p, state.h, props_ph(state.p, state.h), 6);
+    ddhp := item_ph(state.p, state.h, props_ph(state.p, state.h), 14);
     annotation (Inline=true, Documentation(info="<html>
 <p>This function gives the derivative of density by specific enthalpy at constant pressure of a state.</p>
 </html>"));
@@ -497,7 +498,7 @@ partial package PartialTabulatedTwoPhaseMedium "Fluid with liquid, vapor and sup
 
   redeclare function extends isobaricExpansionCoefficient "Isobaric expansion coefficient"
   algorithm
-    beta := -density_derh_p(state)*specificHeatCapacityCp(state)/state.d;
+    beta := if item_ph(state.p, state.h, props_ph(state.p, state.h), 12) > 1.5 then 0 else -density_derh_p(state)*specificHeatCapacityCp(state)/state.d;
     annotation (Inline=true, Documentation(info="<html>
 <p>This function gives the isobaric expansion coefficient. It is infinite in a mixture of liquid and vapor; 0 is returned there.</p>
 </html>"));
@@ -527,11 +528,11 @@ partial package PartialTabulatedTwoPhaseMedium "Fluid with liquid, vapor and sup
 </html>"));
   end velocityOfSound;
 
-  redeclare function extends isentropicExponent "Ratio of the specific heat capacities"
+  redeclare function extends isentropicExponent "Isentropic exponent"
   algorithm
-    gamma := if item_ph(state.p, state.h, props_ph(state.p, state.h), 12) > 1.5 then 0 else specificHeatCapacityCp(state)/specificHeatCapacityCv(state);
+    gamma := state.d*velocityOfSound(state)^2/state.p;
     annotation (Inline=true, Documentation(info="<html>
-<p>This function gives the ratio of the specific heat capacities at constant pressure and at constant volume. In a mixture of liquid and vapor 0 is returned.</p>
+<p>This function gives the isentropic exponent d*a^2/p with the velocity of sound a: along a line of constant entropy p/d^gamma is constant. For an ideal gas it is the ratio of the specific heat capacities.</p>
 </html>"));
   end isentropicExponent;
 
@@ -659,7 +660,7 @@ partial package PartialTabulatedTwoPhaseMedium "Fluid with liquid, vapor and sup
     extends Modelica.Icons.Function;
     input SI.AbsolutePressure p "Pressure";
     input SI.SpecificEnthalpy h "Specific enthalpy";
-    output Real y[13] "Temperature, density, entropy, viscosity, conductivity, derivatives of density by h and by p, cp, 1/cp, derivative of T by p, quality, phase, lowest specific enthalpy at p";
+    output Real y[15] "Temperature, density, entropy, viscosity, conductivity, derivatives of density by h and by p, cp, 1/cp, derivative of T by p, quality, phase, lowest specific enthalpy at p, the two derivatives of density without the rounding at the ends of the mixture";
     annotation (
       Documentation(info="<html>
 <p>This function reads all properties from the tables in one call.</p>
@@ -706,10 +707,10 @@ partial package PartialTabulatedTwoPhaseMedium "Fluid with liquid, vapor and sup
   protected
     constant Real eps=1e-4 "Step in pressure, relative";
     constant SI.SpecificEnthalpy dh=3.5e-4*Modelica.Constants.R/fluidConstants[1].molarMass*T_critical "Step in specific enthalpy";
-    Real a[13] "Properties at a higher pressure";
-    Real b[13] "Properties at a lower pressure";
-    Real c[13] "Properties at a higher specific enthalpy";
-    Real d[13] "Properties at a lower specific enthalpy";
+    Real a[15] "Properties at a higher pressure";
+    Real b[15] "Properties at a lower pressure";
+    Real c[15] "Properties at a higher specific enthalpy";
+    Real d[15] "Properties at a lower specific enthalpy";
   algorithm
     a := props_ph(p*(1 + eps), h);
     b := props_ph(p*(1 - eps), h);
@@ -892,11 +893,12 @@ partial package PartialTabulatedTwoPhaseMedium "Fluid with liquid, vapor and sup
     input Real T_der "Time derivative of the temperature";
     output Real h_der "Time derivative of the specific enthalpy";
   protected
-    Real y[13] "Properties";
+    Real y[15] "Properties";
   algorithm
     // colder than gas can be, h_pT goes on with the heat capacity at the cold end of the gas
     y := props_ph(p, if p < p_liquid then max(h_pT(p, T), value_sat(p, sat_p(p), 5)) else h_pT(p, T));
-    h_der := y[8]*(T_der - y[10]*p_der);
+    // slope of the temperature: next to the boiling line it is not 1/cp
+    h_der := (T_der - y[10]*p_der)*(if y[9] > 0 then 1/y[9] else y[8]);
     annotation (Inline=false, Documentation(info="<html>
 <p>The jump at the boiling temperature has no derivative and is left out.</p>
 </html>"));
@@ -935,7 +937,7 @@ partial package PartialTabulatedTwoPhaseMedium "Fluid with liquid, vapor and sup
     input Real s_der "Time derivative of the specific entropy";
     output Real h_der "Time derivative of the specific enthalpy";
   protected
-    Real y[13] "Properties";
+    Real y[15] "Properties";
   algorithm
     y := props_ph(p, h_ps(p, s));
     h_der := y[1]*s_der + p_der/y[2];
@@ -976,7 +978,8 @@ partial package PartialTabulatedTwoPhaseMedium "Fluid with liquid, vapor and sup
     Real y[14] "Properties of the saturation line";
   algorithm
     y := sat_p(p_T(T));
-    p_der := if y[2] > 0 then T_der/y[2] else 0;
+    // outside the tables p_T is constant
+    p_der := if y[2] > 0 and T > y[1]*(1 - 1e-9) then T_der/y[2] else 0;
     annotation (Inline=false, Documentation(info="<html>
 <p>This function gives the time derivative of the boiling pressure.</p>
 </html>"));
@@ -1015,11 +1018,16 @@ partial package PartialTabulatedTwoPhaseMedium "Fluid with liquid, vapor and sup
     input Real T_der "Time derivative of the temperature";
     output Real p_der "Time derivative of the pressure";
   protected
-    Real y[13] "Properties";
+    Real y[15] "Properties";
+    Real z[14] "Properties of the saturation line";
+    Real c "Slope of the specific enthalpy over the temperature";
   algorithm
     y := props_ph(p_dT(d, T), h_dT(d, T));
-    // one phase: d(d) = y[7]*dp + y[6]*dh with dh = y[8]*(dT - y[10]*dp); mixture: the pressure follows the temperature
-    p_der := if y[12] > 1.5 then T_der/y[10] else (d_der - y[6]*y[8]*T_der)/(y[7] - y[6]*y[8]*y[10]);
+    z := sat_p(p_dT(d, T));
+    c := if y[9] > 0 then 1/y[9] else y[8];
+    // one phase: d(d) = y[7]*dp + y[6]*dh with dh = c*(dT - y[10]*dp); mixture: the pressure follows the boiling temperature
+    // at the critical point the boiling line ends, and its slope is 0 there
+    p_der := if y[12] > 1.5 then (if z[2] > 0 then T_der/z[2] else 0) else (d_der - y[6]*c*T_der)/(y[7] - y[6]*c*y[10]);
     annotation (Inline=false, Documentation(info="<html>
 <p>This function gives the time derivative of the pressure.</p>
 </html>"));
@@ -1058,10 +1066,13 @@ partial package PartialTabulatedTwoPhaseMedium "Fluid with liquid, vapor and sup
     input Real T_der "Time derivative of the temperature";
     output Real h_der "Time derivative of the specific enthalpy";
   protected
-    Real y[13] "Properties";
+    Real y[15] "Properties";
+    Real c "Slope of the specific enthalpy over the temperature";
   algorithm
     y := props_ph(p_dT(d, T), h_dT(d, T));
-    h_der := (d_der - y[7]*p_dT_der(d, T, d_der, T_der))/y[6];
+    c := if y[9] > 0 then 1/y[9] else y[8];
+    // one phase: by the temperature, because the density of water has a maximum; mixture: by the density
+    h_der := if y[12] > 1.5 then (d_der - y[15]*p_dT_der(d, T, d_der, T_der))/y[14] else c*(T_der - y[10]*p_dT_der(d, T, d_der, T_der));
     annotation (Inline=false, Documentation(info="<html>
 <p>This function gives the time derivative of the specific enthalpy.</p>
 </html>"));
@@ -1071,6 +1082,6 @@ partial package PartialTabulatedTwoPhaseMedium "Fluid with liquid, vapor and sup
 <p>This package is the base of pure fluids whose properties are read from tables, such as <a href=\"modelica://TRANSFORM.Media.Fluids.CarbonDioxide.CarbonDioxide_ph\">CarbonDioxide_ph</a>. Pressure and specific enthalpy are the states.</p>
 <p>A fluid extends it, sets the constants and redeclares seven functions: props_ph, sat_p and the functions whose names begin with find_. They call the C functions of the fluid. Resources/python/make_fluid_tables.py makes the C header with its tables.</p>
 <p>The run stops with a message when the state of a volume leaves the tables.</p>
-<p>In OpenModelica a constant or structural parameter cannot be calculated with these fluids.</p>
+<p>In OpenModelica a constant, a structural parameter or a state from fixed numbers cannot be calculated with these fluids; a state from parameters can.</p>
 </html>"));
 end PartialTabulatedTwoPhaseMedium;

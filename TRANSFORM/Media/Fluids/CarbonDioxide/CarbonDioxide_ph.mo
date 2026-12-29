@@ -93,22 +93,23 @@ package CarbonDioxide_ph "Carbon dioxide from property tables, with pressure and
 
   annotation (Documentation(info="<html>
 <p>Carbon dioxide as gas, liquid, mixture of both and above the critical point. The properties come from tables that are part of this library: no other library or program is needed.</p>
-<h4>Range</h4>
-<ul>
-<li>Pressure: 0.5 to 400 bar. Below 5.3 bar gas only, down to the temperature at which solid carbon dioxide forms (195 K at 1 bar).</li>
-<li>Specific enthalpy: from the melting line, about 217 K, to 1500 kJ/kg, about 1187 K. The equation of state is made for temperatures up to 1100 K; above that it is extrapolated.</li>
-</ul>
+<h4>Assumptions and limits</h4>
+<table border=\"1\" cellspacing=\"0\" cellpadding=\"2\">
+<tr><th>Quantity</th><th>Range</th></tr>
+<tr><td>Pressure</td><td>0.5 to 400 bar. Below 5.3 bar gas only, down to the temperature at which solid carbon dioxide forms (195 K at 1 bar).</td></tr>
+<tr><td>Specific enthalpy</td><td>From the melting line, about 217 K, to 1500 kJ/kg, about 1187 K. The equation of state is made for temperatures up to 1100 K; above that it is extrapolated.</td></tr>
+</table>
 <p>The run stops with a message outside this range.</p>
-<h4>Method</h4>
-<p>The tables are part of the C code of the medium, so that a compiled model needs no file. They hold cubic splines for temperature, density, entropy, viscosity and thermal conductivity as functions of pressure and specific enthalpy. The lines of the grid follow the boiling line and meet at the critical point, so that no spline crosses the boiling line. All derivatives come from the same splines, so that the mass and energy of a volume fit to its density.</p>
-<p>Specific enthalpy is 200 kJ/kg and specific entropy 1 kJ/(kg.K) for boiling liquid at 0 &deg;C.</p>
-<h4>Limits</h4>
 <ul>
 <li>The variable phase of a state is 0, not known, so that boiling starts no event. With <code>smoothModel = false</code> it is 1 or 2.</li>
-<li>Next to the critical point (within 0.03&nbsp;% of the critical pressure) the derivatives by pressure are mean values of a narrow band. At the point itself heat capacity, conductivity and velocity of sound are not exact.</li>
-<li>In OpenModelica a <code>constant</code>, or a parameter that fixes the structure of a model, cannot be calculated with this medium: it cannot call C code while it translates. Other parameters and start values can.</li>
-<li>In a mixture of liquid and vapor the heat capacities, the expansion coefficient and the isothermal compressibility return 0.</li>
+<li>Within 0.005&nbsp;% of the critical pressure, density and temperature at a given specific enthalpy change in a straight line with the pressure. At the critical point itself heat capacity, conductivity and velocity of sound are not exact; the conductivity ends at 1 W/(m.K) there.</li>
+<li>Next to the line where boiling starts and to that where it ends, over 10 J/kg or less, the kinks of temperature and density are rounded, so that a solver can pass them without an event. The density changes by 0.05 % at most and the temperature by 0.003 K.</li>
+<li>In OpenModelica a <code>constant</code>, a parameter that fixes the structure of a model, or a state from fixed numbers, as in <code>setState_pT(5e5, 300)</code>, cannot be calculated with this medium: it cannot call C code while it translates. A state from parameters, as in <code>setState_pT(p, T)</code>, can.</li>
+<li>In a mixture of liquid and vapor the heat capacity at constant pressure is the mean of both, weighted by mass. The heat capacity at constant volume, the expansion coefficient and the isothermal compressibility return 0 there.</li>
 </ul>
+<h4>Implementation</h4>
+<p>The tables are part of the C code of the medium, so that a compiled model needs no file. They hold cubic splines for temperature, density, entropy, viscosity and thermal conductivity as functions of pressure and specific enthalpy. The lines of the grid follow the boiling line and meet at the critical point, so that no spline crosses the boiling line. All derivatives come from the same splines, so that the mass and energy of a volume fit to its density.</p>
+<p>Specific enthalpy is 200 kJ/kg and specific entropy 1 kJ/(kg.K) for boiling liquid at 0 &deg;C.</p>
 <h4>References</h4>
 <p>The tables are made with the script <code>Resources/python/make_fluid_tables.py</code> from CoolProp, which uses:</p>
 <ul>

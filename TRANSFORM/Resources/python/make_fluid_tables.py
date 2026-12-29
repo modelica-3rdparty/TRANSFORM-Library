@@ -846,7 +846,7 @@ def compare(key, package, include):
     # between the pressures of the tables, in the middle and at a quarter in turn: a spline is least exact in the middle of an
     # interval, but its slope is exact there and at the ends
     middle = (np.arange(nu - 1) + np.resize((0.5, 0.25), nu - 1)) / (nu - 1)
-    x = (np.arange(nx - 1) + 0.5) / (nx - 1)
+    x = np.append((np.arange(nx - 1) + 0.5) / (nx - 1), 0.9999)  # and next to the melting line
     p_min = float(re.search(r"\bp_min=([^,]+),", package).group(1))
     below = f.pc * np.exp(-np.log(f.pc / f.p_liquid) * middle**3)
     below = np.append(below[below > p_min], p_min)
@@ -891,8 +891,10 @@ def compare(key, package, include):
     t = np.where(known, T, f.Tc)
     note("h from p and T", (tables("T", p, t)[0] - h) / cp, p, T, apart)
     note("h from p and s", (tables("s", p, np.where(known, s, f.sc))[0] - h) / cp, p, T, known)
-    back = tables("h", *tables("d", np.where(known, d, f.dc), t))
+    state = tables("d", np.where(known, d, f.dc), t)
+    back = tables("h", *state)
     note("p, h from d and T", 100 * (back[1] / d - 1), p, T, apart)
+    note("p, h from d and T", 100 * (state[0] - p) * ddp / d, p, T, apart & ~straight)  # as a difference of the density
     note("temperature", back[0] - T, p, T, apart)
     # boiling line, and mixtures on it
     o, there = tables("l", below), np.isfinite(line).all(0)

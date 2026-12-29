@@ -95,7 +95,7 @@ package Nitrogen_ph "Nitrogen from property tables, with pressure and specific e
 <h4>Range</h4>
 <ul>
 <li>Pressure: 0.2 to 400 bar.</li>
-<li>Temperature: from the melting line (63.3 K, at 400 bar 71.7 K) to specific enthalpies of 2.3 MJ/kg, about 1980 K. The equations are made for up to 1000 K; above that they are extrapolated.</li>
+<li>Temperature: from the melting line (63.2 K, at 400 bar 71.6 K) to specific enthalpies of 2.3 MJ/kg, about 1980 K. The equations are made for up to 1000 K; above that they are extrapolated.</li>
 </ul>
 <p>The run stops with a message outside this range.</p>
 <h4>Method</h4>

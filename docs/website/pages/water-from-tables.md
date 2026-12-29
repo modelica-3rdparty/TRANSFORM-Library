@@ -70,7 +70,7 @@ A volume stops the run at these limits. A function that is called alone, such as
 | Density of a mixture that has just begun to boil | Several percent at 1 bar and more in a vacuum, because of that difference |
 | Density within 30 K and 15 % in pressure of the critical point | Up to 2 % |
 | Boiling temperature, 0.01 to 200 bar | Up to 0.008 K |
-| Conductivity of a mixture, and the Nusselt number that a boiling volume shows | Up to a factor of 4. It has no physical meaning in a mixture; the correlations for boiling do not use it. One for a single phase does, and gives another heat transfer in a boiling volume |
+| Conductivity of a mixture, and the Nusselt number that a boiling volume shows | A multiple: 4 times in the examples, more in a vacuum. It has no physical meaning in a mixture; the correlations for boiling do not use it. One for a single phase does, and gives another heat transfer in a boiling volume |
 | Heat transfer coefficient and wall temperature in the examples with boiling | Up to 4 % and 1.8 K |
 | Conductivity of steam at 70 bar, 610 to 660 K | 2 %: `StandardWater` uses an older formula |
 

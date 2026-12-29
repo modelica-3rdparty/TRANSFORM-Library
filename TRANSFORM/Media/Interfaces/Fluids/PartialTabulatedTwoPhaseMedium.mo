@@ -1026,7 +1026,8 @@ partial package PartialTabulatedTwoPhaseMedium "Fluid with liquid, vapor and sup
     z := sat_p(p_dT(d, T));
     c := if y[9] > 0 then 1/y[9] else y[8];
     // one phase: d(d) = y[7]*dp + y[6]*dh with dh = c*(dT - y[10]*dp); mixture: the pressure follows the boiling temperature
-    p_der := if y[12] > 1.5 then T_der/z[2] else (d_der - y[6]*c*T_der)/(y[7] - y[6]*c*y[10]);
+    // at the critical point the boiling line ends, and its slope is 0 there
+    p_der := if y[12] > 1.5 then (if z[2] > 0 then T_der/z[2] else 0) else (d_der - y[6]*c*T_der)/(y[7] - y[6]*c*y[10]);
     annotation (Inline=false, Documentation(info="<html>
 <p>This function gives the time derivative of the pressure.</p>
 </html>"));

@@ -421,7 +421,7 @@ static double TRANSFORM_FT_h(const TRANSFORM_FT_Table* t, double p, double v, in
 static double TRANSFORM_FT_psat(const TRANSFORM_FT_Table* t, double T);
 static double TRANSFORM_FT_psat_dT(const TRANSFORM_FT_Table* t, double T) {
   double p = TRANSFORM_FT_psat(t, T);
-  return p < t->plow && p > (1 - 1e-4) * t->plow ? t->plow : p;
+  return p < t->plow && p > (1 - 1e-3) * t->plow ? t->plow : p;
 }
 
 static double TRANSFORM_FT_psat(const TRANSFORM_FT_Table* t, double T) {

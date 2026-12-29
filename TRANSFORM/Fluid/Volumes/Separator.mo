@@ -1,7 +1,7 @@
 within TRANSFORM.Fluid.Volumes;
 model Separator "Volume model with separation of liquid from the inflow"
-  Interfaces.FluidPort_Flow port_Liquid(redeclare package Medium = Medium, p(
-        start=p_start)) "Fluid port for the separated liquid" annotation (Placement(transformation(extent={{-50,-50},{
+  // No start pressure: this port sets the flow, its pressure is that of the volume beside it
+  Interfaces.FluidPort_Flow port_Liquid(redeclare package Medium = Medium) "Fluid port for the separated liquid" annotation (Placement(transformation(extent={{-50,-50},{
             -30,-30}}), iconTransformation(extent={{-50,-50},{-30,-30}})));
   extends TRANSFORM.Fluid.Volumes.MixingVolume(
     redeclare replaceable package Medium =

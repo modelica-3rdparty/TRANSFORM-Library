@@ -8,10 +8,10 @@ partial model PartialPump_Simple "Base model for pumps with a flow connector at 
     h_outflow(start=h_a_start)) "Inlet (suction) port" annotation (Placement(
         transformation(extent={{-120,-20},{-80,20}},rotation=0),
         iconTransformation(extent={{-110,-10},{-90,10}})));
+  // No start pressure at the outlet port: it is the pressure of the volume beside it and would replace the start value of that volume
   Interfaces.FluidPort_Flow port_b(
     redeclare package Medium = Medium,
-    m_flow(max=if allowFlowReversal then +Modelica.Constants.inf else 0),
-    p(start=p_b_start)) "Outlet (discharge) port" annotation (Placement(
+    m_flow(max=if allowFlowReversal then +Modelica.Constants.inf else 0)) "Outlet (discharge) port" annotation (Placement(
         transformation(extent={{80,-20},{120,20}},rotation=0),
         iconTransformation(extent={{90,-10},{110,10}})));
 

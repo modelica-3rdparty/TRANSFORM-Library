@@ -14,8 +14,8 @@ model MoistureSeparator "Moisture separator model with dried steam at the outlet
         actualStream(port_b.C_outflow) + mC_flow_internal + mC_gen +
         port_Liquid.m_flow*actualStream(port_Liquid.C_outflow));
 
-  Interfaces.FluidPort_Flow port_Liquid(redeclare package Medium = Medium, p(
-        start=p_start)) "Fluid port for the separated liquid" annotation (Placement(transformation(extent={{-50,-50},{
+  // No start pressure: this port sets the flow, its pressure is that of the volume beside it
+  Interfaces.FluidPort_Flow port_Liquid(redeclare package Medium = Medium) "Fluid port for the separated liquid" annotation (Placement(transformation(extent={{-50,-50},{
             -30,-30}}), iconTransformation(extent={{-50,-50},{-30,-30}})));
 
   input SI.Efficiency eta_sep(

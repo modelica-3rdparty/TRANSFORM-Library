@@ -11,10 +11,10 @@ partial model SteamTurbineBase "Base model for steam turbines"
       h_outflow(start=h_a_start)) "High pressure port (inlet)"
     annotation (Placement(transformation(extent={{-120,40},{-80,80}},  rotation=
            0), iconTransformation(extent={{-110,50},{-90,70}})));
+  // No start pressure at the outlet port: it is the pressure of the volume beside it and would replace the start value of that volume
   TRANSFORM.Fluid.Interfaces.FluidPort_Flow portLP(
       redeclare package Medium = Medium,
-      m_flow(max=if allowFlowReversal then +Modelica.Constants.inf else 0),
-      p(start=p_b_start)) "Low pressure port (outlet)"
+      m_flow(max=if allowFlowReversal then +Modelica.Constants.inf else 0)) "Low pressure port (outlet)"
                           annotation (Placement(transformation(extent={{80,40},
             {120,80}},
           rotation=0), iconTransformation(extent={{90,50},{110,70}})));
@@ -89,8 +89,8 @@ partial model SteamTurbineBase "Base model for steam turbines"
   Medium.SpecificEnthalpy h_in "Inlet enthalpy, that of the volume before the turbine: no start value, which would replace that of the volume";
   Medium.SpecificEnthalpy h_out(start=h_b_start) "Outlet enthalpy";
   Medium.SpecificEnthalpy h_is(start=h_b_start) "Isentropic outlet enthalpy";
-  Medium.AbsolutePressure p_in(start=p_a_start) "Inlet pressure";
-  Medium.AbsolutePressure p_out(start=p_b_start) "Outlet pressure";
+  Medium.AbsolutePressure p_in "Inlet pressure";
+  Medium.AbsolutePressure p_out "Outlet pressure";
   SI.Power Q_mech "Total mechanical power";
   SI.Power Q_units[nUnits](start=Q_units_start) "Mechanical power per unit, below omega_small without its reduction";
   SI.Power Qbs[nUnits] "Power balance";

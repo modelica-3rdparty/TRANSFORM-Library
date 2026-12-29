@@ -6,12 +6,15 @@ and those of a further pure fluid for a library of your own, with its Modelica p
 
     python make_fluid_tables.py --new Ammonia --package MyLibrary.Media.Ammonia --out folder
 
-The second form writes Ammonia.mo, for the folder of MyLibrary.Media, and TRANSFORM_Ammonia.h with
-TRANSFORM_FluidTables.h, for MyLibrary/Resources/Include. The fluid is any pure fluid for which CoolProp has viscosity
-and thermal conductivity; its name is that of CoolProp. The range is that of the equations of CoolProp, from 0.1 bar or
-the triple point to 400 bar; --p-min, --p-max (Pa), --T-min and --T-max (K) change it. At the end the tables are compared with
-CoolProp at points between their own. The exit code is 0 if all differences are within the limits in LIMITS, and 1 with a
-sentence that says what is wrong if not. The comparison needs a C compiler (gcc or clang; CC names another one).
+The second form writes Ammonia.mo, for the folder of MyLibrary.Media, and TRANSFORM_MyLibrary_Media_Ammonia.h with
+TRANSFORM_FluidTables.h, for MyLibrary/Resources/Include. The name of the fluid is that of CoolProp, which has to have equations
+for its viscosity and thermal conductivity. For some fluids these give values in a part of the range only: then the script
+says where they are missing, and a smaller range may do. The range is that of the equation of state, from 0.1 bar or a little
+above the triple point to 400 bar; --p-min, --p-max (Pa), --T-min and --T-max (K) change it. At the end the package and its
+tables are compared with CoolProp at points between their own. A few fluids do not pass this comparison. Only if all differences
+are within the limits in LIMITS are the files written, and the exit code is 0; if not it is 1, with a sentence that says what is
+wrong. Files that are there already stay as they are, unless --overwrite is given. The comparison needs a C compiler (gcc or
+clang; CC names another one).
 
 Needs numpy, scipy and CoolProp. Writes a C header with the tables as text; Resources/Include/TRANSFORM_FluidTables.h
 reads them.
@@ -25,13 +28,13 @@ relative to the distance of the far end (cold: just above the melting line; hot:
 points lie close together at the line.
 The coefficients are stored as 32-bit integers, scaled for each patch and property.
 """
-import argparse, io, json, os, re, shlex, shutil, struct, subprocess, sys, tempfile
+import argparse, filecmp, io, json, os, re, shlex, shutil, struct, subprocess, sys, tempfile
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 import CoolProp.CoolProp as C
 from scipy.interpolate import BSpline, make_interp_spline
-from scipy.optimize import brentq
+from scipy.optimize import brentq, least_squares
 
 # name in CoolProp; lowest pressure, lowest pressure with liquid, highest pressure in Pa; highest specific enthalpy in J/kg;
 # stretching of the cold and the hot side; points in pressure and in enthalpy
@@ -46,7 +49,8 @@ FLUIDS = {
     "Water": dict(name="Water", p=(620, 620, 1000e5), h_max=7.4e6, stretch=(2.5, 5.5), n=(150, 120)),
 }
 # for a further fluid: stretching and points, tried in this order until the tables follow CoolProp within LIMITS
-GRIDS = (dict(stretch=(5.0, 6.0), n=(120, 120)), dict(stretch=(3.5, 6.0), n=(120, 160)), dict(stretch=(3.5, 6.0), n=(160, 200)))
+GRIDS = (dict(stretch=(5.0, 6.0), n=(120, 120)), dict(stretch=(1.5, 6.0), n=(120, 160)), dict(stretch=(2.5, 5.5), n=(150, 120)),
+         dict(stretch=(2.0, 6.0), n=(150, 240)))
 LAMBDA_MAX = 1.0  # the conductivity has no upper bound at the critical point
 PROCESSES = min(16, os.cpu_count() or 1)
 INCLUDE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "Include")
@@ -474,21 +478,21 @@ def print_constants(f, key, out):
 
 # ---- a new fluid for a library of the user ----
 
-KEYWORDS = """algorithm and annotation block break class connect connector constant constrainedby der discrete each else elseif
-elsewhen encapsulated end enumeration equation expandable extends external false final flow for function if import impure in
-initial inner input loop model not operator or outer output package parameter partial protected public pure record redeclare
-replaceable return stream then true type when while within""".split()
+
+def fluid_data(name):
+    """What CoolProp has on file for a fluid"""
+    return json.loads(C.get_fluid_param_string(name, "JSON"))[0]
 
 
 def find_fluid(name):
-    """The name CoolProp uses for a pure fluid with all properties the tables need"""
+    """The name CoolProp uses for a pure fluid with equations for all properties the tables need"""
     mixtures = C.get_global_param_string("predefined_mixtures").upper().split(",")
     if "&" in name or "[" in name or name.upper() in mixtures:
         raise Refused("%s is a mixture. Tables can be made for pure fluids only." % name)
     try:
         if "::" in name:
             raise ValueError
-        data = json.loads(C.get_fluid_param_string(name, "JSON"))[0]
+        data = fluid_data(name)
     except ValueError:
         raise Refused("CoolProp has no pure fluid with the name %s. Its fluids are: %s." % (name, ", ".join(sorted(C.FluidsList(), key=str.lower)))) from None
     if data["EOS"][0]["pseudo_pure"]:
@@ -505,33 +509,41 @@ def find_fluid(name):
     return name
 
 
-def split_package(path):
-    """Library, enclosing package and name of the new package. The name is made valid: n-Propane becomes nPropane"""
-    *outer, name = path.split(".")
-    name = re.sub(r"\W", "", name, flags=re.ASCII)
-    if name[:1].isdigit():
-        name = "_" + name
-    for part in outer + [name]:
-        if not re.fullmatch(r"[A-Za-z_]\w*", part, flags=re.ASCII) or part in KEYWORDS:
-            raise Refused("%s is not the name of a Modelica package: '%s' cannot be a part of it." % (path, part))
-    if name.lower() in [k.lower() for k in (*FLUIDS, "FluidTables", "FT")]:
-        raise Refused("TRANSFORM has C code with the name TRANSFORM_%s already: give the package another name, for example My%s." % (name, name))
-    return (outer + [name])[0], ".".join(outer), name
+def check_names(package):
+    parts = package.split(".")
+    for part in parts:
+        if not re.fullmatch(r"[A-Za-z_]\w*", part, flags=re.ASCII):
+            good = re.sub(r"\W", "", part, flags=re.ASCII)
+            raise Refused("'%s' cannot be the name of a Modelica package: only letters, digits and _ can, and no digit at the start. Try %s (--package)."
+                          % (part, good if good[:1].isalpha() else "Fluid" + good))
+    if len(parts) < 2:
+        raise Refused("The name of the package needs that of your library in front, for example MyLibrary.%s (--package)." % package)
 
 
 def new_entry(name, p_min=None, p_max=None, T_max=None, T_min=None):
-    """Range and grid for a fluid: that of the equations in CoolProp, from 0.1 bar or the triple point to 400 bar"""
+    """Range and grid for a fluid: that of the equations in CoolProp, from 0.1 bar or a little above the triple point to 400 bar.
+    The tables begin at a lower pressure than the package where the triple point leaves room: in the last intervals of the
+    pressure the splines are less exact"""
     s = C.AbstractState("HEOS", name)
-    pc, pt = s.p_critical(), s.trivial_keyed_output(C.iP_triple)
-    p_min = p_min or float("%.4g" % max(1.02 * pt, 0.1e5))
-    p_max = p_max or min(400e5, s.pmax())
-    T_max = T_max or s.Tmax()
-    if not 1.001 * pt <= p_min < 0.9 * pc:
-        raise Refused("The lowest pressure of %s, %g Pa, has to lie between the triple point, %g Pa, and 0.9 times the critical pressure, %g Pa (--p-min)." % (name, p_min, pt, 0.9 * pc))
+    pc, Tc, Tt = s.p_critical(), s.T_critical(), s.Ttriple()
+    if T_min is not None and not Tt <= T_min < 0.95 * Tc:
+        raise Refused("The lowest temperature of %s has to lie between the triple point, %.6g K, and 0.95 times the critical temperature, %.6g K (--T-min)." % (name, Tt, 0.95 * Tc))
+    s.update(C.QT_INPUTS, 0, 1.0025 * (T_min or Tt))
+    low = s.p()  # here the liquid of the tables spans 0.2 % of the temperature
+    if p_min is None:
+        p_min = float("%.4g" % max(1.2 * low, 0.1e5))
+    if p_max is None:
+        p_max = min(400e5, s.pmax())
+    if T_max is None:
+        T_max = s.Tmax()
+    if not low <= p_min < 0.9 * pc:
+        raise Refused("The lowest pressure of %s has to lie between %.6g and %.6g Pa (--p-min): at the first it boils 0.25 %% above its lowest temperature, %.6g K, the second is 0.9 times the critical pressure."
+                      % (name, 1.0001 * low, 0.9 * pc, T_min or Tt))
     if not p_max > 1.05 * pc:
-        raise Refused("The highest pressure of %s, %g Pa, has to be more than 1.05 times the critical pressure, %g Pa (--p-max). The equation in CoolProp is made for up to %g Pa." % (name, p_max, 1.05 * pc, s.pmax()))
+        raise Refused("The highest pressure of %s has to be more than 1.05 times the critical pressure, %.6g Pa (--p-max). The equation in CoolProp is made for up to %g Pa." % (name, 1.05 * pc, s.pmax()))
+    low = max(low, p_min / 1.4)
     vapor = []
-    for p in p_min * (0.99 * pc / p_min) ** np.linspace(0, 1, 30):
+    for p in low * (0.99 * pc / low) ** np.linspace(0, 1, 30):
         s.update(C.PQ_INPUTS, p, 1)
         vapor.append(s.hmass())
     try:
@@ -539,16 +551,13 @@ def new_entry(name, p_min=None, p_max=None, T_max=None, T_min=None):
     except ValueError as e:
         raise Refused("CoolProp has no state of %s at %g Pa and the highest temperature, %g K (--T-max): %s" % (name, p_min, T_max, e)) from None
     h_max = float("%.6g" % s.hmass())
-    if not h_max > max(vapor) + 0.2 * s.gas_constant() / s.molar_mass() * s.T_critical():
+    if not h_max > max(vapor) + 0.2 * s.gas_constant() / s.molar_mass() * Tc:
         raise Refused("The highest temperature of %s, %g K, is too low: the gas has to be hotter than saturated vapor at every pressure (--T-max)." % (name, T_max))
-    if T_min:
-        s.update(C.PQ_INPUTS, p_min, 0)
-        if not s.Ttriple() <= T_min < 0.98 * s.T():
-            raise Refused("The lowest temperature of %s, %g K, has to lie between the triple point, %g K, and 0.98 times the boiling point at the lowest pressure, %g K (--T-min)." % (name, T_min, s.Ttriple(), 0.98 * s.T()))
-    return dict(name=name, p=(p_min, p_min, p_max), h_max=h_max, T_min=T_min, **GRIDS[0])
+    return dict(name=name, p=(low, low, p_max), p_min=p_min, h_max=h_max, T_min=T_min, **GRIDS[0])
 
 
-PACKAGE = """package NAME "FLUID from property tables, with pressure and specific enthalpy as states"
+PACKAGE = """within OUTER;
+package NAME "FLUID from property tables, with pressure and specific enthalpy as states"
   extends TRANSFORM.Media.Interfaces.Fluids.PartialTabulatedTwoPhaseMedium(
     mediumName="NAME",
     substanceNames={"FLUID"},
@@ -588,20 +597,20 @@ PACKAGE = """package NAME "FLUID from property tables, with pressure and specifi
 FUNCTION = """
   redeclare pure function extends @name "@title"
   external "C" @call
-    annotation (Include="#include \\"TRANSFORM_NAME.h\\"", IncludeDirectory="modelica://LIBRARY/Resources/Include");
+    annotation (Include="#include \\"TRANSFORM_KEY.h\\"", IncludeDirectory="modelica://LIBRARY/Resources/Include");
     annotation (Documentation(info="<html>
 <p>This function @text.</p>
 </html>"));
   end @name;
 """
 CALLS = (
-    ("props_ph", "All properties from pressure and specific enthalpy", "TRANSFORM_NAME_ph(p, h, y)", "reads all properties from the tables in one call"),
-    ("sat_p", "Properties of boiling liquid and saturated vapor from pressure", "TRANSFORM_NAME_sat(p, y)", "reads the saturation line from the tables in one call"),
-    ("find_h_pT", "Specific enthalpy from pressure and temperature", "h = TRANSFORM_NAME_h_pT(p, T)", "searches the specific enthalpy in the tables"),
-    ("find_h_ps", "Specific enthalpy from pressure and specific entropy", "h = TRANSFORM_NAME_h_ps(p, s)", "searches the specific enthalpy in the tables"),
-    ("find_p_T", "Boiling pressure from temperature", "p = TRANSFORM_NAME_psat(T)", "searches the boiling pressure in the tables"),
-    ("find_p_dT", "Pressure from density and temperature", "p = TRANSFORM_NAME_p_dT(d, T)", "searches the pressure in the tables"),
-    ("find_h_dT", "Specific enthalpy from density and temperature", "h = TRANSFORM_NAME_h_dT(d, T)", "searches the specific enthalpy in the tables"),
+    ("props_ph", "All properties from pressure and specific enthalpy", "TRANSFORM_KEY_ph(p, h, y)", "reads all properties from the tables in one call"),
+    ("sat_p", "Properties of boiling liquid and saturated vapor from pressure", "TRANSFORM_KEY_sat(p, y)", "reads the saturation line from the tables in one call"),
+    ("find_h_pT", "Specific enthalpy from pressure and temperature", "h = TRANSFORM_KEY_h_pT(p, T)", "searches the specific enthalpy in the tables"),
+    ("find_h_ps", "Specific enthalpy from pressure and specific entropy", "h = TRANSFORM_KEY_h_ps(p, s)", "searches the specific enthalpy in the tables"),
+    ("find_p_T", "Boiling pressure from temperature", "p = TRANSFORM_KEY_psat(T)", "searches the boiling pressure in the tables"),
+    ("find_p_dT", "Pressure from density and temperature", "p = TRANSFORM_KEY_p_dT(d, T)", "searches the pressure in the tables"),
+    ("find_h_dT", "Specific enthalpy from density and temperature", "h = TRANSFORM_KEY_h_dT(d, T)", "searches the specific enthalpy in the tables"),
 )
 NO_SURFACE_TENSION = ("CoolProp has no surface tension for this fluid. The function surfaceTension gives 0: do not use models of boiling or of drops"
                       " that need it, unless sigma_a and sigma_n are set in the package.")
@@ -615,7 +624,13 @@ DOCUMENTATION = """
 <tr><td>Temperature</td><td>From @cold to a specific enthalpy of @h_short J/kg, which is @hot_low K at the lowest and @hot_high K at the highest pressure.</td></tr>
 </table>
 <p>The run stops with a message outside this range. The equation of state is made for up to @T_eos K and @p_eos bar; beyond that the values are extrapolated.</p>
-@more<p>For what holds for all fluids from tables see <a href=\\"modelica://TRANSFORM.Media.Interfaces.Fluids.PartialTabulatedTwoPhaseMedium\\">PartialTabulatedTwoPhaseMedium</a>.</p>
+<ul>
+<li>The variable phase of a state is 0, not known, so that boiling starts no event. With <code>smoothModel = false</code> it is 1 or 2.</li>
+<li>Within 0.005&nbsp;% of the critical pressure, density and temperature at a given specific enthalpy change in a straight line with the pressure. At the critical point itself heat capacity, conductivity and velocity of sound are not exact; the conductivity ends at 1 W/(m.K) there.</li>
+<li>Next to the line where boiling starts and to that where it ends, over 10 J/kg or less, the kinks of temperature and density are rounded, so that a solver can pass them without an event.</li>
+<li>In OpenModelica a <code>constant</code>, a parameter that fixes the structure of a model, or a state from fixed numbers, as in <code>setState_pT(5e5, 300)</code>, cannot be calculated with this medium: it cannot call C code while it translates. A state from parameters, as in <code>setState_pT(p, T)</code>, can.</li>
+<li>In a mixture of liquid and vapor the heat capacity at constant pressure is the mean of both, weighted by mass. The heat capacity at constant volume, the expansion coefficient and the isothermal compressibility return 0 there.</li>
+@more</ul>
 <h4>References</h4>
 <p>The tables are made with <code>Resources/python/make_fluid_tables.py</code> of TRANSFORM from CoolProp @version (I. H. Bell et al., Ind. Eng. Chem. Res. 53 (2014) 2498-2508). The sources of the equations, as in the bibliography of CoolProp:</p>
 <ul>
@@ -626,68 +641,74 @@ end NAME;
 """
 
 
-def digit(x):
-    """A number with one digit, for a nominal value"""
-    return "%g" % float("%.0e" % x)
+def surface_tension(name, T):
+    return np.array([C.PropsSI("I", "T", t, "Q", 0, name) for t in T])
 
 
-def package_text(f, library, outer, name):
+def package_text(key, package):
     """The Modelica package of a fluid with new tables"""
-    s, info = f.s, json.loads(C.get_fluid_param_string(f.name, "JSON"))[0]
-    tension = info["ANCILLARIES"].get("surface_tension")
-    more, note, default = "", "", ""
+    f, p_min = fluid(key), FLUIDS[key]["p_min"]
+    s, info = f.s, fluid_data(f.name)
+    more, note, default = [], "", ""
     p0, T0 = 101325, 293.15
-    if not f.p_min <= p0 <= f.p_max:
-        p0 = float("%.4g" % (1.1 * f.p_min))
+    if not p_min <= p0 <= f.p_max:
+        p0 = float("%.4g" % (1.1 * p_min))
         default += "    p_default=%r,\n" % p0
     T_low, T_high = 1.01 * f.coldest(p0), 0.99 * f.T_hot(p0)
     if not T_low <= T0 <= T_high:
         T0 = float("%.5g" % min(max(T0, T_low), T_high))
         default += "    T_default=%r,\n" % T0
     h_default = f.at_T(p0, T0, C.iphase_not_imposed).hmass()
-    p = max(f.p_min, 0.1 * f.pc)
+    p = max(p_min, 0.1 * f.pc)
     latent = f.saturation(p, 1).hmass() - f.saturation(p, 0).hmass()
     if f.pt < 101325:
         Tb = f.saturation(101325, 0).T()
     else:
         Tb, note = f.Tt, ". It does not boil at 1 atm: the triple point stands for the normal boiling point"
-    if not f.s.has_melting_line():
-        more += "<p>CoolProp has no melting line for this fluid: at high pressure the coldest states of the tables can lie below the temperature at which it freezes.</p>\n"
-    if not tension:
-        more += "<p>%s</p>\n" % NO_SURFACE_TENSION
-    sources = []
-    for title, key in (("Equation of state", "EOS"), ("Viscosity", "VISCOSITY"), ("Thermal conductivity", "CONDUCTIVITY"), ("Surface tension", "SURFACE_TENSION")):
-        if key != "SURFACE_TENSION" or tension:
-            sources.append("<li>%s: %s</li>" % (title, C.get_BibTeXKey(f.name, key)))
+    if not s.has_melting_line():
+        more.append("CoolProp has no melting line for this fluid: at high pressure the coldest states of the tables can lie below the temperature at which it freezes.")
+    keys = [("Equation of state", "EOS"), ("Viscosity", "VISCOSITY"), ("Thermal conductivity", "CONDUCTIVITY")]
+    tension = info["ANCILLARIES"].get("surface_tension")
+    if tension:
+        # fitted again, because the base package takes the critical temperature of the equation of state, and CoolProp another one
+        keys.append(("Surface tension", "SURFACE_TENSION"))
+        T = np.linspace(f.T_floor, 0.96 * f.Tc, 60)
+        sigma = surface_tension(f.name, T)
+        fit = np.ravel([tension["a"], tension["n"]], "F")
+        for more_terms in ([], [0, 2.5]):
+            fit = least_squares(lambda v: np.sum(v[::2] * (1 - T[:, None] / f.Tc) ** v[1::2], 1) / sigma - 1, [*fit, *more_terms], x_scale="jac", xtol=1e-12)
+            error, fit = np.abs(fit.fun).max(), fit.x
+            if error < 2e-3:
+                break
+        a, n = ("{%s}" % ", ".join("%.8g" % v for v in fit[i::2]) for i in (0, 1))
+    else:
+        more.append(NO_SURFACE_TENSION)
+        a = n = "fill(0.0, 0)"
+    digit = lambda x: "%g" % float("%.0e" % x)  # for nominal values
     formula = info["INFO"].get("FORMULA", "")
-    numbers = dict(
-        h_nominal=digit(latent), d_nominal=digit(1.5 * f.dc), p_nominal=digit(0.3 * f.pc), T_nominal=digit(f.Tc), default=default, h_default="%.7g" % h_default,
-        pc=repr(f.pc), Tc=repr(f.Tc), p_min=repr(f.p_min), p_max=repr(f.p_max), h_max=repr(f.h_max),
-        sigma_a="{%s}" % ", ".join(map(repr, tension["a"])) if tension else "fill(0.0, 0)", sigma_n="{%s}" % ", ".join(map(repr, tension["n"])) if tension else "fill(0.0, 0)",
+    values = dict(
+        h_nominal=digit(latent), d_nominal=digit(1.5 * f.dc), p_nominal=digit(0.3 * f.pc), T_nominal=digit(f.Tc), default=default, h_default="%.8g" % h_default,
+        pc=repr(f.pc), Tc=repr(f.Tc), p_min=repr(p_min), p_max=repr(f.p_max), h_max=repr(f.h_max), sigma_a=a, sigma_n=n,
         absent="" if tension else '  constant Boolean hasSurfaceTension=false "= false: the surface tension is not known and given as 0";\n\n',
         formula="" if formula == "N/A" else re.sub(r"_\{1\}|[_{}]", "", formula), structure=info["INFO"].get("SMILES", "").replace("\\", "\\\\"), cas=info["INFO"]["CAS"],
         M=repr(s.molar_mass()), dc="%.8g" % f.dc, Tt=repr(f.Tt), pt=repr(f.pt), Tb="%.7g" % Tb, acentric=repr(s.acentric_factor()), note=note,
-        Tc_short="%.6g" % f.Tc, h_short="%.4g" % f.h_max, pc_bar="%.4g" % (f.pc / 1e5), p_low="%.4g" % (f.p_min / 1e5), p_high="%.4g" % (f.p_max / 1e5), T_eos="%.5g" % s.Tmax(), p_eos="%.4g" % (s.pmax() / 1e5),
-        cold="%.4g K (%.4g K at the highest pressure)" % (f.coldest(f.p_min), f.coldest(f.p_max)), hot_low="%.4g" % f.T_hot(f.p_min), hot_high="%.4g" % f.T_hot(f.p_max),
-        more=more, version=C.get_global_param_string("version"), sources="\n".join(sources))
-    text = "within %s;\n" % outer + PACKAGE
-    for call in CALLS:
-        part = FUNCTION
-        for key, value in zip(("name", "title", "call", "text"), call):
-            part = part.replace("@" + key, value)
-        text += part
-    text += DOCUMENTATION
-    text = re.sub(r"@(\w+)", lambda m: numbers[m.group(1)], text)
-    for key, value in (("NAME", name), ("LIBRARY", library), ("FLUID", f.name)):
-        text = re.sub(r"(?<![A-Za-z])%s(?![A-Za-z])" % key, lambda m: value, text)
-    return text
+        Tc_short="%.6g" % f.Tc, h_short="%.4g" % f.h_max, pc_bar="%.4g" % (f.pc / 1e5), p_low="%.4g" % (p_min / 1e5), p_high="%.4g" % (f.p_max / 1e5), T_eos="%.5g" % s.Tmax(), p_eos="%.4g" % (s.pmax() / 1e5),
+        cold="%.4g K (%.4g K at the highest pressure)" % (f.coldest(p_min), f.coldest(f.p_max)), hot_low="%.4g" % f.T_hot(p_min), hot_high="%.4g" % f.T_hot(f.p_max),
+        more="".join("<li>%s</li>\n" % m for m in more), version=C.get_global_param_string("version"),
+        sources="\n".join("<li>%s: %s</li>" % (title, C.get_BibTeXKey(f.name, k)) for title, k in keys))
+    functions = "".join(FUNCTION.replace("@name", n).replace("@title", t).replace("@call", c).replace("@text", d) for n, t, c, d in CALLS)
+    text = re.sub(r"@(\w+)", lambda m: values[m.group(1)], PACKAGE + functions + DOCUMENTATION)
+    names = dict(OUTER=package.rpartition(".")[0], NAME=package.split(".")[-1], LIBRARY=package.split(".")[0], KEY=key, FLUID=f.name)
+    return re.sub(r"(?<![A-Za-z])(%s)(?![A-Za-z])" % "|".join(names), lambda m: names[m.group(1)], text)
 
 
-# ---- comparison of the tables with CoolProp ----
+# ---- comparison of a package and its tables with CoolProp ----
 
 # Largest differences allowed away from the critical point and next to it: |p/pc - 1| < 0.1 and |T/Tc - 1| < 0.03 together.
-# Specific enthalpies and entropies count as the change of temperature they stand for at constant pressure. Next to it the
-# limits are those that the fluids of TRANSFORM keep.
+# Specific enthalpies and entropies count as the change of temperature they stand for at constant pressure; the slope of the
+# density by h is measured against that of an ideal gas, d/(cp T), where it is smaller than that: it is zero where water is densest.
+# The limits next to the critical point are a little above what the fluids of TRANSFORM reach there. Two of these are beyond a
+# limit: the heat capacity of helium at the critical point, and slope by p and speed of sound of water at its lowest pressure.
 LIMITS = {
     "temperature": ("K", 0.01, 0.01),
     "density": ("%", 0.05, 0.5),
@@ -695,34 +716,39 @@ LIMITS = {
     "viscosity": ("%", 2.0, 2.0),
     "conductivity": ("%", 2.0, 5.0),
     "heat capacity": ("%", 2.0, 15.0),
+    "slope of density by h": ("%", 0.5, 0.5),
+    "slope of density by p": ("%", 5.0, 10.0),
+    "speed of sound": ("%", 3.0, 6.0),
     "boiling temperature": ("K", 0.01, 0.01),
     "density, boiling line": ("%", 0.05, 0.5),
     "enthalpy, boiling line": ("K", 0.01, 0.01),
     "h from p and T": ("K", 0.01, 0.01),
     "h from p and s": ("K", 0.01, 0.01),
     "p, h from d and T": ("%", 0.05, 0.5),
-    "slope of density by h": ("%", 0.1, 0.5),
-    "slope of density by p": ("%", 0.1, 0.5),
+    "surface tension": ("%", 0.5, 0.5),
 }
-# Nearer to the critical pressure than this part of it the tables are a straight line over the pressure. Next to the critical
-# temperature, viscosity, conductivity, heat capacity and slopes have no bound there and are not compared.
-CRITICAL = 1e-4
-LINE = 10.0  # J/kg: nearer to the boiling line the tables are rounded
+CRITICAL = 1e-4  # part of the critical pressure
+LINE = 10.0  # J/kg
+LEFT_OUT = """Left out: single states within %g J/kg of the boiling line, where the tables are rounded; functions of the temperature within
+0.01 K of the boiling point; within %g %% of the critical pressure, where the tables are straight lines over the pressure, slopes
+and speed of sound, and viscosity, conductivity and heat capacity next to the critical temperature, where they have no bound;
+surface tension above 0.95 times the critical temperature.""" % (LINE, 100 * CRITICAL)
 PROGRAM = """#include <stdio.h>
-#include "TRANSFORM_NAME.h"
+@include
 void ModelicaError(const char* s) { fprintf(stderr, "%s", s); exit(1); }
 int main(void) {
   char c;
-  double a, b, y[16];
+  double a, b, p, h, y[16];
   int i, n;
   while (scanf(" %c %lf %lf", &c, &a, &b) == 3) {
     n = 1;
-    if (c == 'h') { TRANSFORM_NAME_ph(a, b, y); n = FT_NOUT; }
-    if (c == 'l') { TRANSFORM_NAME_sat(a, y); n = 14; }
-    if (c == 'T') y[0] = TRANSFORM_NAME_h_pT(a, b);
-    if (c == 's') y[0] = TRANSFORM_NAME_h_ps(a, b);
-    if (c == 'p') y[0] = TRANSFORM_NAME_psat(a);
-    if (c == 'd') { y[0] = TRANSFORM_NAME_p_dT(a, b); y[1] = TRANSFORM_NAME_h_dT(a, b); n = 2; }
+    p = a;
+    if (c == 'h') { h = b; @props_ph; n = 15; }
+    if (c == 'l') { @sat_p; n = 14; }
+    if (c == 'T') { double T = b; @find_h_pT; y[0] = h; }
+    if (c == 's') { double s = b; @find_h_ps; y[0] = h; }
+    if (c == 'p') { double T = a; @find_p_T; y[0] = p; }
+    if (c == 'd') { double d = a, T = b; @find_p_dT; y[0] = p; @find_h_dT; y[1] = h; n = 2; }
     for (i = 0; i < n; i++) printf("%.17g ", y[i]);
     printf("\\n");
   }
@@ -731,22 +757,31 @@ int main(void) {
 """
 
 
-class Tables:
-    """The tables of a header, read by the C code that a model uses"""
+def compiler():
+    """The command of the C compiler: that in CC, a path or a command with options, or one that is there"""
+    cc = os.environ.get("CC", "")
+    command = [cc] if shutil.which(cc) else shlex.split(cc.replace("\\", "/")) or [c for c in ("gcc", "clang", "cc") if shutil.which(c)][:1]
+    if not command or not shutil.which(command[0]):
+        raise Refused("The comparison with CoolProp needs a C compiler, and there is none (gcc or clang; the environment variable CC names another one).")
+    return command
 
-    def __init__(self, header, folder):
-        name = re.fullmatch(r"TRANSFORM_(\w+)\.h", os.path.basename(header)).group(1)
-        compiler = shlex.split(os.environ.get("CC", "")) or [c for c in ("gcc", "clang", "cc") if shutil.which(c)][:1]
-        if not compiler or not shutil.which(compiler[0]):
-            raise Refused("The tables were not compared with CoolProp: that needs a C compiler, and there is none (gcc or clang; the environment variable CC names another one).")
+
+class Tables:
+    """The C functions as the functions of a Modelica package call them"""
+
+    def __init__(self, package, include):
+        self.folder = tempfile.TemporaryDirectory()
+        folder = self.folder.name
+        calls = dict(re.findall(r'function extends (\w+) .*\n +external "C" (.*)\n', package))
         source, self.program = os.path.join(folder, "tables.c"), os.path.join(folder, "tables.exe")
+        calls["include"] = re.search(r'#include \\"\w+\.h\\"', package).group().replace("\\", "")
         with open(source, "w") as h:
-            h.write(PROGRAM.replace("NAME", name))
+            h.write(re.sub(r"@(\w+)", lambda m: calls[m.group(1)], PROGRAM))
         with open(os.path.join(folder, "ModelicaUtilities.h"), "w") as h:
             h.write("void ModelicaError(const char* s);\n")
-        r = subprocess.run([*compiler, "-O2", "-w", "-I", folder, "-I", os.path.dirname(os.path.abspath(header)), source, "-o", self.program, "-lm"], capture_output=True, text=True)
+        r = subprocess.run([*compiler(), "-O2", "-w", "-I", folder, "-I", include, source, "-o", self.program, "-lm"], capture_output=True, text=True)
         if r.returncode:
-            raise Refused("The tables were not compared with CoolProp: the C compiler stopped with\n" + r.stderr[:1000])
+            raise Refused("The tables were not compared with CoolProp: the C compiler stopped with " + (r.stderr[:1000] or "code %d" % r.returncode))
 
     def __call__(self, what, a, b=0.0):
         a, b = np.broadcast_arrays(np.asarray(a, float), b)
@@ -758,26 +793,25 @@ class Tables:
 
 
 def between(job):
-    """Points at one pressure in the middle between the points of a table: specific enthalpies, a thousandth of the distance
-    of the points as step for differences, and the edge of the patch"""
+    """Specific enthalpies at one pressure in the middle between the points of a table, and at the edge of the patch"""
     key, p, patch, x = job
     f = fluid(key)
     e, far, a = f.edge(p, patch), f.far(p, patch), f.stretch[patch % 2]
-    step = 1e-3 * abs(far - e) * a * np.exp(a * x) / (np.exp(a) - 1) * (x[1] - x[0])
-    return e + (far - e) * (np.exp(a * x) - 1) / (np.exp(a) - 1), step, np.full(len(x), e)
+    return e + (far - e) * (np.exp(a * x) - 1) / (np.exp(a) - 1), np.full(len(x), e)
 
 
 def exact(job):
-    """Properties from CoolProp at p and h: T, d, s, viscosity, conductivity, cp. The state that CoolProp finds is put into its
-    equation of state again, because the search sometimes ends at another state or at one that is not stable. Where that
-    happens, or it finds none, the search starts at the state of the tables (T, d)"""
+    """Properties from CoolProp at p and h: T, d, s, viscosity, conductivity, cp, derivatives of the density by h and by p, speed of
+    sound. The state that CoolProp finds is put into its equation of state again, because the search sometimes ends at another
+    state or at one that is not stable. Where that happens, or it finds none, the search starts at the state of the tables (T, d)"""
     key, p, h, T, d = job
     f = fluid(key)
-    s, out = f.s, np.full((6, len(h)), np.nan)
+    s, out = f.s, np.full((9, len(h)), np.nan)
+    own = f if f.name == "Helium" else s  # only helium has corrections in this script
     for i in range(len(h)):
-        for own in (True, False):
+        for search in (True, False):
             try:
-                if own:
+                if search:
                     s.unspecify_phase()
                     s.update(C.HmassP_INPUTS, h[i], p)
                     if s.phase() == C.iphase_twophase:
@@ -787,8 +821,8 @@ def exact(job):
                     s.update(C.DmassT_INPUTS, d[i], T[i])
                 f.polish(p, h[i])
                 if abs(s.hmass() - h[i]) < 1e-7 * f.R * f.Tc and abs(s.p() / p - 1) < 1e-7:
-                    # with the corrections of this script for helium
-                    out[:, i] = s.T(), s.rhomass(), s.smass(), f.viscosity(), f.conductivity(), s.cpmass()
+                    out[:, i] = (s.T(), s.rhomass(), s.smass(), value(own.viscosity), value(own.conductivity), s.cpmass(),
+                                 s.first_partial_deriv(C.iDmass, C.iHmass, C.iP), s.first_partial_deriv(C.iDmass, C.iP, C.iHmass), s.speed_sound())
                     break
             except ValueError:
                 pass
@@ -796,27 +830,26 @@ def exact(job):
 
 
 def exact_line(job):
-    """T and for boiling liquid and saturated vapor h, d, s, cp at p from CoolProp"""
+    """For boiling liquid and saturated vapor T, h, d, s, cp at p from CoolProp"""
     key, p = job
-    f = fluid(key)
-    out = []
     try:
-        for q in (0, 1):
-            s = f.saturation(p, q)
-            out += [s.T(), s.hmass(), s.rhomass(), s.smass(), s.cpmass()]
-        return out
+        return [v for q in (0, 1) for s in [fluid(key).saturation(p, q)] for v in (s.T(), s.hmass(), s.rhomass(), s.smass(), s.cpmass())]
     except ValueError:
         return [np.nan] * 10
 
 
-def compare(key, header):
-    """Largest differences between the tables in a header and CoolProp: for each quantity of LIMITS those away from the
-    critical point and next to it, each with pressure and temperature; and the share of points without a value in CoolProp"""
-    f = Fluid(key)
+def compare(key, package, include):
+    """Largest differences between the tables of a package and CoolProp: for each quantity of LIMITS those away from the
+    critical point and next to it, each with pressure and temperature; and the share of points without a state in CoolProp"""
+    f = fluid(key)
     nu, nx = f.n
-    middle = (np.arange(nu - 1) + 0.5) / (nu - 1)
+    # between the pressures of the tables, in the middle and at a quarter in turn: a spline is least exact in the middle of an
+    # interval, but its slope is exact there and at the ends
+    middle = (np.arange(nu - 1) + np.resize((0.5, 0.25), nu - 1)) / (nu - 1)
     x = (np.arange(nx - 1) + 0.5) / (nx - 1)
-    below = f.pc * np.exp(-np.log(f.pc / f.p_min) * middle**3)
+    p_min = float(re.search(r"\bp_min=([^,]+),", package).group(1))
+    below = f.pc * np.exp(-np.log(f.pc / f.p_liquid) * middle**3)
+    below = np.append(below[below > p_min], p_min)
     above = f.pc * np.exp(np.log(f.p_max / f.pc) * middle**3)
     found = {}
 
@@ -832,115 +865,138 @@ def compare(key, header):
                 if old[i] is None or error.flat[k] > old[i][0]:
                     old[i] = float(error.flat[k]), float(p.flat[k]), float(T.flat[k])
 
-    with tempfile.TemporaryDirectory() as folder, ProcessPoolExecutor(PROCESSES, initializer=start, initargs=(key, FLUIDS[key])) as ex:
-        tables = Tables(header, folder)
+    tables = Tables(package, include)
+    with ProcessPoolExecutor(PROCESSES, initializer=start, initargs=(key, FLUIDS[key])) as ex:
         jobs = [(key, p, k, x) for k in range(4) for p in (below if k < 2 else above)]
-        h, dh, edge = np.moveaxis(np.array(list(ex.map(between, jobs, chunksize=4))), 1, 0)
-        p = np.array([j[1] for j in jobs])[:, None]
-        y = tables("h", p + 0 * h, h)
-        T, d, s, eta, lam, cp = np.moveaxis(np.array(list(ex.map(exact, [(key, *j) for j in zip(p[:, 0], h, y[0], y[1])], chunksize=4))), 1, 0)
+        h, edge = np.moveaxis(np.array(list(ex.map(between, jobs, chunksize=4))), 1, 0)
+        p = np.array([j[1] for j in jobs])[:, None] + 0 * h
+        y = tables("h", p, h)
+        T, d, s, eta, lam, cp, ddh, ddp, w = np.moveaxis(np.array(list(ex.map(exact, [(key, *j) for j in zip(p[:, 0], h, y[0], y[1])], chunksize=4))), 1, 0)
         line = np.array(list(ex.map(exact_line, [(key, q) for q in below], chunksize=4))).T
-        known = np.isfinite(T) & np.isfinite(cp)
-        known &= ~((np.abs(h - edge) < LINE) & (p < f.pc))
-        note("temperature", y[0] - T, p, T, known)
-        note("density", 100 * (y[1] / d - 1), p, T, known)
-        note("entropy", (y[2] - s) * T / cp, p, T, known)
-        pole = (np.abs(p / f.pc - 1) < CRITICAL) & (np.abs(T / f.Tc - 1) < 0.03)
-        note("heat capacity", 100 * (y[7] / cp - 1), p, T, known & ~pole)
-        note("viscosity", 100 * (y[3] / eta - 1), p, T, known & ~pole)
-        note("conductivity", 100 * (y[4] / np.minimum(lam, LAMBDA_MAX) - 1), p, T, known & ~pole)
-        # reverse functions; a temperature within 0.01 K of the boiling point could belong to liquid and vapor
-        boil = np.concatenate([line[0], line[0], np.full(2 * len(above), np.nan)])[:, None]
-        apart = known & ~(np.abs(T - boil) < 0.01)
-        t = np.where(known, T, f.Tc)
-        note("h from p and T", (tables("T", p + 0 * h, t)[0] - h) / cp, p, T, apart)
-        note("h from p and s", (tables("s", p + 0 * h, np.where(known, s, f.sc))[0] - h) / cp, p, T, known)
-        back = tables("h", *tables("d", np.where(known, d, f.dc), t))
-        note("p, h from d and T", 100 * (back[1] / d - 1), p, T, apart)
-        note("temperature", back[0] - T, p, T, apart)
-        # slopes of the density against differences of the density, except where it is a straight line next to pc
-        slope = known & ~(np.abs(p / f.pc - 1) < CRITICAL)
-        dp = 1e-3 * p * 3 * np.abs(np.log(p / f.pc)) ** (2 / 3) * np.where(p < f.pc, np.log(f.pc / f.p_min), np.log(f.p_max / f.pc)) ** (1 / 3) / (nu - 1)
-        edges = edge.reshape(4, nu - 1, -1)
-        for k, q in enumerate((below, below, above, above)):  # with the pressure the edge moves: no more than the step in h
-            dp = dp + 0 * h
-            part = slice(k * (nu - 1), (k + 1) * (nu - 1))
-            dp[part] = np.minimum(dp[part], dh[part] / np.abs(np.gradient(edges[k], q, axis=0)))
-        for what, k, a, b, unit in (("slope of density by h", 5, 0 * h, dh, 1e-3 / (f.R * f.Tc)), ("slope of density by p", 6, dp, 0 * h, 1e-3 / f.pc)):
-            sides = tables("h", p + a, h + b), tables("h", p - a, h - b)
-            rounded = np.any([side[k] != side[k + 8] for side in sides], 0)  # the boiling line is too near for a difference
-            difference = (sides[0][1] - sides[1][1]) / (2 * (a + b))
-            note(what, 100 * (y[k] - difference) / np.maximum(np.abs(difference), unit * d), p, T, slope & ~rounded)
-        # boiling line, and mixtures on it
-        o, there = tables("l", below), np.isfinite(line).all(0)
-        note("boiling temperature", o[0] - line[0], below, line[0], there)
-        for k in (0, 1):
-            note("density, boiling line", 100 * (o[4 + 6 * k] / line[2 + 5 * k] - 1), below, line[0], there)
-            note("enthalpy, boiling line", (o[2 + 6 * k] - line[1 + 5 * k]) / line[4 + 5 * k], below, line[0], there)
-            note("entropy", (o[6 + 6 * k] - line[3 + 5 * k]) * line[0] / line[4 + 5 * k], below, line[0], there)
-        for q in (0.1, 0.5, 0.9):
-            m = tables("h", below, line[1] + q * (line[6] - line[1]))
-            apart = there & (np.minimum(q, 1 - q) * (line[6] - line[1]) > LINE)
-            note("density", 100 * (m[1] * ((1 - q) / line[2] + q / line[7]) - 1), below, line[0], apart)
-            note("temperature", m[0] - line[0], below, line[0], apart)
-        slope = (line[0] - tables("l", below * (1 - 1e-6))[0]) / 1e-6 / below  # of the boiling point over the pressure
-        note("boiling temperature", (tables("p", line[0])[0] - below) * slope, below, line[0], there)
-    return found, 1 - np.mean(np.isfinite(T)), h.size
+    known = np.isfinite(T) & ~((np.abs(h - edge) < LINE) & (p < f.pc))
+    straight = np.abs(p / f.pc - 1) < CRITICAL
+    finite = known & ~(straight & (np.abs(T / f.Tc - 1) < 0.03))
+    note("temperature", y[0] - T, p, T, known)
+    note("density", 100 * (y[1] / d - 1), p, T, known)
+    note("entropy", (y[2] - s) * T / cp, p, T, known)
+    note("heat capacity", 100 * (y[7] / cp - 1), p, T, finite)
+    note("viscosity", 100 * (y[3] / eta - 1), p, T, finite)
+    note("conductivity", 100 * (y[4] / np.minimum(lam, LAMBDA_MAX) - 1), p, T, finite)
+    note("slope of density by h", 100 * (y[13] - ddh) / np.maximum(np.abs(ddh), d / (cp * T)), p, T, known & ~straight)
+    note("slope of density by p", 100 * (y[14] / ddp - 1), p, T, known & ~straight)
+    note("speed of sound", 100 * (np.maximum(y[14] + y[13] / y[1], 1e-8) ** -0.5 / w - 1), p, T, known & ~straight)
+    # reverse functions; a temperature next to the boiling point could belong to liquid and vapor
+    boil = np.concatenate([line[0], line[0], np.full(2 * len(above), np.nan)])[:, None]
+    apart = known & ~(np.abs(T - boil) < 0.01)
+    t = np.where(known, T, f.Tc)
+    note("h from p and T", (tables("T", p, t)[0] - h) / cp, p, T, apart)
+    note("h from p and s", (tables("s", p, np.where(known, s, f.sc))[0] - h) / cp, p, T, known)
+    back = tables("h", *tables("d", np.where(known, d, f.dc), t))
+    note("p, h from d and T", 100 * (back[1] / d - 1), p, T, apart)
+    note("temperature", back[0] - T, p, T, apart)
+    # boiling line, and mixtures on it
+    o, there = tables("l", below), np.isfinite(line).all(0)
+    note("boiling temperature", o[0] - line[0], below, line[0], there)
+    note("boiling temperature", (tables("p", line[0])[0] - below) * o[1], below, line[0], there)
+    for k in (0, 1):
+        note("density, boiling line", 100 * (o[4 + 6 * k] / line[2 + 5 * k] - 1), below, line[0], there)
+        note("enthalpy, boiling line", (o[2 + 6 * k] - line[1 + 5 * k]) / line[4 + 5 * k], below, line[0], there)
+        note("entropy", (o[6 + 6 * k] - line[3 + 5 * k]) * line[0] / line[4 + 5 * k], below, line[0], there)
+    for q in (0.1, 0.5, 0.9):
+        m = tables("h", below, line[1] + q * (line[6] - line[1]))
+        apart = there & (np.minimum(q, 1 - q) * (line[6] - line[1]) > LINE)
+        note("density", 100 * (m[1] * ((1 - q) / line[2] + q / line[7]) - 1), below, line[0], apart)
+        note("temperature", m[0] - line[0], below, line[0], apart)
+    if fluid_data(f.name)["ANCILLARIES"].get("surface_tension"):
+        a, n = (np.array(re.findall(r"[-.\de]*\d", re.search(k + "=(.*)", package).group(1)), float) for k in ("sigma_a", "sigma_n"))
+        T = np.linspace(f.T_floor, 0.95 * f.Tc, 50)
+        note("surface tension", 100 * (np.sum(a * (1 - T[:, None] / f.Tc) ** n, 1) / surface_tension(f.name, T) - 1), 0, T)
+    return found, 1 - np.mean(np.isfinite(d)), h.size
 
 
-def report(key, header):
-    """Prints the comparison with CoolProp and returns what is beyond its limit, in words"""
-    found, missing, n = compare(key, header)
-    print("Largest differences from CoolProp %s at %d points between those of the tables" % (C.get_global_param_string("version"), n))
-    print("%-24s %-34s %-34s %s" % ("", "away from the critical point", "next to the critical point", "limits"))
-    bad = []
-    for what, (unit, *limits) in LIMITS.items():
-        cells = []
-        for value, limit, where in zip(found.get(what, (None, None)), limits, ("", ", next to the critical point")):
-            cells.append("-" if value is None else "%.2g %s (%.4g bar, %.4g K)" % (value[0], unit, value[1] / 1e5, value[2]))
-            if value is not None and not value[0] <= limit:
-                bad.append("%s %s, limit %g %s%s" % (what, cells[-1], limit, unit, where))
-        print("%-24s %-34s %-34s %g, %g %s" % (what, *cells, *limits, unit))
-    if missing > 0:
-        print("Not compared: %.2g %% of the points, where CoolProp gives no state" % (100 * missing))
-    if missing > 0.01:
-        bad.append("CoolProp gave no state at %.1f %% of the points" % (100 * missing))
+def constants(key, package):
+    """Constants of the package that are not those of CoolProp or of the tables"""
+    e, bad = FLUIDS[key], []
+    get = lambda what, *state: C.PropsSI(what, *state, e["name"])
+    number = {k: float(a) / float(b or 1) for k, a, b in re.findall(r"\b(\w+)=([-+]?\d[-+.\de]*)(?:/([.\de]+))?[,)]", package)}
+    right = dict(p_critical=get("pcrit"), T_critical=get("Tcrit"), molarMass=get("molar_mass"), criticalMolarVolume=1 / get("rhomolar_critical"), acentricFactor=get("acentric"),
+                 triplePointTemperature=get("Ttriple"), meltingPoint=get("Ttriple"), triplePointPressure=get("ptriple"), p_min=e["p_min"], p_max=e["p"][2], h_max=e["h_max"],
+                 normalBoilingPoint=get("T", "P", 101325, "Q", 0) if get("ptriple") < 101325 else get("Ttriple"))
+    for what, x in right.items():
+        if not abs(number.get(what, np.nan) / x - 1) < 1e-6:
+            bad.append("%s is %.8g in the package and has to be %.8g" % (what, number.get(what, np.nan), x))
+    h = get("H", "P", number.get("p_default", 101325), "T", number.get("T_default", 293.15))
+    if not abs(number["h_default"] - h) < 1:
+        bad.append("h_default is %.8g in the package and has to be %.8g" % (number["h_default"], h))
     return bad
 
 
-def new_fluid(name, package, out, p_min=None, p_max=None, T_max=None, T_min=None):
-    """Tables and package of a further fluid, and their comparison with CoolProp"""
+def report(key, model, include):
+    """Prints the comparison of the package in the file model, with its header in the folder include, with CoolProp and
+    returns what is beyond its limit, in words"""
+    with open(model, encoding="utf-8") as h:
+        package = h.read()
+    bad = constants(key, package)
+    found, missing, n = compare(key, package, include)
+    print("Largest differences from CoolProp %s at %d points between those of the tables" % (C.get_global_param_string("version"), n))
+    print("%-24s %-34s %-34s %s" % ("", "away from the critical point", "next to the critical point", "limits"))
+    for what, (unit, *limits) in LIMITS.items():
+        cells = []
+        for value, limit, where in zip(found.get(what, (None, None)), limits, ("", ", next to the critical point")):
+            place = "" if value is None else "(%s%.4g K)" % ("%.4g bar, " % (value[1] / 1e5) if value[1] else "", value[2])
+            cells.append("-" if value is None else "%.2g %s %s" % (value[0], unit, place))
+            if value is not None and not value[0] <= limit:
+                bad.append("%s %s, limit %g %s%s" % (what, cells[-1], limit, unit, where))
+        print("%-24s %-34s %-34s %g, %g %s" % (what, *cells, *limits, unit))
+    print(LEFT_OUT)
+    if missing > 0:
+        print("At %.2g %% of the points CoolProp gives no state." % (100 * missing))
+    if missing > 0.01:
+        bad.append("CoolProp gives no state at %.1f %% of the points" % (100 * missing))
+    return bad
+
+
+def new_fluid(name, package, out, overwrite=False, **limits):
+    """Tables and package of a further fluid, compared with CoolProp. The files are made in a temporary folder and go to out at the end"""
     source = find_fluid(name)
-    library, outer, name = split_package(package)
-    FLUIDS[name] = new_entry(source, p_min, p_max, T_max, T_min)
-    os.makedirs(out, exist_ok=True)
-    model, header, reader = (os.path.join(out, x) for x in (name + ".mo", "TRANSFORM_%s.h" % name, "TRANSFORM_FluidTables.h"))
-    if os.path.abspath(out) != INCLUDE:
-        shutil.copyfile(os.path.join(INCLUDE, os.path.basename(reader)), reader)
+    check_names(package)
+    compiler()
+    key = package.replace(".", "_")
+    FLUIDS[key] = new_entry(source, **limits)
+    model, header, reader = files = package.split(".")[-1] + ".mo", "TRANSFORM_%s.h" % key, "TRANSFORM_FluidTables.h"
+    if os.path.exists(out) and not os.path.isdir(out):
+        raise Refused("%s is a file: --out has to name a folder." % out)
+    there = [x for x in files if os.path.exists(os.path.join(out, x)) and not (x == reader and filecmp.cmp(os.path.join(out, x), os.path.join(INCLUDE, x), False))]
+    if there and not overwrite:
+        raise Refused("The folder %s has other files with the names %s. They are not changed; --overwrite replaces them." % (out, ", ".join(there)))
     bad = []
-    for grid in GRIDS:
-        FLUIDS[name].update(grid)
-        try:
-            f = make_header(name, header)
-            text = package_text(f, library, outer, name)
-        except (ValueError, RuntimeError) as e:
-            if bad:
+    with tempfile.TemporaryDirectory() as folder:
+        shutil.copy(os.path.join(INCLUDE, reader), folder)
+        for grid in GRIDS:
+            FLUIDS[key].update(grid)
+            _fluids.pop(key, None)
+            try:
+                make_header(key, os.path.join(folder, header))
+                text = package_text(key, package)
+            except (ValueError, RuntimeError) as e:
+                if bad:
+                    break
+                raise Refused("No tables for %s: %s" % (source, str(e).split("\n")[0])) from None
+            with open(os.path.join(folder, model), "w", encoding="utf-8", newline="\n") as h:
+                h.write(text)
+            print("Tables with %d x %d points for each part, %.4g to %.4g bar" % (*grid["n"], FLUIDS[key]["p_min"] / 1e5, FLUIDS[key]["p"][2] / 1e5), flush=True)
+            if "hasSurfaceTension=false" in text:
+                print(NO_SURFACE_TENSION)
+            bad = report(key, os.path.join(folder, model), folder)
+            if not bad:
                 break
-            raise Refused("No tables for %s: %s" % (source, str(e).split("\n")[0])) from None
-        with open(model, "w", encoding="utf-8", newline="\n") as h:
-            h.write(text)
-        print("Written with %d x %d points: %s, %s, %s" % (*grid["n"], model, header, reader), flush=True)
-        bad = report(name, header)
-        if not bad:
-            break
-        print("Not within the limits: %s." % "; ".join(bad), flush=True)
-    if bad:
-        raise Refused("The tables of %s do not follow CoolProp within the limits: %s. The files are kept, but use them only if this does not matter to you."
-                      " A smaller range may help (--p-min, --p-max, --T-min, --T-max)." % (source, "; ".join(bad)))
-    if not json.loads(C.get_fluid_param_string(source, "JSON"))[0]["ANCILLARIES"].get("surface_tension"):
-        print(NO_SURFACE_TENSION)
-    print("The tables of %s follow CoolProp within the limits. Put %s.mo next to the package.mo of %s, its name into the package.order there, and the two .h files into the folder Resources/Include of %s."
-          % (source, name, outer or "a library", library))
+        if bad:
+            raise Refused("The tables of %s do not follow CoolProp within the limits: %s. No file was written. A smaller range may help (--p-min, --p-max, --T-min, --T-max)." % (source, "; ".join(bad)))
+        os.makedirs(out, exist_ok=True)
+        for x in files:
+            shutil.copyfile(os.path.join(folder, x), os.path.join(out, x))
+    print("%s follows CoolProp within the limits. Written to %s: %s for the folder of the package %s, whose package.order needs the name too, and %s and %s for the folder Resources/Include of %s."
+          % (source, out, model, package.rpartition(".")[0], header, reader, package.split(".")[0]))
 
 
 def main(argv=None):
@@ -948,8 +1004,9 @@ def main(argv=None):
     a.add_argument("fluid", nargs="?", help="fluid of TRANSFORM: " + ", ".join(FLUIDS))
     a.add_argument("header", nargs="?", help="C header to write for it")
     a.add_argument("--new", metavar="NAME", help="name in CoolProp of a further pure fluid")
-    a.add_argument("--package", help="full name of the package to make for it")
+    a.add_argument("--package", help="full name of the package to make for it, with that of your library")
     a.add_argument("--out", metavar="FOLDER", help="folder for the files of the new fluid")
+    a.add_argument("--overwrite", action="store_true", help="replace files that are in this folder already")
     a.add_argument("--p-min", type=float, help="lowest pressure in Pa")
     a.add_argument("--p-max", type=float, help="highest pressure in Pa")
     a.add_argument("--T-min", type=float, help="lowest temperature in K, if not the freezing point")
@@ -959,13 +1016,13 @@ def main(argv=None):
         if o.fluid or not (o.package and o.out):
             a.error("--new needs --package and --out, and no other name")
         try:
-            new_fluid(o.new, o.package, o.out, o.p_min, o.p_max, o.T_max, o.T_min)
-        except Refused as e:
+            new_fluid(o.new, o.package, o.out, o.overwrite, p_min=o.p_min, p_max=o.p_max, T_max=o.T_max, T_min=o.T_min)
+        except (Refused, OSError) as e:
             sys.stdout.flush()
             print(e, file=sys.stderr)
             return 1
     else:
-        if not o.header or o.fluid not in FLUIDS or o.package or o.out or o.p_min or o.p_max or o.T_max or o.T_min:
+        if not o.header or o.fluid not in FLUIDS:
             a.error("give a fluid of TRANSFORM and a header, or --new with --package and --out")
         print_constants(make_header(o.fluid, o.header), o.fluid, o.header)
     return 0

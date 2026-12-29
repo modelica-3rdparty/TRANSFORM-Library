@@ -95,10 +95,10 @@ partial model PartialPump_Simple "Base model for pumps with a flow connector at 
   Medium.BaseProperties medium(
     preferredMediumStates=V > 0,
     p(start=p_b_start),
-    h(start=h_b_start),
-    T(start=Medium.temperature_phX(p_b_start, h_b_start, X_start)),
+    h(start=if use_T_start then Medium.specificEnthalpy_pTX(p_b_start, T_b_start, X_start) else h_b_start),
+    T(start=if use_T_start then T_b_start else Medium.temperature_phX(p_b_start, h_b_start, X_start)),
     Xi(start=X_start[1:Medium.nXi]))
-    "Fluid held in the pump, at the port_b pressure (V > 0); at the start values without storage";
+    "Fluid held in the pump, at the port_b pressure (V > 0); at p_b_start and h_b_start without storage";
   Medium.SpecificEnthalpy h_V=medium.h
     "Specific enthalpy of the fluid held in the pump (V > 0)";
   SI.Mass m "Mass of the fluid held in the pump";

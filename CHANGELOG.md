@@ -6,6 +6,10 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+### Changed
+
+- `TRANSFORM/package.mo`: `main` carries `version="1.5.0-dev"`. Models written for 1.4.0 need no conversion. The release date `versionDate` is removed until the next release.
+
 ## [1.4.0] - 2026-12-30
 
 ### Added

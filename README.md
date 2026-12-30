@@ -33,6 +33,18 @@ Optional libraries, needed only by the models that use them:
 What changed in each release: [CHANGELOG.md](CHANGELOG.md). Training material:
 [TRANSFORM-Training](https://github.com/WyrdLab/TRANSFORM-Training).
 
+## Checking the heights of a loop
+
+If the heights around a closed loop do not add up to zero, the fluid is driven by a height that is not
+there, and no tool warns about it. With OpenModelica installed, this checks every loop of a model without
+running it, and draws the height along each loop:
+
+```
+python3 TRANSFORM/Resources/python/check_loops.py TRANSFORM.Fluid.Examples.NaturalCirculation --draw loops.svg
+```
+
+`--load <package.mo>` adds your own library.
+
 ## Tests
 
 The regression tests and their reference results are in

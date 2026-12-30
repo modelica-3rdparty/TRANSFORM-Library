@@ -118,5 +118,6 @@ package Nitrogen_ph "Nitrogen from property tables, with pressure and specific e
 <li>Surface tension: A. Mulero, I. Cachadi&ntilde;a, M. I. Parra, J. Phys. Chem. Ref. Data 41 (2012) 043105.</li>
 <li>CoolProp: I. H. Bell et al., Ind. Eng. Chem. Res. 53 (2014) 2498-2508.</li>
 </ul>
+<p>Equations, use, example and checks: <a href=\"https://wyrdlab.github.io/TRANSFORM-Library/Media/Fluids/Nitrogen/Nitrogen_ph.html\">Carbon dioxide, helium, nitrogen and hydrogen from tables</a> (web page).</p>
 </html>"));
 end Nitrogen_ph;

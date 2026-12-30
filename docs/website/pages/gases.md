@@ -46,11 +46,11 @@ references:
 | --- | --- |
 | Helium with xenon in a gas turbine cycle, any composition, no liquid | `HeXe` |
 | The conductivity of such a mixture alone | `thermalConductivity_HeXe` in `IdealGases.Common.Functions` |
-| Carbon dioxide from 0.5 to 400 bar, also liquid and above the critical point | `CarbonDioxide_ph` in `TRANSFORM.Media.Fluids.CarbonDioxide`, which needs no extra library |
-| Helium with the behavior of a real gas, or liquid from 2.2 K, 0.1 to 400 bar | `Helium_ph` in `TRANSFORM.Media.Fluids.Helium` |
-| Hydrogen as a gas at room temperature and above, 0.1 to 400 bar | `Hydrogen_ph` in `TRANSFORM.Media.Fluids.Hydrogen` |
-| Hydrogen from a storage tank for the liquid, 0.1 to 400 bar | `ParaHydrogen_ph` in `TRANSFORM.Media.Fluids.ParaHydrogen` |
-| Nitrogen, liquid or gas, 0.2 to 400 bar | `Nitrogen_ph` in `TRANSFORM.Media.Fluids.Nitrogen` |
+| Carbon dioxide from 0.5 to 400 bar, also liquid and above the critical point | [`CarbonDioxide_ph`](../../Fluids/CarbonDioxide/CarbonDioxide_ph.html) in `TRANSFORM.Media.Fluids.CarbonDioxide`, which needs no extra library |
+| Helium with the behavior of a real gas, or liquid from 2.2 K, 0.1 to 400 bar | [`Helium_ph`](../../Fluids/Helium/Helium_ph.html) in `TRANSFORM.Media.Fluids.Helium` |
+| Hydrogen as a gas at room temperature and above, 0.1 to 400 bar | [`Hydrogen_ph`](../../Fluids/Hydrogen/Hydrogen_ph.html) in `TRANSFORM.Media.Fluids.Hydrogen` |
+| Hydrogen from a storage tank for the liquid, 0.1 to 400 bar | [`ParaHydrogen_ph`](../../Fluids/ParaHydrogen/ParaHydrogen_ph.html) in `TRANSFORM.Media.Fluids.ParaHydrogen` |
+| Nitrogen, liquid or gas, 0.2 to 400 bar | [`Nitrogen_ph`](../../Fluids/Nitrogen/Nitrogen_ph.html) in `TRANSFORM.Media.Fluids.Nitrogen` |
 | One of these five outside its range | `CarbonDioxide`, `Helium`, `Hydrogen`, `ParaHydrogen` or `Nitrogen` in `TRANSFORM.Media.ExternalMedia.CoolProp` |
 
 - The packages whose names end in `_ph` need no extra library. The media of CoolProp do, see below.

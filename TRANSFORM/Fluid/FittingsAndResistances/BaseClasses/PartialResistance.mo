@@ -29,7 +29,7 @@ equation
   state = Medium.setState_phX(
     Modelica.Fluid.Utilities.regStep(x_flow, port_a.p, port_b.p, x_flow_smooth),
     Modelica.Fluid.Utilities.regStep(x_flow, inStream(port_a.h_outflow), inStream(port_b.h_outflow), x_flow_smooth),
-    // Whole vectors, not one element after the other: Dymola cannot translate inStream(port.Xi_outflow[i]) in an array constructor
+    // Whole vectors: with one inStream(port.Xi_outflow[i]) for each element Dymola cannot translate this state for moist air
     Modelica.Fluid.Utilities.regStep(x_flow, inStream(port_a.Xi_outflow), inStream(port_b.Xi_outflow), x_flow_smooth));
 
   // Stream variables balance

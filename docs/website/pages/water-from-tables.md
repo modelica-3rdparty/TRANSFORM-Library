@@ -10,7 +10,7 @@ scope:
 not_applicable:
   calculation: The properties are read from tables. Nothing is divided in space or time.
 none:
-  code: "The tests `Water_States`, `Water_StandardWater`, `Water_HeatedAndCooled`, `Water_Derivatives`, `Water_SaturationAndLimits` and `Water_Edges` in `TRANSFORMTest.Media.Fluids` compare the medium with CoolProp and with `StandardWater`. The table below gives the differences."
+  code: "The tests `Water_States`, `Water_StandardWater`, `Water_HeatedAndCooled`, `Water_Derivatives`, `Water_SaturationAndLimits`, `Water_Edges` and `Water_HighPressure` in `TRANSFORMTest.Media.Fluids` compare the medium with CoolProp and with `StandardWater`. The table below gives the differences."
   validation: The equations behind the tables are themselves fitted to measurements. No measurement has been compared directly yet.
 not_covered: |
   - Measurements.
@@ -26,6 +26,7 @@ references:
 | --- | --- |
 | Boiling, condensation or steam in OpenModelica, where the run time matters | `Water_ph` of this page |
 | Steam or walls above 800 °C at more than 100 bar | `Water_ph` of this page; `StandardWater` stops there |
+| Boiling, condensation or steam above 165 bar | `Water_ph` of this page; `StandardWater` can stop with "iteration failed" when a model asks for steam at the wall or the film, up to about 15 K above the boiling temperature, or for water at 350 °C |
 | A `constant` or the number of volumes is calculated from the medium, in OpenModelica | `Modelica.Media.Water.StandardWater` |
 | Everything else | Either of the two |
 | Liquid water near 15.5 MPa that never boils | [`LinearWaterHot_pT`](LinearWaterHot_pT.html) |

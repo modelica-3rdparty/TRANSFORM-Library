@@ -1,7 +1,6 @@
 within TRANSFORM.Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface;
 partial model PartialTwoPhase "Base heat transfer model for two phase flow"
   extends PartialHeatTransfer_setQ_flows(
-      use_propertyTemperature=true,
       redeclare replaceable package Medium =
         Modelica.Media.Water.StandardWater
       constrainedby Modelica.Media.Interfaces.PartialTwoPhaseMedium);

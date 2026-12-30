@@ -42,7 +42,9 @@ model Alphas_TwoPhase_5Region "User specified alpha | Two phase | 5 regions: lam
       h_lsat=mediaProps[i].h_lsat,
       h_vsat=mediaProps[i].h_vsat,
       T_max=T_wall_max,
-      inside=min(mediaProps[i].x_abs - x_dry[i] + dx_CHF, 1 + 0.2*drops[i] - x_vapor[i])) for i in 1:nHT}
+      // The last part: from 2 K below saturation on, condensation acts alone, up to 0.96 of the critical pressure
+      inside=min({mediaProps[i].x_abs - x_dry[i] + dx_CHF,1 + 0.2*drops[i] - x_vapor[i],
+          max(Ts_wall[i] - mediaProps[i].sat.Tsat + 2, mediaProps[i].p/Medium.fluidConstants[1].criticalPressure - 0.96)})) for i in 1:nHT}
     "Coefficient of heat transfer after dryout, up to a quality of 1.2 where drops are left, else 1"
     annotation (Dialog(group="Inputs"));
   input SI.CoefficientOfHeatTransfer[nHT] alphas_Condensation={

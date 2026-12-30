@@ -3,9 +3,10 @@ model TeeJunctionVolume
   "Tee junction model with a mixing volume and no losses"
   extends TRANSFORM.Fluid.Volumes.BaseClasses.PartialVolume(
   mb=port_1.m_flow + port_2.m_flow + port_3.m_flow,
-  Ub=port_1.m_flow*actualStream(port_1.h_outflow)
-            + port_2.m_flow*actualStream(port_2.h_outflow)
-            + port_3.m_flow*actualStream(port_3.h_outflow),
+  // Written out, not port.m_flow*actualStream(): with steady balances OpenModelica cannot solve that where a flow reverses. noEvent: no event there either.
+  Ub=smooth(0, noEvent(port_1.m_flow*(if port_1.m_flow > 0 then inStream(port_1.h_outflow) else medium.h)))
+            + smooth(0, noEvent(port_2.m_flow*(if port_2.m_flow > 0 then inStream(port_2.h_outflow) else medium.h)))
+            + smooth(0, noEvent(port_3.m_flow*(if port_3.m_flow > 0 then inStream(port_3.h_outflow) else medium.h))),
   mXib=port_1.m_flow*actualStream(port_1.Xi_outflow)
               + port_2.m_flow*actualStream(port_2.Xi_outflow)
               + port_3.m_flow*actualStream(port_3.Xi_outflow),

@@ -26,8 +26,11 @@ Other people's models depend on it, so a change must not break them without warn
   without it.
 - Library documentation stays short and general: no measurements, issue links or project names.
 - Do not tune start values from a simulation: write them as expressions of parameters.
-- A change must work in Dymola and OpenModelica. Before a workaround, check how the Modelica
-  Standard Library and Buildings handle the same pattern.
+- Dymola is the reference; a change is tested in Dymola and OpenModelica. Change the library for
+  OpenModelica only when the result is plain, standard Modelica and no harder to read; check first
+  how the Modelica Standard Library and Buildings handle the same pattern. Otherwise leave the code
+  alone, mark the test as not running in OpenModelica, with the reason, and draft a report to
+  OpenModelica. A maintainer decides whether the report is sent.
 - Generic models hold no code for one medium. A fault or limit of a medium is repaired in that
   medium, or in a component made for it.
 - Apply a fix to every class of the family that shares it, not to one. Keep diffs small: do not

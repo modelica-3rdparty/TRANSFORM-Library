@@ -14,10 +14,10 @@ annotation (
     Modelica(version="4.1.0"),
     ExternalMedia(version="4.1.2"),
     SDF(version="0.4.5")),
-  version="1.4.0",
-  versionDate="2026-12-30",
+  version="1.5.0-dev",
   conversion(from(version={"0.5", "1.0", "1.1.0-dev", "1.1.0", "1.2.0-dev", "1.2.0", "1.3.0-dev", "1.3.0", "1.4.0-dev"},
-      script="modelica://TRANSFORM/Resources/Scripts/Conversion/ConvertTRANSFORM_from_1.3.0.mos")),
+      script="modelica://TRANSFORM/Resources/Scripts/Conversion/ConvertTRANSFORM_from_1.3.0.mos"),
+    noneFromVersion="1.4.0"),
   Icon(coordinateSystem(preserveAspectRatio=false, extent={{-100,-100},{100,100}})),
   Documentation(info="<html>
 </html>"));

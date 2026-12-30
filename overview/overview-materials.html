@@ -38,7 +38,7 @@ details{border-top:1px solid var(--rule);padding:10px 0}details:last-of-type{bor
 <nav aria-label="On this page"><details open><summary class="small">On this page</summary><a href="#choosing">Choosing</a></details></nav>
 <main>
 <p class="crumb">Fluids and solids</p><h1>Choosing a fluid or a solid material</h1>
-<p class="lead">This group holds the properties of fluids and solids that the Modelica Standard Library lacks. A fluid is the Medium of pipes and volumes, a solid the Material of walls and rods.</p><section><h2 id="choosing">Choosing</h2><p><strong>For water start with <code>Modelica.Media.Water.StandardWater</code></strong>, for air and other gases with the packages of <span class="nb"><code>Modelica.Media</code>.</span> For everything else take a package from the table.</p>
+<p class="lead">This group holds the properties of fluids and solids that the Modelica Standard Library lacks. A fluid is the Medium of pipes and volumes, a solid the Material of walls and rods.</p><section><h2 id="choosing">Choosing</h2><p><strong>For water start with <code>Modelica.Media.Water.StandardWater</code></strong> or, in OpenModelica, with <a href="../Media/Fluids/Water/Water_ph.html"><code>Water_ph</code></a>, for air and other gases with the packages of <span class="nb"><code>Modelica.Media</code>.</span> For everything else take a package from the table.</p>
 <div class="t"><table>
 <thead>
 <tr>
@@ -74,6 +74,11 @@ details{border-top:1px solid var(--rule);padding:10px 0}details:last-of-type{bor
 <td>Only for some ten kelvin around 550 K</td>
 </tr>
 <tr>
+<td>Water and steam, short run time in OpenModelica</td>
+<td><a href="../Media/Fluids/Water/Water_ph.html"><code>Water_ph</code></a></td>
+<td>Liquid, steam and above the critical point, up to 1000 bar and about 2000 °C</td>
+</tr>
+<tr>
 <td>Refrigerant R134a</td>
 <td><a href="../Media/Fluids/R134a/R134a_ph.html"><code>R134a_ph</code></a></td>
 <td>Boils and condenses; walls may pass the boiling point</td>
@@ -84,7 +89,32 @@ details{border-top:1px solid var(--rule);padding:10px 0}details:last-of-type{bor
 <td>Set <span class="nb"><code>reference_X</code>;</span> the default is half of each by mass</td>
 </tr>
 <tr>
-<td>Carbon dioxide or hydrogen as a real gas</td>
+<td>Carbon dioxide</td>
+<td><a href="../Media/Fluids/CarbonDioxide/CarbonDioxide_ph.html"><code>CarbonDioxide_ph</code></a></td>
+<td>Gas, liquid and above the critical point, 0.5 to 400 bar</td>
+</tr>
+<tr>
+<td>Helium</td>
+<td><a href="../Media/Fluids/Helium/Helium_ph.html"><code>Helium_ph</code></a></td>
+<td>Gas, liquid from 2.2 K and above the critical point, 0.1 to 400 bar</td>
+</tr>
+<tr>
+<td>Nitrogen</td>
+<td><a href="../Media/Fluids/Nitrogen/Nitrogen_ph.html"><code>Nitrogen_ph</code></a></td>
+<td>Gas, liquid and above the critical point, 0.2 to 400 bar</td>
+</tr>
+<tr>
+<td>Hydrogen, gas at room temperature and above</td>
+<td><a href="../Media/Fluids/Hydrogen/Hydrogen_ph.html"><code>Hydrogen_ph</code></a></td>
+<td>0.1 to 400 bar, up to about 1050 K</td>
+</tr>
+<tr>
+<td>Hydrogen from a storage tank for the liquid</td>
+<td><a href="../Media/Fluids/ParaHydrogen/ParaHydrogen_ph.html"><code>ParaHydrogen_ph</code></a></td>
+<td>0.1 to 400 bar, up to about 1050 K</td>
+</tr>
+<tr>
+<td>One of these outside its range</td>
 <td><a href="../Media/IdealGases/MixtureGases/HeXe.html">CoolProp packages</a></td>
 <td>Need the library ExternalMedia</td>
 </tr>
@@ -113,7 +143,7 @@ details{border-top:1px solid var(--rule);padding:10px 0}details:last-of-type{bor
 <h3 id="what-fits-together">What fits together</h3>
 <ul>
 <li><strong><code>Linear...</code> fluids</strong> are for a liquid that never boils. They have no message below the melting point. Use the flow and heat transfer models for a single phase.</li>
-<li><strong>Boiling</strong> needs a medium with both phases: <span class="nb"><code>StandardWater</code>,</span> or <a href="../Media/Fluids/R134a/R134a_ph.html"><code>R134a_ph</code></a>.</li>
+<li><strong>Boiling</strong> needs a medium with both phases: <span class="nb"><code>StandardWater</code>,</span> <a href="../Media/Fluids/Water/Water_ph.html"><code>Water_ph</code></a> or <a href="../Media/Fluids/R134a/R134a_ph.html"><code>R134a_ph</code></a>.</li>
 <li><strong>One medium for each circuit.</strong> Connected fluid components need the same package. The two sides of a <a href="../HeatExchangers/GenericDistributed_HX.html">heat exchanger</a> may differ.</li>
 <li><strong>Solids</strong> go into <code>Material</code> of <a href="../HeatAndMassTransfer/DiscritizedModels/Conduction_1D.html"><code>Conduction_1D</code></a>, walls and pipes with walls.</li>
 <li><strong>Tritium and other substances</strong> are added to a fluid with <span class="nb"><code>extraPropertiesNames</code>.</span> Solubility and diffusion are on <a href="../Media/ClosureModels/HenrysLawCoefficient/Models/ExponentialTemperature.html">a page of their own</a>.</li>

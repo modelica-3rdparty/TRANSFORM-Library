@@ -79,7 +79,7 @@ For $C_1 = C_2$ in counter flow, $a/(1 - e^{-a})$ is 1. If the denominator is ze
 
 - **Give `V_1` and `V_2`,** the volume of each fluid in the whole exchanger, and `UA`, or `surfaceArea`, `alpha_1` and `alpha_2` in `Simple_HX_A`. They have no default. The conductance must stay above zero.
 - **Choose `nV`.** More volumes give a better course of a change. With `CF` from the formulas above, a small number gives the right steady heat flow. `CF` is an input: write it as an equation if flows change, and limit the flows in it to values above zero.
-- **Give `R_1` and `R_2`,** the pressure loss over the flow in Pa/(kg/s). Otherwise they follow from the start values: the start pressure difference over the start flow, for the whole run. Equal start pressures give almost no loss, 1 Pa at the start flow. If the start flow is zero as well, they are 1000 and 2000 Pa/(kg/s).
+- **Give `R_1` and `R_2`,** the pressure loss over the flow in Pa/(kg/s). Otherwise they follow from the start values: the start pressure difference over the start flow, for the whole run. Equal start pressures give almost no loss: 1 Pa/(kg/s), and less for start flows above 1 kg/s. If the start flow is zero as well, they are 1000 and 2000 Pa/(kg/s).
 - **Start:** set `T_a_start_1` and `T_a_start_2`, and `energyDynamics_1 = FixedInitial` to hold them, as the specific enthalpy that follows from temperature and start pressure. By default they are only a proposal to the solver. Fluid 2 takes the setting of fluid 1.
 - **Connections:** `port_a1` and `port_a2` are the inlets in the design direction. A fluid that flows backward turns counter flow into parallel flow.
 

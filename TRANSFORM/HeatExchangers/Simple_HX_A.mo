@@ -281,10 +281,10 @@ import TRANSFORM.Math.linspaceRepeat_1D;
   HeatAndMassTransfer.Resistances.Heat.Specified_Resistance heatTransfer[nV](
       R_val=R_val) "Thermal resistance between each pair of volumes"
                   annotation (Placement(transformation(extent={{-10,-10},{10,10}})));
-  // 1 Pa for equal start pressures, not 0: with a resistance of zero between two volumes the flow is dp/0.
-  input SItf.HydraulicResistance R_1=if abs(m_flow_start_1) > 0 then (if abs(p_a_start_1-p_b_start_1) > 0 then (p_a_start_1-p_b_start_1)/m_flow_start_1 else 1/abs(m_flow_start_1)) else 1e3 "Hydraulic resistance of fluid 1"
+  // Equal start pressures, also if equal only up to rounding, give 1 Pa/(kg/s) or less, not 0: with a resistance of zero between two volumes the flow is dp/0.
+  input SItf.HydraulicResistance R_1=if abs(m_flow_start_1) > 0 then (if abs(p_a_start_1-p_b_start_1) > 1e-9*p_a_start_1 then (p_a_start_1-p_b_start_1)/m_flow_start_1 else 1/max(1, abs(m_flow_start_1))) else 1e3 "Hydraulic resistance of fluid 1"
     annotation (Dialog(group="Inputs"));
-  input SItf.HydraulicResistance R_2=if abs(m_flow_start_2) > 0 then (if abs(p_a_start_2-p_b_start_2) > 0 then (p_a_start_2-p_b_start_2)/m_flow_start_2 else 1/abs(m_flow_start_2)) else 2e3 "Hydraulic resistance of fluid 2"
+  input SItf.HydraulicResistance R_2=if abs(m_flow_start_2) > 0 then (if abs(p_a_start_2-p_b_start_2) > 1e-9*p_a_start_2 then (p_a_start_2-p_b_start_2)/m_flow_start_2 else 1/max(1, abs(m_flow_start_2))) else 2e3 "Hydraulic resistance of fluid 2"
     annotation (Dialog(group="Inputs"));
 
   SI.Power Q_flow = sum(heatTransfer.port_a.Q_flow) "Heat flow rate from fluid 1 to fluid 2";

@@ -31,7 +31,7 @@ V_internals = nTubes*pi*r_tube_outer^2*length_tube</pre>
 <h4>Assumptions and limits</h4>
 <ul>
 <li>The tubes are taken to lie above the liquid. They change neither the level nor the areas of the liquid; <code>V_vapor</code> and <code>V_vapor_start</code> are less by their volume.</li>
-<li>The volume of the tubes includes their bore. They must fit in the vessel, together with the liquid. If they do not, a warning appears, and a vessel that calculates with the vapor space stops the run.</li>
+<li>The volume of the tubes includes their bore. They must fit in the vessel, together with the liquid. If they do not, a warning appears, and a vessel that calculates with the vapor space stops the run. Tubes that alone need more than the vessel always stop it.</li>
 <li>For tubes with bends, <code>length_tube</code> may be longer than the vessel.</li>
 </ul>
 <p>Equations, use, example and checks: <a href=\"https://wyrdlab.github.io/TRANSFORM-Library/Fluid/ClosureRelations/Geometry/Models/TwoVolume_withLevel/withInternals/Cylinder_wInternalPipe.html\">Shape of a vessel with a level</a> (web page).</p>

@@ -88,7 +88,7 @@ references:
 | Case | Class |
 | --- | --- |
 | Liquid or gas in a pipe; also with a Nusselt number of your own | `Nus_SinglePhase_2Region` |
-| Correlation picked from a list: Gnielinski, Sieder-Tate, McCarthy-Wolf, Dittus-Boelter | `Nus_SinglePhase_2Region_modelBased` |
+| Correlation picked from a list: Gnielinski, Sieder-Tate, McCarthy-Wolf, Dittus-Boelter, a power law with a constant, four for liquid metal along rod bundles | `Nus_SinglePhase_2Region_modelBased` |
 | Always turbulent, with a factor and exponents of your own | `Nus_DittusBoelter_Simple` |
 | The same for a gas at a much hotter wall | `Nus_McCartyWolf_Simple` |
 

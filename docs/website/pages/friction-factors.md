@@ -49,6 +49,7 @@ references:
 | Turbulent flow, closer to the equation of Colebrook | `fRe2_Turbulent_Local_Developed_Serghides` |
 | Laminar flow in a round pipe | `fRe2_Laminar_Local_Developed_Circular` |
 | Laminar flow in a rectangle, an ellipse or a triangle | `fRe2_Laminar_Local_Developed_MultipleShapes` |
+| Along the rods of a hexagonal bundle with a wire wound around each rod | `fRe2_WireWrappedRodBundle` with `coefficients_WireWrappedRodBundle` |
 
 In a pipe model, choose a [flow model](../../../Models/DistributedPipe_1D/SinglePhase_Developed_2Region_NumStable.html) instead; it holds the friction already.
 

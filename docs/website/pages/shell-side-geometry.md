@@ -43,6 +43,7 @@ references:
 | Enter the sizes of a shell | The record `BaffledShell` |
 | All areas and ratios, with checks of the entries | `BaffledShell_Sizes`. The friction and heat transfer models contain it. |
 | One area alone | The functions `gap_TubeRow`, `crossArea_TubeBundle`, `crossArea_BaffleWindow` and `crossArea_BaffleGaps` |
+| Channels between the rods of a hexagonal bundle with wire spacers, no shell with baffles | `channels_WireWrappedRodBundle` |
 
 ## Equations
 

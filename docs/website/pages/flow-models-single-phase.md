@@ -114,6 +114,7 @@ references:
 | Pipe with liquid or gas, any flow | `SinglePhase_Developed_2Region_NumStable`, the default of the pipes |
 | You have an equation for the friction factor | `SinglePhase_Developed_2Region_Simple` |
 | You know the loss coefficient of the whole flow path over the Reynolds number, for example of a rod bundle or a packed bed | `SinglePhase_ReynoldsRelation_NumStable` |
+| Liquid metal or another liquid along a hexagonal rod bundle with a wire wound around each rod | `SinglePhase_WireWrappedRodBundle` |
 | Round, rough pipe at high Reynolds numbers | `SinglePhase_Turbulent_MSL` |
 | Only one pair of pressure drop and flow is known, or friction does not matter | `Nominal_Linear` |
 

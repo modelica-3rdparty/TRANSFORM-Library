@@ -119,5 +119,6 @@ package Helium_ph "Helium from property tables, with pressure and specific entha
 <li>CoolProp: I. H. Bell et al., Ind. Eng. Chem. Res. 53 (2014) 2498-2508.</li>
 </ul>
 <p>Two parts of the equations of CoolProp 8.2 are replaced: the change between two formulas of the viscosity between 100 and 110 K, and the term of the conductivity next to the critical point. With them the values are those of the NIST Chemistry WebBook.</p>
+<p>Equations, use, example and checks: <a href=\"https://wyrdlab.github.io/TRANSFORM-Library/Media/Fluids/Helium/Helium_ph.html\">Carbon dioxide, helium, nitrogen and hydrogen from tables</a> (web page).</p>
 </html>"));
 end Helium_ph;

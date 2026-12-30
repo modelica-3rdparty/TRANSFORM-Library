@@ -10,8 +10,97 @@ scope:
 not_applicable:
   calculation: The properties are read from tables. Nothing is divided in space or time.
 none:
-  code: "The tests `Water_States`, `Water_StandardWater`, `Water_HeatedAndCooled`, `Water_Derivatives`, `Water_SaturationAndLimits`, `Water_Edges` and `Water_HighPressure` in `TRANSFORMTest.Media.Fluids` compare the medium with CoolProp and with `StandardWater`. The table below gives the differences."
   validation: The equations behind the tables are themselves fitted to measurements. No measurement has been compared directly yet.
+checks:
+- kind: code
+  what: "Density of steam at 1 bar, 374 to 2250 K"
+  reference: "Program with the equation of state of the tables [CoolProp]"
+  test: TRANSFORMTest.Media.Fluids.Water_States
+  vars: ["unitTests.x[1]"]
+  unit: "kg/m³"
+  page: fluid-properties
+- kind: code
+  what: "Density from liquid through the mixture to steam at 10 bar"
+  reference: "Program with the equation of state of the tables [CoolProp]"
+  test: TRANSFORMTest.Media.Fluids.Water_States
+  vars: ["unitTests.x[2]"]
+  unit: "kg/m³"
+  page: fluid-properties
+- kind: code
+  what: "Density at 250 bar, above the critical pressure, 620 to 700 K"
+  reference: "Program with the equation of state of the tables [CoolProp]"
+  test: TRANSFORMTest.Media.Fluids.Water_States
+  vars: ["unitTests.x[3]"]
+  unit: "kg/m³"
+  page: fluid-properties
+- kind: code
+  what: "Density next to the boiling point, 165 to 205 bar: 0.01 and 1 K above it and 0.005 K below it"
+  reference: "Program with the equation of state of the tables [CoolProp]"
+  test: TRANSFORMTest.Media.Fluids.Water_HighPressure
+  vars: ["unitTests.x[1]", "unitTests.x[2]", "unitTests.x[3]"]
+  page: fluid-properties
+- kind: code
+  what: "Density at 350 °C from 170 to 970 bar, and at 185 and 725 bar from 625 K upward"
+  reference: "Program with the equation of state of the tables [CoolProp]"
+  test: TRANSFORMTest.Media.Fluids.Water_HighPressure
+  vars: ["unitTests.x[4]", "unitTests.x[5]", "unitTests.x[6]"]
+  page: fluid-properties
+- kind: code
+  what: "Outlet enthalpy of an ideal turbine from 100 bar and 500 °C, down to 0.05 bar"
+  reference: "Program with the equation of state of the tables [CoolProp]"
+  test: TRANSFORMTest.Media.Fluids.Water_States
+  vars: ["unitTests.x[7]"]
+  unit: "J/kg"
+  page: fluid-properties
+- kind: code
+  what: "Viscosity at 500 bar, from cold to hot"
+  reference: "Equation of transport of CoolProp"
+  test: TRANSFORMTest.Media.Fluids.Water_States
+  vars: ["unitTests.x[5]"]
+  unit: "µPa·s"
+  page: fluid-properties
+- kind: code
+  what: "Conductivity at 500 bar, from cold to hot"
+  reference: "Equation of transport of CoolProp"
+  test: TRANSFORMTest.Media.Fluids.Water_States
+  vars: ["unitTests.x[6]"]
+  unit: "mW/(m·K)"
+  page: fluid-properties
+- kind: code
+  what: "Boiling pressure, 280 to 640 K"
+  reference: "Program with the equation of state of the tables [CoolProp]"
+  test: TRANSFORMTest.Media.Fluids.Water_SaturationAndLimits
+  vars: ["unitTests.x[2]"]
+  unit: "bar"
+  page: fluid-properties
+- kind: code
+  what: "Pressure in closed vessels of 20, 322 and 600 kg/m³ that are heated from a mixture and cooled again, one of them past the critical point"
+  reference: "Program with the equation of state of the tables [CoolProp], from density and energy"
+  test: TRANSFORMTest.Media.Fluids.Water_HeatedAndCooled
+  vars: ["unitTests.x[1]", "unitTests.x[3]", "unitTests.x[5]"]
+  unit: "bar"
+  page: fluid-properties
+- kind: code
+  what: "Temperature in the same vessels"
+  reference: "Program with the equation of state of the tables [CoolProp], from density and energy"
+  test: TRANSFORMTest.Media.Fluids.Water_HeatedAndCooled
+  vars: ["unitTests.x[2]", "unitTests.x[4]", "unitTests.x[6]"]
+  unit: "K"
+  page: fluid-properties
+- kind: code
+  what: "Temperature at the same pressure and enthalpy, liquid to steam at 1, 155 and 300 bar"
+  reference: "`StandardWater` of the Modelica Standard Library [IF97]"
+  test: TRANSFORMTest.Media.Fluids.Water_StandardWater
+  vars: ["unitTests.x[1]", "unitTests.x[4]", "unitTests.x[9]"]
+  unit: "K"
+  page: fluid-properties
+- kind: code
+  what: "Density at the same pressure and enthalpy, liquid to steam at 1, 155 and 300 bar"
+  reference: "`StandardWater` of the Modelica Standard Library [IF97]"
+  test: TRANSFORMTest.Media.Fluids.Water_StandardWater
+  vars: ["unitTests.x[2]", "unitTests.x[5]", "unitTests.x[10]"]
+  unit: "%"
+  page: fluid-properties
 not_covered: |
   - Measurements.
   - Viscosity and conductivity of a mixture. They have no physical meaning; the correlations for boiling and condensation use those of the liquid and the steam.

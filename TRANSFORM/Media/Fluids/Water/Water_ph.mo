@@ -127,5 +127,6 @@ package Water_ph "Water and steam from property tables, with pressure and specif
 <li>Surface tension: IAPWS R1-76, revised release of 2014.</li>
 <li>CoolProp: I. H. Bell et al., Ind. Eng. Chem. Res. 53 (2014) 2498-2508.</li>
 </ul>
+<p>Equations, use, example and checks: <a href=\"https://wyrdlab.github.io/TRANSFORM-Library/Media/Fluids/Water/Water_ph.html\">Water and steam from tables</a> (web page).</p>
 </html>"));
 end Water_ph;

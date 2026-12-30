@@ -2,7 +2,7 @@ within TRANSFORM.UsersGuide;
 package ReleaseNotes "Release notes"
   extends TRANSFORM.Icons.ReleaseNotes;
 
-  class Version_1_4_0 "Version 1.4.0 (2026-12-29)"
+  class Version_1_4_0 "Version 1.4.0 (2026-12-30)"
     extends TRANSFORM.Icons.ReleaseNotes;
 
     annotation (Documentation(info="<html>

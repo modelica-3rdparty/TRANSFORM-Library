@@ -72,6 +72,10 @@ It needs Dymola, git and tar. See the TRANSFORM-UnitTests README for the options
 
 ## Making a release
 
+**When:** when a piece of work that users would notice is finished. Before it, the whole library and all tests pass in Dymola and OpenModelica, on Linux and Windows, and models built on TRANSFORM outside this repository, such as those of [TRANSFORM-Training](https://github.com/WyrdLab/TRANSFORM-Training), have been run on the last release and on `main`: what stops or changes there goes into the release notes. A fix of wrong results is released soon; it does not wait for the next large piece of work.
+
+**How:**
+
 1. In `TRANSFORM/package.mo`, set `version="1.1.0"` and `versionDate="YYYY-MM-DD"`; set the same version in `plugin/.codex-plugin/plugin.json` (`python3 plugin/check_skills.py` checks it; the Claude Code manifest has no version). Add the development version to the conversion annotation: `noneFromVersion="1.1.0-dev"`, or add `"1.1.0-dev"` to the `from(version=…)` list if the release has a conversion script.
 2. Run the conversion guard on this edited annotation.
 3. In CHANGELOG.md, rename **Unreleased** to `[1.1.0] - YYYY-MM-DD` and start a new empty **Unreleased** section.

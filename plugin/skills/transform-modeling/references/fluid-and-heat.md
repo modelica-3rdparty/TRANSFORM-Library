@@ -1,6 +1,6 @@
 # Fluid and heat classes that fit together
 
-Checked against TRANSFORM 1.4.0-dev. Prefix every name with `TRANSFORM.`; check any name you
+Checked against TRANSFORM 1.4.0. Prefix every name with `TRANSFORM.`; check any name you
 are unsure of with `tm_class.py`. Port names are the ones to `connect`.
 
 ## Contents

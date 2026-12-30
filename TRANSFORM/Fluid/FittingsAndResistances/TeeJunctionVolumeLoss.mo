@@ -29,10 +29,10 @@ model TeeJunctionVolumeLoss
         Medium) "Combined leg (run inlet for dividing flow)"
     annotation (Placement(transformation(extent={{-110,-10},{-90,10}})));
   TRANSFORM.Fluid.Interfaces.FluidPort_Flow port_2(redeclare package Medium =
-        Medium) "Run leg (straight-through)"
+        Medium, p(start=p_start)) "Run leg (straight-through)"
     annotation (Placement(transformation(extent={{90,-10},{110,10}})));
   TRANSFORM.Fluid.Interfaces.FluidPort_Flow port_3(redeclare package Medium =
-        Medium) "Branch leg"
+        Medium, p(start=p_start)) "Branch leg"
     annotation (Placement(transformation(extent={{-10,90},{10,110}})));
 
   SItf.NonDim K_run "Applied run loss coefficient (ref. combined velocity head)";

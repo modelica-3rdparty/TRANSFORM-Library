@@ -158,7 +158,7 @@ equation
             x_abs_a=0.5*(x_abs_a[i] + x_abs_b[i]),
             x_abs_b=0.5*(x_abs_a[i] + x_abs_b[i])),
           dps_fg[i] - g_n*dheights[i]*0.5*(ds_a[i] + ds_b[i]),
-          dp_small/(nFM)), simplified=m_flow_nominal/max(abs(dp_nominal), dp_small)*(dps_fg[i] - g_n*
+          dp_small/(nFM)), simplified=m_flow_nominal/(max(dp_fric_nominal, dp_small)/nFM)*(dps_fg[i] - g_n*
           dheights[i]*d_nominal));
       end for;
     else
@@ -183,7 +183,7 @@ equation
             x_abs_b=0.5*(x_abs_a[i] + x_abs_b[i])),
           m_flows[i],
           m_flow_small) + g_n*dheights[i]*0.5*(ds_a[i] + ds_b[i]), simplified=
-          max(abs(dp_nominal), dp_small)/m_flow_nominal*m_flows[i] + g_n*dheights[i]*d_nominal);
+          max(dp_fric_nominal, dp_small)/nFM/m_flow_nominal*m_flows[i] + g_n*dheights[i]*d_nominal);
       end for;
     end if;
   elseif continuousFlowReversal then
@@ -198,7 +198,7 @@ equation
         IN_con,
         IN_var,
         dps_fg - {g_n*dheights[i]*(if use_d_nominal then d_nominal else ds[i]) for i in 1:nFM},
-        dp_small/(nFM)), simplified=m_flow_nominal/max(abs(dp_nominal), dp_small)*(dps_fg - g_n*
+        dp_small/(nFM)), simplified=m_flow_nominal/(max(dp_fric_nominal, dp_small)/nFM)*(dps_fg - g_n*
         dheights*d_nominal));
     else
       dps_fg =homotopy(actual=
@@ -207,7 +207,7 @@ equation
         IN_var,
         m_flows,
         m_flow_small) + {g_n*dheights[i]*(if use_d_nominal then d_nominal else ds[i]) for i in 1:nFM}, simplified=
-        max(abs(dp_nominal), dp_small)/m_flow_nominal*m_flows + g_n*dheights*d_nominal);
+        max(dp_fric_nominal, dp_small)/nFM/m_flow_nominal*m_flows + g_n*dheights*d_nominal);
     end if;
   else
     // regularization for discontinuous flow reversal and static head
@@ -219,7 +219,7 @@ equation
         IN_var,
         dps_fg,
         dp_small/(nFM),
-        g_n*dheights), simplified=m_flow_nominal/max(abs(dp_nominal), dp_small)*(dps_fg - g_n*
+        g_n*dheights), simplified=m_flow_nominal/(max(dp_fric_nominal, dp_small)/nFM)*(dps_fg - g_n*
         dheights*d_nominal));
     else
       dps_fg =homotopy(actual=
@@ -228,7 +228,7 @@ equation
         IN_var,
         m_flows,
         m_flow_small,
-        g_n*dheights), simplified=max(abs(dp_nominal), dp_small)/m_flow_nominal*m_flows + g_n*
+        g_n*dheights), simplified=max(dp_fric_nominal, dp_small)/nFM/m_flow_nominal*m_flows + g_n*
         dheights*d_nominal);
     end if;
   end if;

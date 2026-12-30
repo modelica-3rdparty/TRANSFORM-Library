@@ -2,6 +2,82 @@ within TRANSFORM.UsersGuide;
 package ReleaseNotes "Release notes"
   extends TRANSFORM.Icons.ReleaseNotes;
 
+  class Version_1_4_0 "Version 1.4.0 (2026-12-30)"
+    extends TRANSFORM.Icons.ReleaseNotes;
+
+    annotation (Documentation(info="<html>
+<h4>In short</h4>
+<p>Most changes are corrections, so many results move. The largest are in boiling and condensing pipes, pumps away from their rated point, start values, fission products and several materials. A conversion script updates old names. Check libraries, settings and factors fitted to old results yourself.</p>
+<h4>New</h4>
+<ul>
+<li><code>Media.Fluids.Water.Water_ph</code>: water and steam from tables, also for boiling above 165 bar.</li>
+<li><code>Media.Fluids.CarbonDioxide.CarbonDioxide_ph</code>: carbon dioxide without ExternalMedia. Also helium, nitrogen, hydrogen and parahydrogen.</li>
+<li><code>Media.Fluids.R134a.R134a_ph</code>: R134a for walls that pass the boiling point.</li>
+<li><code>Fluid.Machines.Pump_FourQuadrant</code>: a pump for any flow and speed.</li>
+<li><code>HeatExchangers.EffectivenessNTU_HX</code>: finished, now with fluid ports.</li>
+<li><code>BaffledShell_BellDelaware</code>: Bell-Delaware shell side for <code>HeatExchangers.GenericDistributed_HX</code>.</li>
+<li><code>iVs</code> of <code>Fluid.Pipes.GenericPipe_MultiTransferSurface</code>: fluid ports along the pipe.</li>
+<li><code>FluidConduction</code> of the same pipe: heat conduction along the fluid.</li>
+<li><code>use_VaporMass</code> of <code>Fluid.Volumes.Condenser</code>, <code>Condenser2</code> and <code>Deaerator</code>: also stores the vapor.</li>
+<li><code>ParabolicFlux</code>: a more accurate choice for conduction in thick or heated walls.</li>
+</ul>
+<h4>Results that change</h4>
+<table border=\"1\" cellspacing=\"0\" cellpadding=\"2\">
+<tr><th>If your model uses</th><th>What was wrong or changed</th><th>Typical size of the change</th></tr>
+<tr><td>Boiling pipes (<code>Alphas_TwoPhase_3Region</code>, <code>_4Region</code>, <code>_5Region</code>)</td><td>Boiling started and ended at the wrong place; Chen coefficient wrong</td><td>New end of boiling alone: 870 to 949 MW in <code>HeatExchangers.Examples.SteamWater_HCSG</code></td></tr>
+<tr><td>The same, wall dried out</td><td>New coefficient after dryout; walls get hotter</td><td>Change from 1.3.0 not given; now 0.53 to 1.01 times the measured value below a quality of 0.9</td></tr>
+<tr><td>The same, wall colder than saturation</td><td>Vapor now condenses</td><td>Before, 0.01 to 0.24 times the measured heat flux in one test series</td></tr>
+<tr><td>Runs that start from guesses</td><td>Sensors, fittings, machines and walls replaced start values beside them</td><td>Example: 293 instead of 350 K; steady results stay, except in closed circuits</td></tr>
+<tr><td>Shell side with <code>FlowAcrossTubeBundles_Grimison</code></td><td>Wrong diameter in the Reynolds number</td><td>Coefficient was 1.23 to 7.9 times too high in the examples</td></tr>
+<tr><td><code>Fluid.Machines.Pump</code>, <code>Pump_wShaft</code></td><td>New default points of <code>Power.PerformanceCurve</code> and <code>Efficiency.QuadraticCurve</code>; the second follows speed. The default choices, <code>Constant</code>, stay</td><td>With <code>QuadraticCurve</code> and its default points, efficiency at half flow: 0.83 to 0.75</td></tr>
+<tr><td><code>Pump_Controlled</code>, <code>Pump_Mechanical</code></td><td>The same; speed counted twice in the default head curve</td><td>Head at half speed was half the right one</td></tr>
+<tr><td><code>Nuclear.CoreSubchannels</code>, <code>PointKinetics_L1_powerBased</code> with fission products</td><td>Dymola lost their start values</td><td>+0.0235 in reactivity in one example</td></tr>
+<tr><td><code>fissionProducts_cut6_U235_Pu239</code></td><td>Xenon counted twice; decay heat too high</td><td>Without absorption, xenon was 2.15 times too high (U-235); 19.2 to 13.2 MeV per fission</td></tr>
+<tr><td>Fuel with a helium gap (<code>Media.Solids.Helium</code>)</td><td>Gap conductivity too high</td><td>Fuel center up to 98 K hotter</td></tr>
+<tr><td><code>Controls.LimPID</code> as PID or PD</td><td>Derivative part had the wrong sign and a jump at the start</td><td>Not given</td></tr>
+<tr><td><code>Fluid.FittingsAndResistances.PipeLoss</code></td><td>Minor loss too small; weight of the fluid left out</td><td>About 2000 times for water; 97.9 kPa for 10 m of cold water</td></tr>
+<tr><td><code>Fluid.FittingsAndResistances.NominalLoss</code> in reversed flow</td><td>Took the fluid at <code>port_a</code>, also when it came from <code>port_b</code></td><td>1.52 to 2.00 kg/s for steam of 200 degC flowing back towards 500 degC</td></tr>
+<tr><td><code>Fluid.Volumes.BoilerDrum</code>, <code>Separator</code>, <code>Deaerator</code></td><td>Wrong start of the vapor; too little liquid separated; wall heat lost</td><td>5810 to 287 kg in the vapor space; 5.0 to 9.5 kg/s of liquid; not given</td></tr>
+<tr><td>Transients of walls and fuel</td><td>Heat stored in a fixed mass; several heat capacities corrected</td><td>Fuel examples: up to 2.6 K; <code>Media.Solids.Hastelloy_N_Haynes</code>: -27 % at 100 degC</td></tr>
+<tr><td>Oils, glycol, salts, liquid metals, helium-xenon</td><td>Viscosity, conductivity or stored heat corrected</td><td>Glycol viscosity was about three times too high; helium-xenon conductivity 4 to 20 times too small</td></tr>
+<tr><td>Friction in boiling flow, <code>TwoPhase_Developed_2Region_NumStable</code></td><td>Viscosity of the mixture too low</td><td>In a rough 12 mm pipe up to 24 % too low at 1 bar, 2 % at 70 bar</td></tr>
+<tr><td>Plate exchangers; default pipe insulation</td><td>Wall shape; insulation conductivity</td><td>UA 22 % too small; heat loss 1436 to 1146 W</td></tr>
+<tr><td><code>nParallel</code> above 1 with heat per volume</td><td>Heat of one component taken as that of all</td><td><code>nParallel</code> times more heat</td></tr>
+</table>
+<h4>What you have to do</h4>
+<p><b>Automatic.</b> For models from 1.3.0 and earlier, a conversion script moves deprecated classes to <code>Obsolete</code>, renames <code>g</code> of <code>Fluid.SystemTF</code> to <code>g_n_start</code>, and deletes the old inputs of <code>HeatExchangers.EffectivenessNTU_HX</code>. Dymola offers it when it opens such a model. OpenModelica does not run it by itself: use <code>convertPackageToLibrary</code>.</p>
+<p><b>By hand:</b></p>
+<ul>
+<li>Install Modelica Standard Library 4.1.0. The fluids in <code>Media.ExternalMedia.CoolProp</code> need ExternalMedia 4.1.2 or later.</li>
+<li>Replace the removed <code>Math.GNU_ScientificLibrary</code>, <code>Math.Interpolation</code>, <code>Media.LookupTableMedia</code> and <code>Media.LookupTableMedianew</code>.</li>
+<li>Boiling or steam above 165 bar: name <code>Water_ph</code> in the whole circuit.</li>
+<li><code>HeatExchangers.EffectivenessNTU_HX</code>: connect the four fluid ports; set <code>UA</code>, or <code>U</code> and <code>surfaceArea</code>.</li>
+<li>Set start values in the pipe or volume, not in the sensor or machine beside it.</li>
+<li>Refit correction factors (<code>CF</code>, <code>CFs</code>), also a reactivity set by hand to match them, and check the tuning of PID loops.</li>
+<li>Check gravity in <code>Fluid.SystemTF</code>: it now acts.</li>
+<li>Pump behind a <code>NominalLoss</code> with a steady start of its energy: give start pressures that fit its start flow. Otherwise the start may find zero flow.</li>
+<li>Warning that liquid and tubes fill the vessel: correct the number and size of the tubes.</li>
+<li><code>Fluid.Machines.TurboPump</code>: the default <code>omega_nominal</code> is now 1500 rpm, not 1500 rad/s.</li>
+<li><code>Electrical.Grid</code>: the default <code>droop</code> is 0; leave the start speed of rotors free.</li>
+<li><code>OhmicHeatGeneration</code> with <code>nParallel</code> above 1: <code>I</code> is now the current of all components together; set it to <code>nParallel</code> times that of one.</li>
+<li><code>HeatExchangers.Sizing.Sizing_EffectivenessNTU</code>: set <code>hotStream1 = false</code> if stream 2 is hotter.</li>
+<li><code>Fluid.Valves.ValveVaporizing</code>: give <code>Av</code>, <code>Kv</code> or <code>Cv</code>.</li>
+<li>Stodola turbines: set <code>p_b_start</code> or <code>p_outlet_nominal</code> below the inlet pressure.</li>
+<li>Classes of your own that extend ours: rename variables that clash with new names.</li>
+</ul>
+<p><b>Deprecated, still working:</b> the moved classes and <code>g</code> go in 1.5.0. Unused settings (<code>taus</code>, <code>Vs_add</code>, start values of sensors and others) go in 2.0.0; delete them.</p>
+<h4>Known limits</h4>
+<ul>
+<li><code>StandardWater</code> can stop above 165 bar, also where 1.3.0 ran.</li>
+<li>After dryout the wall is on average 120 K too hot in one rod bundle. Boiling in colder liquid is not covered.</li>
+<li>OpenModelica: <code>Fluid.Pipes.TransportDelayPipe</code> can stop when the flow turns. With trace substances, a steady pipe and a <code>Pump</code> without volume may not translate.</li>
+<li>A light gas in a steady pipe between two fixed pressures can run away; use <code>momentumDynamics = FixedInitial</code>.</li>
+<li><code>Pump</code>, <code>Pump_wShaft</code>, <code>Pump_Controlled</code> and <code>Pump_Mechanical</code> are for normal running only.</li>
+</ul>
+<p>Every change, with its reason, its tests and its upgrade notes, is in <code>CHANGELOG.md</code>.</p>
+</html>"));
+  end Version_1_4_0;
+
   class Version_1_3_0 "Version 1.3.0 (2026-11-18)"
     extends TRANSFORM.Icons.ReleaseNotes;
 

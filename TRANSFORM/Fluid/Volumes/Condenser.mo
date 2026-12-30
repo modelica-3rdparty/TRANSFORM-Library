@@ -154,6 +154,7 @@ model Condenser "Shell-and-tube condenser model with a liquid level"
         rotation=90,
         origin={60,-10})));
 equation
+  assert(not use_VaporMass or geometry.V_vapor > -1e-6*geometry.V, "No space is left for the vapor: the liquid and the parts inside, such as tubes, together fill the vessel.");
   mb =portSteamFeed.m_flow + portFluidDrain.m_flow;
   Ub =portSteamFeed.m_flow*actualStream(portSteamFeed.h_outflow) +
     portFluidDrain.m_flow*actualStream(portFluidDrain.h_outflow) +

@@ -1,7 +1,7 @@
 import glob,json,os,re,sys
 from playwright.sync_api import sync_playwright
 from PIL import Image
-E=glob.glob('/home/fig/.cache/ms-playwright/chromium_headless_shell-1248/**/chrome-headless-shell',recursive=True)[0]; O='/mnt/d/Modelica/TRANSFORM-Library/.ai/runs/website-sample/site/'
+E=os.environ.get('CHROMIUM'); O=os.path.abspath(sys.argv[1])+'/'  # the built site; CHROMIUM: a browser other than Playwright's own
 P={'pipe':'Fluid/Pipes/GenericPipe_MultiTransferSurface.html','pump':'Fluid/Machines/Pump_FourQuadrant.html','bank':'HeatAndMassTransfer/ClosureRelations/HeatTransfer/Functions/SinglePhase/ExternalFlow/Nu_Grimison_FlowAcrossTubeBanks.html','guide':'guide.html','index':'index.html'}
 R=json.load(open('run/ref.json')); err=[]; ext=set()
 with sync_playwright() as p:

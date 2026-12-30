@@ -10,6 +10,10 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 - `TRANSFORM/package.mo`: `main` carries `version="1.5.0-dev"`. Models written for 1.4.0 need no conversion. The release date `versionDate` is removed until the next release.
 
+### Fixed
+
+- `Fluid.FittingsAndResistances.TeeJunctionVolume` with steady mass and energy balances stopped in OpenModelica where the flow reversed while nothing flowed at its side. It runs through now; values do not change. While no fluid flows through it at all, such a tee has no defined temperature, and with a gas the run can still stop there: use a dynamic energy balance then. Test: `TRANSFORMTest.Fluid.Volumes.Junctions_SteadyReversal`.
+
 ## [1.4.0] - 2026-12-30
 
 ### Added

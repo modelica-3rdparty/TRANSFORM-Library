@@ -277,9 +277,9 @@ import TRANSFORM.Math.linspaceRepeat_1D;
       R_val=R_val) "Thermal resistance between each pair of volumes"
                   annotation (Placement(transformation(extent={{-10,-10},{10,10}})));
   // Equal start pressures, also if equal only up to rounding, give 1 Pa/(kg/s) or less, not 0: with a resistance of zero between two volumes the flow is dp/0.
-  input SItf.HydraulicResistance R_1=if abs(m_flow_start_1) > 0 then (if abs(p_a_start_1-p_b_start_1) > 1e-9*p_a_start_1 then (p_a_start_1-p_b_start_1)/m_flow_start_1 else 1/max(1, abs(m_flow_start_1))) else 1e3 "Hydraulic resistance of fluid 1"
+  input SItf.HydraulicResistance R_1=if abs(m_flow_start_1) > 0 then (if abs(p_a_start_1-p_b_start_1) > 1e-9*p_a_start_1 then (p_a_start_1-p_b_start_1)/m_flow_start_1 else dp_unit/max(m_flow_unit, abs(m_flow_start_1))) else 1e3 "Hydraulic resistance of fluid 1"
     annotation (Dialog(group="Inputs"));
-  input SItf.HydraulicResistance R_2=if abs(m_flow_start_2) > 0 then (if abs(p_a_start_2-p_b_start_2) > 1e-9*p_a_start_2 then (p_a_start_2-p_b_start_2)/m_flow_start_2 else 1/max(1, abs(m_flow_start_2))) else 2e3 "Hydraulic resistance of fluid 2"
+  input SItf.HydraulicResistance R_2=if abs(m_flow_start_2) > 0 then (if abs(p_a_start_2-p_b_start_2) > 1e-9*p_a_start_2 then (p_a_start_2-p_b_start_2)/m_flow_start_2 else dp_unit/max(m_flow_unit, abs(m_flow_start_2))) else 2e3 "Hydraulic resistance of fluid 2"
     annotation (Dialog(group="Inputs"));
 
   SI.Power Q_flow = sum(heatTransfer.port_a.Q_flow) "Heat flow rate from fluid 1 to fluid 2";
@@ -293,6 +293,9 @@ import TRANSFORM.Math.linspaceRepeat_1D;
   input SI.ThermalResistance R_val[nV]={1/(UA/nV*CFs[i]) for i in 1:nV} "Thermal resistance between each pair of volumes"
     annotation (Dialog(group="Inputs"));
   parameter Boolean showName=true "= true to show the component name on the icon" annotation (Dialog(tab="Visualization"));
+protected
+  constant SI.PressureDifference dp_unit=1 "Unit of the pressure loss at equal start pressures";
+  constant SI.MassFlowRate m_flow_unit=1 "Unit of the flow rate at equal start pressures";
 equation
 
   connect(heatTransfer.port_a, volume_1.heatPort);

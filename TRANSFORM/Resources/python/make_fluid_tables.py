@@ -931,7 +931,10 @@ def constants(key, package):
     for what, x in right.items():
         if not abs(number.get(what, np.nan) / x - 1) < 1e-6:
             bad.append("%s is %.8g in the package and has to be %.8g" % (what, number.get(what, np.nan), x))
-    h = get("H", "P", number.get("p_default", 101325), "T", number.get("T_default", 293.15))
+    p = number.get("p_default", 101325)
+    if not e["p_min"] <= p <= e["p"][2]:
+        bad.append("p_default is %.8g in the package and has to be between %.8g and %.8g" % (p, e["p_min"], e["p"][2]))
+    h = get("H", "P", p, "T", number.get("T_default", 293.15))
     if not abs(number["h_default"] - h) < 1:
         bad.append("h_default is %.8g in the package and has to be %.8g" % (number["h_default"], h))
     return bad
@@ -960,6 +963,13 @@ def report(key, model, include):
     if missing > 0.01:
         bad.append("CoolProp gives no state at %.1f %% of the points" % (100 * missing))
     return bad
+
+
+def advice(bad):
+    """What may help against these differences: another range changes neither a constant of the package nor the critical point"""
+    if all("has to be" in b or "critical" in b for b in bad):
+        return ""
+    return " If they are next to an end of the range, a smaller range may do (--p-min, --p-max, --T-min, --T-max)."
 
 
 def new_fluid(name, package, out, overwrite=False, **limits):
@@ -997,7 +1007,7 @@ def new_fluid(name, package, out, overwrite=False, **limits):
             if not bad:
                 break
         if bad:
-            raise Refused("The tables of %s do not follow CoolProp within the limits: %s. No file was written. A smaller range may help (--p-min, --p-max, --T-min, --T-max)." % (source, "; ".join(bad)))
+            raise Refused("The tables of %s do not follow CoolProp within the limits: %s. No file was written.%s" % (source, "; ".join(bad), advice(bad)))
         os.makedirs(out, exist_ok=True)
         for x in files:
             shutil.copyfile(os.path.join(folder, x), os.path.join(out, x))

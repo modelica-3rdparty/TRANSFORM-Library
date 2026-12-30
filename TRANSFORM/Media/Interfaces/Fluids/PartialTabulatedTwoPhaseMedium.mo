@@ -650,9 +650,10 @@ partial package PartialTabulatedTwoPhaseMedium "Fluid with liquid, vapor and sup
 
   redeclare function extends surfaceTension "Surface tension between boiling liquid and saturated vapor"
   algorithm
-    sigma := sum(sigma_a[i]*max(1 - sat.Tsat/T_critical, 0)^sigma_n[i] for i in 1:size(sigma_a, 1));
+    sigma := max(sum(sigma_a[i]*max(1 - sat.Tsat/T_critical, 0)^sigma_n[i] for i in 1:size(sigma_a, 1)), 0);
     annotation (Documentation(info="<html>
-<p>This function calculates the surface tension with the correlation of Mulero, Cachadi&ntilde;a and Parra, J. Phys. Chem. Ref. Data 41 (2012) 043105.</p>
+<p>This function calculates the surface tension with the correlation of Mulero, Cachadi&ntilde;a and Parra, J. Phys. Chem. Ref. Data 41 (2012) 043105.
+Just below the critical temperature the sum of its terms is negative for some fluids; the function gives 0 there.</p>
 </html>"));
   end surfaceTension;
 

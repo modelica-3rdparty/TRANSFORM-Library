@@ -497,7 +497,8 @@ static double TRANSFORM_FT_p_dT(const TRANSFORM_FT_Table* t, double d, double T,
       s[4] = o[FT_D];
     }
     if (d <= s[4] && d >= s[10]) return ps;
-    if (d > s[4]) { lo = ps; p = ps; } else { hi = ps; if (p > ps) p = ps; }
+    if (d > s[4]) lo = p = ps > t->plow ? ps : t->plow; /* a liquid is not below the lowest pressure with liquid */
+    else { hi = ps; if (p > ps) p = ps; }
   }
   for (i = 0; i < 200; i++) {
     double dT, dhp, h;

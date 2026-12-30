@@ -15,6 +15,9 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 - `Fluid.FittingsAndResistances.TeeJunctionVolume` with steady mass and energy balances stopped in OpenModelica where the flow reversed while nothing flowed at its side. It runs through now; values do not change. While no fluid flows through it at all, such a tee has no defined temperature, and with a gas the run can still stop there: use a dynamic energy balance then. Test: `TRANSFORMTest.Fluid.Volumes.Junctions_SteadyReversal`.
 - `Fluid.FittingsAndResistances.TeeJunctionVolumeLoss` with steady mass and energy balances could fail to start with water in Dymola when the flows of its legs follow from pressures. The start guess of the pressures at `port_2` and `port_3` was the default of the medium, 50 bar for water; it is `p_start` now. Test: `TRANSFORMTest.Fluid.FittingsAndResistances.Tee_SteadyStart`.
+- `Media.Fluids.CarbonDioxide.CarbonDioxide_ph`: liquid at 5.3 bar, the lowest pressure with liquid, could come back as gas when its state was calculated from density and temperature and the density was a little too small, by rounding for instance. It stays liquid now. Test: `TRANSFORMTest.Media.Fluids.FluidTables_Edges`.
+- Fluids from tables made with `make_fluid_tables.py --new`: the surface tension of some, benzene for instance, was slightly negative just below the critical temperature. It is 0 there now. The fluids of TRANSFORM are not affected. Test: `FluidTables_Edges`.
+- `Resources/python/make_fluid_tables.py`: the advice to try a smaller range comes only where this can help, not for a difference at the critical point, as with methane.
 
 ## [1.4.0] - 2026-12-30
 

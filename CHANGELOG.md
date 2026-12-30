@@ -10,6 +10,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 - `Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface.Nus_SinglePhase_2Region_modelBased`: five more correlations to choose from. `Nu_LiquidMetal_Borishanskii`, `Nu_LiquidMetal_GraberRieger`, `Nu_LiquidMetal_FFTF` and `Nu_LiquidMetal_modifiedSchad` are for liquid metal along rod bundles; `Nu_PowerLaw` is `A*Re^alpha*Pr^beta + D` with numbers of your own. Test: `TRANSFORMTest.Fluid.ClosureRelations.LiquidMetal_RodBundleModels`.
 - `Fluid.ClosureRelations.PressureLoss.Models.DistributedPipe_1D.SinglePhase_WireWrappedRodBundle`: friction along the rods of a hexagonal bundle with a wire wound around each rod, by Cheng and Todreas, for an interior, edge or corner channel or the whole bundle. Its functions are `coefficients_WireWrappedRodBundle` and `fRe2_WireWrappedRodBundle` in `PressureLoss.Functions.TubesAndConduits.SinglePhase` and `channels_WireWrappedRodBundle` in `Geometry.Functions`. Test: `TRANSFORMTest.Fluid.ClosureRelations.Friction_WireWrappedRodBundle`.
+- `Resources/python/check_loops.py`: checks that the heights around every closed fluid loop of a model add up to zero, names the parts of a loop that does not close, and draws the height along each loop. It reads the model with OpenModelica and does not run it; the model itself needs no change.
 
 ### Changed
 

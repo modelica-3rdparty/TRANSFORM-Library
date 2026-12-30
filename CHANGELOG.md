@@ -6,6 +6,11 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+### Added
+
+- `Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface.Nus_SinglePhase_2Region_modelBased`: five more correlations to choose from. `Nu_LiquidMetal_Borishanskii`, `Nu_LiquidMetal_GraberRieger`, `Nu_LiquidMetal_FFTF` and `Nu_LiquidMetal_modifiedSchad` are for liquid metal along rod bundles; `Nu_PowerLaw` is `A*Re^alpha*Pr^beta + D` with numbers of your own. Test: `TRANSFORMTest.Fluid.ClosureRelations.LiquidMetal_RodBundleModels`.
+- `Fluid.ClosureRelations.PressureLoss.Models.DistributedPipe_1D.SinglePhase_WireWrappedRodBundle`: friction along the rods of a hexagonal bundle with a wire wound around each rod, by Cheng and Todreas, for an interior, edge or corner channel or the whole bundle. Its functions are `coefficients_WireWrappedRodBundle` and `fRe2_WireWrappedRodBundle` in `PressureLoss.Functions.TubesAndConduits.SinglePhase` and `channels_WireWrappedRodBundle` in `Geometry.Functions`. Test: `TRANSFORMTest.Fluid.ClosureRelations.Friction_WireWrappedRodBundle`.
+
 ### Changed
 
 - `TRANSFORM/package.mo`: `main` carries `version="1.5.0-dev"`. Models written for 1.4.0 need no conversion. The release date `versionDate` is removed until the next release.

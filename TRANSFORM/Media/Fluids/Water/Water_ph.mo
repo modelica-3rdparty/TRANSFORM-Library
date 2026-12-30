@@ -110,7 +110,7 @@ package Water_ph "Water and steam from property tables, with pressure and specif
 <ul>
 <li>The equations are the formulation for general and scientific use (IAPWS-95). <code>StandardWater</code> has the industrial formulation (IF97), which was fitted to it. Both have the same zero of enthalpy and entropy.</li>
 <li>Above 100 bar <code>StandardWater</code> ends at 800 &deg;C.</li>
-<li>Above 165 bar <code>StandardWater</code> can stop a run with the message &quot;iteration failed&quot; in models with boiling, condensation or a wall near the boiling temperature, and at 350 &deg;C. This medium does not.</li>
+<li>Use this medium for boiling, condensation or steam above 165 bar. <code>StandardWater</code> can stop a run there in models with boiling, condensation or a wall near the boiling temperature, and at 350 &deg;C. The message is &quot;iteration failed&quot;; OpenModelica may only say &quot;Integrator failed&quot;.</li>
 <li><code>StandardWater</code> begins at 0.0061 bar, this medium at 0.01 bar.</li>
 <li>A model needs a change if it uses names that only <code>StandardWater</code> has, such as the variable <code>phase</code> of a volume or the input <code>region</code> of its functions.</li>
 <li>States and saturation properties of one medium are not used with the other: near the boiling point the smallest difference turns liquid into steam.</li>

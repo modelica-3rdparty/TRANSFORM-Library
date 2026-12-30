@@ -10,9 +10,10 @@ model SimpleVolume "Well-mixed fluid volume model with two ports"
     extends BaseClasses.PartialVolume(
       final V=geometry.V,
       mb=port_a.m_flow + port_b.m_flow,
-      // semiLinear, not actualStream: a volume that stores nothing then also runs in OpenModelica where a flow reverses
-      Ub=semiLinear(port_a.m_flow, inStream(port_a.h_outflow), medium.h) +
-          semiLinear(port_b.m_flow, inStream(port_b.h_outflow), medium.h) + Q_flow_internal + Q_gen,
+      // Written out. With actualStream a volume that stores nothing stops in OpenModelica where a flow reverses; with
+      // semiLinear Dymola cannot translate a gas mixture behind an ElevationChange. noEvent: no event where a flow reverses.
+      Ub=smooth(0, noEvent(port_a.m_flow*(if port_a.m_flow > 0 then inStream(port_a.h_outflow) else medium.h))) +
+          smooth(0, noEvent(port_b.m_flow*(if port_b.m_flow > 0 then inStream(port_b.h_outflow) else medium.h))) + Q_flow_internal + Q_gen,
       mXib=port_a.m_flow*actualStream(port_a.Xi_outflow) + port_b.m_flow*
           actualStream(port_b.Xi_outflow),
       mCb=port_a.m_flow*actualStream(port_a.C_outflow) + port_b.m_flow*

@@ -29,7 +29,8 @@ equation
   state = Medium.setState_phX(
     Modelica.Fluid.Utilities.regStep(x_flow, port_a.p, port_b.p, x_flow_smooth),
     Modelica.Fluid.Utilities.regStep(x_flow, inStream(port_a.h_outflow), inStream(port_b.h_outflow), x_flow_smooth),
-    {Modelica.Fluid.Utilities.regStep(x_flow, inStream(port_a.Xi_outflow[i]), inStream(port_b.Xi_outflow[i]), x_flow_smooth) for i in 1:Medium.nXi});
+    // Whole vectors, not one element after the other: Dymola cannot translate inStream(port.Xi_outflow[i]) in an array constructor
+    Modelica.Fluid.Utilities.regStep(x_flow, inStream(port_a.Xi_outflow), inStream(port_b.Xi_outflow), x_flow_smooth));
 
   // Stream variables balance
   port_a.h_outflow = inStream(port_b.h_outflow);

@@ -89,6 +89,7 @@ initial equation
       der(Twall) = 0;
   end if;
 equation
+  assert(not use_VaporMass or geometry.V_vapor > -1e-6*geometry.V or geometry.V <= geometry.V_displaced, "No space is left for the vapor: the liquid and the parts inside, such as tubes, together fill the vessel.");
   //Wall energy balance
   assert(energyDynamics <> Dynamics.FixedInitial or Cwall > 0 or alpha_internal + alpha_external <= 0, "The wall has no heat capacity: give its density d_wall, its specific heat capacity cp_wall and the wall thickness of the geometry (th_wall).");
   if energyDynamics == Dynamics.SteadyState then

@@ -139,6 +139,7 @@ protected
   SI.SpecificEnthalpy dh_cool_area "Enthalpy rise that the area of the tubes allows";
   SI.SpecificEnthalpy dh_cool "Enthalpy rise of the coolant on its way through the tubes";
 equation
+  assert(not use_VaporMass or geometry.V_vapor > -1e-6*geometry.V or geometry.V <= geometry.V_displaced, "No space is left for the vapor: the liquid and the parts inside, such as tubes, together fill the vessel.");
   mb =portSteamFeed.m_flow + portFluidDrain.m_flow;
   Ub =portSteamFeed.m_flow*actualStream(portSteamFeed.h_outflow) +
     portFluidDrain.m_flow*actualStream(portFluidDrain.h_outflow) +

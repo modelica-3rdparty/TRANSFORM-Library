@@ -55,6 +55,13 @@ checks:
   vars: ["unitTests.x[1]", "unitTests.x[2]", "unitTests.x[3]"]
   unit: kg/s
   page: fitting-losses
+- kind: code
+  what: "Flow through columns of 3 m and 1.5 m that join a tank directly to a heated volume, forward and backward, at the start"
+  reference: "Weight of the water of the tank, the line of the valve behind the volume and its steady heat balance, by hand with IAPWS-IF97"
+  test: TRANSFORMTest.Fluid.FittingsAndResistances.ElevationChange_BetweenVolumes
+  vars: ["unitTests.x[1]", "unitTests.x[3]"]
+  unit: kg/s
+  page: fitting-losses
 not_covered: |
   - Measurements of a buoyancy-driven flow.
   - Buoyancy models with different pressures at their two ends, and laminar flow in the one that calculates its friction factor.
@@ -89,7 +96,7 @@ $v$ is the velocity from `port_a` to `port_b`, $L$ the length (`length`) and $D$
 - **Lighter fluid on top.** Such a layering is at rest, and the buoyancy models give no flow.
 - **Two buoyancy models in one loop.** Each sets a flow of its own, from the full density difference and its own losses alone. The two flows contradict each other, or both are too large. Use one model, and give it the losses of the whole loop.
 - **Column without friction.** `ElevationChange` has no resistance. It does not set the flow, so another component of the same path must.
-- **One density.** The whole column or passage has the density of the fluid that flows in. If the flow of an `ElevationChange` reverses between two different fluids, its pressure difference changes with it.
+- **One density.** The whole passage of a buoyancy model has the density of the fluid that flows in. The column of an `ElevationChange` has that of the fluid at `port_a`, also in reversed flow, unless you set `use_arrivingFluid = true`.
 
 ## Use
 
@@ -100,7 +107,8 @@ $v$ is the velocity from `port_a` to `port_b`, $L$ the length (`length`) and $D$
 - **Pressures.** Join both ends of a buoyancy model to components that set the pressure, such as volumes. The model does not set one.
 - **Sizes.** The defaults of `length` and `dimension` are 1 m. Set both. `f` and `K` must not both be 0.
 - **Given density.** `d` of `ElevationChange` can be replaced by a value of your own, for example the mean of the two ends.
-- **Reversed flow in** `ElevationChange`. Below `m_flow_smooth` the density goes over from one fluid to the other. The default of 0.001 kg/s suits pipes of some centimeters. For others, set 0.5 % of the nominal flow. If the value is too large, a normal flow gets a mixed density. If it is too small in a wide pipe, the run can stop where the flow reverses with the lighter fluid on top.
+- **Ports of** `ElevationChange`. Put `port_a` where the fluid normally comes from.
+- **Reversed flow in** `ElevationChange`. If the flow reverses between two different fluids, set `use_arrivingFluid = true`. This needs a component with flow resistance directly beside it, such as a `NominalLoss` or a valve. Between two volumes, or a volume and a pressure boundary, the start calculation fails. With the switch, below `m_flow_smooth` the density goes over from one fluid to the other. The default of 0.001 kg/s suits pipes of some centimeters. For others, set 0.5 % of the nominal flow. If the value is too large, a normal flow gets a mixed density. If it is too small in a wide pipe, the run can stop where the flow reverses with the lighter fluid on top.
 - **Gravity** comes from `systemTF`, unless you set `g_n` in the component.
 
 ## Example

@@ -3,16 +3,16 @@ model TeeJunctionVolume
   "Tee junction model with a mixing volume and no losses"
   extends TRANSFORM.Fluid.Volumes.BaseClasses.PartialVolume(
   mb=port_1.m_flow + port_2.m_flow + port_3.m_flow,
-  // noEvent: the sum does not jump where a flow reverses. With steady balances OpenModelica stops at an event there.
+  // noEvent: these sums do not jump where a flow reverses. With steady balances OpenModelica stops at an event there.
   Ub=noEvent(port_1.m_flow*actualStream(port_1.h_outflow)
             + port_2.m_flow*actualStream(port_2.h_outflow)
             + port_3.m_flow*actualStream(port_3.h_outflow)),
-  mXib=port_1.m_flow*actualStream(port_1.Xi_outflow)
+  mXib=noEvent(port_1.m_flow*actualStream(port_1.Xi_outflow)
               + port_2.m_flow*actualStream(port_2.Xi_outflow)
-              + port_3.m_flow*actualStream(port_3.Xi_outflow),
-  mCb=port_1.m_flow*actualStream(port_1.C_outflow)
+              + port_3.m_flow*actualStream(port_3.Xi_outflow)),
+  mCb=noEvent(port_1.m_flow*actualStream(port_1.C_outflow)
             + port_2.m_flow*actualStream(port_2.C_outflow)
-            + port_3.m_flow*actualStream(port_3.C_outflow));
+            + port_3.m_flow*actualStream(port_3.C_outflow)));
   TRANSFORM.Fluid.Interfaces.FluidPort_State port_1(redeclare package Medium =
         Medium) "Fluid port 1"
     annotation (Placement(transformation(extent={{-110,-10},{-90,10}})));

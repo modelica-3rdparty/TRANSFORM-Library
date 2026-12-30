@@ -165,7 +165,7 @@ initial equation
       der(Twall) = 0;
   end if;
 equation
-  assert(geometry.V_vapor > -1e-6*geometry.V or geometry.V <= geometry.V_displaced, "No space is left for the vapor: the liquid and the parts inside, such as tubes, together fill the vessel.");
+  assert(geometry.V_vapor > -1e-6*geometry.V, "No space is left for the vapor: the liquid and the parts inside, such as tubes, together fill the vessel.");
   if not use_VaporHeatPort then
     Q_external_vapor = 0;
   end if;

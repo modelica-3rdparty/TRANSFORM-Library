@@ -9,9 +9,10 @@ model ElevationChange "Elevation pressure change (i.e., port_a.p - port_b.p = dp
   parameter Boolean use_arrivingFluid=false
     "= true to take the density of the arriving fluid also in reversed flow, false to always take that of the fluid at port_a"
     annotation (Evaluate=true, Dialog(group="Inputs"));
-  // With the arriving fluid d depends on the flow. Between two volumes, where nothing else sets the flow, a tool would then solve d for the flow, which fails
-  input SI.Density d = if use_arrivingFluid then Medium.density(state) else Medium.density(Medium.setState_phX(
-    port_a.p, inStream(port_a.h_outflow), inStream(port_a.Xi_outflow))) "Density" annotation (Dialog(group="Inputs"));
+  // With the arriving fluid d depends on the flow. Between two volumes, where nothing else sets the flow, a tool would then solve d for the flow, which fails.
+  // density_phX, not density(setState_phX()): OpenModelica 1.27 cannot differentiate the second for gas mixtures
+  input SI.Density d = if use_arrivingFluid then Medium.density(state) else Medium.density_phX(
+    port_a.p, inStream(port_a.h_outflow), inStream(port_a.Xi_outflow)) "Density" annotation (Dialog(group="Inputs"));
   parameter SI.MassFlowRate m_flow_smooth(min=Modelica.Constants.small)=1e-3
     "Mass flow rate below which the densities of the two arriving fluids are blended"
     annotation (Dialog(tab="Advanced", enable=use_arrivingFluid));

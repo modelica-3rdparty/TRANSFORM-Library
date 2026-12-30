@@ -56,7 +56,7 @@ checks:
   unit: kg/s
   page: fitting-losses
 - kind: code
-  what: "Flow through columns of 3 m and 1.5 m that join a tank directly to a heated volume, forward and backward, at the start"
+  what: "Flow through two columns of 3 m that join a tank directly to a heated volume, forward and backward, at the start"
   reference: "Weight of the water of the tank, the line of the valve behind the volume and its steady heat balance, by hand with IAPWS-IF97"
   test: TRANSFORMTest.Fluid.FittingsAndResistances.ElevationChange_BetweenVolumes
   vars: ["unitTests.x[1]", "unitTests.x[3]"]
@@ -79,7 +79,7 @@ references:
 
 ## Equations
 
-**Column.** $\Delta z$ is the height of `port_b` above `port_a` (`dheight`), $\rho$ the density of the fluid that flows in and $g_n$ gravity:
+**Column.** $\Delta z$ is the height of `port_b` above `port_a` (`dheight`), $\rho$ the density of the fluid at `port_a` (with `use_arrivingFluid = true`, of the fluid that flows in) and $g_n$ gravity:
 
 $$p_a - p_b = \rho\, g_n\, \Delta z$$
 

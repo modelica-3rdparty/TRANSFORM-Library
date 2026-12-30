@@ -29,8 +29,8 @@ package ReleaseNotes "Release notes"
 <tr><td>The same, wall colder than saturation</td><td>Vapor now condenses</td><td>Before, 0.01 to 0.24 times the measured heat flux in one test series</td></tr>
 <tr><td>Runs that start from guesses</td><td>Sensors, fittings, machines and walls replaced start values beside them</td><td>Example: 293 instead of 350 K; steady results stay, except in closed circuits</td></tr>
 <tr><td>Shell side with <code>FlowAcrossTubeBundles_Grimison</code></td><td>Wrong diameter in the Reynolds number</td><td>Coefficient was 1.23 to 7.9 times too high in the examples</td></tr>
-<tr><td><code>Fluid.Machines.Pump</code>, <code>Pump_wShaft</code></td><td>New default power and efficiency curves; <code>Efficiency.QuadraticCurve</code> follows speed</td><td>Default efficiency at half flow: 0.83 to 0.75</td></tr>
-<tr><td><code>Pump_Controlled</code>, <code>Pump_Mechanical</code></td><td>Same new default curves; speed counted twice in the default head curve</td><td>Head at half speed was half the right one</td></tr>
+<tr><td><code>Fluid.Machines.Pump</code>, <code>Pump_wShaft</code></td><td>New default points of <code>Power.PerformanceCurve</code> and <code>Efficiency.QuadraticCurve</code>; the second follows speed. The default choices, <code>Constant</code>, stay</td><td>With <code>QuadraticCurve</code> and its default points, efficiency at half flow: 0.83 to 0.75</td></tr>
+<tr><td><code>Pump_Controlled</code>, <code>Pump_Mechanical</code></td><td>The same; speed counted twice in the default head curve</td><td>Head at half speed was half the right one</td></tr>
 <tr><td><code>Nuclear.CoreSubchannels</code>, <code>PointKinetics_L1_powerBased</code> with fission products</td><td>Dymola lost their start values</td><td>+0.0235 in reactivity in one example</td></tr>
 <tr><td><code>fissionProducts_cut6_U235_Pu239</code></td><td>Xenon counted twice; decay heat too high</td><td>Without absorption, xenon was 2.15 times too high (U-235); 19.2 to 13.2 MeV per fission</td></tr>
 <tr><td>Fuel with a helium gap (<code>Media.Solids.Helium</code>)</td><td>Gap conductivity too high</td><td>Fuel center up to 98 K hotter</td></tr>
@@ -59,6 +59,7 @@ package ReleaseNotes "Release notes"
 <li>Warning that liquid and tubes fill the vessel: correct the number and size of the tubes.</li>
 <li><code>Fluid.Machines.TurboPump</code>: the default <code>omega_nominal</code> is now 1500 rpm, not 1500 rad/s.</li>
 <li><code>Electrical.Grid</code>: the default <code>droop</code> is 0; leave the start speed of rotors free.</li>
+<li><code>OhmicHeatGeneration</code> with <code>nParallel</code> above 1: <code>I</code> is now the current of all components together; set it to <code>nParallel</code> times that of one.</li>
 <li><code>HeatExchangers.Sizing.Sizing_EffectivenessNTU</code>: set <code>hotStream1 = false</code> if stream 2 is hotter.</li>
 <li><code>Fluid.Valves.ValveVaporizing</code>: give <code>Av</code>, <code>Kv</code> or <code>Cv</code>.</li>
 <li>Stodola turbines: set <code>p_b_start</code> or <code>p_outlet_nominal</code> below the inlet pressure.</li>

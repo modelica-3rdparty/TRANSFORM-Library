@@ -19,7 +19,7 @@ equation
    assert(level > (if orientation == "Vertical" then -1e-6*length else 0), "Empty cylinder: no liquid is left in the vessel.");
    assert(V - V_liquid > 0, "Full cylinder: liquid measured level is too high");
    // Only a warning: many vessels do not use V_vapor. Those that do stop the run themselves
-   assert(V_vapor > -1e-6*V or V <= V_displaced, "Full cylinder: the liquid and the parts inside, such as tubes, together fill the vessel. Check their number and size.", AssertionLevel.warning);
+   assert(V_vapor > -1e-6*V, "Full cylinder: the liquid and the parts inside, such as tubes, together fill the vessel. Check their number and size.", AssertionLevel.warning);
   V = pi*r_inner^2*length;
   surfaceArea = 2*pi*r_inner*length + 2*pi*r_inner^2;
   if orientation == "Vertical" then

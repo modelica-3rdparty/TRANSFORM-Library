@@ -172,5 +172,9 @@ equation
 <li><code>UA</code> and the specific heat of each fluid are constant along the exchanger. If a fluid starts to boil or condense inside it, the four end temperatures no longer give the right heat flow; use <a href=\"modelica://TRANSFORM.HeatExchangers.GenericDistributed_HX\">GenericDistributed_HX</a> instead.</li>
 <li>In <code>LMTD_HX_Q</code>, where the temperature difference at one end falls below 0.01 K and below 1 % of the other one, <code>dT_LM</code> is smaller than the log mean and goes to zero with that difference, so the fluids never cross. See <a href=\"modelica://TRANSFORM.HeatExchangers.Utilities.Functions.logMean\">logMean</a>.</li>
 </ul>
+<h4>Use</h4>
+<ul>
+<li><code>R_1</code> and <code>R_2</code> give a pressure loss in proportion to the flow. For a loss that grows with the square of the flow, leave them small and connect <a href=\"modelica://TRANSFORM.Fluid.FittingsAndResistances.NominalLoss\">NominalLoss</a> in front of the exchanger, with the pressure loss of that side at a known flow through all its tubes.</li>
+</ul>
 </html>"));
 end Partial_LMTD_HX;

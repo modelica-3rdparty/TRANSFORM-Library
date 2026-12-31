@@ -463,7 +463,9 @@ model GenericDistributed_HX_Rwall
         i, 1]*shell.geometry.surfaceAreas[i, 1] for i in 1:shell.nV})*shell.nParallel),
     R_tube=if tube.heatTransfer.flagIdeal == 1 then 0 else 1/(sum({tube.heatTransfer.CFs[i, 1]*tube.heatTransfer.alphas[
         i, 1]*tube.geometry.surfaceAreas[i, 1] for i in 1:tube.nV})*tube.nParallel),
-    R_tubeWall=1/(sum({1/max(R_tubeWall[i], Modelica.Constants.eps) for i in 1:geometry.nV})*tube.nParallel)) "Convenience quantities for analysis and visualization"
+    R_tubeWall=1/(sum({1/max(R_tubeWall[i], Modelica.Constants.eps) for i in 1:geometry.nV})*tube.nParallel),
+    Q_flow_shell=sum(shell.heatTransfer.heatPorts[:, 1].Q_flow),
+    Q_flow_tube=sum(tube.heatTransfer.heatPorts[:, 1].Q_flow)) "Convenience quantities for analysis and visualization"
     annotation (Placement(transformation(extent={{80,-100},{100,-80}})));
   replaceable model InternalTraceGen_tube =
       Fluid.ClosureRelations.InternalTraceGeneration.Models.DistributedVolume_Trace_1D.GenericTraceGeneration "Tube side internal trace substance generation"

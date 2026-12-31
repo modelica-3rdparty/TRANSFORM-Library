@@ -87,6 +87,18 @@ checks:
   test: TRANSFORMTest.HeatExchangers.UnequalVolumes_Areas
   result: "Within 0.02 %."
   page: flow-path-shapes
+- kind: code
+  what: "One shell pass and two tube passes, built from two pipes: heat flow with 5 and 10 volumes, and temperature where the tubes turn"
+  reference: Heat balance of the volumes, solved outside Modelica
+  test: TRANSFORMTest.HeatExchangers.TubePasses_TwoPipes
+  vars: ["unitTests.x[1]", "unitTests.x[2]", "unitTests.x[3]"]
+  page: plate-heat-exchanger-channels
+- kind: code
+  what: "The same: heat flow continued to volumes of size zero"
+  reference: Effectiveness of one shell pass and two tube passes [Incropera2007]
+  test: TRANSFORMTest.HeatExchangers.TubePasses_TwoPipes
+  vars: ["unitTests.x[4]"]
+  page: plate-heat-exchanger-channels
 not_covered: |
   - Measurements of a heat exchanger, steady or in a transient.
   - The course of a transient. The tests compare steady states, and the heat stored on the way to them.
@@ -127,7 +139,7 @@ The resistances of a round tube are those of [Incropera2007]. $T$ is the mixed t
 ## Assumptions and limits
 
 - **Mixed volumes.** A volume gives off heat at the temperature with which the fluid leaves it. The model therefore transfers less heat than the real exchanger; more volumes reduce the difference (see [Number of volumes](#number-of-volumes)).
-- **Counter or parallel flow only.** Baffles and flow across the tubes change the coefficients, not the arrangement. For several shells in series, connect several exchangers.
+- **Counter or parallel flow only.** Baffles and flow across the tubes change the coefficients, not the arrangement. For several shells in series, connect several exchangers. For several tube passes, see [Other flow arrangements](#other-flow-arrangements).
 - **One shell and equal tubes.** The model has no inlet and outlet chambers and no uneven split of the flow.
 - **No heat loss.** The wall of the shell is not included; [add it](#shell-wall-and-heat-loss) if it matters.
 - **Round wall:** in the two models that store heat in the wall, its radii are averages over all volumes. For channels that are not round, set `use_flatWall = true` and `widths_wall`, the width that conducts heat, in the geometry. The [shapes](../Fluid/ClosureRelations/Geometry/Models/DistributedVolume_1D/HeatExchanger/StraightPipeHX.html) for plates do this.
@@ -181,6 +193,24 @@ $UA$ is the conductance of the whole exchanger, the inverse of the sum of the th
 - To start with the heat flow that belongs to the fluid temperatures, use `SteadyStateInitial` for the wall alone: `energyDynamics = {Dynamics.FixedInitial, Dynamics.FixedInitial, Dynamics.SteadyStateInitial}`. In OpenModelica also turn off the conduction along the tubes, `adiabaticDims = {false,true}`: with it the start of the example below is not found there. For long, thin tubes it changes little.
 - In `GenericDistributed_HX_withMass` the trace substances in the wall follow the same setting, unless `traceDynamics[3]` is set.
 - To begin at steady state on both sides too, let the model run until the temperatures settle. A start with `SteadyStateInitial` for all three did not converge for the example below in OpenModelica.
+
+### Other flow arrangements
+
+Other arrangements in which each fluid follows one path, such as several tube passes, can be built from two pipes: connect the volumes that face each other. A flow that divides, or air that passes each tube only once, needs more parts. For one shell pass and two tube passes, take
+
+- for the shell a [pipe](../Fluid/Pipes/GenericPipe_MultiTransferSurface.html) with `nV` volumes `nSurfaces = 2`, one surface for each pass, each with the area of the tubes in that pass, and `use_HeatTransfer = true`,
+- for the tubes a [pipe with a wall](../Fluid/Pipes/GenericPipe_withWall.html) with `2*nV` volumes, twice the length, `nParallel` equal to the number of tubes, and `use_HeatTransferOuter = true`.
+
+Choose `HeatTransfer` of both pipes: the default has no resistance. With `use_HeatTransfer` or `use_HeatTransferOuter` = false there is no heat port, the connections are dropped without a message, and no heat flows.
+
+```modelica
+for i in 1:nV loop
+  connect(tubes.heatPorts[i], shell.heatPorts[i, 1]) "First pass, along the shell flow";
+  connect(tubes.heatPorts[2*nV + 1 - i], shell.heatPorts[i, 2]) "Second pass, against it";
+end for;
+```
+
+The two indices are the arrangement. For three passes the tubes have `3*nV` volumes and three times the length, the shell has three surfaces and the loop a third line. `HeatExchangers.Examples.WaterWater_STHX_twoTubePasses` is the complete model. The volumes are mixed here too: in the test, 5 of them along the shell transfer 5.3 % too little and 10 of them 2.8 %.
 
 ### Several exchangers
 

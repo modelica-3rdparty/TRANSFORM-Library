@@ -6,7 +6,8 @@ model SquareSubChannel "Subchannel | Center, edge or corner of a square lattice"
     final nPins = if channelType == "Center" then 1.0 elseif channelType == "Edge" then 0.5 else 0.25,
     final dimension = 4*crossArea/perimeter,
     final crossArea = crossArea_int,
-    final perimeter = perimeter_int);
+    final perimeter = perimeter_int,
+    final perimeter_duct = if channelType == "Center" then 0 elseif channelType == "Edge" then pitch else 2*gap_PW);
   parameter String channelType = "Center" "Position of the channel in the lattice" annotation(choices(choice="Center",choice="Edge",choice="Corner"),Evaluate=true);
 protected
   SI.Area crossArea_int "Cross-sectional flow area";

@@ -2,6 +2,8 @@ Examples
 FixedBoundary
 Boundary_pT
 Boundary_ph
+Boundary_px
 MassFlowSource_T
 MassFlowSource_h
+MassFlowSource_x
 BaseClasses

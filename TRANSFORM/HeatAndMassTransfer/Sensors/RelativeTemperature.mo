@@ -28,7 +28,15 @@ equation
           Text(extent={{-60,-50},{60,-22}}, textString=DynamicSelect("0.0",
               String(y, format="1." + String(precision) + "f"))),
         Line(points={{-100,0},{-70,0}}, color={191,0,0}),
-        Line(points={{70,0},{100,0}}, color={191,0,0})}),
+        Line(points={{70,0},{100,0}}, color={191,0,0}),
+        Text(
+          extent={{-104,44},{-64,4}},
+          textColor={0,0,0},
+          textString="+"),
+        Text(
+          extent={{64,44},{104,4}},
+          textColor={0,0,0},
+          textString="–")}),
     Documentation(info="<html>
 <p>Ideal sensor for the temperature difference <code>port_a.T - port_b.T</code>, in K. It takes no heat: connect it beside the path of the heat, not into it.</p>
 <p>Equations, use, example and checks: <a href=\"https://wyrdlab.github.io/TRANSFORM-Library/HeatAndMassTransfer/Sensors/RelativeTemperature.html\">Heat boundaries, joints and sensors</a> (web page).</p>

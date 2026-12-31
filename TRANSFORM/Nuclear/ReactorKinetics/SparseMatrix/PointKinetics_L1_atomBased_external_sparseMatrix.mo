@@ -173,6 +173,9 @@ equation
       der(Q_fission) = (rho - Beta)/Lambda*Q_fission + sum({w_f_nu_bar/Lambda*
         sum(lambdas .* mCs[i, :]) for i in 1:nV}) + w_f_nu_bar/Lambda*N_external;
     end if;
+    assert(noEvent(Q_fission >= -1e-6*Q_nominal and (rho <= 0 or N_external > 0 or Q_fission >= 1e-9*Q_nominal)),
+      "The fission power (Q_fission = " + String(Q_fission) + " W) is negative, or so small that it may not rise as it should with the reactivity rho = " + String(rho) + ". After a long time below critical without a neutron source it can be smaller than the error of the solver: give the source N_external that every reactor has. With energyDynamics = SteadyState, rho must stay below Beta.",
+      AssertionLevel.warning);
   end if;
   mC_gens = {{betas[j]*1/ws_f_nu_bar[i]*Q_fission*SF_Q_fission[i] - lambdas[j]*mCs[i,
     j] for j in 1:nC} for i in 1:nV};
@@ -394,6 +397,7 @@ mC_gens[i,j] = betas[j]*Q_fission*SF_Q_fission[i]/ws_f_nu_bar[i] - lambdas[j]*mC
 <li><code>mCs_all</code> and <code>mC_gens_all</code> hold the precursors first, then the isotopes in the order of the data; give the medium the same order.</li>
 <li>The atoms of the fissile isotopes come from the fluid, so set them in its start values; <code>mCs_start</code> here is only a guess value. Without fissile atoms in every volume the run stops with a message.</li>
 <li>Decay heat needs both <code>includeDH</code> and the <code>Reactivity</code> model with decay heat.</li>
+<li>When the reactor stays below critical for long, give <code>N_external</code>. Without a neutron source the power falls below the error of the solver, can become negative, and may not rise again.</li>
 </ul>
 <p>Equations, use, example and checks: <a href=\"https://wyrdlab.github.io/TRANSFORM-Library/Nuclear/ReactorKinetics/SparseMatrix/PointKinetics_L1_atomBased_external_sparseMatrix.html\">Point kinetics with a list of isotopes</a> (web page).</p>
 </html>"));

@@ -108,7 +108,7 @@ $$A_w = \frac{\pi d^2}{4 \cos\theta}, \qquad P_w = \frac{\pi d}{\cos\theta}, \qq
 
 ## Assumptions and limits
 
-- **Impossible shapes.** Rods that leave no flow area stop the run with a message. In `SquareSubChannel` and `TriangularSubChannel`, so do rods that overlap or reach into the wall. `Assembly` does not know the places of the rods: check yourself that they fit into the duct.
+- **Impossible shapes.** Rods that leave no flow area stop the run with a message. In `SquareSubChannel` and `TriangularSubChannel`, so do rods that overlap or reach into the wall, in the second also with their wires. `Assembly` does not know the places of the rods: check yourself that they fit into the duct.
 - **One average flow.** `Assembly` mixes the flow between the rods with the flow along the wall. The peak of the temperature at a single rod is not calculated.
 - **No mixing between channels.** The core channels do not exchange coolant.
 - **Wire.** `Assembly` takes it as straight along the rod and leaves out the longer way of its turns. `TriangularSubChannel` includes it.

@@ -128,7 +128,7 @@ equation
 - Without a wall leave `use_DuctPort` off: open ports pass no heat, so the results are the same, and the start is harder to find.
 - The box starts like the fuel, also in the [steady start](#steady-start) below.
 - The heat of the box comes on top of `Q_total`. For a given total, lower the power of the rods.
-- `HeatTransfer` calculates the film at the box with the temperature of the box.
+- `HeatTransfer` calculates the film at the box with the temperature of the box. The wall above needs a choice with a resistance, as in [Heat transfer](#heat-transfer): with the default `Ideal` the port has the temperature of the coolant, which contradicts the start temperature of the wall.
 
 ### Feedback
 

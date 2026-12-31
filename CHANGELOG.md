@@ -23,6 +23,10 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - `TRANSFORM/package.mo`: `main` carries `version="1.5.0-dev"`. Models written for 1.4.0 need no conversion. The release date `versionDate` is removed until the next release.
 - `Examples.GenericModular_PWR.Examples.Test`: tolerance 1e-8 instead of 3e-7. The level of the pressurizer depended on the exact tolerance by up to 0.05 mm in OpenModelica, now by 0.002 mm. The tracked results move by at most 0.03 % of their range.
 
+### Changed
+
+- `Fluid.Pipes.Examples.RELAPComparison.HeatedPipe_Transients` names a solver tolerance of 5e-7. It had none, so each tool took its default.
+
 ### Fixed
 
 - `HeatExchangers.GenericDistributed_HX`, `GenericDistributed_HX_withMass` and `GenericDistributed_HX_Rwall` stopped with a division by zero when the heat transfer coefficient of a fluid was zero, for instance for a fluid at rest at the start with `FlowAcrossTubeBundles_Grimison`. The thermal resistance in `summary` is then a very large number. Test: `Distributed_FluidsAtRest`.

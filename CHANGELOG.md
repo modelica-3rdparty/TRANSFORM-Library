@@ -12,6 +12,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - `Fluid.ClosureRelations.PressureLoss.Models.DistributedPipe_1D.SinglePhase_WireWrappedRodBundle`: friction along the rods of a hexagonal bundle with a wire wound around each rod, by Cheng and Todreas, for an interior, edge or corner channel or the whole bundle. Its functions are `coefficients_WireWrappedRodBundle` and `fRe2_WireWrappedRodBundle` in `PressureLoss.Functions.TubesAndConduits.SinglePhase` and `channels_WireWrappedRodBundle` in `Geometry.Functions`. Test: `TRANSFORMTest.Fluid.ClosureRelations.Friction_WireWrappedRodBundle`.
 - `Resources/python/check_loops.py`: checks that the heights around every closed fluid loop of a model add up to zero, names the parts of a loop that does not close, and draws the height along each loop. It reads the model with OpenModelica and does not run it; the model itself needs no change.
 - Help of `Fluid.Pipes.GenericPipe_MultiTransferSurface`: a table shows the order of volumes and flow segments for each setting of `exposeState_a` and `exposeState_b`. Help of `StraightAnnulus`, `GenericAnnulus`, `StraightDuct` and `GenericDuct`: how to give the inner and outer walls a surface each; for an annulus also what to use for a part with side walls.
+- `Fluid.Machines.Pump_PressureBooster`: with the new parameter `use_dp = true`, `p_nominal` or the input `in_p` is the pressure rise across the pump instead of the outlet pressure. The default `false` keeps the outlet pressure, and existing models do not change.
 
 ### Changed
 

@@ -26,14 +26,14 @@ equation
           textString="p_rel"),
         Line(points={{-100,0},{-50,0}}, color={0,128,255}),
         Line(points={{50,0},{100,0}}, color={0,128,255}),
-        Polygon(
-          points={{4,0},{-4,-4},{-4,4},{4,0}},
-          fillColor={0,0,0},
-          fillPattern=FillPattern.Solid,
-          pattern=LinePattern.None,
-          origin={-36,18},
-          rotation=360),
-        Line(points={{-70,18},{-40,18}})}),
+        Text(
+          extent={{-104,44},{-64,4}},
+          textColor={0,0,0},
+          textString="+"),
+        Text(
+          extent={{64,44},{104,4}},
+          textColor={0,0,0},
+          textString="–")}),
     Documentation(info="<html>
 <p>Pressure at <code>port_a</code> minus the pressure at <code>port_b</code>. It is a relative sensor; <a href=\"modelica://TRANSFORM.Fluid.Sensors\">Sensors</a> compares the kinds.</p>
 <p>Equations, use, example and checks: <a href=\"https://wyrdlab.github.io/TRANSFORM-Library/Fluid/Sensors/RelativePressure.html\">Fluid sensors</a> (web page).</p>

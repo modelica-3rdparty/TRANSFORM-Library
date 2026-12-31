@@ -1,5 +1,7 @@
 Examples
 gap_TubeRow
+coveredFraction_round
+coveredFraction_round_der
 crossArea_BaffleWindow
 crossArea_TubeBundle
 crossArea_BaffleGaps

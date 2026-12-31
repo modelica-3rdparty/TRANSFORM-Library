@@ -35,6 +35,12 @@ checks:
   vars: ["unitTests.x[6]", "unitTests.x[7]"]
   page: given-coefficients
 - kind: code
+  what: "Temperature and heat flow where six sources meet in `Collector_2D`"
+  reference: Resistances in parallel, by hand
+  test: TRANSFORMTest.HeatAndMassTransfer.Resistances.Collector_Matrix
+  vars: ["unitTests.x[1]", "unitTests.x[2]"]
+  page: given-coefficients
+- kind: code
   what: "Reading of `HeatFlowRate` for a heat flow that turns, and heat flows at both ends, which the sensor must not change"
   reference: Temperature difference over resistance, by hand
   test: TRANSFORMTest.HeatAndMassTransfer.Sensors_HeatAndTemperature
@@ -58,6 +64,7 @@ not_covered: |
 | Given heat flow, constant or from a signal | `HeatFlow`, `HeatFlow_multi` |
 | No heat | `Adiabatic`, `Adiabatic_multi` |
 | Many ports to one, all at the same temperature | `Collector` |
+| A matrix of ports to one | `Collector_2D`. For more dimensions take an array of them and join these with a `Collector` |
 | A row of ports to another row, in the same or the reversed order | `CounterFlow` |
 | One modeled part out of $N$ equal ones | `ParallelFlow`; for a signal `Parallel_Real` |
 | Temperature at a point | Sensor `Temperature` |
@@ -76,6 +83,7 @@ $T$ is the temperature and $Q$ the heat flow into the component at a port.
 | `HeatFlow` | $Q = -Q_{set}$ |
 | `Adiabatic` | $Q = 0$ |
 | `Collector` | $Q_b + \sum_i Q_{a,i} = 0$, $T_{a,i} = T_b$ |
+| `Collector_2D` | $Q_b + \sum_{i,j} Q_{a,ij} = 0$, $T_{a,ij} = T_b$ |
 | `ParallelFlow` | $Q_1 + N\, Q_n = 0$, $T_1 = T_n$ |
 | `Parallel_Real` | $y = u/N$ |
 | Sensor `Temperature` | $T_{out} = T$, $Q = 0$ |

@@ -22,7 +22,7 @@ package TableBased "Incompressible medium properties based on tables"
     "Minimum temperature valid for medium model";
   constant SI.Temperature T_max
     "Maximum temperature valid for medium model";
-  constant Temperature T0=273.15 "Reference Temperature";
+  constant Modelica.Units.SI.Temperature T0=273.15 "Reference Temperature, may be below T_min";
   constant SpecificEnthalpy h0=0 "Reference enthalpy at T0, reference_p";
   constant SpecificEntropy s0=0 "Reference entropy at T0, reference_p";
   constant SI.MolarMass MM_const=0.1 "Molar mass; the default is a placeholder, set it in every medium";

@@ -51,6 +51,7 @@ model AirWater_FinnedTubes "Air cooler with finned tubes: water in six passes, a
     m_flow_a_start_tube=water_in.m_flow) "Air on the shell side, water in the tubes" annotation (Placement(transformation(extent={{-20,-20},{20,20}})));
   TRANSFORM.Fluid.BoundaryConditions.MassFlowSource_T air_in(
     redeclare package Medium = Air,
+    use_m_flow_in=true,
     m_flow=35,
     T=293.15,
     nPorts=1) "Air from the fan" annotation (Placement(transformation(extent={{60,10},{40,30}})));
@@ -69,17 +70,23 @@ model AirWater_FinnedTubes "Air cooler with finned tubes: water in six passes, a
     p=200000,
     T=313.15,
     nPorts=1) "Cooled water" annotation (Placement(transformation(extent={{60,-30},{40,-10}})));
+  Modelica.Blocks.Sources.Ramp fan(
+    offset=air_in.m_flow,
+    height=-15,
+    duration=10,
+    startTime=100) "Air flow, the fan slows down" annotation (Placement(transformation(extent={{90,18},{70,38}})));
   SI.HeatFlowRate Q_flow=sum(cooler.shell.heatPorts[:, 1].Q_flow) "Heat flow from the water to the air";
   TRANSFORM.Utilities.ErrorAnalysis.UnitTests unitTests(n=4, x={Q_flow,cooler.shell.mediums[nRows].T,cooler.tube.mediums[nRows].T,cooler.shell.heatTransfer.finEfficiency[1].eta})
     annotation (Placement(transformation(extent={{80,80},{100,100}})));
 equation
+  connect(fan.y, air_in.m_flow_in) annotation (Line(points={{69,28},{60,28}}, color={0,0,127}));
   connect(air_in.ports[1], cooler.port_a_shell) annotation (Line(points={{40,20},{30,20},{30,9.2},{20,9.2}}, color={0,127,255}));
   connect(cooler.port_b_shell, air_out.ports[1]) annotation (Line(points={{-20,9.2},{-30,9.2},{-30,20},{-40,20}}, color={0,127,255}));
   connect(water_in.ports[1], cooler.port_a_tube) annotation (Line(points={{-40,-20},{-30,-20},{-30,0},{-20,0}}, color={0,127,255}));
   connect(cooler.port_b_tube, water_out.ports[1]) annotation (Line(points={{20,0},{30,0},{30,-20},{40,-20}}, color={0,127,255}));
   annotation (experiment(StopTime=200, Interval=0.5, Tolerance=1e-06, __Dymola_Algorithm="Dassl"),
     Documentation(info="<html>
-<p>An air cooler with round aluminum fins on steel tubes. The water flows through the six rows one after the other, against the air. Every volume is one row. This gives somewhat too little heat: more volumes come closer to the air that crosses the rows.</p>
+<p>An air cooler with round aluminum fins on steel tubes. The water flows through the six rows one after the other, against the air. After 100 s the fan slows down. Every volume is one row. This gives somewhat too little heat: more volumes come closer to the air that crosses the rows.</p>
 <ul>
 <li>The cross section of the shell side is the full front of the cooler, with nothing taken off for the tubes.</li>
 <li>The surface area of the shell side is left at its default, the outside of the tubes without fins. The heat transfer model adds the fins.</li>

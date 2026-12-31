@@ -68,14 +68,16 @@ model Tank "Tank with a liquid level, a choice of shapes and any number of ports
   parameter Boolean showName=true "= true to show the component name on the icon" annotation (Dialog(tab="Visualization"));
   Real fill_icon=noEvent(max(0, min(1, geometry.level_meas_percentage/100))) "Filled share of the height, shown in the icon";
   SI.Volume V_gas=geometry.V - V "Volume of the gas";
-  SI.Pressure p_gas(start=p_start) "Pressure of the gas above the liquid";
+  SI.Pressure p_gas "Pressure of the gas above the liquid";
 protected
+  // A start value on p_gas would, with closedGas = false, compete with that of the gas volume that gives p_surface.
+  SI.Pressure p_closed(start=p_start) "Pressure of the closed gas, p_start with closedGas = false";
   final parameter SI.Volume V_gas_start(fixed=false, start=1) "Volume of the gas at the start";
   final parameter SI.SpecificEnthalpy h_start_used=if use_T_start then Medium.specificEnthalpy_pTX(p_start, T_start, X_start) else h_start "Specific enthalpy at the start";
   SI.HeatFlowRate Q_flow_internal;
   SItf.ExtraPropertyFlowRate mC_flow_internal[Medium.nC];
 initial equation
-  V_gas_start = V_gas;
+  V_gas_start = max(V_gas, 1e-6*geometry.V);
   if massDynamics == Dynamics.FixedInitial then
     level = level_start;
     h = h_start_used;
@@ -100,7 +102,8 @@ equation
   end if;
   level = geometry.level;
   // The smallest volume keeps a full tank solvable until geometry stops the run.
-  p_gas = if closedGas then p_start*(V_gas_start/max(V_gas, 1e-6*geometry.V))^n_gas else p_surface;
+  p_closed = if closedGas then p_start*(V_gas_start/max(V_gas, 1e-6*geometry.V))^n_gas else p_start;
+  p_gas = if closedGas then p_closed else p_surface;
   state = Medium.setState_phX(p_gas, h, Xi);
   m = V*d;
   U = m*Medium.specificInternalEnergy(state);
@@ -154,13 +157,13 @@ equation
 <ul>
 <li>The gas has no temperature and no mass of its own, and none leaves through a port above the level. Its pressure is <code>p_surface</code>, or with <code>closedGas = true</code> follows <code>p_gas*V_gas^n_gas = constant</code>, whatever the temperature of the liquid.</li>
 <li>The liquid has one temperature. Nothing evaporates at its surface.</li>
-<li>A tank that runs empty or full stops the run with a message.</li>
+<li>A tank that runs empty or full stops the run with a message. With closed gas the pressure can leave the range of the medium first, and its message comes.</li>
 </ul>
 <h4>Use</h4>
 <ul>
 <li>Give <code>heights</code> in the order of the connections. A new order of the connections does not change it.</li>
 <li>A port above the level is at the pressure of the gas, and liquid can flow in. When liquid still leaves there, the run stops with a message. With <code>use_openings = true</code> the outflow gets smaller while the level passes the opening, and ends at its lower edge. A pump whose flow is given cannot be stopped by it: the pressure at the dry opening falls until the run stops.</li>
-<li><code>closedGas = true</code>: the tank and its gas share the volume of the shape. The gas starts at <code>p_start</code>. For gas that is heated, added or let out, leave it <code>false</code> and connect a gas volume: its <code>V</code> is <code>tank.V_gas</code>, and <code>p_surface</code> is its pressure.</li>
+<li><code>closedGas = true</code>: the tank and its gas share the volume of the shape. The gas starts at <code>p_start</code>, also when a run is continued from an earlier result. For gas that is heated, added or let out, leave it <code>false</code> and connect a gas volume: its <code>V</code> is <code>tank.V_gas</code>, and <code>p_surface</code> is its pressure.</li>
 <li>For a start at exactly <code>level_start</code> and <code>T_start</code>, set <code>massDynamics = FixedInitial</code>, and <code>p_start</code> equal to <code>p_surface</code> at the start.</li>
 <li>The icon shows the level, and with <code>showColors = true</code> the temperature.</li>
 </ul>

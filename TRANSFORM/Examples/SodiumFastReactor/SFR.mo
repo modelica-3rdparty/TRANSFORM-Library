@@ -366,12 +366,14 @@ model SFR "Sodium fast reactor with intermediate loops and decay heat removal lo
     redeclare package Medium = Medium_PHTS,
     p_start=data.p_start,
     redeclare model Geometry =
-        Fluid.ClosureRelations.Geometry.Models.LumpedVolume.Cylinder (crossArea=
-           data.crossArea_bottomprimaryVessel, length=data.height_bottomprimaryVessel),
+        Fluid.ClosureRelations.Geometry.Models.LumpedVolume.GenericVolume (
+        V=data.crossArea_bottomprimaryVessel*data.height_bottomprimaryVessel,
+        dheight=data.length_pumpDowncomer + data.length_tube - data.height_upperplenum - data.length_total),
     nPorts_b=3,
     use_HeatPort=true,
     T_start=data.T_start_cold,
-    nPorts_a=6) annotation (Placement(transformation(
+    nPorts_a=6) "Cold pool, from the outlets of the intermediate heat exchangers up to the pump inlets"
+    annotation (Placement(transformation(
         extent={{-10,10},{10,-10}},
         rotation=180,
         origin={50,-68})));
@@ -462,7 +464,8 @@ model SFR "Sodium fast reactor with intermediate loops and decay heat removal lo
         origin={10,58})));
   Components.IHTS5_AHX3
                    IHTS[3](
-    redeclare package Medium = Medium_IHTS)
+    redeclare package Medium = Medium_IHTS,
+    each data(length_tube=data.length_tube))
     annotation (Placement(transformation(extent={{100,-20},{160,40}})));
   HeatExchangers.GenericDistributed_HX    DRACSHX[3](
     redeclare package Medium_shell = Medium_PHTS,
@@ -503,7 +506,15 @@ model SFR "Sodium fast reactor with intermediate loops and decay heat removal lo
   Fluid.Machines.Pump_SimpleMassFlow               resistance_toDRACS[3](
       redeclare package Medium = Medium_PHTS, each m_flow_nominal=data.m_flow_DRACS)
     annotation (Placement(transformation(extent={{-50,16},{-70,36}})));
-  Components.DRACS_ADHX5 DRACS[3](redeclare package Medium = Medium_DRACS)
+  Fluid.FittingsAndResistances.ElevationChange elevation_fromDRACS[3](
+      redeclare package Medium = Medium_PHTS, each dheight=data.length_tubeDRACS - data.length_tube)
+    "From the outlets of the shorter DRACS heat exchangers down to those of the intermediate heat exchangers"
+    annotation (Placement(transformation(
+        extent={{-8,-8},{8,8}},
+        rotation=90,
+        origin={-70,-10})));
+  Components.DRACS_ADHX5 DRACS[3](redeclare package Medium = Medium_DRACS,
+    each data(length_tubeDRACS=data.length_tubeDRACS))
     annotation (Placement(transformation(extent={{-100,-20},{-160,40}})));
 equation
   connect(upperPlenum.heatPort, convection[2].port_a) annotation (Line(points={{-14,18},
@@ -571,9 +582,10 @@ equation
   connect(IHTS.port_a, IHX.port_a_tube) annotation (Line(points={{100,-8},{90,
           -8},{90,-20},{72,-20},{72,-8}},
                                        color={0,127,255}));
-  connect(DRACSHX.port_b_shell, lowerPlenum_outer.port_a[4:6]) annotation (Line(
-        points={{-79.4,-8},{-80,-8},{-80,-20},{-70,-20},{-70,4},{60,4},{60,
-          -67.1667},{56,-67.1667}}, color={0,127,255}));
+  connect(DRACSHX.port_b_shell, elevation_fromDRACS.port_a) annotation (Line(
+        points={{-79.4,-8},{-80,-8},{-80,-20},{-70,-20},{-70,-15.6}}, color={0,127,255}));
+  connect(elevation_fromDRACS.port_b, lowerPlenum_outer.port_a[4:6]) annotation (Line(
+        points={{-70,-4.4},{-70,4},{60,4},{60,-67.1667},{56,-67.1667}}, color={0,127,255}));
   connect(DRACS.port_b, DRACSHX.port_b_tube)
     annotation (Line(points={{-100,22},{-84,22},{-84,12}}, color={0,127,255}));
   connect(DRACSHX.port_a_tube, DRACS.port_a) annotation (Line(points={{-84,-8},

@@ -16,9 +16,11 @@ replaceable package Medium =
     m_flow_a_start=data.m_flow_IHX_IHTS,
     redeclare model Geometry =
         TRANSFORM.Fluid.ClosureRelations.Geometry.Models.DistributedVolume_1D.StraightPipe (
-         dimension=data.D_pipes_IHTStofromHXs, length=0.5*data.length_pipes_IHTStofromHXs),
+         dimension=data.D_pipes_IHTStofromHXs, length=0.5*data.length_pipes_IHTStofromHXs,
+        angle=-asin(data.length_tube/(0.5*data.length_pipes_IHTStofromHXs))),
     redeclare package Medium = Medium,
     p_a_start=400000)
+    "Goes down by the height of the tubes of the heat exchanger, so the heights around the loop add up to zero"
     annotation (Placement(transformation(extent={{-50,-70},{-70,-50}})));
   Fluid.Pipes.GenericPipe_MultiTransferSurface pipe_fromIHX(
     T_a_start=data.T_IHX_outletIHTS,

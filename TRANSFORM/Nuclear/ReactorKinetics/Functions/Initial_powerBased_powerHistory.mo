@@ -59,6 +59,7 @@ algorithm
     if includeDH then
       Q_fission[1] := Q_total[1] - sum({lambdas_dh[j]*Es_0[j] for j in 1:nDH});
       assert(Q_fission[1] >= -1e-9*abs(Q_total[1]), "Power history: the first point's power is below the decay power of Es_0");
+      Q_fission[1] := max(0, Q_fission[1]);
     else
       Q_fission[1] := Q_total[1];
     end if;
@@ -115,7 +116,8 @@ algorithm
         f1 := 1 - elamdt;
         q := 1 - f1/x;
       end if;
-      Es[j] := max(0, Es[j]*elamdt + efs[j]/lambdas_dh[j]*(P0*f1 + (P1 - P0)*q));
+      // Not held above 0: a fit of the decay heat can have negative groups
+      Es[j] := Es[j]*elamdt + efs[j]/lambdas_dh[j]*(P0*f1 + (P1 - P0)*q);
     end for;
   end for;
   annotation (Documentation(info="<html>

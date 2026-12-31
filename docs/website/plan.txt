@@ -6,8 +6,8 @@ pipe-with-walls | component | F.Pipes.GenericPipe_withWall | F.Pipes.GenericPipe
 transport-delay-pipe | component | F.Pipes.TransportDelayPipe |
 parallel-flow | component | F.Pipes.parallelFlow |
 system-defaults | component | F.SystemTF | F.System F.TemporaryBlock_Fluid
-pressure-boundary | component | F.BoundaryConditions.Boundary_pT | F.BoundaryConditions.Boundary_ph F.BoundaryConditions.FixedBoundary
-mass-flow-source | component | F.BoundaryConditions.MassFlowSource_T | F.BoundaryConditions.MassFlowSource_h
+pressure-boundary | component | F.BoundaryConditions.Boundary_pT | F.BoundaryConditions.Boundary_ph F.BoundaryConditions.Boundary_px F.BoundaryConditions.FixedBoundary
+mass-flow-source | component | F.BoundaryConditions.MassFlowSource_T | F.BoundaryConditions.MassFlowSource_h F.BoundaryConditions.MassFlowSource_x
 fluid-sensors | component | F.Sensors.TemperatureTwoPort | F.Sensors.*
 connectors | component | F.Interfaces.FluidPort_Flow | F.Interfaces.* H.Interfaces.* Electrical.Interfaces.*
 ## B Closure models of pipes and volumes
@@ -103,7 +103,7 @@ condensation-tube | correlation | HC.HeatTransfer.Functions.TwoPhase.Condensatio
 surface-heat-transfer-models | correlation | HC.HeatTransfer.Models.Nus_SinglePhase_2Region | HC.HeatTransfer.Models.*
 sherwood | correlation | HC.MassTransfer.Functions.SinglePhase.InternalFlow.Sh_Turbulent_Local_Developed_Circular_DittusBoelter | HC.MassTransfer.*
 ## I Nuclear
-point-kinetics | component | N.ReactorKinetics.PointKinetics_L1_powerBased | N.ReactorKinetics.PointKinetics_L1_atomBased_external N.ReactorKinetics.Functions.Initial_powerBased_powerHistory N.ReactorKinetics.Data.PrecursorGroups.* N.ReactorKinetics.Data.DecayHeat.*
+point-kinetics | component | N.ReactorKinetics.PointKinetics_L1_powerBased | N.ReactorKinetics.PointKinetics_L1_atomBased_external N.ReactorKinetics.Functions.Initial_powerBased_powerHistory N.ReactorKinetics.Functions.normalizedShares N.ReactorKinetics.Data.PrecursorGroups.* N.ReactorKinetics.Data.DecayHeat.*
 fission-products | component | N.ReactorKinetics.Reactivity.FissionProducts | N.ReactorKinetics.Reactivity.FissionProducts_withDecayHeat N.ReactorKinetics.Functions.Initial_FissionProducts N.ReactorKinetics.Data.FissionProducts.* N.ReactorKinetics.Data.CorrosionProducts.* N.ReactorKinetics.Data.summary_traceSubstances N.ReactorKinetics.Reactivity.TraceSubstances
 tritium | component | N.ReactorKinetics.Reactivity.FissionProducts_externalBalance_withTritium | N.ReactorKinetics.Reactivity.FissionProducts_externalBalance_withTritium_withDecayHeat N.ReactorKinetics.Data.Tritium.*
 sparse-kinetics | component | N.ReactorKinetics.SparseMatrix.PointKinetics_L1_powerBased_sparseMatrix | N.ReactorKinetics.SparseMatrix.*

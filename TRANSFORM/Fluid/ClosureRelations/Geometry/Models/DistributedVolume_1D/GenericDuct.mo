@@ -20,7 +20,7 @@ model GenericDuct "Rectangular duct | Values for each volume"
   annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Duct between an outer and an inner rectangle. The area of transfer surface 1 is that of all the inner and outer walls together; set <code>surfaceAreas</code> when only some of them transfer heat.</p>
+<p>Duct between an outer and an inner rectangle. The area of transfer surface 1 is that of all the inner and outer walls together; set <code>surfaceAreas</code> when only some of them transfer heat. To give the inner and the outer walls a surface each, set <code>nSurfaces = 2</code> and give <code>surfaceAreas</code> one row for each volume i with their areas, <code>2*(widths_inner[i] + heights_inner[i])*dlengths[i]</code> and <code>2*(widths_outer[i] + heights_outer[i])*dlengths[i]</code>, written with the values of your model.</p>
 <p>Equations, use, example and checks: <a href=\"https://wyrdlab.github.io/TRANSFORM-Library/Fluid/ClosureRelations/Geometry/Models/DistributedVolume_1D/GenericDuct.html\">Shape of a pipe, annulus or duct</a> (web page).</p>
 </html>"));
 end GenericDuct;

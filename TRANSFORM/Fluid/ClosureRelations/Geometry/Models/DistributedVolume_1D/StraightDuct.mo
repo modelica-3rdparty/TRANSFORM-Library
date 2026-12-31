@@ -45,7 +45,7 @@ model StraightDuct "Rectangular duct | Constant cross section"
 perimeters = 2*(width_outer + height_outer + width_inner + height_inner)</pre>
 <h4>Use</h4>
 <ul>
-<li>The area of transfer surface 1 is that of all inner and outer walls together. Set <code>surfaceArea</code> when only some of them transfer heat, or to give each wall its own surface.</li>
+<li>The area of transfer surface 1 is that of all inner and outer walls together. Set <code>surfaceArea</code> when only some of them transfer heat. To give the inner and the outer walls a surface each, set <code>nSurfaces = 2</code> and give <code>surfaceArea</code> their areas, <code>2*(width_inner + height_inner)*length</code> and <code>2*(width_outer + height_outer)*length</code>, written with the values of your model.</li>
 </ul>
 <p>Equations, use, example and checks: <a href=\"https://wyrdlab.github.io/TRANSFORM-Library/Fluid/ClosureRelations/Geometry/Models/DistributedVolume_1D/StraightDuct.html\">Shape of a pipe, annulus or duct</a> (web page).</p>
 </html>"));

@@ -148,8 +148,8 @@ hot-water | material | M.Fluids.Water.LinearWaterHot_pT | M.Fluids.Water.Utiliti
 refrigerant-r134a | material | M.Fluids.R134a.R134a_ph | M.Fluids.R134a.*
 gases | material | M.IdealGases.MixtureGases.HeXe | M.IdealGases.* M.ExternalMedia.*
 steels-and-alloys | material | M.Solids.SS316 | M.Solids.SS304 M.Solids.SS304_TRACE M.Solids.SS316_TRACE M.Solids.Inconel625 M.Solids.Inconel690 M.Solids.AlloyN M.Solids.Hastelloy_N_Haynes M.Solids.HT9 M.Solids.Cr225Mo1
-nuclear-fuels-and-cladding | material | M.Solids.UO2 | M.Solids.UC M.Solids.UN M.Solids.ZrNb_E125 M.Solids.ZircHydride
-other-solids | material | M.Solids.Tungsten | M.Solids.Molybdenum M.Solids.Rhenium M.Solids.Beryllium M.Solids.Copper.* M.Solids.Graphite.* M.Solids.YSZ M.Solids.Alumina M.Solids.FOAMGLAS M.Solids.FiberGlassGeneric M.Solids.Helium M.Solids.Sodium
+nuclear-fuels-and-cladding | material | M.Solids.UO2 | M.Solids.UC M.Solids.UN M.Solids.UZr M.Solids.UPuZr M.Solids.ZrNb_E125 M.Solids.ZircHydride
+other-solids | material | M.Solids.Tungsten | M.Solids.Molybdenum M.Solids.Rhenium M.Solids.Beryllium M.Solids.Copper.* M.Solids.Graphite.* M.Solids.YSZ M.Solids.Alumina M.Solids.B4C M.Solids.Concrete M.Solids.FOAMGLAS M.Solids.FiberGlassGeneric M.Solids.Helium M.Solids.Sodium
 constant-solids | material | M.Solids.CustomSolids.Lambda_20_d_7990_cp_500 | M.Solids.CustomSolids.*
 solubility-and-diffusion | correlation | M.ClosureModels.HenrysLawCoefficient.Models.ExponentialTemperature | M.ClosureModels.*
 media-building-blocks | component | M.BaseProperties1Phase | M.*

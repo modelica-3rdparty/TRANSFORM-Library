@@ -20,6 +20,12 @@ package Beryllium "Pure natural Beryllium"
     constant Real G[2] = { 30.06007,  40.76178};
     constant Real H[2] = {  0.000000,  0.000000};
 
+  redeclare replaceable model extends BaseProperties
+    "Base properties; the solver stops where the change of structure begins, in its middle and where it ends"
+    Integer region=if T < trans - dT_trans then 1 elseif T < trans then 2 elseif T < trans + dT_trans then 3 else 4
+      "1: below the change of structure, 2: first half, 3: second half, 4: above. Without it a long time step passes over the change and its heat is lost";
+  end BaseProperties;
+
   redeclare replaceable function extends specificEnthalpy
     "Specific enthalpy"
   protected

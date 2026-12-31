@@ -49,6 +49,27 @@ checks:
   vars: ["unitTests.x[1]"]
   page: plate-heat-exchanger-channels
 - kind: code
+  what: "Heat flows into both fluids in `summary` of `GenericDistributed_HX`, from the first moment and at steady state, two exchangers in parallel"
+  reference: Thermal resistances and heat balance of the same volumes, by hand
+  test: TRANSFORMTest.HeatExchangers.Distributed_HeatFlows
+  vars: ["unitTests.x[1]", "unitTests.x[2]"]
+  unit: W
+  page: plate-heat-exchanger-channels
+- kind: code
+  what: "The same: `GenericDistributed_HX_withMass` and `GenericDistributed_HX_Rwall`"
+  reference: Thermal resistances and heat balance of the same volumes, by hand
+  test: TRANSFORMTest.HeatExchangers.Distributed_HeatFlows
+  vars: ["unitTests.x[3]", "unitTests.x[4]", "unitTests.x[5]", "unitTests.x[6]"]
+  unit: W
+  page: plate-heat-exchanger-channels
+- kind: code
+  what: "The same: `Q_flow_tubeWall` in `summary`, added up from the start to steady state"
+  reference: Mass, heat capacity and steady temperatures of the wall, by hand
+  test: TRANSFORMTest.HeatExchangers.Distributed_HeatFlows
+  vars: ["unitTests.x[7]", "unitTests.x[8]", "unitTests.x[9]"]
+  unit: J
+  page: plate-heat-exchanger-channels
+- kind: code
   what: "Heat flow of `GenericDistributed_HX` with one node in the wall of round tubes, two volumes"
   reference: Heat balance of the volumes with the exact resistance of the tube wall
   test: TRANSFORMTest.HeatExchangers.Distributed_TwoSurfaces
@@ -156,11 +177,18 @@ $UA$ is the conductance of the whole exchanger, the inverse of the sum of the th
 
 - Set `p_a_start`, `T_a_start` and `m_flow_a_start` of both sides. The start temperature of the wall follows from those of the fluids; the wall of `GenericDistributed_HX_Rwall` has none.
 - By default the start temperatures are only a proposal to the solver. Set `energyDynamics = fill(Dynamics.FixedInitial, 3)` to hold them; the three entries are shell, tube and wall.
-- To begin at steady state, let the model run until the temperatures settle. A start with `SteadyStateInitial` did not converge for the example below in OpenModelica.
+- The start temperatures of the wall are those of the two fluids, not those that belong to the heat flow between them. With `FixedInitial` the heat flow is therefore wrong at the first moment: zero with `nR` of 2 or more, because each face has the temperature of the fluid beside it, and unequal on the two sides with one node, which starts at the mean of both fluids.
+- To start with the heat flow that belongs to the fluid temperatures, use `SteadyStateInitial` for the wall alone: `energyDynamics = {Dynamics.FixedInitial, Dynamics.FixedInitial, Dynamics.SteadyStateInitial}`. In OpenModelica also turn off the conduction along the tubes, `adiabaticDims = {false,true}`: with it the start of the example below is not found there. For long, thin tubes it changes little.
+- In `GenericDistributed_HX_withMass` the trace substances in the wall follow the same setting, unless `traceDynamics[3]` is set.
+- To begin at steady state on both sides too, let the model run until the temperatures settle. A start with `SteadyStateInitial` for all three did not converge for the example below in OpenModelica.
 
 ### Several exchangers
 
 `nParallel` equal exchangers are calculated as one. The flows at the ports are those of all together, the geometry is that of one, with its `nTubes` tubes.
+
+### Heat flows
+
+`summary` holds the heat flow from the tube wall into each fluid, `Q_flow_shell` and `Q_flow_tube`, for all tubes and all `nParallel` exchangers. In a steady state, without heat generation in the wall, they are equal and opposite. In a transient the difference is `Q_flow_tubeWall`, the heat that the wall takes up. Heat through additional surfaces, such as a shell wall, is not included.
 
 ### Shell wall and heat loss
 

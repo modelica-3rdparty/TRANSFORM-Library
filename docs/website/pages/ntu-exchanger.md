@@ -151,7 +151,7 @@ For $C_r = 0$, a fluid that boils or condenses, all of them give $1 - e^{-NTU}$.
 - Choose the arrangement as `EffectivenessNTU`. The default is counter flow. If you choose `ConcentricTube` yourself, set `counterflow = true`; without it, the class is parallel flow.
 - `port_a1` and `port_a2` are the inlets in the design direction in every arrangement.
 - Give `UA`, or `U` and `surfaceArea`. The defaults are 1000 W/(m²·K) and 1 m². `UA` is an input: you can write it as an equation of the flows.
-- Give the pressure losses as `R_1` and `R_2`, loss over flow in Pa/(kg/s). The default is 1, almost no loss.
+- Give the pressure losses as `R_1` and `R_2`, loss over flow in Pa/(kg/s). The default is 1, almost no loss. For a loss that grows with the square of the flow, keep them small and connect a [`NominalLoss`](../Fluid/FittingsAndResistances/NominalLoss.html) in front of the exchanger, with the pressure loss of that side at a known flow through all its tubes.
 - `Crossflow` asks whether the stream with the larger or the smaller rate is mixed, not which side. If the rates change places during a run, the other fluid counts as the mixed one.
 - For a fluid that boils or condenses in the whole exchanger, set its `cp_1` or `cp_2` to 1e10. Check that its flow is large enough: the model does not check whether all of it has boiled.
 

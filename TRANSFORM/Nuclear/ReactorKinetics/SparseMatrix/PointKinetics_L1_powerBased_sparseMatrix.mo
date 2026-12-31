@@ -210,6 +210,9 @@ equation
       der(Q_fission) = (rho - Beta)/Lambda*Q_fission + sum(lambdas .* Cs[:]) +
         Q_external/Lambda;
     end if;
+    assert(noEvent(Q_fission > -1e-6*Q_nominal),
+      "The fission power is negative (Q_fission = " + String(Q_fission) + " W). After a long time below critical the power is smaller than the error of the solver, which can have either sign. Give the neutron source Q_external that every reactor has.",
+      AssertionLevel.warning);
   end if;
   if traceDynamics == Dynamics.SteadyState then
     zeros(nC) = betas ./ Lambda*Q_fission - lambdas .* Cs[:];
@@ -431,6 +434,7 @@ equation
 <li>Redeclare the data of the <code>Reactivity</code> model and give its <code>mCs_start</code>, the atoms of the fissile isotopes included: without them the flux is undefined, and the run stops with a message.</li>
 <li>The isotopes count with their full reactivity, not the change since the start, so a steady start needs a <code>rho_input</code> that offsets it. The isotopes listed in <code>actinideIndex</code> of the data add no reactivity, all others count as absorbers: give the effect of burnup through <code>rho_input</code>.</li>
 <li><code>Q_total</code> is the fission power and the decay heat of <code>Data_DH</code>. The decay heat that a <code>Reactivity</code> model with decay heat calculates, <code>reactivity.Q_near</code> and <code>reactivity.Q_far</code>, is not in it: add it yourself, and leave <code>Data_DH</code> at its default, or it counts twice.</li>
+<li>When the reactor stays below critical for long, give <code>Q_external</code>. Without a neutron source the power falls below the error of the solver, can become negative, and may not rise again.</li>
 </ul>
 <p>Equations, use, example and checks: <a href=\"https://wyrdlab.github.io/TRANSFORM-Library/Nuclear/ReactorKinetics/SparseMatrix/PointKinetics_L1_powerBased_sparseMatrix.html\">Point kinetics with a list of isotopes</a> (web page).</p>
 </html>"));

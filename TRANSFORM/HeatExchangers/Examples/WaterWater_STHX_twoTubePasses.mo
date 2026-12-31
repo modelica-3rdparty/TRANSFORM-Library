@@ -34,9 +34,9 @@ model WaterWater_STHX_twoTubePasses "Water-water shell and tube exchanger with o
     nPorts=1) "Tube side outlet"
     annotation (Placement(transformation(extent={{80,-50},{60,-30}})));
   Modelica.Blocks.Sources.Ramp m_flow_tube(
-    height=6,
+    height=8,
     duration=50,
-    offset=6,
+    offset=8,
     startTime=300) "Tube side flow, doubled halfway"
     annotation (Placement(transformation(extent={{-114,-42},{-94,-22}})));
   TRANSFORM.Fluid.Pipes.GenericPipe_MultiTransferSurface shell(

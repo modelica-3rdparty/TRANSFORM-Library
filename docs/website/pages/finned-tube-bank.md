@@ -17,6 +17,7 @@ checks:
   reference: Correlation at a Reynolds number of 50, and heat balances of three volumes, solved outside Modelica
   test: TRANSFORMTest.Fluid.ClosureRelations.TubeBank_StartAtRest
   vars: ["unitTests.x[2]", "unitTests.x[4]"]
+  unit: K
   page: wall-heat-transfer-models
 - kind: code
   what: "Heat transfer coefficient on the fins, two banks with the narrowest gap in the row and on the diagonal, air at 4 m/s forward and 3 m/s backward, and air at rest, held at a Reynolds number of 50"

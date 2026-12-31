@@ -17,6 +17,7 @@ checks:
   reference: Correlation at a Reynolds number of 50, and heat balances of three volumes, solved outside Modelica
   test: TRANSFORMTest.Fluid.ClosureRelations.TubeBank_StartAtRest
   vars: ["unitTests.x[1]", "unitTests.x[3]"]
+  unit: K
   page: wall-heat-transfer-models
 - kind: code
   what: "Nusselt number of aligned tubes in 4 rows, three Reynolds numbers"

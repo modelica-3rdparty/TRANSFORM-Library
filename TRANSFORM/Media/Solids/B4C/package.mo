@@ -51,7 +51,7 @@ package B4C "Boron carbide, a neutron absorber"
 <ul>
 <li>For natural boron, dense and not irradiated. Pores and irradiation lower the conductivity strongly: the source states a standard deviation of 50 %.</li>
 <li>The conductivity was measured at a density of 2400 kg/m3, from 500 to 1100 K.</li>
-<li>The heat capacity is stated from 298 K. The thermal expansion, about 0.5 % in length at 1200 K, is not included in the density.</li>
+<li>The heat capacity is stated from 298 K. The thermal expansion is not included in the density.</li>
 <li><code>T_max</code> is 2700 K, just below the melting point.</li>
 <li>Enthalpy: integral of the heat capacity, zero at <code>T_reference</code>, 25 &deg;C.</li>
 </ul>

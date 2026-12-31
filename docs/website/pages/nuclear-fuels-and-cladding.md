@@ -71,10 +71,10 @@ checks:
   vars: ["unitTests.x[1]", "unitTests.x[2]", "unitTests.x[3]", "unitTests.x[4]"]
   page: solid-properties
 - kind: code
-  what: "The same for `UPuZr`"
+  what: "The same for `UPuZr`, also with 18.4 % plutonium and 11.5 % zirconium, and the density of `UZr` with 6 % zirconium"
   reference: "Equations of the sources, calculated outside Modelica [INL2018] [SAS4A]"
   test: TRANSFORMTest.Media.Solids.MetalFuels_Properties
-  vars: ["unitTests.x[5]", "unitTests.x[6]", "unitTests.x[7]", "unitTests.x[8]"]
+  vars: ["unitTests.x[5]", "unitTests.x[6]", "unitTests.x[7]", "unitTests.x[8]", "unitTests.x[12]", "unitTests.x[13]", "unitTests.x[14]", "unitTests.x[15]", "unitTests.x[16]"]
   page: solid-properties
 - kind: code
   what: "Temperature of a block of `UZr` and of `UPuZr`, heated from 25 °C through the change of structure"
@@ -171,7 +171,7 @@ $$\rho = \frac{1}{(1+\varepsilon)^3} \left( \frac{X_\mathrm{U}}{19050} + \frac{X
 | Change of structure | 940 to 1000 K, 20 kJ/kg | 600 to 650 °C, 39 kJ/kg |
 | $c_p$ below it | $(7.927 + 41.73\,t + 0.5697/t^2)/M$ | $4.184\,(6.36 + 0.00636\,\vartheta)/M$ |
 | $c_p$ above it | $35.2/M$ [Takahashi1989] | $4.184\,(3.79 + 0.00624\,\vartheta)/M$ |
-| $100\,\varepsilon$ | $-0.424 + 1.658\,t - 1.052\,t^2 + 1.115\,t^3$, a straight line above 900 K | $0.00175\,(\vartheta - 20)$ below; rises by 0.5 in the change and by 0.00201 per K above |
+| $100\,\varepsilon$ | $-0.424 + 1.658\,t - 1.052\,t^2 + 1.115\,t^3$, a straight line above 900 K | $0.00175\,(\vartheta - 20)$ below; rises by 0.5 in the change, then by 0.00201 per K |
 
 $$\lambda_\mathrm{UZr} = 16.309 + 27.13\,t - 46.27\,x + 22.985\,x^2$$
 
@@ -199,8 +199,9 @@ The enthalpy is the integral of the heat capacity. It is zero at 25 °C, for `UO
 - **Hot cladding.** `ZrNb_E125` holds up to 1100 K (827 °C). At 1140 K the alloy changes its structure and takes up 40 kJ/kg [IAEA2008]; this heat is not included.
 - **Conductivity of `UC`.** The source disagrees with itself: its equations, used here, give 21.7 W/(m·K) at 1000 °C, its Table 2.36 has 28.8. It reports that published data differ by up to a factor of two [IAEA2008].
 - **Conductivity of `ZircHydride`.** Published values differ widely. At 300 K the package gives 32 W/(m·K), at 600 K 29. A handbook has 45 and 35 for ZrH1.9 [LANL2025]; hydrided Zircaloy-4 has 19 to 23 from 320 to 770 K [LANL2024]. Repeat an important run with other values.
-- **Heat capacity of metal fuels.** Measured values differ. Those of `UZr` differ by up to 30 % between laboratories; the package is up to 12 % above [Takahashi1989]. For 20 % plutonium a later measurement is 18 % below `UPuZr` at 550 °C [INL2018].
-- **Conductivity of `UPuZr`.** From 200 °C it is within 12 % of the measured values for 15 to 18 % plutonium, at 100 °C within 20 %. With more than 20 % of plutonium and of zirconium it becomes negative at room temperature.
+- **Heat capacity of metal fuels.** Measured values differ. Those of `UZr` differ by up to 30 % between laboratories; the package is up to 12 % above [Takahashi1989] for 6 % zirconium and up to 16 % above for 17 %. For 20 % plutonium a later measurement is 18 % below `UPuZr` at 550 °C [INL2018].
+- **Conductivity of `UPuZr`.** From 200 °C it is within 12 % of the measured values for 15 to 18 % plutonium and 6 to 12 % zirconium. At 100 °C, and with 14 % zirconium, the difference reaches 20 %. Far outside, for example with 25 % of both, it becomes negative at room temperature.
+- **Fuel rods of `FuelModels`.** `Cylinder_FD` and the fuel models built on it take the heat capacity alone, without `region`. When such a rod passes through a change of structure, use a tolerance of 1e-6. At 1e-3 a rod can lose part of the heat.
 - **Metal fuel in a reactor** swells, takes up sodium in its pores and separates into zones. All of this changes the conductivity and is not included.
 - **Melting, cracks, swelling and chemical changes** are not included.
 
@@ -225,4 +226,4 @@ In the steady state the center is at 1120.6 K. By hand it is 1119.3 K: for a uni
 
 The equations of `UO2` and the two conductivities of `UC` are joined smoothly where the sources change from one equation to the next: the density of `UO2` within 1 K around 923 K, the conductivity of `UC` within 10 K around 700 °C. The changes of structure of the metal fuels are spread over 30 K (`UZr`) and 25 K (`UPuZr`) to both sides of their middle.
 
-In these narrow ranges the metal fuels take up much heat. A solver with a long time step could pass over such a range and lose this heat. `BaseProperties` of both therefore has the variable `region`, which makes the solver stop where the range begins, in its middle and where it ends.
+In these narrow ranges the metal fuels take up much heat. A solver with a long time step could pass over such a range and lose this heat. `BaseProperties` of both therefore has the variable `region`, which makes the solver stop where the range begins, in its middle and where it ends. A temperature that swings through the range in many places makes the run slower.

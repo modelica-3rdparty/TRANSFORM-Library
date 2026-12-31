@@ -212,7 +212,7 @@ For fluids that flow take a package from `Media.Fluids` or `Media.IdealGases`.
 | `Graphite_0` to `Graphite_4` | $-144.0 + 3667.7\,t - 2200\,t^2 + 462.5\,t^3$ |
 | `Alumina` | $1117 + 0.14\,\vartheta - 411\, e^{-0.006\,\vartheta}$ |
 | `B4C` [NIST] | $(95.999 + 23.165\,t - 0.4096\,t^2 + 0.0814\,t^3 - 4.395/t^2)/0.055255$ |
-| `Concrete` [NRC2010] | 900 up to 100 °C, 1000 at 200 °C, 1100 from 400 °C, straight lines between |
+| `Concrete` [NRC2010] | 900 up to 100 °C, 1000 at 200 °C, 1100 from 400 °C, straight lines between. The source prints 900 for 1000 in the line from 200 °C, which would then jump |
 | `FOAMGLAS` [Owens], `FiberGlassGeneric` [NCEL1983], `Helium` | Constant: 770, 960, 5193 |
 
 | Class | $\lambda$ in W/(m·K) |
@@ -283,6 +283,6 @@ In the steady state the pipe loses 72.6 W with glass fiber and 99.5 W with cellu
 
 ## Implementation
 
-`BaseProperties` of `Beryllium` has the variable `region`. It makes the solver stop where the change of structure begins, in its middle and where it ends. Without it a long time step can pass over the range, and its heat is lost.
+`BaseProperties` of `Beryllium` has the variable `region`. It makes the solver stop where the change of structure begins, in its middle and where it ends. Without it a long time step can pass over the range, and its heat is lost. `Cylinder_FD` and the fuel models built on it take the heat capacity alone, without `region`: use a tolerance of 1e-6 there when beryllium passes through the change.
 
 The conductivity of most classes is held at its value for 0 K below 0 K. No real solid gets there, but a solver that searches for a steady start can try such temperatures, and a conductivity of zero would give it a false solution.

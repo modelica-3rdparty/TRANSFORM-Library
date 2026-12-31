@@ -43,6 +43,7 @@ package Concrete "Dense concrete with siliceous aggregate"
 </ul>
 <h4>Assumptions and limits</h4>
 <ul>
+<li>The source prints Eq. 2.120, the heat capacity from 200 to 400 &deg;C, with 900 instead of 1000. It would then jump at 200 &deg;C; 1000 joins the equations on both sides.</li>
 <li>Properties of concrete depend on the aggregate, the water content and the age. Measured conductivities of siliceous concrete scatter by about 0.2 W/(m.K) around the mean. For a known concrete, extend this package and give its functions anew.</li>
 <li>For dry concrete. The heat that evaporates its water, mostly between 100 and 200 &deg;C, is not included, and neither is the mass that it loses when heated, up to 12 % at 1200 &deg;C.</li>
 <li>The formulas are stated from 20 to 1000 &deg;C.</li>

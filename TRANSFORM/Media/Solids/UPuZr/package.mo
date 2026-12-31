@@ -28,7 +28,7 @@ package UPuZr "Uranium-plutonium-zirconium alloy, a metal fuel, with 15 % pluton
     Real t_ref=T_reference - 273.15 "Reference temperature in degC";
   algorithm
     h := h_reference + TRANSFORM.Math.spliceTanh(
-      2.91 + 0.00379*t + 3.12e-6*t^2,
+      2.91 + 0.00379*t + 3.12e-6*t^2 - 0.00636*(t_ref - 25) - 3.18e-6*(t_ref^2 - 625),
       0.00636*(t - t_ref) + 3.18e-6*(t^2 - t_ref^2),
       state.T - T_trans,
       dT_trans)*4184/MM_const; // The two formulas are in kcal/mol
@@ -41,7 +41,7 @@ package UPuZr "Uranium-plutonium-zirconium alloy, a metal fuel, with 15 % pluton
     Real eps "Thermal expansion in length from 20 degC";
   algorithm
     eps := TRANSFORM.Math.spliceTanh(
-      17.5e-6*(T_trans - 293.15) + 0.005 + 20.1e-6*(T - T_trans),
+      17.5e-6*(T_trans - dT_trans - 293.15) + 0.005 + 20.1e-6*(T - T_trans - dT_trans),
       17.5e-6*(T - 293.15),
       T - T_trans,
       dT_trans);
@@ -63,7 +63,7 @@ package UPuZr "Uranium-plutonium-zirconium alloy, a metal fuel, with 15 % pluton
   algorithm
     // The slope of specificEnthalpy, with the heat of the changes of structure
     cp := TRANSFORM.Math.spliceTanh_der(
-      2.91 + 0.00379*t + 3.12e-6*t^2,
+      2.91 + 0.00379*t + 3.12e-6*t^2 - 0.00636*(t_ref - 25) - 3.18e-6*(t_ref^2 - 625),
       0.00636*(t - t_ref) + 3.18e-6*(t^2 - t_ref^2),
       state.T - T_trans,
       dT_trans,
@@ -76,17 +76,17 @@ package UPuZr "Uranium-plutonium-zirconium alloy, a metal fuel, with 15 % pluton
 <pre>package U20Pu10Zr = TRANSFORM.Media.Solids.UPuZr(mediumName=\"U20Pu10Zr\", X_Pu=0.2);</pre>
 <p><code>T</code> in K, <code>t</code> in &deg;C, <code>MM</code> the molar mass of the alloy in kg/mol:</p>
 <ul>
-<li><code>d = d0/(1 + eps)^3</code> with <code>1/d0 = X_Pu/19840 + X_Zr/6520 + (1 - X_Pu - X_Zr)/19050</code>. The expansion in length <code>eps</code> is <code>17.5e-6*(t - 20)</code> up to 600 &deg;C and rises by <code>20.1e-6</code> per K from 650 &deg;C, with a step of 0.5 % between [INL2018, Sections 2.4.1.4.1 to 2.4.1.4.3]</li>
+<li><code>d = d0/(1 + eps)^3</code> with <code>1/d0 = X_Pu/19840 + X_Zr/6520 + (1 - X_Pu - X_Zr)/19050</code>. The expansion in length <code>eps</code> is <code>17.5e-6*(t - 20)</code> up to 600 &deg;C and rises by <code>20.1e-6</code> per K from 650 &deg;C. Between these temperatures the length grows by 0.5 % [INL2018, Sections 2.4.1.4.1 to 2.4.1.4.3]</li>
 <li><code>cp = 4.184*(6.36 + 0.00636*t)/MM</code> J/(kg.K) up to 600 &deg;C and <code>4.184*(3.79 + 0.00624*t)/MM</code> from 650 &deg;C [INL2018, Eqs. 51 and 52]</li>
 <li><code>lambda = 17.5*((1 - 2.23*X_Zr)/(1 + 1.61*X_Zr) - 2.62*X_Pu) + 0.0154*((1 + 0.061*X_Zr)/(1 + 1.61*X_Zr) + 0.9*X_Pu)*T + 9.38e-6*(1 - 2.7*X_Pu)*T^2</code> W/(m.K) [SAS4A, Eq. A10.2-1]</li>
 </ul>
 <h4>Assumptions and limits</h4>
 <ul>
-<li>For 11 to 20 % plutonium and 6 to 15 % zirconium by mass. With more than 20 % of both the conductivity becomes negative at room temperature. Without plutonium use <a href=\"modelica://TRANSFORM.Media.Solids.UZr\">UZr</a>.</li>
+<li>For 11 to 20 % plutonium and 6 to 15 % zirconium by mass. Far outside, for example with 25 % of both, the conductivity becomes negative at room temperature. Without plutonium use <a href=\"modelica://TRANSFORM.Media.Solids.UZr\">UZr</a>.</li>
 <li>For fuel that has not been irradiated and has no pores. As cast, U-15Pu-10Zr has 15700 to 16000 kg/m3.</li>
 <li>Heat capacity: measured with 15 % plutonium and 10 % zirconium, taken per mole for other contents. A later measurement with 20 % plutonium is 18 % lower at 550 &deg;C.</li>
 <li>Between 600 and 650 &deg;C the alloy changes its crystal structure. The heat this takes, 39 kJ/kg, is spread over this range, in the enthalpy and in the heat capacity. Later measurements of similar alloys give 28 to 36 kJ/kg.</li>
-<li>Conductivity: from 200 &deg;C within 12 % of measured values for 15 to 18 % plutonium and 6 to 12 % zirconium, at 100 &deg;C within 20 %.</li>
+<li>Conductivity: from 200 &deg;C within 12 % of measured values for 15 to 18 % plutonium and 6 to 12 % zirconium. At 100 &deg;C, and with 14 % zirconium, the difference reaches 20 %.</li>
 <li><code>T_max</code> is 1100 &deg;C; U-15Pu-10Zr begins to melt at about 1106 &deg;C [SAS4A].</li>
 <li>Enthalpy: integral of the heat capacity, zero at <code>T_reference</code>, 25 &deg;C.</li>
 </ul>

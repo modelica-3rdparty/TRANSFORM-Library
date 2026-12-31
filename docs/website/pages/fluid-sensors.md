@@ -113,7 +113,7 @@ $h$ is the specific enthalpy. Mass fractions and trace substances mix in the sam
 
 ### Relative
 
-`RelativePressure` gives $p_a - p_b$. `RelativeTemperature` gives $T_a - T_b$, or $T_b - T_a$ with `refPort_a = false`.
+`RelativePressure` gives $p_a - p_b$. `RelativeTemperature` gives $T_a - T_b$, or $T_b - T_a$ with `refPort_a = false`. On the icons, + marks the port whose value counts positive and – the one that is subtracted.
 
 ## Assumptions and limits
 
@@ -132,6 +132,7 @@ $h$ is the specific enthalpy. Mass fractions and trace substances mix in the sam
 - **Pressure is the same** for both kinds, because a connection has one pressure.
 - **Keep `allowFlowReversal = true`** unless the flow can never turn. `false` does not stop a flow from `port_b`: the sensor then goes on showing the properties of the fluid of `port_a`, and components next to it can also read the wrong side. OpenModelica gives a warning in this case.
 - **Substances.** `substanceName` must be one of `Medium.substanceNames` or `Medium.extraPropertiesNames`; the defaults are `"water"` and `"CO2"`. In a mixture whose last mass fraction is the rest to 1, such as moist air, the last substance cannot be chosen: subtract the others from 1. A wrong name stops the run with a message.
+- **Several values in the diagram.** `TraceSubstancesTwoPort_multi` and `MassFractionsTwoPort_multi` show one value on the icon, chosen with `iDisplay`. For more, place a [number display](../Utilities/Visualizers/displayReal.html) for each beside the sensor, with `val = sensor.C[2]` or a multiple of it.
 - **Units.** The signal is in SI units. `iconUnit` changes only the number on the icon. `Pressure` shows MPa on the icon by default, temperatures °C.
 - **`m_flow_small`.** Raise it if the flow swings around zero and the signal drives something that reacts to every change.
 

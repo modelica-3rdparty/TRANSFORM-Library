@@ -16,12 +16,14 @@ checks:
   reference: "Python package `ht` (plate and cylinder) and the equation of the source (sphere), outside Modelica"
   test: TRANSFORMTest.HeatAndMassTransfer.HeatTransfer.FreeConvection_Functions
   vars: ["unitTests.x[1]", "unitTests.x[2]", "unitTests.x[3]"]
+  unit: " "
   page: free-convection
 - kind: code
   what: "Nusselt numbers of a horizontal plate in water, hot side up and hot side down (logarithm)"
   reference: "Equation (8.35) and those around it in [Lienhard2020] and the Python package `ht`, outside Modelica"
   test: TRANSFORMTest.HeatAndMassTransfer.HeatTransfer.FreeConvection_Functions
   vars: ["unitTests.x[4]", "unitTests.x[5]"]
+  unit: " "
   page: free-convection
 - kind: code
   what: "Nusselt numbers of a horizontal layer of a gas and of water, and of vertical layers of a gas 20 and 5 times as high as thick"
@@ -69,17 +71,16 @@ references:
 ---
 ## Choosing
 
-| Case | Class | Setting |
-| --- | --- | --- |
-| Vertical wall or the side of a wide vertical cylinder | `FreeConvection` in a [convection resistance](../../../Resistances/Heat/Convection.html) | `surface = Vertical` |
-| Surface of a pool, floor, top of a plate | the same | `HorizontalFacingUp` |
-| Ceiling, roof, bottom of a plate | the same | `HorizontalFacingDown` |
-| Horizontal pipe, from outside | the same | `HorizontalCylinder` |
-| Sphere, from outside | the same | `Sphere` |
-| Narrow gas gap between two surfaces | [`GasLayer`](../../../Resistances/Heat/GasLayer.html) | `isHorizontal` |
-| Your own model | The functions `Nu_...` of `Functions.SinglePhase.FreeConvection` | |
+| Case | Class | Setting | Function for your own model |
+| --- | --- | --- | --- |
+| Vertical wall or the side of a wide vertical cylinder | `FreeConvection` in a [convection resistance](../../../Resistances/Heat/Convection.html) | `surface = Vertical` | `Nu_ChurchillChu_VerticalPlate` |
+| Surface of a pool, floor, top of a plate | the same | `HorizontalFacingUp` | `Nu_RaithbyHollands_HorizontalPlate_Unstable` if it is warmer than the fluid, else `Nu_RaithbyHollands_HorizontalPlate_Stable` |
+| Ceiling, roof, bottom of a plate | the same | `HorizontalFacingDown` | The same two, the other way round |
+| Horizontal pipe, from outside | the same | `HorizontalCylinder` | `Nu_ChurchillChu_HorizontalCylinder` |
+| Sphere, from outside | the same | `Sphere` | `Nu_Churchill_Sphere` |
+| Narrow gas gap between two surfaces | [`GasLayer`](../../../Resistances/Heat/GasLayer.html) | `isHorizontal` | `Nu_Hollands_HorizontalLayer`, `Nu_Wright_VerticalLayer` |
 
-With a forced flow, use [another correlation](Nus_SinglePhase_2Region.html) unless $Gr/Re^2$ is much above 1.
+The functions are in `Functions.SinglePhase.FreeConvection`. With a forced flow, use [another correlation](Nus_SinglePhase_2Region.html) unless $Gr/Re^2$ is much above 1.
 
 ## Equations
 

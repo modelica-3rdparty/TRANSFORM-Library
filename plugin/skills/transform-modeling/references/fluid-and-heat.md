@@ -100,12 +100,12 @@ pressure (or flow) at its port: treat it as a state (or flow) end for the altern
 - Boundaries (`BoundaryConditions.Heat`): `Temperature(T=...)` (port `port`; `use_port=true` →
   input `T_ext`), `Temperature_multi(nPorts=..., use_port=...)` for an array of ports from one
   value, `HeatFlow`, `Adiabatic`. Array instances (`Temperature boundary[n]`) connect to arrays.
-- Conduction (`DiscritizedModels`): `Conduction_1D`, `Conduction_2D`, with
+- Conduction (`DiscretizedModels`; until release 1.4.0 `DiscritizedModels`): `Conduction_1D`, `Conduction_2D`, with
   `redeclare model Geometry = TRANSFORM.HeatAndMassTransfer.ClosureRelations.Geometry.Models.Cylinder_2D_r_z(nR=..., nZ=..., r_inner=..., r_outer=..., length_z=...)`
   and `redeclare package Material = ...`. Ports `port_a1`/`port_b1` (dimension 1, e.g. inner/outer
   radius) and `port_a2`/`port_b2` (dimension 2). Areas: `geometry.crossAreas_1`, `geometry.dlengths_2`.
 - A thick cylinder layer (insulation) on about 3 nodes: redeclare `ConductionModel` as
-  `...DiscritizedModels.BaseClasses.Dimensions_1.ParabolicFlux`. With the outer radius almost 5 times the
+  `...DiscretizedModels.BaseClasses.Dimensions_1.ParabolicFlux`. With the outer radius almost 5 times the
   inner one, the default `ForwardDifference_1O` passes 0.91 to 0.93 of the exact heat flow,
   `ParabolicFlux` all of it.
   Read that class's documentation first: it says when the default is better (many nodes) and

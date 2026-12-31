@@ -9,7 +9,7 @@ model Example_1_4_1_FuelElement
   TRANSFORM.HeatAndMassTransfer.BoundaryConditions.Heat.Temperature
     T_gas_infinite(T(displayUnit="degC") = 773.15)
     annotation (Placement(transformation(extent={{90,-10},{70,10}})));
-  DiscritizedModels.Conduction_1D fuel(
+  DiscretizedModels.Conduction_1D fuel(
     energyDynamics=Modelica.Fluid.Types.Dynamics.SteadyStateInitial,
     redeclare model Geometry =
         TRANSFORM.HeatAndMassTransfer.ClosureRelations.Geometry.Models.Sphere_1D_r (
@@ -17,7 +17,7 @@ model Example_1_4_1_FuelElement
     redeclare package Material =
         TRANSFORM.Media.Solids.CustomSolids.Lambda_1_d_7990_cp_500,
     redeclare model InternalHeatModel =
-        DiscritizedModels.BaseClasses.Dimensions_1.VolumetricHeatGeneration (
+        DiscretizedModels.BaseClasses.Dimensions_1.VolumetricHeatGeneration (
           q_ppps={q_ppp0.y*Modelica.Math.exp(-1*fuel.geometry.rs[i]/r_fuel.y)
             for i in 1:nNodes_1_fuel.k}))
     annotation (Placement(transformation(extent={{-38,-10},{-18,10}})));
@@ -25,7 +25,7 @@ model Example_1_4_1_FuelElement
     annotation (Placement(transformation(extent={{-100,70},{-92,78}})));
   Modelica.Blocks.Sources.IntegerConstant nNodes_1_fuel(k=50)
     annotation (Placement(transformation(extent={{-100,84},{-92,92}})));
-  DiscritizedModels.Conduction_1D clad(
+  DiscretizedModels.Conduction_1D clad(
     energyDynamics=Modelica.Fluid.Types.Dynamics.SteadyStateInitial,
     redeclare model Geometry =
         TRANSFORM.HeatAndMassTransfer.ClosureRelations.Geometry.Models.Sphere_1D_r (

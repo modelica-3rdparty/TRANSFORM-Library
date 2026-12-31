@@ -452,7 +452,7 @@ model GenericDistributed_HX
         extent={{-10,-10},{10,10}},
         rotation=0,
         origin={0,-80})));
-  TRANSFORM.HeatAndMassTransfer.DiscritizedModels.Conduction_2D tubeWall(
+  TRANSFORM.HeatAndMassTransfer.DiscretizedModels.Conduction_2D tubeWall(
     nParallel=tube.nParallel,
     energyDynamics=energyDynamics[3],
     // One node along the tube has no conduction to turn off, and the shut form needs a temperature at both ends

@@ -35,7 +35,7 @@ summary: This group holds the properties of fluids and solids that the Modelica 
 - **`Linear...` fluids** are for a liquid that never boils. They have no message below the melting point. Use the flow and heat transfer models for a single phase.
 - **Boiling** needs a medium with both phases: `StandardWater`, [`Water_ph`](../Media/Fluids/Water/Water_ph.html) or [`R134a_ph`](../Media/Fluids/R134a/R134a_ph.html).
 - **One medium for each circuit.** Connected fluid components need the same package. The two sides of a [heat exchanger](../HeatExchangers/GenericDistributed_HX.html) may differ.
-- **Solids** go into `Material` of [`Conduction_1D`](../HeatAndMassTransfer/DiscritizedModels/Conduction_1D.html), walls and pipes with walls.
+- **Solids** go into `Material` of [`Conduction_1D`](../HeatAndMassTransfer/DiscretizedModels/Conduction_1D.html), walls and pipes with walls.
 - **Tritium and other substances** are added to a fluid with `extraPropertiesNames`. Solubility and diffusion are on [a page of their own](../Media/ClosureModels/HenrysLawCoefficient/Models/ExponentialTemperature.html).
 
 ### Not in this group

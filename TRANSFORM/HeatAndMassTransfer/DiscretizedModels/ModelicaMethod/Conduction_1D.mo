@@ -1,0 +1,242 @@
+within TRANSFORM.HeatAndMassTransfer.DiscretizedModels.ModelicaMethod;
+model Conduction_1D "1-D conduction model built from connected volumes and resistances"
+  extends TRANSFORM.HeatAndMassTransfer.ClosureRelations.Geometry.ConductionIcons(
+      final figure=geometry.figure);
+  final parameter Integer nVs[1]=geometry.ns "# of volumes in each dimension";
+  extends TRANSFORM.HeatAndMassTransfer.Interfaces.Records.InitialConditions.DistributedVolume_solid1D(
+      final ns=nVs);
+  extends TRANSFORM.HeatAndMassTransfer.Interfaces.Records.EnergyDynamics;
+  replaceable model Geometry =
+      TRANSFORM.HeatAndMassTransfer.ClosureRelations.Geometry.Models.Plane_1D
+    constrainedby TRANSFORM.HeatAndMassTransfer.ClosureRelations.Geometry.Models.PartialGeometry_1D
+    "Shape and dimensions" annotation (choicesAllMatching=true);
+  Geometry geometry "Shape and dimensions"
+    annotation (Placement(transformation(extent={{-78,82},{-62,98}})));
+  parameter Real nParallel = 1 "# of parallel components";
+  parameter Boolean use_HeatTransfer=false "= true to add the external heat ports";
+  /* Advanced Tab */
+  parameter Boolean use_Density = false "= true to use the user specified d, false the density of Material" annotation(Dialog(tab="Advanced"));
+   input SI.Density d = 1 "Density" annotation (Dialog(group="Inputs",tab="Advanced",enable=use_Density));
+  parameter Boolean use_HeatCapacity = false "= true to use the user specified cp, false the cp of Material" annotation(Dialog(tab="Advanced"));
+   input SI.SpecificHeatCapacity cp = 1 "Specific heat capacity"
+     annotation (Dialog(group="Inputs",tab="Advanced",enable=use_HeatCapacity));
+  parameter Boolean use_Lambda = false "= true to use the user specified lambda, false that of Material" annotation(Dialog(tab="Advanced"));
+   input SI.ThermalConductivity lambda = 1 "Thermal conductivity"
+      annotation (Dialog(group="Inputs",tab="Advanced",enable=use_Lambda));
+  parameter Boolean exposeState_a1=true
+    "= true to define T at port_a1, false to define Q_flow" annotation(Dialog(group="Model Structure",tab="Advanced"),choices(checkBox=true));
+  parameter Boolean exposeState_b1=false
+    "= true to define T at port_b1, false to define Q_flow" annotation(Dialog(group="Model Structure",tab="Advanced"),choices(checkBox=true));
+  final parameter Integer nFM_1=if exposeState_a1 and exposeState_b1 then nVs[1]
+       - 1 else if not exposeState_a1 and not exposeState_b1 then nVs[1] + 1
+       else nVs[1] "# of flow models in dimension 1";
+  Volumes.UnitVolume                      unitCell[nVs[1]](
+    T_start=Ts_start,
+    each energyDynamics=energyDynamics,
+    d=if use_Density then fill(d, nVs[1]) else fill(Material.density_T(Material.T_reference), nVs[1]),
+    cp=if use_HeatCapacity then fill(cp, nVs[1]) else
+        Material.specificHeatCapacityCp_T(unitCell.T),
+    V=geometry.Vs,
+    Q_gen=nFlow_Q_gen.port_n) "Energy balance of each volume"
+    annotation (Placement(transformation(extent={{-10,-30},{10,-10}})));
+  Modelica.Blocks.Interfaces.RealInput Q_gen[nVs[1]](each unit="W") "Heat generation rate in each volume, all parallel components"
+    annotation (Placement(transformation(extent={{-120,40},{-100,60}}),
+        iconTransformation(extent={{-120,40},{-100,60}})));
+  Resistances.Heat.Plane                           conductor_1[nFM_1](
+    L=lengths_1FM,
+    crossArea=crossAreas_1FM,
+    lambda=if use_Lambda then fill(lambda, nFM_1) else
+        Material.thermalConductivity_T(0.5*(conductor_1.port_a.T + conductor_1.port_b.T))) "Conduction along dimension 1"
+    annotation (Placement(transformation(extent={{-10,10},{10,30}})));
+  Interfaces.HeatPort_Flow port_a1 "Heat port of volume [1]" annotation (Placement(
+        transformation(extent={{-110,-10},{-90,10}}), iconTransformation(extent=
+           {{-110,-10},{-90,10}})));
+  TRANSFORM.HeatAndMassTransfer.Interfaces.HeatPort_State port_b1 "Heat port of volume [end]" annotation (
+      Placement(transformation(extent={{90,-10},{110,10}}), iconTransformation(
+          extent={{90,-10},{110,10}})));
+  BoundaryConditions.Parallel_Real nFlow_Q_gen[nVs[1]](each nParallel=nParallel) "Division of Q_gen among the parallel components"
+    annotation (Placement(transformation(extent={{-80,40},{-60,60}})));
+  BoundaryConditions.Heat.ParallelFlow nFlow_a1(nParallel=nParallel) "Division of port_a1 heat among the parallel components"
+    annotation (Placement(transformation(extent={{-80,-10},{-60,10}})));
+  BoundaryConditions.Heat.ParallelFlow nFlow_b1(nParallel=nParallel) "Division of port_b1 heat among the parallel components"
+    annotation (Placement(transformation(extent={{80,-10},{60,10}})));
+  Interfaces.HeatPort_Flow heatPort_external[nVs[1]] if use_HeatTransfer "External heat transfer in non-discretized dimensions" annotation (Placement(
+        transformation(extent={{-90,-90},{-70,-70}}),
+                                                    iconTransformation(extent={{-90,-90},
+            {-70,-70}})));
+  BoundaryConditions.Heat.ParallelFlow nFlow_heatPort_external[nVs[1]](each
+      nParallel=nParallel)
+    if use_HeatTransfer "Division of external heat among the parallel components" annotation (Placement(transformation(
+        extent={{-10,-10},{10,10}},
+        rotation=45,
+        origin={-60,-60})));
+protected
+  Modelica.Blocks.Interfaces.RealOutput crossAreas_1FM[nFM_1];
+  Modelica.Blocks.Interfaces.RealOutput lengths_1FM[nFM_1];
+  Boolean above[size(Material.Ts_event, 1),nVs[1]]={{unitCell[i].T > Material.Ts_event[k] for i in 1:nVs[1]} for k in 1:size(Material.Ts_event, 1)}
+    "= true above each temperature of Material.Ts_event: there the solver stops";
+equation
+  // Only a warning: such runs went on before. noEvent: no search for the time of crossing. initial(): the
+  // iterations of the start may pass values outside. 0.1 K: the error of the solver at a limit.
+  assert(initial() or use_Density and use_HeatCapacity and use_Lambda or noEvent(min(unitCell.T) >= Material.T_lowest - 0.1 and max(unitCell.T) <= Material.T_highest + 0.1), "The temperature in the solid leaves the range of its material " + Material.mediumName + ", " + String(Material.T_lowest) + " to " + String(Material.T_highest) + " K. Outside it the properties are extrapolated.", AssertionLevel.warning);
+  // Dimension-1 Section
+  if exposeState_a1 and exposeState_b1 then
+    assert(nVs[1] > 1, "nVs[1] must be > 1 if exposeState_a1 and exposeState_b1 = true");
+  end if;
+  if exposeState_a1 and exposeState_b1 then
+    //nFM = nV-1
+    // Connections
+    connect(nFlow_a1.port_n, unitCell[1].port);
+    for i in 1:nFM_1 loop
+      connect(unitCell[i].port, conductor_1[i].port_a);
+    end for;
+    for i in 1:nFM_1 loop
+      connect(conductor_1[i].port_b, unitCell[i + 1].port);
+    end for;
+    connect(unitCell[nFM_1 + 1].port, nFlow_b1.port_n);
+    // Variables
+    for i in 1:nFM_1 loop
+      crossAreas_1FM[i] = geometry.crossAreas_1[i + 1];
+    end for;
+    if nFM_1 == 1 then
+      lengths_1FM[1] = geometry.dlengths_1[1] + geometry.dlengths_1[2];
+    else
+      lengths_1FM[1] = geometry.dlengths_1[1] + 0.5*geometry.dlengths_1[2];
+      for i in 2:nFM_1 - 1 loop
+        lengths_1FM[i] = 0.5*(geometry.dlengths_1[i] + geometry.dlengths_1
+          [i + 1]);
+      end for;
+      lengths_1FM[nFM_1] = 0.5*geometry.dlengths_1[nFM_1] + geometry.dlengths_1
+        [nFM_1 + 1];
+    end if;
+  elseif exposeState_a1 and not exposeState_b1 then
+    //nFM = nV
+    // Connections
+    connect(nFlow_a1.port_n, unitCell[1].port);
+    for i in 1:nFM_1 loop
+      connect(unitCell[i].port, conductor_1[i].port_a);
+    end for;
+    for i in 1:nFM_1 - 1 loop
+      connect(conductor_1[i].port_b, unitCell[i + 1].port);
+    end for;
+    connect(conductor_1[nFM_1].port_b, nFlow_b1.port_n);
+    // Variables
+    for i in 1:nFM_1 loop
+      crossAreas_1FM[i] = geometry.crossAreas_1[i + 1];
+    end for;
+    if nFM_1 == 1 then
+      lengths_1FM[1] = geometry.dlengths_1[1];
+    elseif geometry.closedDim_1 then
+      // A ring: the step across the seam is as long as the others
+      for i in 1:nFM_1 - 1 loop
+        lengths_1FM[i] = 0.5*(geometry.dlengths_1[i] + geometry.dlengths_1[i + 1]);
+      end for;
+      lengths_1FM[nFM_1] = 0.5*(geometry.dlengths_1[nFM_1] + geometry.dlengths_1[1]);
+    else
+      lengths_1FM[1] = geometry.dlengths_1[1] + 0.5*geometry.dlengths_1[2];
+      for i in 2:nFM_1 - 1 loop
+        lengths_1FM[i] = 0.5*(geometry.dlengths_1[i] + geometry.dlengths_1
+          [i + 1]);
+      end for;
+      lengths_1FM[nFM_1] = 0.5*geometry.dlengths_1[nFM_1];
+    end if;
+  elseif not exposeState_a1 and exposeState_b1 then
+    //nFM = nV
+    // Connections
+    connect(nFlow_a1.port_n, conductor_1[1].port_a);
+    for i in 1:nFM_1 - 1 loop
+      connect(unitCell[i].port, conductor_1[i + 1].port_a);
+    end for;
+    for i in 1:nFM_1 loop
+      connect(conductor_1[i].port_b, unitCell[i].port);
+    end for;
+    connect(unitCell[nFM_1].port, nFlow_b1.port_n);
+    // Variables
+    for i in 1:nFM_1 loop
+      crossAreas_1FM[i] = geometry.crossAreas_1[i];
+    end for;
+    if nFM_1 == 1 then
+      lengths_1FM[1] = geometry.dlengths_1[1];
+    elseif geometry.closedDim_1 then
+      // A ring: the step across the seam is as long as the others
+      lengths_1FM[1] = 0.5*(geometry.dlengths_1[nFM_1] + geometry.dlengths_1[1]);
+      for i in 2:nFM_1 loop
+        lengths_1FM[i] = 0.5*(geometry.dlengths_1[i - 1] + geometry.dlengths_1[i]);
+      end for;
+    else
+      lengths_1FM[1] = 0.5*geometry.dlengths_1[1];
+      for i in 2:nFM_1 - 1 loop
+        lengths_1FM[i] = 0.5*(geometry.dlengths_1[i - 1] + geometry.dlengths_1
+          [i]);
+      end for;
+      lengths_1FM[nFM_1] = 0.5*geometry.dlengths_1[nFM_1 - 1] + geometry.dlengths_1
+        [nFM_1];
+    end if;
+  elseif not exposeState_a1 and not exposeState_b1 then
+    //nFM = nV+1;
+    // Connections
+    connect(nFlow_a1.port_n, conductor_1[1].port_a);
+    for i in 1:nFM_1 - 1 loop
+      connect(unitCell[i].port, conductor_1[i + 1].port_a);
+    end for;
+    for i in 1:nFM_1 - 1 loop
+      connect(conductor_1[i].port_b, unitCell[i].port);
+    end for;
+    connect(conductor_1[nFM_1].port_b, nFlow_b1.port_n);
+    // Variables
+    for i in 1:nFM_1 loop
+      crossAreas_1FM[i] = geometry.crossAreas_1[i];
+    end for;
+    lengths_1FM[1] = 0.5*geometry.dlengths_1[1];
+    for i in 2:nFM_1 - 1 loop
+      lengths_1FM[i] = 0.5*(geometry.dlengths_1[i - 1] + geometry.dlengths_1
+        [i]);
+    end for;
+    lengths_1FM[nFM_1] = 0.5*geometry.dlengths_1[nFM_1 - 1];
+  else
+    assert(false, "Unknown model structure");
+  end if;
+  connect(port_a1, nFlow_a1.port_1)
+    annotation (Line(points={{-100,0},{-80,0}}, color={191,0,0}));
+  connect(port_b1,nFlow_b1.port_1)
+    annotation (Line(points={{100,0},{90,0},{80,0}}, color={191,0,0}));
+  connect(Q_gen, nFlow_Q_gen.port_1)
+    annotation (Line(points={{-110,50},{-96,50},{-80,50}}, color={0,0,127}));
+  connect(heatPort_external, nFlow_heatPort_external.port_1) annotation (Line(
+        points={{-80,-80},{-67.0711,-80},{-67.0711,-67.0711}}, color={191,0,0}));
+  connect(nFlow_heatPort_external.port_n, unitCell.port) annotation (Line(
+        points={{-52.9289,-52.9289},{-52.9289,-30},{0,-30}}, color={191,0,0}));
+  annotation (defaultComponentName="wall",
+        Icon(coordinateSystem(preserveAspectRatio=false),
+          graphics={
+          Ellipse(
+            extent={{-92,30},{-108,-30}},
+            lineColor={215,215,215},
+            fillColor={0,0,0},
+            fillPattern=FillPattern.Forward,
+            visible=exposeState_a1),
+          Ellipse(
+            extent={{108,28},{92,-32}},
+            lineColor={215,215,215},
+            fillColor={0,0,0},
+            fillPattern=FillPattern.Forward,
+            visible=exposeState_b1),
+          Ellipse(
+            extent={{8.94975,29.8492},{-8.94975,-29.8492}},
+            lineColor={215,215,215},
+            fillColor={0,0,0},
+            fillPattern=FillPattern.Backward,
+            origin={-79.2218,-79.435},
+            rotation=45,
+            visible=use_HeatTransfer)}),
+          Diagram(coordinateSystem(
+            preserveAspectRatio=false)),
+    Documentation(info="<html>
+<p>Heat conduction along one dimension of a solid, with a <code>UnitVolume</code> for each volume and a plane resistance between them. Use <code>DiscretizedModels.Conduction_1D</code> for a new model: it takes the same geometry models and adds a choice of flow and heat generation models and a moving solid, and <code>HMTransfer_1D</code> adds trace substances.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li>Outside the range of the material, <code>Material.T_lowest</code> to <code>Material.T_highest</code>, the run goes on with a warning and extrapolated properties. <code>DiscretizedModels.Conduction_1D</code> stops there.</li>
+</ul>
+<p>Equations, use, example and checks: <a href=\"https://wyrdlab.github.io/TRANSFORM-Library/HeatAndMassTransfer/DiscretizedModels/ModelicaMethod/Conduction_1D.html\">Heat conduction built from volumes and resistances (older models)</a> (web page).</p>
+</html>"));
+end Conduction_1D;

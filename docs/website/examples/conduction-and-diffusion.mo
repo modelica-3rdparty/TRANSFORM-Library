@@ -1,6 +1,6 @@
 model HydrogenThroughSteel "Hydrogen diffuses through a hot steel wall"
   import TRANSFORM.HeatAndMassTransfer;
-  HeatAndMassTransfer.DiscritizedModels.HMTransfer_1D wall(
+  HeatAndMassTransfer.DiscretizedModels.HMTransfer_1D wall(
     redeclare package Material = TRANSFORM.Media.Solids.SS316,
     redeclare model Geometry = HeatAndMassTransfer.ClosureRelations.Geometry.Models.Plane_1D
         (nX=20, length_x=0.002, length_y=1, length_z=1),

@@ -52,7 +52,7 @@ checks:
 - kind: code
   what: "Steady outlet enthalpy of water, 1 kg/s, with 100 kW on the outside of a wall without heat storage"
   reference: Energy balance, inlet enthalpy plus heat over mass flow
-  test: TRANSFORMTest.HeatAndMassTransfer.DiscritizedModels.SteadyWall_States
+  test: TRANSFORMTest.HeatAndMassTransfer.DiscretizedModels.SteadyWall_States
   vars: ["unitTests.x[2]"]
   unit: J/kg
   page: steady-conduction-volumes

@@ -38,13 +38,13 @@ checks:
 - kind: code
   what: "Temperature of insulated steel walls from 900 K with 1 kW/kg for 200 s, `SimpleWall` and `SimpleWall_Cylinder`"
   reference: Energy balance, by hand
-  test: TRANSFORMTest.HeatAndMassTransfer.DiscritizedModels.FixedMass_GivenPower
+  test: TRANSFORMTest.HeatAndMassTransfer.DiscretizedModels.FixedMass_GivenPower
   vars: ["unitTests.x[1]", "unitTests.x[2]"]
   page: wall-heat-storage
 - kind: code
   what: "Temperature of insulated solids that change their size while they are heated, `UnitVolume`, `UnitVolume_withMedia`, `SimpleWall_Cylinder` and `SimpleWall_noMedia`"
   reference: Energy balance with a fixed mass, by hand
-  test: TRANSFORMTest.HeatAndMassTransfer.DiscritizedModels.FixedMass_ChangingSize
+  test: TRANSFORMTest.HeatAndMassTransfer.DiscretizedModels.FixedMass_ChangingSize
   vars: ["unitTests.x[5]", "unitTests.x[6]", "unitTests.x[7]", "unitTests.x[8]"]
   page: wall-heat-storage
 - kind: code
@@ -79,7 +79,7 @@ not_covered: |
 | Piece of solid with one port and no resistance | `UnitVolume_withMedia`, or `UnitVolume` with your own properties |
 | The same with trace substances | `UnitVolume_wTraceMass_withMedia`, or `UnitVolume_wTraceMass` with your own properties |
 
-For temperatures inside the wall use [heat conduction in a solid](../DiscritizedModels/Conduction_1D.html).
+For temperatures inside the wall use [heat conduction in a solid](../DiscretizedModels/Conduction_1D.html).
 
 ## Equations
 

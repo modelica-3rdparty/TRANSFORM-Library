@@ -269,7 +269,7 @@ The density of `Helium` is $48.13/T$, the ideal gas at 1 bar. The enthalpy is th
 
 - Redeclare `Material` of the wall or solid: `redeclare package Material = TRANSFORM.Media.Solids.Copper.OFHC_RRR200`. The graphites are in `TRANSFORM.Media.Solids.Graphite`.
 - **Mass:** a solid keeps the mass that it has with the density at 25 °C.
-- **Start temperature:** the default of [divided solids](../../HeatAndMassTransfer/DiscritizedModels/Conduction_1D.html) is 25 °C. For a solid that starts hot set it, with `energyDynamics = FixedInitial` so that it holds.
+- **Start temperature:** the default of [divided solids](../../HeatAndMassTransfer/DiscretizedModels/Conduction_1D.html) is 25 °C. For a solid that starts hot set it, with `energyDynamics = FixedInitial` so that it holds.
 - **Electric heating:** `OFHC_RRR200` is the only solid of the library with an electrical resistivity, from 50 to 500 K. `OhmicHeatGeneration` needs it.
 - **Molar mass:** `Rhenium`, `Beryllium`, `B4C` and `YSZ` have their own, `YSZ` that of pure zirconia. The others keep the placeholder 0.1 kg/mol.
 - **Other product:** [materials of your own](CustomSolids/Lambda_20_d_7990_cp_500.html) shows a package to copy.

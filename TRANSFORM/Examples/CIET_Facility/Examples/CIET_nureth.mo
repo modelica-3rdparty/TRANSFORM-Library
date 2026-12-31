@@ -874,7 +874,7 @@ model CIET_nureth "Final model of the CIET facility"
         C0=0.3333333),
     use_HeatTransfer=true,
     redeclare model InternalHeatModel_wall =
-        TRANSFORM.HeatAndMassTransfer.DiscritizedModels.BaseClasses.Dimensions_2.GenericHeatGeneration (
+        TRANSFORM.HeatAndMassTransfer.DiscretizedModels.BaseClasses.Dimensions_2.GenericHeatGeneration (
          Q_gen=(PowerTable.y)/integer(data.pipes.table[data.index_6, 1])/S6.geometry.nR))
     annotation (Placement(transformation(
         extent={{-10,-10},{10,10}},

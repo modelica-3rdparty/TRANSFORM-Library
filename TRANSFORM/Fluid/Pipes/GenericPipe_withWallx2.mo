@@ -87,13 +87,13 @@ model GenericPipe_withWallx2 "Pipe model with two concentric walls, 2-D conducti
     "= true to define T at the outer wall, false to define Q_flow" annotation (Dialog(group=
          "Model Structure", tab="Advanced"));
   replaceable model InternalHeatModel_wall =
-      TRANSFORM.HeatAndMassTransfer.DiscritizedModels.BaseClasses.Dimensions_2.GenericHeatGeneration
-    constrainedby TRANSFORM.HeatAndMassTransfer.DiscritizedModels.BaseClasses.Dimensions_2.PartialInternalHeatGeneration
+      TRANSFORM.HeatAndMassTransfer.DiscretizedModels.BaseClasses.Dimensions_2.GenericHeatGeneration
+    constrainedby TRANSFORM.HeatAndMassTransfer.DiscretizedModels.BaseClasses.Dimensions_2.PartialInternalHeatGeneration
     "Internal heat generation in the inner wall" annotation (Dialog(group="Heat Transfer"),
       choicesAllMatching=true);
   replaceable model InternalHeatModel_wall_2 =
-      TRANSFORM.HeatAndMassTransfer.DiscritizedModels.BaseClasses.Dimensions_2.GenericHeatGeneration
-    constrainedby TRANSFORM.HeatAndMassTransfer.DiscritizedModels.BaseClasses.Dimensions_2.PartialInternalHeatGeneration
+      TRANSFORM.HeatAndMassTransfer.DiscretizedModels.BaseClasses.Dimensions_2.GenericHeatGeneration
+    constrainedby TRANSFORM.HeatAndMassTransfer.DiscretizedModels.BaseClasses.Dimensions_2.PartialInternalHeatGeneration
     "Internal heat generation in the second wall" annotation (Dialog(group="Heat Transfer"),
       choicesAllMatching=true);
   GenericPipe_MultiTransferSurface
@@ -139,7 +139,7 @@ model GenericPipe_withWallx2 "Pipe model with two concentric walls, 2-D conducti
     redeclare model Geometry = Geometry,
     calc_Wb=calc_Wb) "Fluid in the pipe"
     annotation (Placement(transformation(extent={{-10,-90},{10,-70}})));
-  HeatAndMassTransfer.DiscritizedModels.Conduction_2D wall(
+  HeatAndMassTransfer.DiscretizedModels.Conduction_2D wall(
     redeclare package Material = Material,
     nParallel=nParallel,
     redeclare model InternalHeatModel = InternalHeatModel_wall,
@@ -202,7 +202,7 @@ model GenericPipe_withWallx2 "Pipe model with two concentric walls, 2-D conducti
     geometry.nSurfaces - 1] if geometry.nSurfaces > 1 "Heat ports of the fluid's further surfaces"
     annotation (Placement(transformation(extent={{20,-80},{40,-60}}),
         iconTransformation(extent={{20,-10},{40,10}})));
-  HeatAndMassTransfer.DiscritizedModels.Conduction_2D wall_2(
+  HeatAndMassTransfer.DiscretizedModels.Conduction_2D wall_2(
     nParallel=nParallel,
     exposeState_b1=exposeState_outerWall,
     exposeState_a2=exposeState_a,

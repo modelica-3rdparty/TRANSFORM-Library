@@ -11,8 +11,8 @@ summary: This group holds walls and rods that store heat, resistances that do no
 
 | Case | Take | Reason |
 | --- | --- | --- |
-| Temperature inside a wall or a rod | [`Conduction_1D`](../HeatAndMassTransfer/DiscritizedModels/Conduction_1D.html) | Volumes along the path of the heat |
-| Tube wall along a pipe | [`Conduction_2D`](../HeatAndMassTransfer/DiscritizedModels/Conduction_1D.html) | One row of volumes for each pipe volume |
+| Temperature inside a wall or a rod | [`Conduction_1D`](../HeatAndMassTransfer/DiscretizedModels/Conduction_1D.html) | Volumes along the path of the heat |
+| Tube wall along a pipe | [`Conduction_2D`](../HeatAndMassTransfer/DiscretizedModels/Conduction_1D.html) | One row of volumes for each pipe volume |
 | Thin wall that has to warm up | [`SimpleWall`](../HeatAndMassTransfer/Volumes/SimpleWall.html) | Enough below a Biot number of 0.1 |
 | Insulation, layer without stored heat | [`Plane`](../HeatAndMassTransfer/Resistances/Heat/Plane.html), `Cylinder` | Follows a change at once |
 | Gap or joint between two solids | [`Contact`](../HeatAndMassTransfer/Resistances/Heat/Plane.html) | You give the resistance for 1 m² |
@@ -20,7 +20,7 @@ summary: This group holds walls and rods that store heat, resistances that do no
 | The same, coefficient from the flow | [`ConvectionMedia_singleNode`](../HeatAndMassTransfer/Resistances/Heat/Convection.html) | You choose fluid and formula; the default has no resistance |
 | Hot surface to the room | [`Radiation`](../HeatAndMassTransfer/Resistances/Heat/Radiation.html) | Connect it beside `Convection` |
 | Finned surface | [`Fin`](../HeatAndMassTransfer/FinEfficiency/StraightRectangular.html) | Takes the efficiency from a model of the fin |
-| Tritium or hydrogen through a wall | [`HMTransfer_1D`](../HeatAndMassTransfer/DiscritizedModels/HMTransfer_1D.html) | Heat and diffusion in one wall |
+| Tritium or hydrogen through a wall | [`HMTransfer_1D`](../HeatAndMassTransfer/DiscretizedModels/HMTransfer_1D.html) | Heat and diffusion in one wall |
 | Given temperature or heat flow | [`Temperature`](../HeatAndMassTransfer/BoundaryConditions/Heat/Temperature.html), `HeatFlow` | Constant, or from a signal |
 | Given concentration | [`Concentration`](../HeatAndMassTransfer/BoundaryConditions/Mass/Concentration.html) | Constant, or from a signal |
 

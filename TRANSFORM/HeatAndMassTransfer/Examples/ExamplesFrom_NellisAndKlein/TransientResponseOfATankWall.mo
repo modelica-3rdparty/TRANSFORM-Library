@@ -21,7 +21,7 @@ model TransientResponseOfATankWall
   Modelica.Blocks.Sources.Constant Ac(k=1)
     "Cross sectional area perpendicular to heat transfer"
     annotation (Placement(transformation(extent={{-100,84},{-92,92}})));
-  DiscritizedModels.Conduction_1D wall(
+  DiscretizedModels.Conduction_1D wall(
     redeclare model Geometry =
         TRANSFORM.HeatAndMassTransfer.ClosureRelations.Geometry.Models.Plane_1D (
                                                                        nX=

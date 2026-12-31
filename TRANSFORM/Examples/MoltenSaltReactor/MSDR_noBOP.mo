@@ -422,7 +422,7 @@ parameter SI.MoleFraction Li6_molefrac = 1.0-Li7_molefrac
         extent={{-10,-10},{10,10}},
         rotation=90,
         origin={0,112})));
-  TRANSFORM.HeatAndMassTransfer.DiscritizedModels.HMTransfer_2D
+  TRANSFORM.HeatAndMassTransfer.DiscretizedModels.HMTransfer_2D
                                                       fuelCellG(
     redeclare package Material = Media.Solids.Graphite.Graphite_0,
     nParallel=2*data_RCTR.nfG*data_RCTR.nFcells,
@@ -438,7 +438,7 @@ parameter SI.MoleFraction Li6_molefrac = 1.0-Li7_molefrac
     T_a2_start=data_PHX.T_outlet_tube,
     showName=systemTF.showName,
     redeclare model InternalHeatModel =
-        TRANSFORM.HeatAndMassTransfer.DiscritizedModels.BaseClasses.Dimensions_2.GenericHeatGeneration (
+        TRANSFORM.HeatAndMassTransfer.DiscretizedModels.BaseClasses.Dimensions_2.GenericHeatGeneration (
          Q_gens=Qs_gen_fuellCellG),
     T_a1_start=0.5*(data_PHX.T_inlet_tube + data_PHX.T_outlet_tube),
     T_b1_start=0.5*(data_PHX.T_inlet_tube + data_PHX.T_outlet_tube),
@@ -466,7 +466,7 @@ parameter SI.MoleFraction Li6_molefrac = 1.0-Li7_molefrac
         extent={{10,-10},{-10,10}},
         rotation=270,
         origin={-30,-30})));
-  TRANSFORM.HeatAndMassTransfer.DiscritizedModels.HMTransfer_2D
+  TRANSFORM.HeatAndMassTransfer.DiscretizedModels.HMTransfer_2D
                                                       reflA_upperG(
     redeclare package Material = Media.Solids.Graphite.Graphite_0,
     T_a2_start=data_PHX.T_inlet_tube,
@@ -486,7 +486,7 @@ parameter SI.MoleFraction Li6_molefrac = 1.0-Li7_molefrac
         length_z=data_RCTR.length_reflA,
         angle_theta=data_RCTR.angle_reflA_ring_blockG),
     redeclare model InternalHeatModel =
-        TRANSFORM.HeatAndMassTransfer.DiscritizedModels.BaseClasses.Dimensions_2.GenericHeatGeneration (
+        TRANSFORM.HeatAndMassTransfer.DiscretizedModels.BaseClasses.Dimensions_2.GenericHeatGeneration (
          Q_gens=Qs_gen_reflA_upperG),
     redeclare model DiffusionCoeff =
         TRANSFORM.Media.ClosureModels.MassDiffusionCoefficient.Models.ArrheniusEquation (
@@ -508,7 +508,7 @@ parameter SI.MoleFraction Li6_molefrac = 1.0-Li7_molefrac
         extent={{10,-10},{-10,10}},
         rotation=270,
         origin={-30,30})));
-  TRANSFORM.HeatAndMassTransfer.DiscritizedModels.HMTransfer_2D
+  TRANSFORM.HeatAndMassTransfer.DiscretizedModels.HMTransfer_2D
                                                       reflA_lowerG(
     redeclare package Material = Media.Solids.Graphite.Graphite_0,
     exposeState_b2=true,
@@ -528,7 +528,7 @@ parameter SI.MoleFraction Li6_molefrac = 1.0-Li7_molefrac
         nZ=reflA_lower.nV,
         angle_theta=data_RCTR.angle_reflA_ring_blockG),
     redeclare model InternalHeatModel =
-        TRANSFORM.HeatAndMassTransfer.DiscritizedModels.BaseClasses.Dimensions_2.GenericHeatGeneration (
+        TRANSFORM.HeatAndMassTransfer.DiscretizedModels.BaseClasses.Dimensions_2.GenericHeatGeneration (
          Q_gens=Qs_gen_reflA_lowerG),
     redeclare model DiffusionCoeff =
         TRANSFORM.Media.ClosureModels.MassDiffusionCoefficient.Models.ArrheniusEquation (
@@ -1053,7 +1053,7 @@ parameter SI.MoleFraction Li6_molefrac = 1.0-Li7_molefrac
         extent={{-10,10},{10,-10}},
         rotation=90,
         origin={20,0})));
-  TRANSFORM.HeatAndMassTransfer.DiscritizedModels.HMTransfer_2D reflRG(
+  TRANSFORM.HeatAndMassTransfer.DiscretizedModels.HMTransfer_2D reflRG(
     redeclare package Material =
         TRANSFORM.Media.Solids.Graphite.Graphite_0,
     exposeState_b2=true,
@@ -1072,7 +1072,7 @@ parameter SI.MoleFraction Li6_molefrac = 1.0-Li7_molefrac
         length_y=data_RCTR.length_reflR,
         length_z=data_RCTR.length_reflR_blockG),
     redeclare model InternalHeatModel =
-        TRANSFORM.HeatAndMassTransfer.DiscritizedModels.BaseClasses.Dimensions_2.GenericHeatGeneration (
+        TRANSFORM.HeatAndMassTransfer.DiscretizedModels.BaseClasses.Dimensions_2.GenericHeatGeneration (
          Q_gens=Qs_gen_reflRG),
     redeclare model DiffusionCoeff =
         TRANSFORM.Media.ClosureModels.MassDiffusionCoefficient.Models.ArrheniusEquation (

@@ -65,7 +65,7 @@ model RelapComparison_LinA "Heated water pipe to linearize, from inlet flow to q
     annotation (Placement(transformation(extent={{-10,-10},{10,10}},
         rotation=90,
         origin={0,30})));
-  TRANSFORM.HeatAndMassTransfer.DiscritizedModels.Conduction_2D wall(
+  TRANSFORM.HeatAndMassTransfer.DiscretizedModels.Conduction_2D wall(
     T_a1_start=source.T,
     T_a2_start=source.T,
     exposeState_a1=true,
@@ -82,7 +82,7 @@ model RelapComparison_LinA "Heated water pipe to linearize, from inlet flow to q
         r_outer=r_outer,
         length_z=length),
     redeclare model InternalHeatModel =
-      TRANSFORM.HeatAndMassTransfer.DiscritizedModels.BaseClasses.Dimensions_2.GenericHeatGeneration (
+      TRANSFORM.HeatAndMassTransfer.DiscretizedModels.BaseClasses.Dimensions_2.GenericHeatGeneration (
          Q_gen=ramp.y))
     annotation (Placement(transformation(
         extent={{10,10},{-10,-10}},

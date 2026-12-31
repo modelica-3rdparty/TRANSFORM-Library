@@ -22,7 +22,7 @@ model Regions_1_FD2DCyl_Test "Fuel pellet at a fixed surface temperature"
   TRANSFORM.Nuclear.PowerProfiles.GenericPowerProfile powerProfile(nNodes=
         fuelModel.nZ)
     annotation (Placement(transformation(extent={{-60,-10},{-40,10}})));
-  TRANSFORM.HeatAndMassTransfer.DiscritizedModels.ClassicalMethod.BoundaryConditions.FixedTemperature_FD
+  TRANSFORM.HeatAndMassTransfer.DiscretizedModels.ClassicalMethod.BoundaryConditions.FixedTemperature_FD
     fixedTemperature(nNodes=fuelModel.nZ, T=300*ones(fuelModel.nZ))
     annotation (Placement(transformation(extent={{100,-10},{80,10}})));
 equation

@@ -29,7 +29,7 @@ model part_c_ThermalElongation
   Modelica.Blocks.Sources.Constant CTE(k=3.5e-6)
     "Coefficient of thermal expansion"
     annotation (Placement(transformation(extent={{-72,56},{-64,64}})));
-  DiscritizedModels.Conduction_1D beam(
+  DiscretizedModels.Conduction_1D beam(
     exposeState_a1=false,
     exposeState_b1=true,
     energyDynamics=Modelica.Fluid.Types.Dynamics.SteadyStateInitial,
@@ -45,7 +45,7 @@ model part_c_ThermalElongation
                 1:nNodes_1.k}),
     T_a1_start=293.15,
     redeclare model InternalHeatModel =
-        DiscritizedModels.BaseClasses.Dimensions_1.VolumetricHeatGeneration (
+        DiscretizedModels.BaseClasses.Dimensions_1.VolumetricHeatGeneration (
           q_ppps={I.y^2*R_e[i].y/(2*L.y*beam.geometry.crossAreas_1[i]) for i in
                 1:nNodes_1.k}))
     annotation (Placement(transformation(extent={{-10,-10},{10,10}})));

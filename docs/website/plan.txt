@@ -76,11 +76,11 @@ lmtd-exchanger | component | HeatExchangers.LMTD_HX_UA | HeatExchangers.LMTD_HX_
 simple-exchanger | component | HeatExchangers.Simple_HX | HeatExchangers.Simple_HX_A
 wall-and-insulation | component | HeatExchangers.Components.WallAndInsulationHX |
 ## G Heat and mass transfer in solids
-conduction | component | H.DiscritizedModels.Conduction_1D | H.DiscritizedModels.Conduction_2D H.DiscritizedModels.Conduction_3D
-conduction-and-diffusion | component | H.DiscritizedModels.HMTransfer_1D | H.DiscritizedModels.HMTransfer_2D H.DiscritizedModels.HMTransfer_3D
+conduction | component | H.DiscretizedModels.Conduction_1D | H.DiscretizedModels.Conduction_2D H.DiscretizedModels.Conduction_3D
+conduction-and-diffusion | component | H.DiscretizedModels.HMTransfer_1D | H.DiscretizedModels.HMTransfer_2D H.DiscretizedModels.HMTransfer_3D
 solid-geometry | component | HC.Geometry.Models.Cylinder_1D_r | HC.Geometry.*
-cylinder-finite-differences | component | H.DiscritizedModels.ClassicalMethod.Cylinder_FD | H.DiscritizedModels.ClassicalMethod.*
-conduction-modelica-method | component | H.DiscritizedModels.ModelicaMethod.Conduction_1D | H.DiscritizedModels.ModelicaMethod.*
+cylinder-finite-differences | component | H.DiscretizedModels.ClassicalMethod.Cylinder_FD | H.DiscretizedModels.ClassicalMethod.*
+conduction-modelica-method | component | H.DiscretizedModels.ModelicaMethod.Conduction_1D | H.DiscretizedModels.ModelicaMethod.*
 heat-resistances | component | H.Resistances.Heat.Plane | H.Resistances.Heat.Cylinder H.Resistances.Heat.Sphere H.Resistances.Heat.Contact H.Resistances.Heat.Specified_Resistance H.Resistances.Heat.SemiInfinitePlane
 convection-resistances | component | H.Resistances.Heat.Convection | H.Resistances.Heat.ConvectionMedia H.Resistances.Heat.ConvectionMediaSimple H.Resistances.Heat.ConvectionMedia_singleNode
 radiation | component | H.Resistances.Heat.Radiation |

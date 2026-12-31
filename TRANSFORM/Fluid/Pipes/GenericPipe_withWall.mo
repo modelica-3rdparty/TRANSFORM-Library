@@ -61,8 +61,8 @@ model GenericPipe_withWall "Pipe model with one cylindrical wall, 2-D conduction
     "= true to define T at the outer wall, false to define Q_flow" annotation (Dialog(group=
          "Model Structure", tab="Advanced"));
   replaceable model InternalHeatModel_wall =
-      TRANSFORM.HeatAndMassTransfer.DiscritizedModels.BaseClasses.Dimensions_2.GenericHeatGeneration
-    constrainedby TRANSFORM.HeatAndMassTransfer.DiscritizedModels.BaseClasses.Dimensions_2.PartialInternalHeatGeneration
+      TRANSFORM.HeatAndMassTransfer.DiscretizedModels.BaseClasses.Dimensions_2.GenericHeatGeneration
+    constrainedby TRANSFORM.HeatAndMassTransfer.DiscretizedModels.BaseClasses.Dimensions_2.PartialInternalHeatGeneration
     "Internal heat generation" annotation (Dialog(group="Heat Transfer"),
       choicesAllMatching=true);
   GenericPipe_MultiTransferSurface
@@ -108,7 +108,7 @@ model GenericPipe_withWall "Pipe model with one cylindrical wall, 2-D conduction
     calc_Wb=calc_Wb,
     iVs=iVs) "Fluid in the pipe"
     annotation (Placement(transformation(extent={{-10,-90},{10,-70}})));
-  HeatAndMassTransfer.DiscritizedModels.Conduction_2D wall(
+  HeatAndMassTransfer.DiscretizedModels.Conduction_2D wall(
     redeclare package Material = Material,
     nParallel=nParallel,
     redeclare model InternalHeatModel = InternalHeatModel_wall,

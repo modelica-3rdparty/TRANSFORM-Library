@@ -2,7 +2,7 @@ within TRANSFORM.HeatAndMassTransfer.Examples.WindingDiscretizedModels;
 model Winding_123D_withMass "Heated winding with a diffusing trace substance, three-dimensional"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
-  DiscritizedModels.HMTransfer_3D winding(
+  DiscretizedModels.HMTransfer_3D winding(
     exposeState_a1=true,
     redeclare model Geometry =
         TRANSFORM.HeatAndMassTransfer.ClosureRelations.Geometry.Models.Cylinder_3D (
@@ -23,7 +23,7 @@ model Winding_123D_withMass "Heated winding with a diffusing trace substance, th
     exposeState_a2=true,
     exposeState_b2=true,
     redeclare model InternalHeatModel =
-        DiscritizedModels.BaseClasses.Dimensions_3.VolumetricHeatGeneration (
+        DiscretizedModels.BaseClasses.Dimensions_3.VolumetricHeatGeneration (
           q_ppp=6e5),
     redeclare model DiffusionCoeff =
         TRANSFORM.Media.ClosureModels.MassDiffusionCoefficient.Models.GenericCoefficient (

@@ -2,7 +2,7 @@ within TRANSFORM.HeatAndMassTransfer.Examples.ExamplesFrom_IncroperaAndDeWitt;
 model Example_8_6_UninsulatedDuct "Example 8.6 Uninsulated Duct pp. 516-518"
   import TRANSFORM;
   extends Icons.Example;
-  TRANSFORM.HeatAndMassTransfer.DiscritizedModels.Conduction_2D pipe(
+  TRANSFORM.HeatAndMassTransfer.DiscretizedModels.Conduction_2D pipe(
     redeclare model Geometry =
         TRANSFORM.HeatAndMassTransfer.ClosureRelations.Geometry.Models.Cylinder_2D_r_z (
         nR=nNodes_1.k,

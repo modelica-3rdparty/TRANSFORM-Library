@@ -2,7 +2,7 @@ within TRANSFORM.HeatAndMassTransfer.Examples.WindingDiscretizedModels;
 model Winding_123D_variableArea "Heated winding whose radii and length change, three-dimensional"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
-  DiscritizedModels.Conduction_3D winding(
+  DiscretizedModels.Conduction_3D winding(
     exposeState_a1=true,
     exposeState_a3=true,
     exposeState_b3=true,
@@ -20,7 +20,7 @@ model Winding_123D_variableArea "Heated winding whose radii and length change, t
     T_a3_start(displayUnit="K") = 320,
     exposeState_b2=true,
     redeclare model InternalHeatModel =
-        DiscritizedModels.BaseClasses.Dimensions_3.VolumetricHeatGeneration (
+        DiscretizedModels.BaseClasses.Dimensions_3.VolumetricHeatGeneration (
           q_ppp=6e5),
     redeclare package Material =
         TRANSFORM.Media.Solids.CustomSolids.Lambda_28_5_d_7000_cp_680)

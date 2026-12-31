@@ -1,6 +1,6 @@
 ---
 title: Finite difference cylinder
-class: TRANSFORM.HeatAndMassTransfer.DiscritizedModels.ClassicalMethod.Cylinder_FD
+class: TRANSFORM.HeatAndMassTransfer.DiscretizedModels.ClassicalMethod.Cylinder_FD
 kind: component
 summary: This model calculates the temperatures at nodes along the radius and the length of a rod or tube. Boundary conditions for rows of nodes, and connectors to pipes and reactor models, belong to it. The fuel models of the library use it.
 limit: For a new model take `Conduction_2D`. Outside the temperature range of the material this model only warns and goes on with extrapolated properties, where `Conduction_2D` stops.
@@ -14,61 +14,61 @@ checks:
 - kind: code
   what: "Steady temperatures and heat flows of the four one-dimensional methods, 3 to 9 nodes, 0 to 8 MW/m³"
   reference: Exact solutions for a constant conductivity
-  test: TRANSFORMTest.HeatAndMassTransfer.DiscritizedModels.ClassicalCylinder_SteadyMethods
+  test: TRANSFORMTest.HeatAndMassTransfer.DiscretizedModels.ClassicalCylinder_SteadyMethods
   vars: ["unitTests.x[1]", "unitTests.x[2]", "unitTests.x[3]", "unitTests.x[4]", "unitTests.x[5]", "unitTests.x[6]", "unitTests.x[7]", "unitTests.x[8]"]
   page: conduction-parts
 - kind: code
   what: "Temperatures of tubes that cool from the surface, and of a profile along the axis that fades, one-dimensional methods, 4 to 20 nodes"
   reference: Independent solution of the same balances
-  test: TRANSFORMTest.HeatAndMassTransfer.DiscritizedModels.ClassicalCylinder_TransientMethods
+  test: TRANSFORMTest.HeatAndMassTransfer.DiscretizedModels.ClassicalCylinder_TransientMethods
   vars: ["unitTests.x[1]", "unitTests.x[2]", "unitTests.x[3]", "unitTests.x[4]", "unitTests.x[5]", "unitTests.x[6]", "unitTests.x[7]", "unitTests.x[8]", "unitTests.x[9]"]
   page: conduction-parts
 - kind: code
   what: "Center temperature of a uranium dioxide rod after a power pulse of 0.1 s, `Cylinder_FD` with 6 nodes"
   reference: Independent solution of the same balances
-  test: TRANSFORMTest.HeatAndMassTransfer.DiscritizedModels.FixedMass_UO2Pulse
+  test: TRANSFORMTest.HeatAndMassTransfer.DiscretizedModels.FixedMass_UO2Pulse
   vars: ["unitTests.x[3]"]
   page: wall-heat-storage
 - kind: code
   what: "Areas of the nodes and average temperatures at the end faces of a rod, heat flow through an end face of a rod and a ring"
   reference: Formulas, by hand
-  test: TRANSFORMTest.HeatAndMassTransfer.DiscritizedModels.ClassicalCylinder_EndFaces
+  test: TRANSFORMTest.HeatAndMassTransfer.DiscretizedModels.ClassicalCylinder_EndFaces
   vars: ["unitTests.x[1]", "unitTests.x[2]", "unitTests.x[3]", "unitTests.x[4]", "unitTests.x[5]", "unitTests.x[6]", "unitTests.x[7]"]
   page: conduction-parts
 - kind: code
   what: "Power, temperatures and heat flows through `AxialPowToNodeVolHeat_2DCyl`, `NodeToVolumeHeatPort` and `ScalePower`"
   reference: Mean values and heat balances, by hand
-  test: TRANSFORMTest.HeatAndMassTransfer.DiscritizedModels.Classical_Interfaces
+  test: TRANSFORMTest.HeatAndMassTransfer.DiscretizedModels.Classical_Interfaces
   vars: ["unitTests.x[1]", "unitTests.x[2]", "unitTests.x[3]", "unitTests.x[4]", "unitTests.x[5]", "unitTests.x[6]", "unitTests.x[7]", "unitTests.x[8]", "unitTests.x[9]"]
   page: conduction-parts
 - kind: code
   what: "Heat flows between zones with a moving border and fixed wall areas, `VariableArea`"
   reference: Independent calculation of the overlaps
-  test: TRANSFORMTest.HeatAndMassTransfer.DiscritizedModels.VariableArea_Balance
+  test: TRANSFORMTest.HeatAndMassTransfer.DiscretizedModels.VariableArea_Balance
   vars: ["unitTests.x[1]", "unitTests.x[2]", "unitTests.x[3]", "unitTests.x[4]", "unitTests.x[5]", "unitTests.x[6]", "unitTests.x[7]", "unitTests.x[8]"]
   page: conduction-parts
 - kind: code
   what: "Heat flows and temperatures while one of two or three zones is empty, `VariableArea`"
   reference: Independent calculation of the overlaps
-  test: TRANSFORMTest.HeatAndMassTransfer.DiscritizedModels.VariableArea_EmptyZone
+  test: TRANSFORMTest.HeatAndMassTransfer.DiscretizedModels.VariableArea_EmptyZone
   vars: ["unitTests.x[1]", "unitTests.x[2]", "unitTests.x[3]", "unitTests.x[4]", "unitTests.x[5]", "unitTests.x[6]"]
   page: conduction-parts
 - kind: code
   what: "Temperature of an insulated tube of 0.7 to 3.1 m radius and of a rod of 24 volumes with an even source, heat made in the tube, `Cylinder_FD`"
   reference: Heat source over heat capacity, by hand
-  test: TRANSFORMTest.HeatAndMassTransfer.DiscritizedModels.ClassicalCylinder_LargeTube
+  test: TRANSFORMTest.HeatAndMassTransfer.DiscretizedModels.ClassicalCylinder_LargeTube
   vars: ["unitTests.x[1]", "unitTests.x[2]", "unitTests.x[3]"]
   page: conduction-parts
 - kind: calculation
   what: "Temperature at the inner surface of tubes that cool from the outside, 5 and 20 nodes along the radius"
   reference: Exact solution
-  test: TRANSFORMTest.HeatAndMassTransfer.DiscritizedModels.ClassicalCylinder_TransientMethods
+  test: TRANSFORMTest.HeatAndMassTransfer.DiscretizedModels.ClassicalCylinder_TransientMethods
   result: "within 0.4 K with 5 nodes and 0.02 K with 20, of a fall of up to 142 K"
   page: conduction-parts
 - kind: code
   what: "Temperatures at the axis and at node 10 of 20 in a heated steel rod, `Cylinder_FD`, conductivity that rises with temperature"
   reference: Exact solution
-  test: TRANSFORMTest.HeatAndMassTransfer.DiscritizedModels.ClassicalCylinder_VariableConductivity
+  test: TRANSFORMTest.HeatAndMassTransfer.DiscretizedModels.ClassicalCylinder_VariableConductivity
   vars: ["unitTests.x[3]", "unitTests.x[4]"]
   page: conduction-parts
 not_covered: |

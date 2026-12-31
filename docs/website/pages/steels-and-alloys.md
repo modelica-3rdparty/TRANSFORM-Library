@@ -177,7 +177,7 @@ $$h(T) = \int_{298.15\,\mathrm{K}}^{T} c_p\, dT$$
 
 ## Use
 
-- Redeclare `Material` of the wall or solid: `redeclare package Material = TRANSFORM.Media.Solids.SS316`. The models are described on the pages of [divided solids](../../HeatAndMassTransfer/DiscritizedModels/Conduction_1D.html) and [pipes with walls](../../Fluid/Pipes/GenericPipe_withWall.html).
+- Redeclare `Material` of the wall or solid: `redeclare package Material = TRANSFORM.Media.Solids.SS316`. The models are described on the pages of [divided solids](../../HeatAndMassTransfer/DiscretizedModels/Conduction_1D.html) and [pipes with walls](../../Fluid/Pipes/GenericPipe_withWall.html).
 - **Mass:** a solid keeps the mass that it has with the density at 25 °C. Give its cold size. The change of density with temperature does not change the heat it stores.
 - **`use_constantDensity = true`** holds the density of the `_TRACE` classes at its value for `T_density`, by default 1500 °C. Set `T_density` too.
 - **Molar mass:** all packages of this page keep the placeholder 0.1 kg/mol. Set `MM_const` before you use it.

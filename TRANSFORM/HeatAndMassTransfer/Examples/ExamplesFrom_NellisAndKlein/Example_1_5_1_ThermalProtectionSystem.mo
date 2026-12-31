@@ -6,7 +6,7 @@ model Example_1_5_1_ThermalProtectionSystem
   parameter SI.Length shield_th0 = 0.05 "Initial shield thickness";
   parameter SI.SpecificEnthalpy delta_i_fusion = 200e3 "Heat of fusion";
   parameter SI.Density shield_d = 1200 "Shield density";
-  DiscritizedModels.Conduction_1D shield(
+  DiscretizedModels.Conduction_1D shield(
     exposeState_b1=true,
     redeclare model Geometry =
         TRANSFORM.HeatAndMassTransfer.ClosureRelations.Geometry.Models.Plane_1D (
@@ -23,7 +23,7 @@ model Example_1_5_1_ThermalProtectionSystem
         extent={{-10,-10},{10,10}},
         rotation=0,
         origin={16,0})));
-  DiscritizedModels.Conduction_1D steel(
+  DiscretizedModels.Conduction_1D steel(
     redeclare model Geometry =
         TRANSFORM.HeatAndMassTransfer.ClosureRelations.Geometry.Models.Plane_1D (
         length_x=0.01,

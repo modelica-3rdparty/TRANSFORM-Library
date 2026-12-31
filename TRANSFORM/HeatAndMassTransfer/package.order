@@ -3,7 +3,8 @@ BoundaryConditions
 ClosureRelations
 Volumes
 Resistances
-DiscritizedModels
+DiscretizedModels
 FinEfficiency
 Interfaces
 Sensors
+DiscritizedModels

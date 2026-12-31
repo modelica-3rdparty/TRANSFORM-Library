@@ -9,7 +9,7 @@ scope:
   calculation: No refinement recorded for these models
   validation: No measurement compared yet
 none:
-  calculation: No refinement has been recorded for the fuel rod. The page of the [finite difference cylinder](../../HeatAndMassTransfer/DiscritizedModels/ClassicalMethod/Cylinder_FD.html) has a check with 20 nodes and a conductivity that varies, for a method that places the nodes along the axis differently. For your case, repeat the run with twice the nodes `nR_1`.
+  calculation: No refinement has been recorded for the fuel rod. The page of the [finite difference cylinder](../../HeatAndMassTransfer/DiscretizedModels/ClassicalMethod/Cylinder_FD.html) has a check with 20 nodes and a conductivity that varies, for a method that places the nodes along the axis differently. For your case, repeat the run with twice the nodes `nR_1`.
   validation: No measurement of a fuel rod has been compared yet. Compare the temperature at the center with data for your fuel and your gap.
 checks:
 - kind: code
@@ -42,7 +42,7 @@ references:
 
 ## Equations
 
-Each layer is a [finite difference cylinder](../../HeatAndMassTransfer/DiscritizedModels/ClassicalMethod/Cylinder_FD.html), which solves
+Each layer is a [finite difference cylinder](../../HeatAndMassTransfer/DiscretizedModels/ClassicalMethod/Cylinder_FD.html), which solves
 
 $$\rho\, c_p \frac{\partial T}{\partial t} = \frac{1}{r} \frac{\partial}{\partial r}\Big(r \lambda \frac{\partial T}{\partial r}\Big) + \frac{\partial}{\partial z}\Big(\lambda \frac{\partial T}{\partial z}\Big) + q'''$$
 

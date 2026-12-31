@@ -2,7 +2,7 @@ within TRANSFORM.HeatAndMassTransfer.Examples.WindingDiscretizedModels;
 model Winding_123D "Heated winding cooled at its inner and top surfaces, three-dimensional"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
-  DiscritizedModels.Conduction_3D winding(
+  DiscretizedModels.Conduction_3D winding(
     exposeState_a1=true,
     redeclare model Geometry =
         TRANSFORM.HeatAndMassTransfer.ClosureRelations.Geometry.Models.Cylinder_3D (
@@ -23,7 +23,7 @@ model Winding_123D "Heated winding cooled at its inner and top surfaces, three-d
     exposeState_a2=true,
     exposeState_b2=true,
     redeclare model InternalHeatModel =
-        DiscritizedModels.BaseClasses.Dimensions_3.VolumetricHeatGeneration (
+        DiscretizedModels.BaseClasses.Dimensions_3.VolumetricHeatGeneration (
           q_ppp=6e5))
     annotation (Placement(transformation(extent={{-10,-10},{10,10}})));
   Modelica.Blocks.Sources.IntegerConstant nNodes_1(k=10)

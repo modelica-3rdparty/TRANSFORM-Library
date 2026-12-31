@@ -1,6 +1,6 @@
 ---
 title: Heat conduction in a solid
-class: TRANSFORM.HeatAndMassTransfer.DiscritizedModels.Conduction_1D
+class: TRANSFORM.HeatAndMassTransfer.DiscretizedModels.Conduction_1D
 kind: component
 summary: These models divide a plane wall, a cylinder or a sphere into volumes along one, two or three dimensions. They calculate the temperature of each volume from conduction, stored heat and heat sources. Use them for walls, rods, fuel and structures.
 limit: The default is one volume in a cube of 1 m. Set the geometry and the number of volumes. For a uniformly heated wall that is cooled on one side, the default gives a peak temperature rise that is 11 % too high with 3 volumes and 1 % too high with 10.
@@ -12,14 +12,14 @@ checks:
 - kind: code
   what: "Temperature along each dimension, a ring and a sector with volumes of unequal size and density, 2-D and 3-D"
   reference: Averages by mass, by hand
-  test: TRANSFORMTest.HeatAndMassTransfer.DiscritizedModels.Conduction_TemperatureProfiles
+  test: TRANSFORMTest.HeatAndMassTransfer.DiscretizedModels.Conduction_TemperatureProfiles
   vars: ["unitTests.x[1]", "unitTests.x[2]", "unitTests.x[3]", "unitTests.x[4]", "unitTests.x[5]", "unitTests.x[6]"]
   unit: K
   page: wall-heat-storage
 - kind: code
   what: "Heat that entered a wall over the heat it took up, at four times between 300 and 900 K, 1-D, 2-D and 3-D"
   reference: Energy balance; the ratio is 1
-  test: TRANSFORMTest.HeatAndMassTransfer.DiscritizedModels.FixedMass_HeatBalance
+  test: TRANSFORMTest.HeatAndMassTransfer.DiscretizedModels.FixedMass_HeatBalance
   vars: ["unitTests.x[1]", "unitTests.x[2]", "unitTests.x[3]"]
   scale: 100
   unit: "%"
@@ -27,25 +27,25 @@ checks:
 - kind: code
   what: "Total heat to bring the walls from 300 to 900 K"
   reference: Mass times rise of the enthalpy, by hand
-  test: TRANSFORMTest.HeatAndMassTransfer.DiscritizedModels.FixedMass_HeatBalance
+  test: TRANSFORMTest.HeatAndMassTransfer.DiscretizedModels.FixedMass_HeatBalance
   vars: ["unitTests.x[4]", "unitTests.x[5]", "unitTests.x[6]"]
   page: wall-heat-storage
 - kind: code
   what: "Temperatures of a steel strip that moves through ten volumes, both directions, 1-D"
   reference: Independent solution of the same balances
-  test: TRANSFORMTest.HeatAndMassTransfer.DiscritizedModels.FixedMass_HeatBalance
+  test: TRANSFORMTest.HeatAndMassTransfer.DiscretizedModels.FixedMass_HeatBalance
   vars: ["unitTests.x[7]", "unitTests.x[8]", "unitTests.x[9]"]
   page: wall-heat-storage
 - kind: code
   what: "Temperatures of the innermost and the outermost of 5 volumes of a uranium dioxide rod after a power pulse of 0.1 s, 1-D"
   reference: Independent solution of the same balances
-  test: TRANSFORMTest.HeatAndMassTransfer.DiscritizedModels.FixedMass_UO2Pulse
+  test: TRANSFORMTest.HeatAndMassTransfer.DiscretizedModels.FixedMass_UO2Pulse
   vars: ["unitTests.x[1]", "unitTests.x[2]"]
   page: wall-heat-storage
 - kind: code
   what: "Temperatures in tubes with rings, slices and sectors of unequal size and a given total heat, 1-D, 2-D and 3-D"
   reference: Resistances in series, by hand
-  test: TRANSFORMTest.HeatAndMassTransfer.DiscritizedModels.TotalHeat_UnequalVolumes
+  test: TRANSFORMTest.HeatAndMassTransfer.DiscretizedModels.TotalHeat_UnequalVolumes
   vars: ["unitTests.x[1]", "unitTests.x[2]", "unitTests.x[3]", "unitTests.x[4]", "unitTests.x[5]", "unitTests.x[7]"]
   page: conduction-closures
 - kind: code
@@ -63,19 +63,19 @@ checks:
 - kind: code
   what: "Temperature of one volume and mean temperature of heated plates with start values for dimension 1 only, 2-D"
   reference: Mean of the given values and a constant rate, by hand
-  test: TRANSFORMTest.HeatAndMassTransfer.DiscritizedModels.StartValues_OneDirection
+  test: TRANSFORMTest.HeatAndMassTransfer.DiscretizedModels.StartValues_OneDirection
   vars: ["unitTests.x[1]", "unitTests.x[2]"]
   page: conduction-closures
 - kind: code
   what: "Heat flow through a steel sphere of 3 layers, conductivity that rises with temperature, 1-D"
   reference: The steps between the layers in series, by hand
-  test: TRANSFORMTest.HeatAndMassTransfer.DiscritizedModels.BackwardDifference_HeatAndMass
+  test: TRANSFORMTest.HeatAndMassTransfer.DiscretizedModels.BackwardDifference_HeatAndMass
   vars: ["unitTests.x[8]"]
   page: conduction-closures
 - kind: calculation
   what: "Heat flow through the same sphere with 24 layers"
   reference: Exact conduction through a sphere
-  test: TRANSFORMTest.HeatAndMassTransfer.DiscritizedModels.BackwardDifference_HeatAndMass
+  test: TRANSFORMTest.HeatAndMassTransfer.DiscretizedModels.BackwardDifference_HeatAndMass
   vars: ["unitTests.x[9]"]
   note: With 3 layers the heat flow is 2.7 % below the exact one.
   page: conduction-closures
@@ -109,7 +109,7 @@ not_covered: |
 
 The library has three ways to calculate conduction in a divided solid. **Take the classes on this page for a new model.** They cover planes, cylinders and spheres, parallel solids, moving material and several choices for the heat flow between volumes.
 
-| Folder in `DiscritizedModels` | When to take it |
+| Folder in `DiscretizedModels` | When to take it |
 | --- | --- |
 | The folder itself: `Conduction_1D` to `Conduction_3D`, and `HMTransfer_1D` to `HMTransfer_3D` [with trace substances](HMTransfer_1D.html) | Every new model |
 | `ClassicalMethod`: [`Cylinder_FD`](ClassicalMethod/Cylinder_FD.html), a rod or tube calculated at nodes instead of volumes | When you work with the fuel models of the library that contain it |

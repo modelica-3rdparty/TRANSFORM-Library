@@ -70,7 +70,7 @@ not_covered: |
 | Rod, tube, disk, or a sector of one | radius r, angle theta around the axis, length z | `Cylinder_1D_r`, `Cylinder_1D_theta`, `Cylinder_1D_z`, `Cylinder_2D_r_theta`, `Cylinder_2D_r_z`, `Cylinder_2D_theta_z`, `Cylinder_3D` |
 | Ball, shell, or a part of one | radius r, angle theta around the axis, angle phi from the pole | `Sphere_1D_r`, `Sphere_1D_theta`, `Sphere_2D_r_theta`, `Sphere_2D_r_phi`, `Sphere_2D_theta_phi`, `Sphere_3D` |
 
-Set the class as `Geometry` in a [conduction model](../../../DiscritizedModels/Conduction_1D.html) of the same number of dimensions. The dimensions of the conduction model are those in the class name, in the same order: with `Cylinder_2D_r_z`, `port_a1` is at the inner radius and `port_a2` at the lower end.
+Set the class as `Geometry` in a [conduction model](../../../DiscretizedModels/Conduction_1D.html) of the same number of dimensions. The dimensions of the conduction model are those in the class name, in the same order: with `Cylinder_2D_r_z`, `port_a1` is at the inner radius and `port_a2` at the lower end.
 
 ## Equations
 

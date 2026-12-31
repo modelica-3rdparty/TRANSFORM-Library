@@ -1,6 +1,6 @@
 model InsulatedPipe "Pipe of 114 mm diameter at 200 degC with 50 mm of insulation, 1 m long, two products"
   import TRANSFORM.HeatAndMassTransfer;
-  model Layer = HeatAndMassTransfer.DiscritizedModels.Conduction_1D (
+  model Layer = HeatAndMassTransfer.DiscretizedModels.Conduction_1D (
     redeclare model Geometry = HeatAndMassTransfer.ClosureRelations.Geometry.Models.Cylinder_1D_r (nR=10, r_inner=0.057, r_outer=0.107, length_z=1),
     exposeState_a1=false,
     exposeState_b1=false,

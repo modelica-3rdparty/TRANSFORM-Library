@@ -1,0 +1,4 @@
+within TRANSFORM.HeatAndMassTransfer.DiscretizedModels.ClassicalMethod.Cylindrical;
+package SolutionMethods "Finite difference methods to select in Cylinder_FD"
+  extends Modelica.Icons.VariantsPackage;
+end SolutionMethods;

@@ -6,7 +6,7 @@ model part_b2_LesionExtentwithBloodPerfusion
   TRANSFORM.HeatAndMassTransfer.BoundaryConditions.Heat.HeatFlow Adiabatic(
       Q_flow=0) "Adiabatic boundary condition at sphere center"
     annotation (Placement(transformation(extent={{-80,-10},{-60,10}})));
-  DiscritizedModels.Conduction_1D thermoseed(
+  DiscretizedModels.Conduction_1D thermoseed(
     energyDynamics=Modelica.Fluid.Types.Dynamics.SteadyStateInitial,
     redeclare model Geometry =
         TRANSFORM.HeatAndMassTransfer.ClosureRelations.Geometry.Models.Sphere_1D_r (
@@ -15,7 +15,7 @@ model part_b2_LesionExtentwithBloodPerfusion
     redeclare package Material =
         TRANSFORM.Media.Solids.CustomSolids.Lambda_10_d_7990_cp_500,
     redeclare model InternalHeatModel =
-        DiscritizedModels.BaseClasses.Dimensions_1.VolumetricHeatGeneration (
+        DiscretizedModels.BaseClasses.Dimensions_1.VolumetricHeatGeneration (
           q_ppp=3*Q_gen_ts.y/(4*Modelica.Constants.pi*r_ts.k^3)))
     annotation (Placement(transformation(extent={{-30,-10},{-10,10}})));
   Modelica.Blocks.Sources.Constant r_ts(k=0.001)
@@ -23,7 +23,7 @@ model part_b2_LesionExtentwithBloodPerfusion
     annotation (Placement(transformation(extent={{-100,68},{-92,76}})));
   Modelica.Blocks.Sources.IntegerConstant nNodes_1_ts(k=10)
     annotation (Placement(transformation(extent={{-100,82},{-92,90}})));
-  DiscritizedModels.Conduction_1D tissue(
+  DiscretizedModels.Conduction_1D tissue(
     energyDynamics=Modelica.Fluid.Types.Dynamics.SteadyStateInitial,
     redeclare model Geometry =
         TRANSFORM.HeatAndMassTransfer.ClosureRelations.Geometry.Models.Sphere_1D_r (
@@ -38,7 +38,7 @@ model part_b2_LesionExtentwithBloodPerfusion
         TRANSFORM.Media.Solids.CustomSolids.Lambda_0_5_d_7990_cp_500,
     exposeState_b1=false,
     redeclare model InternalHeatModel =
-        DiscritizedModels.BaseClasses.Dimensions_1.GenericHeatGeneration (
+        DiscretizedModels.BaseClasses.Dimensions_1.GenericHeatGeneration (
           Q_gens={-beta.y*tissue.geometry.Vs[i]*(tissue.materials[i].T -
             Tissue_infinite.T) for i in 1:nNodes_1_t.k}))
     annotation (Placement(transformation(extent={{10,-10},{30,10}})));

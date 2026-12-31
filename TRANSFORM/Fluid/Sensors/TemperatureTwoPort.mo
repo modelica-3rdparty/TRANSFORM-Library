@@ -18,8 +18,8 @@ model TemperatureTwoPort "Ideal two port temperature sensor"
         rotation=270,
         origin={0,36})));
 protected
-  Medium.Temperature T_a_inflow "Temperature of inflowing fluid at port_a";
-  Medium.Temperature T_b_inflow
+  Medium.Temperature T_a_inflow(start=Medium.T_default) "Temperature of inflowing fluid at port_a";
+  Medium.Temperature T_b_inflow(start=Medium.T_default)
     "Temperature of inflowing fluid at port_b or T_a_inflow, if uni-directional flow";
 equation
   if allowFlowReversal then

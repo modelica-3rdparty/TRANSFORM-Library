@@ -2,6 +2,7 @@ Reactivity
 Functions
 PointKinetics_vs_ApproximateOneGroup
 PointKinetics_Test
+DecayHeat_Comparison
 PointKinetics_Drift_Test_flat
 PointKinetics_Drift_Test_sine
 PointKinetics_Drift_Test_flat_Xenon

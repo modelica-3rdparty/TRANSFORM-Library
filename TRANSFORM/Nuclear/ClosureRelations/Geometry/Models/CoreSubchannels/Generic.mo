@@ -10,6 +10,7 @@ model Generic "Generic | Channel and pin dimensions"
   input SI.Length dimension = 4*crossArea/perimeter "Characteristic dimension; or give crossArea and perimeter" annotation(Dialog(group="Inputs"));
   input SI.Area crossArea = pi*dimension*dimension/4 "Cross-sectional flow area of one channel" annotation(Dialog(group="Inputs"));
   input SI.Length perimeter=4*crossArea/dimension "Wetted perimeter of one channel" annotation(Dialog(group="Inputs"));
+  input SI.Length perimeter_duct=0 "Part of perimeter that is the wall of a duct or channel box" annotation(Dialog(group="Inputs"));
   input SI.Length length = 1.0 "Channel length" annotation(Dialog(group="Inputs"));
   input SI.Height roughness = 2.5e-5 "Average heights of surface asperities" annotation(Dialog(group="Inputs"));
   input SI.Area surfaceArea[nSurfaces]={2*pi*rs_outer[end]*length*nPins}

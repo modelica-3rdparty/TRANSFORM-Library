@@ -159,6 +159,7 @@ equation
     Diagram(coordinateSystem(preserveAspectRatio=false)),
     experiment(
       StopTime=2100,
+      Tolerance=5e-7,
       __Dymola_NumberOfIntervals=2100,
       __Dymola_Algorithm="Esdirk45a"));
 end HeatedPipe_Transients;

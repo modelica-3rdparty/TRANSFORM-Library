@@ -30,8 +30,8 @@ model PressureTemperatureTwoPort
         rotation=180,
         origin={60,-20})));
 protected
-  Medium.Temperature T_a_inflow "Temperature of inflowing fluid at port_a";
-  Medium.Temperature T_b_inflow
+  Medium.Temperature T_a_inflow(start=Medium.T_default) "Temperature of inflowing fluid at port_a";
+  Medium.Temperature T_b_inflow(start=Medium.T_default)
     "Temperature of inflowing fluid at port_b or T_a_inflow, if uni-directional flow";
 equation
 p = port_a.p;

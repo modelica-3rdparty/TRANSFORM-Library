@@ -119,6 +119,10 @@ model Conduction_2D "Discretized 2-D heat conduction model"
     "External heat transfer in non-discretized dimension" annotation (Placement(
         transformation(extent={{-90,-90},{-70,-70}}), iconTransformation(extent=
            {{-90,-90},{-70,-70}})));
+  SI.Temperature Ts_1[nVs[1]]={noEvent(if sum(ms[i, :]) > 0 then sum(materials[i, :].T .* ms[i, :])/sum(ms[i, :]) else sum(materials[i, :].T)/(nVs[2])) for i in 1:nVs[1]}
+    "Temperature along dimension 1, averaged by mass over the other";
+  SI.Temperature Ts_2[nVs[2]]={noEvent(if sum(ms[:, i]) > 0 then sum(materials[:, i].T .* ms[:, i])/sum(ms[:, i]) else sum(materials[:, i].T)/(nVs[1])) for i in 1:nVs[2]}
+    "Temperature along dimension 2, averaged by mass over the other";
   SI.HeatFlowRate Q_flows_1[nVs[1] + 1,nVs[2]]
     "Heat flow rates across dimension-1 segment boundaries";
   SI.HeatFlowRate Q_flows_2[nVs[1],nVs[2] + 1]

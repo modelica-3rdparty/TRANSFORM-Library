@@ -125,6 +125,8 @@ protected
   Modelica.Blocks.Interfaces.RealOutput lengths_1FM[nFM_1,nVs[2]];
   Modelica.Blocks.Interfaces.RealOutput crossAreas_2FM[nVs[1],nFM_2];
   Modelica.Blocks.Interfaces.RealOutput lengths_2FM[nVs[1],nFM_2];
+  Boolean above[size(Material.Ts_event, 1),nVs[1],nVs[2]]={{{unitCell[i, j].T > Material.Ts_event[k] for j in 1:nVs[2]} for i in 1:nVs[1]} for k in 1:size(Material.Ts_event, 1)}
+    "= true above each temperature of Material.Ts_event: there the solver stops";
 equation
   // Only a warning: such runs went on before. noEvent: no search for the time of crossing. initial(): the
   // iterations of the start may pass values outside. 0.1 K: the error of the solver at a limit.

@@ -13,6 +13,12 @@ none:
   validation: The correlation was fitted to measurements with gases [Grimison1937]. How well it meets them is not shown here, and no other measurement has been compared yet.
 checks:
 - kind: code
+  what: "Water at rest beside a hot wall, then with flow: coefficient at rest, and outlet temperature with flow"
+  reference: Correlation at a Reynolds number of 50, and heat balances of three volumes, solved outside Modelica
+  test: TRANSFORMTest.Fluid.ClosureRelations.TubeBank_StartAtRest
+  vars: ["unitTests.x[1]", "unitTests.x[3]"]
+  page: wall-heat-transfer-models
+- kind: code
   what: "Nusselt number of aligned tubes in 4 rows, three Reynolds numbers"
   reference: Equations and tables of the source, calculated outside Modelica [Incropera2007]
   test: TRANSFORMTest.HeatAndMassTransfer.HeatTransfer.SinglePhase_Nusselt
@@ -66,6 +72,12 @@ $$Re_{max} = Re\, \frac{S_T}{S_T - D}$$
 - Narrowest gap on the diagonal, which only staggered tubes can have, when $2 (S_D - D) < S_T - D$:
 
 $$Re_{max} = Re\, \frac{S_T}{2 (S_D - D)}, \qquad S_D = \sqrt{S_L^2 + (S_T/2)^2}$$
+
+Below $Re_{max} = 100$, far outside the range, the code uses
+
+$$Re_{used} = 50 + \frac{Re_{max}^2}{200}$$
+
+It meets $Re_{max}$ at 100 with the same slope and stays at 50 for a fluid at rest. A power law would have an infinite slope there: a fluid at rest that is heated expands, and the small flow would drive its own heat transfer, which stops the solver.
 
 ## Assumptions and limits
 

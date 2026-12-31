@@ -13,7 +13,13 @@ none:
   validation: The correlation was fitted to measurements with air [Briggs1963]. How well it meets them is not shown here, and no other measurement has been compared yet.
 checks:
 - kind: code
-  what: "Heat transfer coefficient on the fins, two banks with the narrowest gap in the row and on the diagonal, air at 4 m/s forward and 3 m/s backward, and air at rest"
+  what: "Air at rest beside a hot wall, then with flow: coefficient at rest, and outlet temperature with flow"
+  reference: Correlation at a Reynolds number of 50, and heat balances of three volumes, solved outside Modelica
+  test: TRANSFORMTest.Fluid.ClosureRelations.TubeBank_StartAtRest
+  vars: ["unitTests.x[2]", "unitTests.x[4]"]
+  page: wall-heat-transfer-models
+- kind: code
+  what: "Heat transfer coefficient on the fins, two banks with the narrowest gap in the row and on the diagonal, air at 4 m/s forward and 3 m/s backward, and air at rest, held at a Reynolds number of 50"
   reference: Equation of the source, calculated outside Modelica [Saari], with the exponent 0.1134
   test: TRANSFORMTest.Fluid.ClosureRelations.TubeBank_BriggsYoung
   vars: ["unitTests.x[1]", "unitTests.x[4]", "unitTests.x[7]"]
@@ -51,7 +57,11 @@ $Re_{max}$ belongs to $D$ and to the velocity in the narrowest gap. A tube with 
 
 $$Re_{max} = Re\, \frac{S_T}{\min\left(S_T - b,\ 2 (S_D - b)\right)}, \qquad S_D = \sqrt{S_L^2 + (S_T/2)^2}$$
 
-The code uses $\sqrt{Re^2 + 1}$ for $Re$, so that the slope stays finite when the gas comes to rest.
+Below $Re_{max} = 100$, far outside the range, the code uses
+
+$$Re_{used} = 50 + \frac{Re_{max}^2}{200}$$
+
+It meets $Re_{max}$ at 100 with the same slope and stays at 50 for a fluid at rest. A power law would have an infinite slope there: a gas at rest that is heated expands, and the small flow would drive its own heat transfer, which stops the solver.
 
 The coefficient $\alpha_{fin}$ holds on the fins and on the open tube between them. The model returns the coefficient for the outside of the tube without fins:
 

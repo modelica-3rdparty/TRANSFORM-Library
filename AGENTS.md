@@ -18,8 +18,8 @@ Other people's models depend on it, so a change must not break them without warn
 - Follow `TRANSFORM.UsersGuide.Conventions`, the style guide inside the library: names, units,
   documentation.
 - A new class also goes into its package's `package.order`, at the place it should appear.
-- Deprecate, don't delete: a renamed or moved class keeps its old name working, with a conversion
-  rule and a date it goes away. A removed class moves to `TRANSFORM.Obsolete`.
+- Deprecate, don't delete: a renamed or moved class keeps its old name working until a stated
+  release; the conversion rule comes with that release. A removed class moves to `TRANSFORM.Obsolete`.
 - New behaviour is opt-in. Existing results do not change unless changing them is the point; then
   say which, and why, in the pull request.
 - Every change gets a line in [CHANGELOG.md](CHANGELOG.md); every bug fix gets a test that fails

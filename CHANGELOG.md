@@ -45,7 +45,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Deprecated
 
-- `HeatAndMassTransfer.DiscritizedModels` is now called `HeatAndMassTransfer.DiscretizedModels`; the old name was misspelled. It keeps working until 2.0.0. Upgrade: Dymola asks to convert a model for 1.4.0 or earlier that uses the old name, and translates it only after you accept. A script stops there: convert the model first. OpenModelica runs the model as it is, with a warning; `convertPackageToLibrary` replaces the name.
+- `HeatAndMassTransfer.DiscritizedModels` is now called `HeatAndMassTransfer.DiscretizedModels`; the old name was misspelled. It keeps working until 2.0.0. Upgrade: nothing to do now; replace the name before 2.0.0.
 
 ### Fixed
 

@@ -17,8 +17,7 @@ annotation (
   version="1.5.0-dev",
   conversion(from(version={"0.5", "1.0", "1.1.0-dev", "1.1.0", "1.2.0-dev", "1.2.0", "1.3.0-dev", "1.3.0", "1.4.0-dev"},
       script="modelica://TRANSFORM/Resources/Scripts/Conversion/ConvertTRANSFORM_from_1.3.0.mos"),
-    from(version="1.4.0",
-      script="modelica://TRANSFORM/Resources/Scripts/Conversion/ConvertTRANSFORM_from_1.4.0.mos")),
+    noneFromVersion="1.4.0"),
   Icon(coordinateSystem(preserveAspectRatio=false, extent={{-100,-100},{100,100}})),
   Documentation(info="<html>
 </html>"));

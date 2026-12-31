@@ -1,4 +1,0 @@
-// Conversion for models written for TRANSFORM 1.4.0.
-// The name of the package was misspelled; the old one works until 2.0.0.
-convertClass("TRANSFORM.HeatAndMassTransfer.DiscritizedModels",
-             "TRANSFORM.HeatAndMassTransfer.DiscretizedModels");

@@ -41,7 +41,7 @@ conversion(noneFromVersion="0.5", noneFromVersion="1.0"),
 
    Use the same kind of class as the new one (`block`, `function`, `connector`, …), and keep `partial` if the new class is partial.
 
-3. Add a rule to the conversion script for this release, `TRANSFORM/Resources/Scripts/Conversion/ConvertTRANSFORM_from_1.0_to_1.1.0.mos`:
+3. If the old name keeps working, leave the conversion annotation alone in a minor release: with a rule Dymola stops at a model that uses the old name until the user converts it. The rule comes with the release that removes the old name. Otherwise add a rule to the conversion script for this release, `TRANSFORM/Resources/Scripts/Conversion/ConvertTRANSFORM_from_1.0_to_1.1.0.mos`:
 
    ```
    convertClass("TRANSFORM.Some.OldName", "TRANSFORM.Some.NewName");

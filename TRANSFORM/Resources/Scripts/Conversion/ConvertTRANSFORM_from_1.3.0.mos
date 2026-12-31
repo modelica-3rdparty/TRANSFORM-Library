@@ -123,6 +123,3 @@ convertModifiers({"TRANSFORM.HeatExchangers.EffectivenessNTU_HX"},
 convertModifiers({"TRANSFORM.Utilities.Visualizers.Outputs.Bar"}, {"realExpression"}, fill("", 0), true);
 // Density 7000 and heat capacity 680, as before; the old name gave 7990 and 500 and goes in 1.5.0.
 convertClass("TRANSFORM.Media.Solids.CustomSolids.Lambda_28_5_d_7990_cp_500", "TRANSFORM.Media.Solids.CustomSolids.Lambda_28_5_d_7000_cp_680");
-// The name of the package was misspelled; the old one works until 2.0.0.
-convertClass("TRANSFORM.HeatAndMassTransfer.DiscritizedModels",
-             "TRANSFORM.HeatAndMassTransfer.DiscretizedModels");

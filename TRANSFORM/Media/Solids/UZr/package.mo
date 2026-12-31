@@ -4,6 +4,7 @@ package UZr "Uranium-zirconium alloy, a metal fuel, with 10 % zirconium by mass 
     mediumName="UZr",
     T_min=273.15,
     T_max=1500,
+    Ts_event={T_trans - dT_trans,T_trans,T_trans + dT_trans},
     MM_const=1/(X_Zr/MM_Zr + (1 - X_Zr)/MM_U));
   constant SI.MassFraction X_Zr=0.1 "Mass fraction of zirconium; the rest is uranium";
   constant SI.MolarMass MM_U=0.23803 "Molar mass of uranium";
@@ -19,15 +20,10 @@ package UZr "Uranium-zirconium alloy, a metal fuel, with 10 % zirconium by mass 
   constant SI.SpecificEnthalpy h_trans=(A*(T_trans - T_reference) + B/2*(T_trans^2 - T_reference^2) - C*(1/T_trans - 1/T_reference))/MM_const + dh_trans
     "Enthalpy above T_reference of the structure stable above T_trans, at T_trans";
 
-  redeclare replaceable model extends BaseProperties
-    "Base properties; the solver stops where the change of structure begins, in its middle and where it ends"
-    Integer region=if T < T_trans - dT_trans then 1 elseif T < T_trans then 2 elseif T < T_trans + dT_trans then 3 else 4
-      "1: below the change of structure, 2: first half, 3: second half, 4: above. Without it a long time step passes over the change and its heat is lost";
-  end BaseProperties;
-
   redeclare replaceable function extends specificEnthalpy
     "Specific enthalpy"
   algorithm
+    assert(X_Zr >= 0 and X_Zr <= 1, "The mass fractions must not be negative or above 1: X_Zr = 0.1 means 10 %");
     h := h_reference + TRANSFORM.Math.spliceTanh(
       h_trans + cp_gamma/MM_const*(state.T - T_trans),
       (A*(state.T - T_reference) + B/2*(state.T^2 - T_reference^2) - C*(1/state.T - 1/T_reference))/MM_const,
@@ -42,6 +38,7 @@ package UZr "Uranium-zirconium alloy, a metal fuel, with 10 % zirconium by mass 
     Temperature T_f=min(T, 900) "The formula ends at 900 K; above, the expansion goes on with its slope there";
     Real eps "Thermal expansion in length from 293 K";
   algorithm
+    assert(X_Zr >= 0 and X_Zr <= 1, "The mass fractions must not be negative or above 1: X_Zr = 0.1 means 10 %");
     eps := 0.01*(-0.424 + 1.658e-3*T_f - 1.052e-6*T_f^2 + 1.115e-9*T_f^3) + 2.474e-5*(T - T_f);
     d := 1/(X_Zr/6520 + (1 - X_Zr)/19050)/(1 + eps)^3;
   end density;
@@ -49,6 +46,7 @@ package UZr "Uranium-zirconium alloy, a metal fuel, with 10 % zirconium by mass 
   redeclare replaceable function extends thermalConductivity
     "Thermal conductivity"
   algorithm
+    assert(X_Zr >= 0 and X_Zr <= 1, "The mass fractions must not be negative or above 1: X_Zr = 0.1 means 10 %");
     // max(state.T, 0): the value at 0 K is held below it (see SS316).
     lambda := 16.309 + 0.02713*max(state.T, 0) - 46.27*x_Zr + 22.985*x_Zr^2;
   end thermalConductivity;
@@ -56,6 +54,7 @@ package UZr "Uranium-zirconium alloy, a metal fuel, with 10 % zirconium by mass 
   redeclare replaceable function extends specificHeatCapacityCp
     "Specific heat capacity"
   algorithm
+    assert(X_Zr >= 0 and X_Zr <= 1, "The mass fractions must not be negative or above 1: X_Zr = 0.1 means 10 %");
     // The slope of specificEnthalpy, with the heat of the changes of structure
     cp := TRANSFORM.Math.spliceTanh_der(
       h_trans + cp_gamma/MM_const*(state.T - T_trans),

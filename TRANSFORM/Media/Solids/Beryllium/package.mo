@@ -7,6 +7,7 @@ package Beryllium "Pure natural Beryllium"
     mediumName="Beryllium",
     T_min=250,
     T_max=1560,
+    Ts_event={trans - dT_trans,trans,trans + dT_trans},
     MM_const=0.009012182);
   constant Modelica.Units.SI.Temperature trans=1527;
   // Not wider: beryllium melts at 1560 K, 33 K above trans, and has taken up all heat of the change of structure there
@@ -19,12 +20,6 @@ package Beryllium "Pure natural Beryllium"
     constant Real F[2] = { -8.554858, -6.970377};
     constant Real G[2] = { 30.06007,  40.76178};
     constant Real H[2] = {  0.000000,  0.000000};
-
-  redeclare replaceable model extends BaseProperties
-    "Base properties; the solver stops where the change of structure begins, in its middle and where it ends"
-    Integer region=if T < trans - dT_trans then 1 elseif T < trans then 2 elseif T < trans + dT_trans then 3 else 4
-      "1: below the change of structure, 2: first half, 3: second half, 4: above. Without it a long time step passes over the change and its heat is lost";
-  end BaseProperties;
 
   redeclare replaceable function extends specificEnthalpy
     "Specific enthalpy"

@@ -77,6 +77,12 @@ checks:
   vars: ["unitTests.x[5]", "unitTests.x[6]", "unitTests.x[7]", "unitTests.x[8]", "unitTests.x[12]", "unitTests.x[13]", "unitTests.x[14]", "unitTests.x[15]", "unitTests.x[16]"]
   page: solid-properties
 - kind: code
+  what: "Temperature of a fuel rod of `UZr` and of a divided solid of `UPuZr`, heated and cooled through the change of structure"
+  reference: "Energy balance, solved outside Modelica"
+  test: TRANSFORMTest.Media.Solids.MetalFuels_RodHeatedAndCooled
+  vars: ["unitTests.x[1]", "unitTests.x[2]"]
+  page: solid-properties
+- kind: code
   what: "Temperature of a block of `UZr` and of `UPuZr`, heated from 25 °C through the change of structure"
   reference: "Energy balance, solved outside Modelica"
   test: TRANSFORMTest.Media.Solids.SolidBlocks_Heated
@@ -201,7 +207,6 @@ The enthalpy is the integral of the heat capacity. It is zero at 25 °C, for `UO
 - **Conductivity of `ZircHydride`.** Published values differ widely. At 300 K the package gives 32 W/(m·K), at 600 K 29. A handbook has 45 and 35 for ZrH1.9 [LANL2025]; hydrided Zircaloy-4 has 19 to 23 from 320 to 770 K [LANL2024]. Repeat an important run with other values.
 - **Heat capacity of metal fuels.** Measured values differ. Those of `UZr` differ by up to 30 % between laboratories; the package is up to 12 % above [Takahashi1989] for 6 % zirconium and up to 16 % above for 17 %. For 20 % plutonium a later measurement is 18 % below `UPuZr` at 550 °C [INL2018].
 - **Conductivity of `UPuZr`.** From 200 °C it is within 12 % of the measured values for 15 to 18 % plutonium and 6 to 12 % zirconium. At 100 °C, and with 14 % zirconium, the difference reaches 20 %. Far outside, for example with 25 % of both, it becomes negative at room temperature.
-- **Fuel rods of `FuelModels`.** `Cylinder_FD` and the fuel models built on it take the heat capacity alone, without `region`. When such a rod passes through a change of structure, use a tolerance of 1e-6. At 1e-4 and 1e-5 the solver can still pass over the change, rarely, and lose part or all of its heat.
 - **Metal fuel in a reactor** swells, takes up sodium in its pores and separates into zones. All of this changes the conductivity and is not included.
 - **Melting, cracks, swelling and chemical changes** are not included.
 
@@ -211,7 +216,7 @@ The enthalpy is the integral of the heat capacity. It is zero at 25 °C, for `UO
 - **Fuel rod:** `Material_1` is the fuel, `Material_2` the gap and `Material_3` the cladding. Redeclare all three.
 - **Porosity** is a fraction from 0 to below 1; nothing checks it. `package Fuel = TRANSFORM.Media.Solids.UO2(porosity=0.1)` gives a material with 10 % pores. At 1000 K the conductivity falls from 3.47 to 3.01 W/(m·K). In `UO2` the density follows. In `UC` and `UN` (default 0) `porosity` lowers only the conductivity, and the mass stays that of the solid without pores.
 - **Mass:** a solid keeps the mass that it has with the density at 25 °C. Give its cold size. `UN` uses its density for 1000 K, 14 093 instead of 14 333 kg/m³; `UN(use_constantDensity=false)` uses the formula.
-- **Other metal fuel:** `package U6Zr = TRANSFORM.Media.Solids.UZr(mediumName="U6Zr", X_Zr=0.06)` has 6 % zirconium. `UPuZr` has `X_Pu` and `X_Zr`. Nothing checks the values.
+- **Other metal fuel:** `package U6Zr = TRANSFORM.Media.Solids.UZr(mediumName="U6Zr", X_Zr=0.06)` has 6 % zirconium. `UPuZr` has `X_Pu` and `X_Zr`. These are mass fractions: a negative value or a sum above 1 stops the run with a message.
 - **Irradiated fuel:** extend `UO2` and give it a conductivity that holds for your burnup, as shown under [change one property](CustomSolids/Lambda_20_d_7990_cp_500.html#change-one-property).
 
 ## Example
@@ -226,4 +231,4 @@ In the steady state the center is at 1120.6 K. By hand it is 1119.3 K: for a uni
 
 The equations of `UO2` and the two conductivities of `UC` are joined smoothly where the sources change from one equation to the next: the density of `UO2` within 1 K around 923 K, the conductivity of `UC` within 10 K around 700 °C. The changes of structure of the metal fuels are spread over 30 K (`UZr`) and 25 K (`UPuZr`) to both sides of their middle.
 
-In these narrow ranges the metal fuels take up much heat. A solver with a long time step could pass over such a range and lose this heat. `BaseProperties` of both therefore has the variable `region`, which makes the solver stop where the range begins, in its middle and where it ends. A temperature that swings through the range in many places makes the run slower.
+In these narrow ranges the metal fuels take up much heat. A solver with a long time step could pass over such a range and lose this heat. The constant `Ts_event` of both therefore holds the temperatures where the range begins, its middle and where it ends, and volumes, divided solids and fuel rods stop the solver there. A temperature that swings through the range in many places makes the run slower.

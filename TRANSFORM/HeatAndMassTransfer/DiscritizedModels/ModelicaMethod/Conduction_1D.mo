@@ -73,6 +73,8 @@ model Conduction_1D "1-D conduction model built from connected volumes and resis
 protected
   Modelica.Blocks.Interfaces.RealOutput crossAreas_1FM[nFM_1];
   Modelica.Blocks.Interfaces.RealOutput lengths_1FM[nFM_1];
+  Boolean above[size(Material.Ts_event, 1),nVs[1]]={{unitCell[i].T > Material.Ts_event[k] for i in 1:nVs[1]} for k in 1:size(Material.Ts_event, 1)}
+    "= true above each temperature of Material.Ts_event: there the solver stops";
 equation
   // Only a warning: such runs went on before. noEvent: no search for the time of crossing. initial(): the
   // iterations of the start may pass values outside. 0.1 K: the error of the solver at a limit.

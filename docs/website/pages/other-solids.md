@@ -171,6 +171,7 @@ references:
 - {key: IAEA2008, text: "*Thermophysical Properties of Materials for Nuclear Engineering: A Tutorial and Collection of Data.* IAEA-THPH, International Atomic Energy Agency, 2008. Beryllium: equation 4.9 and Tables 4.11 and 4.12. Helium: Table 3.2."}
 - {key: Ho1972, text: "C. Y. Ho, R. W. Powell, P. E. Liley. *Thermal Conductivity of the Elements.* Journal of Physical and Chemical Reference Data 1, 279, 1972."}
 - {key: NIST, text: "*NIST Chemistry WebBook, SRD 69.* Beryllium, condensed phase. [webbook.nist.gov](https://webbook.nist.gov)"}
+- {key: NISTb4c, text: "*NIST Chemistry WebBook, SRD 69.* Boron carbide, condensed phase. [webbook.nist.gov](https://webbook.nist.gov)"}
 - {key: NISTcryo, text: "National Institute of Standards and Technology. *Cryogenic Material Properties: OFHC Copper.*"}
 - {key: Auerkari1996, text: "P. Auerkari. *Mechanical and Physical Properties of Engineering Alumina Ceramics.* VTT Research Notes 1792, 1996. Equations 3 and 5."}
 - {key: NCEL1983, text: "D. E. Croy et al. *Handbook of Thermal Insulation Applications.* CR 83.005, Naval Civil Engineering Laboratory, 1983. Tables 3-4 and 3-14."}
@@ -211,7 +212,7 @@ For fluids that flow take a package from `Media.Fluids` or `Media.IdealGases`.
 | `OFHC_RRR200` | $324.7\,E(257.4/T) + 65.91\,E(118.4/T) + 55.75\,t$, with $E(y) = y^2 e^y/(e^y-1)^2$ |
 | `Graphite_0` to `Graphite_4` | $-144.0 + 3667.7\,t - 2200\,t^2 + 462.5\,t^3$ |
 | `Alumina` | $1117 + 0.14\,\vartheta - 411\, e^{-0.006\,\vartheta}$ |
-| `B4C` [NIST] | $(95.999 + 23.165\,t - 0.4096\,t^2 + 0.0814\,t^3 - 4.395/t^2)/0.055255$ |
+| `B4C` [NISTb4c] | $(95.999 + 23.165\,t - 0.4096\,t^2 + 0.0814\,t^3 - 4.395/t^2)/0.055255$ |
 | `Concrete` [NRC2010] | 900 up to 100 °C, 1000 at 200 °C, 1100 from 400 °C, straight lines between. The source prints 900 for 1000 in the line from 200 °C, which would then jump |
 | `FOAMGLAS` [Owens], `FiberGlassGeneric` [NCEL1983], `Helium` | Constant: 770, 960, 5193 |
 
@@ -283,6 +284,6 @@ In the steady state the pipe loses 72.6 W with glass fiber and 99.5 W with cellu
 
 ## Implementation
 
-`BaseProperties` of `Beryllium` has the variable `region`. It makes the solver stop where the change of structure begins, in its middle and where it ends. Without it a long time step can pass over the range, and its heat is lost. `Cylinder_FD` and the fuel models built on it take the heat capacity alone, without `region`: use a tolerance of 1e-6 there when beryllium passes through the change.
+The constant `Ts_event` of `Beryllium` holds the temperatures where the change of structure begins, its middle and where it ends. Volumes, divided solids and fuel rods make the solver stop there. Without it a long time step can pass over the range, and its heat is lost.
 
 The conductivity of most classes is held at its value for 0 K below 0 K. No real solid gets there, but a solver that searches for a steady start can try such temperatures, and a conductivity of zero would give it a false solution.

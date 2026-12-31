@@ -8,10 +8,13 @@ package Concrete "Dense concrete with siliceous aggregate"
   redeclare replaceable function extends specificEnthalpy
     "Specific enthalpy"
   protected
-    Real t=state.T - 273.15 "Temperature in degC";
+    Real t[2]={state.T,T_reference} .- 273.15 "Temperature and reference temperature in degC";
+    SI.SpecificEnthalpy H[2] "Integral of the heat capacity below, at both";
   algorithm
-    // Integral of the heat capacity below
-    h := h_reference + 900*(state.T - T_reference) + 0.5*(max(t - 100, 0)^2 - max(t - 200, 0)^2) + 0.25*(max(t - 200, 0)^2 - max(t - 400, 0)^2);
+    for i in 1:2 loop
+      H[i] := 900*t[i] + 0.5*(max(t[i] - 100, 0)^2 - max(t[i] - 200, 0)^2) + 0.25*(max(t[i] - 200, 0)^2 - max(t[i] - 400, 0)^2);
+    end for;
+    h := h_reference + H[1] - H[2];
   end specificEnthalpy;
 
   redeclare replaceable function extends density

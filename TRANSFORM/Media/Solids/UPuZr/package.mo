@@ -4,6 +4,7 @@ package UPuZr "Uranium-plutonium-zirconium alloy, a metal fuel, with 15 % pluton
     mediumName="UPuZr",
     T_min=273.15,
     T_max=1373.15,
+    Ts_event={T_trans - dT_trans,T_trans,T_trans + dT_trans},
     MM_const=1/(X_Pu/MM_Pu + X_Zr/MM_Zr + (1 - X_Pu - X_Zr)/MM_U));
   constant SI.MassFraction X_Pu=0.15 "Mass fraction of plutonium";
   constant SI.MassFraction X_Zr=0.1 "Mass fraction of zirconium; the rest is uranium";
@@ -15,18 +16,13 @@ package UPuZr "Uranium-plutonium-zirconium alloy, a metal fuel, with 15 % pluton
   constant Real k[3]={17.5*((1 - 2.23*X_Zr)/(1 + 1.61*X_Zr) - 2.62*X_Pu),0.0154*((1 + 0.061*X_Zr)/(1 + 1.61*X_Zr) + 0.9*X_Pu),9.38e-6*(1 - 2.7*X_Pu)}
     "Conductivity k[1] + k[2]*T + k[3]*T^2 [W/(m.K)]";
 
-  redeclare replaceable model extends BaseProperties
-    "Base properties; the solver stops where the change of structure begins, in its middle and where it ends"
-    Integer region=if T < T_trans - dT_trans then 1 elseif T < T_trans then 2 elseif T < T_trans + dT_trans then 3 else 4
-      "1: below the change of structure, 2: first half, 3: second half, 4: above. Without it a long time step passes over the change and its heat is lost";
-  end BaseProperties;
-
   redeclare replaceable function extends specificEnthalpy
     "Specific enthalpy"
   protected
     Real t=state.T - 273.15 "Temperature in degC";
     Real t_ref=T_reference - 273.15 "Reference temperature in degC";
   algorithm
+    assert(X_Pu >= 0 and X_Zr >= 0 and X_Pu + X_Zr <= 1, "The mass fractions must not be negative or above 1: X_Zr = 0.1 means 10 %");
     h := h_reference + TRANSFORM.Math.spliceTanh(
       2.91 + 0.00379*t + 3.12e-6*t^2 - 0.00636*(t_ref - 25) - 3.18e-6*(t_ref^2 - 625),
       0.00636*(t - t_ref) + 3.18e-6*(t^2 - t_ref^2),
@@ -40,6 +36,7 @@ package UPuZr "Uranium-plutonium-zirconium alloy, a metal fuel, with 15 % pluton
     Temperature T=if use_constantDensity then T_density else state.T;
     Real eps "Thermal expansion in length from 20 degC";
   algorithm
+    assert(X_Pu >= 0 and X_Zr >= 0 and X_Pu + X_Zr <= 1, "The mass fractions must not be negative or above 1: X_Zr = 0.1 means 10 %");
     eps := TRANSFORM.Math.spliceTanh(
       17.5e-6*(T_trans - dT_trans - 293.15) + 0.005 + 20.1e-6*(T - T_trans - dT_trans),
       17.5e-6*(T - 293.15),
@@ -51,6 +48,7 @@ package UPuZr "Uranium-plutonium-zirconium alloy, a metal fuel, with 15 % pluton
   redeclare replaceable function extends thermalConductivity
     "Thermal conductivity"
   algorithm
+    assert(X_Pu >= 0 and X_Zr >= 0 and X_Pu + X_Zr <= 1, "The mass fractions must not be negative or above 1: X_Zr = 0.1 means 10 %");
     // max(state.T, 0): the value at 0 K is held below it (see SS316).
     lambda := k[1] + k[2]*max(state.T, 0) + k[3]*max(state.T, 0)^2;
   end thermalConductivity;
@@ -61,6 +59,7 @@ package UPuZr "Uranium-plutonium-zirconium alloy, a metal fuel, with 15 % pluton
     Real t=state.T - 273.15 "Temperature in degC";
     Real t_ref=T_reference - 273.15 "Reference temperature in degC";
   algorithm
+    assert(X_Pu >= 0 and X_Zr >= 0 and X_Pu + X_Zr <= 1, "The mass fractions must not be negative or above 1: X_Zr = 0.1 means 10 %");
     // The slope of specificEnthalpy, with the heat of the changes of structure
     cp := TRANSFORM.Math.spliceTanh_der(
       2.91 + 0.00379*t + 3.12e-6*t^2 - 0.00636*(t_ref - 25) - 3.18e-6*(t_ref^2 - 625),

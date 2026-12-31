@@ -35,6 +35,8 @@ partial model Partial_FDCond_Cylinder "Base class for finite difference conducti
   SI.SpecificHeatCapacity cp_effective
     "Volume averaged specific heat capacity";
   SI.SpecificHeatCapacity[nR,nZ] cp "Specific heat capacity";
+  Boolean above[size(Material.Ts_event, 1),nR,nZ]={{{Ts[i, j] > Material.Ts_event[k] for j in 1:nZ} for i in 1:nR} for k in 1:size(Material.Ts_event, 1)}
+    "= true above each temperature of Material.Ts_event: there the solver stops";
   SI.ThermalResistance R_cond_axial
     "Approximate resistance to conduction in axial direction";
   SI.ThermalResistance R_cond_radial

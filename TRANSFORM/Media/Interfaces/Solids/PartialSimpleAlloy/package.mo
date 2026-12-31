@@ -17,6 +17,8 @@ partial package PartialSimpleAlloy "Material properties based on tables"
   redeclare replaceable model extends BaseProperties(T(stateSelect=if preferredMediumStates
            then StateSelect.prefer else StateSelect.default))
     "Base properties of T dependent medium"
+    Boolean above[size(Ts_event, 1)]={T > Ts_event[i] for i in 1:size(Ts_event, 1)}
+      "= true above each temperature of Ts_event";
   equation
     assert(T >= T_min and T <= T_max, "Temperature T (= " + String(T) +
       " K) is not in the allowed range (" + String(T_min) + " K <= T <= " +

@@ -8,6 +8,7 @@ WaterWater_STHX_withMass
 OilWater_PCHX
 WaterWater_STHX_wallR
 WaterWater_STHX_baffledShell
+AirWater_FinnedTubes
 IncroperaAndDeWitt
 check_LMTD_HX
 EffectivenessNTU_HX_Test

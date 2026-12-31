@@ -66,7 +66,7 @@ model HeatedPipe_SteadyState "Water in a heated vertical pipe, four cases select
     annotation (Placement(transformation(extent={{-10,-10},{10,10}},
         rotation=90,
         origin={0,30})));
-  TRANSFORM.HeatAndMassTransfer.DiscritizedModels.Conduction_2D wall(
+  TRANSFORM.HeatAndMassTransfer.DiscretizedModels.Conduction_2D wall(
     T_a1_start=source.T,
     T_a2_start=source.T,
     exposeState_a1=true,
@@ -83,7 +83,7 @@ model HeatedPipe_SteadyState "Water in a heated vertical pipe, four cases select
         r_outer=r_outer,
         length_z=length),
     redeclare model InternalHeatModel =
-        TRANSFORM.HeatAndMassTransfer.DiscritizedModels.BaseClasses.Dimensions_2.GenericHeatGeneration (
+        TRANSFORM.HeatAndMassTransfer.DiscretizedModels.BaseClasses.Dimensions_2.GenericHeatGeneration (
          Q_gen=Q_gen))
     annotation (Placement(transformation(
         extent={{10,10},{-10,-10}},

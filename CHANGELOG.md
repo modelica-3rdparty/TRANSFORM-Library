@@ -20,10 +20,9 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - `HeatAndMassTransfer.ClosureRelations.HeatTransfer.Models.FreeConvection`: heat transfer between a surface and a fluid that only the temperature difference moves, for vertical and horizontal surfaces, a horizontal cylinder and a sphere. Choose it as `HeatTransferCoeff` in `ConvectionMedia` or `ConvectionMedia_singleNode`. Its correlations are functions in `Functions.SinglePhase.FreeConvection`. Test: `FreeConvection_Functions`, `FreeConvection_Surfaces`.
 - `HeatAndMassTransfer.Resistances.Heat.GasLayer`: heat through a horizontal or vertical layer of gas between two surfaces, by conduction and free convection. Test: `GasLayer_Orientations`.
 - `HeatAndMassTransfer.Examples.PoolBelowCoverGas`: a heated sodium pool below argon and a roof of two plates, with free convection at every surface and radiation.
-- `Fluid.Volumes.Tank`: tank with a liquid level, any number of ports, each at its own height, and a choice of shapes. With `use_openings = true` the outflow through a port ends when the level falls to it. Outputs for level and temperature are optional, and the icon shows the level. `ExpansionTank`, `ExpansionTank_1Port` and `DumpTank` stay as they are.
 - `Fluid.Volumes.Tank`: tank with a liquid level, any number of ports, each at its own height, and a choice of shapes. With `use_openings = true` the outflow through a port ends when the level falls to it. Outputs for level and temperature are optional, and the icon shows the level. `ExpansionTank`, `ExpansionTank_1Port` and `DumpTank` stay as they are. With `use_closedGas = true` the gas above the liquid is closed in and gets compressed when the level rises. Test: `Tank_ClosedGas`.
 - `Fluid.ClosureRelations.Geometry.Models.Volume_withLevel`: `Cylinder_hemisphericalHeads`, an upright cylinder with a hemisphere at each end, or a sphere, and `AreaTable`, any shape from a table of the cross-section over the height. `Fluid.ClosureRelations.Geometry.Functions.coveredFraction_round`: share of a round opening below a level.
-- `HeatAndMassTransfer.DiscritizedModels.Conduction_2D` and `Conduction_3D` compute the temperature along each dimension, averaged by mass over the others: `Ts_1`, `Ts_2` and `Ts_3`, for instance for a plot of the radial or the axial profile. Test: `Conduction_TemperatureProfiles`.
+- `HeatAndMassTransfer.DiscretizedModels.Conduction_2D` and `Conduction_3D` compute the temperature along each dimension, averaged by mass over the others: `Ts_1`, `Ts_2` and `Ts_3`, for instance for a plot of the radial or the axial profile. Test: `Conduction_TemperatureProfiles`.
 - `Nuclear.ClosureRelations.Geometry.Models.CoreSubchannels.TriangularSubChannel`: center, edge and corner channel of a triangular lattice, as in a hexagonal duct, with or without wires around the pins. Test: `TriangularLattice_Channels`.
 - `Nuclear.ClosureRelations.Geometry.Models.CoreSubchannels.Assembly`: four more shapes of the duct in `assemblyType`: `Circular`, and `Trapezoidal`, `Rhombic` and `Triangular`, which are a half, a third and a sixth of a hexagon. Test: `Assembly_DuctShapes`.
 - `Nuclear.CoreSubchannels.Regions_1`, `Regions_2` and `Regions_3`: with `use_DuctPort = true` the core has heat ports at the wall of the duct or channel box. The surface comes from the new `perimeter_duct` of the geometry. The default is `false`, and existing models do not change. Test: `Regions_DuctWall`.
@@ -43,6 +42,10 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - `Fluid.Pipes.Examples.RELAPComparison.HeatedPipe_Transients` names a solver tolerance of 5e-7. It had none, so each tool took its default.
 - `TRANSFORM/package.mo`: `main` carries `version="1.5.0-dev"`. Models written for 1.4.0 need no conversion. The release date `versionDate` is removed until the next release.
 - `Examples.GenericModular_PWR.Examples.Test`: tolerance 1e-8 instead of 3e-7. The level of the pressurizer depended on the exact tolerance by up to 0.05 mm in OpenModelica, now by 0.002 mm. The tracked results move by at most 0.03 % of their range.
+
+### Deprecated
+
+- `HeatAndMassTransfer.DiscritizedModels` is now called `HeatAndMassTransfer.DiscretizedModels`; the old name was misspelled. It keeps working until 2.0.0. Upgrade: nothing to do now; replace the name before 2.0.0.
 
 ### Fixed
 

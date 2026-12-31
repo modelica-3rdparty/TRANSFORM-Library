@@ -1,16 +1,16 @@
 model HeatedPlate "Heated plate, insulated on one side, with the older class and with its replacement"
   import TRANSFORM.HeatAndMassTransfer;
-  import TRANSFORM.HeatAndMassTransfer.DiscritizedModels;
+  import TRANSFORM.HeatAndMassTransfer.DiscretizedModels;
   parameter Integer n=4 "Volumes";
   parameter Modelica.Units.SI.Power Q[n]=fill(500e3/n, n) "Heat in each volume";
-  DiscritizedModels.ModelicaMethod.Conduction_1D old(
+  DiscretizedModels.ModelicaMethod.Conduction_1D old(
     redeclare package Material = TRANSFORM.Media.Solids.CustomSolids.Lambda_20_d_8000_cp_500,
     redeclare model Geometry = HeatAndMassTransfer.ClosureRelations.Geometry.Models.Plane_1D (nX=n, length_x=0.01),
     T_a1_start=350);
-  DiscritizedModels.Conduction_1D new(
+  DiscretizedModels.Conduction_1D new(
     redeclare package Material = TRANSFORM.Media.Solids.CustomSolids.Lambda_20_d_8000_cp_500,
     redeclare model Geometry = HeatAndMassTransfer.ClosureRelations.Geometry.Models.Plane_1D (nX=n, length_x=0.01),
-    redeclare model InternalHeatModel = DiscritizedModels.BaseClasses.Dimensions_1.GenericHeatGeneration (Q_gens=Q),
+    redeclare model InternalHeatModel = DiscretizedModels.BaseClasses.Dimensions_1.GenericHeatGeneration (Q_gens=Q),
     T_a1_start=350);
   Modelica.Blocks.Sources.RealExpression heat[n](y=Q);
   HeatAndMassTransfer.BoundaryConditions.Heat.Temperature coolant[2](each T=350);

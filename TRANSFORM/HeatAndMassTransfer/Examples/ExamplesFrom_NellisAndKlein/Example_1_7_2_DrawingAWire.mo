@@ -31,7 +31,7 @@ model Example_1_7_2_DrawingAWire
     annotation (Placement(transformation(extent={{-30,0},{-50,20}})));
   Modelica.Blocks.Sources.IntegerConstant nNodes_1(k=100)
     annotation (Placement(transformation(extent={{-40,84},{-32,92}})));
-  DiscritizedModels.Conduction_1D wire(
+  DiscretizedModels.Conduction_1D wire(
     exposeState_a1=false,
     redeclare model Geometry =
         TRANSFORM.HeatAndMassTransfer.ClosureRelations.Geometry.Models.Cylinder_1D_z (

@@ -22,7 +22,7 @@ model Figure_1_8_UniformThermalEnergyGeneration_Plane
     annotation (Placement(transformation(extent={{60,-10},{40,10}})));
   Modelica.Blocks.Sources.Constant L(k=0.01) "Length of plane wall"
     annotation (Placement(transformation(extent={{-100,70},{-92,78}})));
-  DiscritizedModels.Conduction_1D wall(
+  DiscretizedModels.Conduction_1D wall(
     energyDynamics=Modelica.Fluid.Types.Dynamics.SteadyStateInitial,
     exposeState_a1=false,
     redeclare model Geometry =
@@ -57,7 +57,7 @@ model Figure_1_8_UniformThermalEnergyGeneration_Plane
   TRANSFORM.HeatAndMassTransfer.BoundaryConditions.Heat.Temperature T_C1(T=
         293.15)
     annotation (Placement(transformation(extent={{60,-40},{40,-20}})));
-  DiscritizedModels.Conduction_1D wall1(
+  DiscretizedModels.Conduction_1D wall1(
     energyDynamics=Modelica.Fluid.Types.Dynamics.SteadyStateInitial,
     exposeState_a1=false,
     redeclare model Geometry =
@@ -70,7 +70,7 @@ model Figure_1_8_UniformThermalEnergyGeneration_Plane
     redeclare package Material =
         TRANSFORM.Media.Solids.CustomSolids.Lambda_1_d_7990_cp_500,
     redeclare model InternalHeatModel =
-        DiscritizedModels.BaseClasses.Dimensions_1.VolumetricHeatGeneration (
+        DiscretizedModels.BaseClasses.Dimensions_1.VolumetricHeatGeneration (
           q_ppp=2e6))
     annotation (Placement(transformation(extent={{-10,-40},{10,-20}})));
   TRANSFORM.HeatAndMassTransfer.BoundaryConditions.Heat.Temperature T_H2(T=
@@ -79,7 +79,7 @@ model Figure_1_8_UniformThermalEnergyGeneration_Plane
   TRANSFORM.HeatAndMassTransfer.BoundaryConditions.Heat.Temperature T_C2(T=
         293.15)
     annotation (Placement(transformation(extent={{60,-70},{40,-50}})));
-  DiscritizedModels.Conduction_1D wall2(
+  DiscretizedModels.Conduction_1D wall2(
     energyDynamics=Modelica.Fluid.Types.Dynamics.SteadyStateInitial,
     exposeState_a1=false,
     redeclare model Geometry =
@@ -91,7 +91,7 @@ model Figure_1_8_UniformThermalEnergyGeneration_Plane
     redeclare package Material =
         TRANSFORM.Media.Solids.CustomSolids.Lambda_1_d_7990_cp_500,
     redeclare model InternalHeatModel =
-        DiscritizedModels.BaseClasses.Dimensions_1.VolumetricHeatGeneration (
+        DiscretizedModels.BaseClasses.Dimensions_1.VolumetricHeatGeneration (
           q_ppp=1e7))
     annotation (Placement(transformation(extent={{-10,-70},{10,-50}})));
   TRANSFORM.Utilities.Visualizers.Outputs.SpatialPlot TemperaturePlot1(

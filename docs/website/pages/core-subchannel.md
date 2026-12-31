@@ -109,14 +109,14 @@ Choose `HeatTransfer`, for example [`Nus_SinglePhase_2Region`](../../Fluid/Closu
 The wall around the rods is wetted, but passes no heat by default. To let it take up or give off heat, set `use_DuctPort = true`. `heatPorts_duct` then has one port for each volume, on the surface `perimeter_duct*length` of the geometry, for all parallel channels together. The geometry needs a wall, `perimeter_duct` above 0: a `Center` channel has none. Connect the wall there. This one is 2 mm thick and is heated by 1 % of the power, with the same profile:
 
 ```modelica
-TRANSFORM.HeatAndMassTransfer.DiscritizedModels.Conduction_2D box(
+TRANSFORM.HeatAndMassTransfer.DiscretizedModels.Conduction_2D box(
   redeclare package Material = TRANSFORM.Media.Solids.ZrNb_E125,
   redeclare model Geometry =
       TRANSFORM.HeatAndMassTransfer.ClosureRelations.Geometry.Models.Plane_2D (
       nX=3, nY=core.geometry.nV, length_x=0.002,
       length_y=core.geometry.length, length_z=core.geometry.perimeter_duct),
   redeclare model InternalHeatModel =
-      TRANSFORM.HeatAndMassTransfer.DiscritizedModels.BaseClasses.Dimensions_2.TotalHeatGeneration (
+      TRANSFORM.HeatAndMassTransfer.DiscretizedModels.BaseClasses.Dimensions_2.TotalHeatGeneration (
       Q_gens={0.01*core.shapeFactor.y[j]/3 for j in 1:core.geometry.nV, i in 1:3}),
   nParallel=core.nParallel, T_a1_start=560,
   energyDynamics=core.energyDynamics_fuel);

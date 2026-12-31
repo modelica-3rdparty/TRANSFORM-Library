@@ -18,7 +18,7 @@ model Example_1_9_1_TemperatureSensorMounting
   Modelica.Blocks.Sources.RealExpression alphas[nNodes_1.k](y=2000*RTD.geometry.cs_1
          .^ 0.8) "Heat transfer coefficient to fluid"
     annotation (Placement(transformation(extent={{-74,54},{-62,64}})));
-  DiscritizedModels.Conduction_1D RTD(
+  DiscretizedModels.Conduction_1D RTD(
     redeclare package Material =
         TRANSFORM.Media.Solids.CustomSolids.Lambda_10_d_7990_cp_500,
     exposeState_a1=false,

@@ -433,7 +433,7 @@ model SFR "Sodium fast reactor with intermediate loops and decay heat removal lo
         extent={{-10,-10},{10,10}},
         rotation=90,
         origin={-20,-108})));
-  HeatAndMassTransfer.DiscritizedModels.Conduction_2D vessel(
+  HeatAndMassTransfer.DiscretizedModels.Conduction_2D vessel(
     T_b2_start=0.5*(data.T_start_hot + data.T_ambientGround),
     T_b1_start=data.T_ambientGround,
     exposeState_b1=true,

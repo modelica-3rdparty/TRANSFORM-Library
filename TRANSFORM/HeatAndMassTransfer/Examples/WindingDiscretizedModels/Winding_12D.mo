@@ -2,7 +2,7 @@ within TRANSFORM.HeatAndMassTransfer.Examples.WindingDiscretizedModels;
 model Winding_12D "Two parallel heated windings cooled at inner and top surfaces, two-dimensional"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
-  DiscritizedModels.Conduction_2D winding(
+  DiscretizedModels.Conduction_2D winding(
     redeclare package Material =
         TRANSFORM.Media.Solids.CustomSolids.Lambda_28_5_d_7000_cp_680,
     redeclare model Geometry =
@@ -21,7 +21,7 @@ model Winding_12D "Two parallel heated windings cooled at inner and top surfaces
     T_a2_start(displayUnit="K") = 320,
     energyDynamics=Modelica.Fluid.Types.Dynamics.FixedInitial,
     redeclare model InternalHeatModel =
-        DiscritizedModels.BaseClasses.Dimensions_2.VolumetricHeatGeneration (
+        DiscretizedModels.BaseClasses.Dimensions_2.VolumetricHeatGeneration (
           q_ppp=6e5))
     annotation (Placement(transformation(extent={{-10,-10},{10,10}})));
   Modelica.Blocks.Sources.IntegerConstant nNodes_1(k=5)

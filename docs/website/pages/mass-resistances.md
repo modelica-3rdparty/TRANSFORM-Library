@@ -77,7 +77,7 @@ references:
 | You know the resistance in s/m³ | `Specified_Resistance` |
 | Surface between two materials with different solubility | `SolubilityInterface` |
 
-A wall that holds substances back for some time is a [solid divided into volumes](../../DiscritizedModels/HMTransfer_1D.html).
+A wall that holds substances back for some time is a [solid divided into volumes](../../DiscretizedModels/HMTransfer_1D.html).
 
 ## Equations
 

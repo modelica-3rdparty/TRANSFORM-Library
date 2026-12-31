@@ -20,7 +20,7 @@ model OwnMaterial "Plate of 10 mm with a material of your own, heated with 100 W
       lambda := 1 + 1e-3*state.T;
     end thermalConductivity;
   end Brick;
-  HeatAndMassTransfer.DiscritizedModels.Conduction_1D plate(
+  HeatAndMassTransfer.DiscretizedModels.Conduction_1D plate(
     redeclare package Material = Brick,
     redeclare model Geometry = HeatAndMassTransfer.ClosureRelations.Geometry.Models.Plane_1D (nX=5, length_x=0.01, length_y=0.1, length_z=0.1),
     energyDynamics=Modelica.Fluid.Types.Dynamics.FixedInitial,

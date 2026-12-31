@@ -55,8 +55,8 @@ model GenericPipe_wWall_wTraceMass "Pipe model with a wall for heat and trace su
     "= true to define T at the outer wall, false to define Q_flow" annotation (Dialog(group=
          "Model Structure", tab="Advanced"));
   replaceable model InternalHeatModel_wall =
-      TRANSFORM.HeatAndMassTransfer.DiscritizedModels.BaseClasses.Dimensions_2.GenericHeatGeneration
-    constrainedby TRANSFORM.HeatAndMassTransfer.DiscritizedModels.BaseClasses.Dimensions_2.PartialInternalHeatGeneration
+      TRANSFORM.HeatAndMassTransfer.DiscretizedModels.BaseClasses.Dimensions_2.GenericHeatGeneration
+    constrainedby TRANSFORM.HeatAndMassTransfer.DiscretizedModels.BaseClasses.Dimensions_2.PartialInternalHeatGeneration
     "Internal heat generation" annotation (Dialog(group="Heat Transfer"),
       choicesAllMatching=true);
   final parameter Integer nC=Medium.nC "# of trace substances";
@@ -87,8 +87,8 @@ model GenericPipe_wWall_wTraceMass "Pipe model with a wall for heat and trace su
     "Concentration at the port_b end of the wall" annotation (Dialog(tab="Initialization: Wall",
         group="Start Value: Concentration"));
   replaceable model InternalMassModel_wall =
-      TRANSFORM.HeatAndMassTransfer.DiscritizedModels.BaseClasses.Dimensions_2.GenericMassGeneration
-    constrainedby TRANSFORM.HeatAndMassTransfer.DiscritizedModels.BaseClasses.Dimensions_2.PartialInternalMassGeneration
+      TRANSFORM.HeatAndMassTransfer.DiscretizedModels.BaseClasses.Dimensions_2.GenericMassGeneration
+    constrainedby TRANSFORM.HeatAndMassTransfer.DiscretizedModels.BaseClasses.Dimensions_2.PartialInternalMassGeneration
     "Internal mass generation" annotation (Dialog(group="Trace Mass Transfer"),
       choicesAllMatching=true);
   replaceable model DiffusionCoeff_wall =
@@ -155,7 +155,7 @@ model GenericPipe_wWall_wTraceMass "Pipe model with a wall for heat and trace su
     redeclare model Geometry = Geometry,
     calc_Wb=calc_Wb) "Fluid in the pipe"
     annotation (Placement(transformation(extent={{-10,-90},{10,-70}})));
-  HeatAndMassTransfer.DiscritizedModels.HMTransfer_2D wall(
+  HeatAndMassTransfer.DiscretizedModels.HMTransfer_2D wall(
     nC=nC,
     redeclare package Material = Material,
     nParallel=nParallel,

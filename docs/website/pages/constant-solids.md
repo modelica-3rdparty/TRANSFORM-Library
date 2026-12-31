@@ -87,7 +87,7 @@ $$h = 341.74\,(T - 298.15) + 0.1993\,(T^2 - 298.15^2)$$
 
 ## Use
 
-- Redeclare `Material` of the wall or solid: `redeclare package Material = TRANSFORM.Media.Solids.CustomSolids.Lambda_20_d_7990_cp_500`. See [divided solids](../../../HeatAndMassTransfer/DiscritizedModels/Conduction_1D.html).
+- Redeclare `Material` of the wall or solid: `redeclare package Material = TRANSFORM.Media.Solids.CustomSolids.Lambda_20_d_7990_cp_500`. See [divided solids](../../../HeatAndMassTransfer/DiscretizedModels/Conduction_1D.html).
 - **Thermal diffusivity** for an exact solution: $\lambda/(\rho c_p)$, for example 5.01·10⁻⁶ m²/s for `Lambda_20_d_7990_cp_500`.
 
 ### Your own formulas
@@ -96,7 +96,7 @@ Extend `TRANSFORM.Media.Interfaces.Solids.PartialSimpleAlloy`, set `T_min` and `
 
 Keep 298.15 K inside the range, or set `T_reference` and `T_default` too: walls take their mass from the density at `T_reference`, and divided walls also their default start temperature. `SimpleWall` starts at 298.15 K unless you set `T_start`.
 
-The enthalpy must be the integral of the heat capacity. The walls store heat with the enthalpy alone, some [older models](../../../HeatAndMassTransfer/DiscritizedModels/ModelicaMethod/Conduction_1D.html) with the heat capacity alone. If the two do not match, a wall warms up at the wrong speed, without a message.
+The enthalpy must be the integral of the heat capacity. The walls store heat with the enthalpy alone, some [older models](../../../HeatAndMassTransfer/DiscretizedModels/ModelicaMethod/Conduction_1D.html) with the heat capacity alone. If the two do not match, a wall warms up at the wrong speed, without a message.
 
 ### Your own tables
 

@@ -47,7 +47,7 @@ model Example_2_2_1_2DFin
     x=xval2,
     y=yval2) "X - Axial Location (m) | T - Temperature (C) - Top Boundary"
     annotation (Placement(transformation(extent={{62,-76},{104,-36}})));
-  DiscritizedModels.Conduction_2D fin(
+  DiscretizedModels.Conduction_2D fin(
     exposeState_a1=false,
     exposeState_b1=true,
     exposeState_a2=true,
@@ -63,7 +63,7 @@ model Example_2_2_1_2DFin
     redeclare package Material =
         TRANSFORM.Media.Solids.CustomSolids.Lambda_0_5_d_7990_cp_500,
     redeclare model ConductionModel =
-        TRANSFORM.HeatAndMassTransfer.DiscritizedModels.BaseClasses.Dimensions_2.ForwardDifference_1O,
+        TRANSFORM.HeatAndMassTransfer.DiscretizedModels.BaseClasses.Dimensions_2.ForwardDifference_1O,
     adiabaticDims={true,false})
             annotation (Placement(transformation(extent={{-10,-10},{10,10}})));
  Real xval[nNodes_1.k] = fin.geometry.cs_1[:, 1];

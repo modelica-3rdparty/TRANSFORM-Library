@@ -371,7 +371,7 @@ annotation (Dialog(group="Tube Parameters"));
         extent={{-22,22},{22,-22}},
         rotation=90,
         origin={-60,0})));
-  TRANSFORM.HeatAndMassTransfer.DiscritizedModels.ClassicalMethod.Cylinder_FD
+  TRANSFORM.HeatAndMassTransfer.DiscretizedModels.ClassicalMethod.Cylinder_FD
     tubewall(
     redeclare package material = Tube_Material,
     r_inner=r_inner,
@@ -380,7 +380,7 @@ annotation (Dialog(group="Tube Parameters"));
     nZ=tube.nV,
     r_outer=0.5*d_o,
     redeclare model SolutionMethod_FD =
-        TRANSFORM.HeatAndMassTransfer.DiscritizedModels.ClassicalMethod.Cylindrical.SolutionMethods.AxVolCentered_2D,
+        TRANSFORM.HeatAndMassTransfer.DiscretizedModels.ClassicalMethod.Cylindrical.SolutionMethods.AxVolCentered_2D,
     rs=linspace(
         tubewall.r_inner,
         tubewall.r_outer,
@@ -402,20 +402,20 @@ annotation (Dialog(group="Tube Parameters"));
         nNodes_entryPipe_b)]}],
     energyDynamics=energyDynamics_wall)
     annotation (Placement(transformation(extent={{-22,-22},{22,22}})));
-  TRANSFORM.HeatAndMassTransfer.DiscritizedModels.ClassicalMethod.BoundaryConditions.Adiabatic_FD
+  TRANSFORM.HeatAndMassTransfer.DiscretizedModels.ClassicalMethod.BoundaryConditions.Adiabatic_FD
     adiabatic_FD(nNodes=tubewall.nR) annotation (Placement(transformation(
         extent={{-5,-5},{5,5}},
         rotation=90,
         origin={0,-27})));
-  TRANSFORM.HeatAndMassTransfer.DiscritizedModels.ClassicalMethod.BoundaryConditions.Adiabatic_FD
+  TRANSFORM.HeatAndMassTransfer.DiscretizedModels.ClassicalMethod.BoundaryConditions.Adiabatic_FD
     adiabatic_FD1(nNodes=tubewall.nR) annotation (Placement(transformation(
         extent={{5,-5},{-5,5}},
         rotation=90,
         origin={0,27})));
-  TRANSFORM.HeatAndMassTransfer.DiscritizedModels.ClassicalMethod.Interfaces.ScalePower
+  TRANSFORM.HeatAndMassTransfer.DiscretizedModels.ClassicalMethod.Interfaces.ScalePower
     scalePower_WallToTube(nParallel=integer(tube.nParallel), nNodes=tube.nV)
     annotation (Placement(transformation(extent={{-20,-10},{-40,10}})));
-  TRANSFORM.HeatAndMassTransfer.DiscritizedModels.ClassicalMethod.Interfaces.ScalePower
+  TRANSFORM.HeatAndMassTransfer.DiscretizedModels.ClassicalMethod.Interfaces.ScalePower
     scalePower_WallToShell(
     nParallel=integer(tube.nParallel),
     counterCurrent=counterCurrent,

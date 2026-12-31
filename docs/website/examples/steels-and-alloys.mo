@@ -2,7 +2,7 @@ model SteelPlates "Two plates of steel 316, 20 mm thick, between 600 and 200 deg
   import TRANSFORM.HeatAndMassTransfer;
   package Constant = TRANSFORM.Media.Solids.SS316 "Constant density and heat capacity";
   package Variable = TRANSFORM.Media.Solids.SS316_TRACE "All properties change with temperature";
-  model Plate = HeatAndMassTransfer.DiscritizedModels.Conduction_1D (
+  model Plate = HeatAndMassTransfer.DiscretizedModels.Conduction_1D (
     redeclare model Geometry = HeatAndMassTransfer.ClosureRelations.Geometry.Models.Plane_1D (nX=5, length_x=0.02, length_y=0.1, length_z=0.1),
     exposeState_a1=false,
     exposeState_b1=false,

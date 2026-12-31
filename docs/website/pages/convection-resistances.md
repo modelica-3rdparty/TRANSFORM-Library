@@ -45,7 +45,7 @@ checks:
   level: system
   what: "Heat out of two and of four hot zones into a wall, `Convection` on both sides"
   reference: Heat balance, solved outside Modelica
-  test: TRANSFORMTest.HeatAndMassTransfer.DiscritizedModels.VariableArea_Balance
+  test: TRANSFORMTest.HeatAndMassTransfer.DiscretizedModels.VariableArea_Balance
   vars: ["unitTests.x[5]", "unitTests.x[8]"]
   page: conduction-parts
 not_covered: |

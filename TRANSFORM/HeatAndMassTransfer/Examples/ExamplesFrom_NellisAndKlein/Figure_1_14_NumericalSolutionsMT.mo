@@ -6,7 +6,7 @@ model Figure_1_14_NumericalSolutionsMT
   TRANSFORM.HeatAndMassTransfer.BoundaryConditions.Heat.Temperature T_inf_out(T(
         displayUnit="degC") = 373.15)
     annotation (Placement(transformation(extent={{90,-10},{70,10}})));
-  DiscritizedModels.HMTransfer_1D cylinder(
+  DiscretizedModels.HMTransfer_1D cylinder(
     energyDynamics=Modelica.Fluid.Types.Dynamics.SteadyStateInitial,
     redeclare model Geometry =
         TRANSFORM.HeatAndMassTransfer.ClosureRelations.Geometry.Models.Cylinder_1D_r (
@@ -19,7 +19,7 @@ model Figure_1_14_NumericalSolutionsMT
     redeclare package Material =
         TRANSFORM.Media.Solids.CustomSolids.Lambda_9_d_7990_cp_500,
     redeclare model InternalHeatModel =
-        DiscritizedModels.BaseClasses.Dimensions_1.VolumetricHeatGeneration (
+        DiscretizedModels.BaseClasses.Dimensions_1.VolumetricHeatGeneration (
           q_ppps={1e4 + 2e5*cylinder.geometry.rs[i] + 5e7*cylinder.geometry.rs[
             i]^2 for i in 1:nNodes_1.k}),
     nC=2,

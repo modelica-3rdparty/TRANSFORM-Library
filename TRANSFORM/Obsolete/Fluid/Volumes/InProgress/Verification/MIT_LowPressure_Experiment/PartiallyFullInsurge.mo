@@ -77,7 +77,7 @@ model PartiallyFullInsurge
     length=mainTank_height,
     nRadial=5,
     redeclare model SolutionMethod_FD =
-        TRANSFORM.HeatAndMassTransfer.DiscritizedModels.ClassicalMethod.Cylindrical.SolutionMethods.AxVolCentered_1DRadial,
+        TRANSFORM.HeatAndMassTransfer.DiscretizedModels.ClassicalMethod.Cylindrical.SolutionMethods.AxVolCentered_1DRadial,
     redeclare model HeatTransfer_WL =
         TRANSFORM.Fluid.ClosureRelations.HeatTransfer.Models.Lumped.Alphas,
     redeclare model HeatTransfer_WV =
@@ -119,7 +119,7 @@ model PartiallyFullInsurge
         148.5190725,445.1236491])
     "time (s) vs centerline temperature (K) at 40\" from experiment: Figure A.17"
     annotation (Placement(transformation(extent={{60,-90},{80,-70}})));
-  TRANSFORM.HeatAndMassTransfer.DiscritizedModels.ClassicalMethod.BoundaryConditions.Convection_FD
+  TRANSFORM.HeatAndMassTransfer.DiscretizedModels.ClassicalMethod.BoundaryConditions.Convection_FD
     convection(
     nNodes=pressurizer.wall.nAxial,
     Areas=pressurizer.wall.solutionMethod.A_outer,

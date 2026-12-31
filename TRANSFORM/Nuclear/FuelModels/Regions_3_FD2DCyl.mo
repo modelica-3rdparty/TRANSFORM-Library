@@ -71,7 +71,7 @@ model Regions_3_FD2DCyl
       T_start_3,
       nR_3 - 1,
       nZ)] "Start temperature of each node of region 3" annotation (Dialog(tab="Initialization"));
-  TRANSFORM.HeatAndMassTransfer.DiscritizedModels.ClassicalMethod.Cylinder_FD
+  TRANSFORM.HeatAndMassTransfer.DiscretizedModels.ClassicalMethod.Cylinder_FD
     region_1(
     use_q_ppp=true,
     Tref(displayUnit="K") = T_start_1,
@@ -86,22 +86,22 @@ model Regions_3_FD2DCyl
     zs=zs,
     Ts_start=Ts_start_1,
     redeclare model SolutionMethod_FD =
-        HeatAndMassTransfer.DiscritizedModels.ClassicalMethod.Cylindrical.SolutionMethods.AxVolCentered_2D) "Conduction in region 1, heated"
+        HeatAndMassTransfer.DiscretizedModels.ClassicalMethod.Cylindrical.SolutionMethods.AxVolCentered_2D) "Conduction in region 1, heated"
     annotation (Placement(transformation(extent={{-53,-17},{-21,17}})));
-  TRANSFORM.HeatAndMassTransfer.DiscritizedModels.ClassicalMethod.BoundaryConditions.Adiabatic_FD
+  TRANSFORM.HeatAndMassTransfer.DiscretizedModels.ClassicalMethod.BoundaryConditions.Adiabatic_FD
     adiabatic_FD(nNodes=region_1.nR) "Adiabatic top of region 1" annotation (Placement(transformation(
         extent={{-5,-4},{5,4}},
         rotation=-90,
         origin={-37,22})));
-  TRANSFORM.HeatAndMassTransfer.DiscritizedModels.ClassicalMethod.BoundaryConditions.Adiabatic_FD
+  TRANSFORM.HeatAndMassTransfer.DiscretizedModels.ClassicalMethod.BoundaryConditions.Adiabatic_FD
     adiabatic_FD1(nNodes=region_1.nR) "Adiabatic bottom of region 1" annotation (Placement(transformation(
         extent={{-5,-4},{5,4}},
         rotation=90,
         origin={-37,-22})));
-  TRANSFORM.HeatAndMassTransfer.DiscritizedModels.ClassicalMethod.BoundaryConditions.Adiabatic_FD
+  TRANSFORM.HeatAndMassTransfer.DiscretizedModels.ClassicalMethod.BoundaryConditions.Adiabatic_FD
     adiabatic_FD6(nNodes=region_1.nZ) "Adiabatic inner surface of region 1"
     annotation (Placement(transformation(extent={{-62,-4},{-52,4}})));
-  TRANSFORM.HeatAndMassTransfer.DiscritizedModels.ClassicalMethod.Interfaces.AxPowTOAxVolHeat
+  TRANSFORM.HeatAndMassTransfer.DiscretizedModels.ClassicalMethod.Interfaces.AxPowTOAxVolHeat
     PtoQConv(
     r_inner=region_1.r_inner,
     r_outer=region_1.r_outer,
@@ -112,7 +112,7 @@ model Regions_3_FD2DCyl
         extent={{-15,-13},{15,13}},
         rotation=0,
         origin={-73,30})));
-  TRANSFORM.HeatAndMassTransfer.DiscritizedModels.ClassicalMethod.Interfaces.ScalePower
+  TRANSFORM.HeatAndMassTransfer.DiscretizedModels.ClassicalMethod.Interfaces.ScalePower
     scalePower(nNodes=region_1.nZ, nParallel=nParallel) "Heat flow of one pin to all parallel pins"
     annotation (Placement(transformation(extent={{60,-7},{80,7}})));
   Modelica.Blocks.Interfaces.RealInput           Power_in[size(PtoQConv.Power_in,
@@ -127,13 +127,13 @@ model Regions_3_FD2DCyl
         extent={{-35,-10},{35,10}},
         rotation=-90,
         origin={102,1})));
-  TRANSFORM.HeatAndMassTransfer.DiscritizedModels.ClassicalMethod.BoundaryConditions.Adiabatic_FD
+  TRANSFORM.HeatAndMassTransfer.DiscretizedModels.ClassicalMethod.BoundaryConditions.Adiabatic_FD
     adiabatic_FD2(nNodes=region_2.nR) "Adiabatic top of region 2"
                                      annotation (Placement(transformation(
         extent={{-5,-4},{5,4}},
         rotation=-90,
         origin={-1,22})));
-  TRANSFORM.HeatAndMassTransfer.DiscritizedModels.ClassicalMethod.Cylinder_FD
+  TRANSFORM.HeatAndMassTransfer.DiscretizedModels.ClassicalMethod.Cylinder_FD
     region_2(
     length=length,
     nZ=nZ,
@@ -146,29 +146,29 @@ model Regions_3_FD2DCyl
     Tref(displayUnit="K") = T_start_2,
     Ts_start=Ts_start_2,
     redeclare model SolutionMethod_FD =
-        HeatAndMassTransfer.DiscritizedModels.ClassicalMethod.Cylindrical.SolutionMethods.AxVolCentered_2D,
+        HeatAndMassTransfer.DiscretizedModels.ClassicalMethod.Cylindrical.SolutionMethods.AxVolCentered_2D,
     use_q_ppp=false,
     redeclare package Material = Material_2) "Conduction in region 2"
     annotation (Placement(transformation(extent={{-17,-17},{15,17}})));
-  TRANSFORM.HeatAndMassTransfer.DiscritizedModels.ClassicalMethod.BoundaryConditions.Adiabatic_FD
+  TRANSFORM.HeatAndMassTransfer.DiscretizedModels.ClassicalMethod.BoundaryConditions.Adiabatic_FD
     adiabatic_FD3(nNodes=region_2.nR) "Adiabatic bottom of region 2" annotation (Placement(transformation(
         extent={{-5,-4},{5,4}},
         rotation=90,
         origin={-1,-22})));
-  TRANSFORM.HeatAndMassTransfer.DiscritizedModels.ClassicalMethod.BoundaryConditions.Adiabatic_FD
+  TRANSFORM.HeatAndMassTransfer.DiscretizedModels.ClassicalMethod.BoundaryConditions.Adiabatic_FD
     adiabatic_FD4(nNodes=region_3.nR) "Adiabatic top of region 3"
                                      annotation (Placement(transformation(
         extent={{-5,-4},{5,4}},
         rotation=-90,
         origin={33,22})));
-  TRANSFORM.HeatAndMassTransfer.DiscritizedModels.ClassicalMethod.Cylinder_FD
+  TRANSFORM.HeatAndMassTransfer.DiscretizedModels.ClassicalMethod.Cylinder_FD
     region_3(
     length=length,
     nZ=nZ,
     energyDynamics=energyDynamics,
     zs=zs,
     redeclare model SolutionMethod_FD =
-        HeatAndMassTransfer.DiscritizedModels.ClassicalMethod.Cylindrical.SolutionMethods.AxVolCentered_2D,
+        HeatAndMassTransfer.DiscretizedModels.ClassicalMethod.Cylindrical.SolutionMethods.AxVolCentered_2D,
     use_q_ppp=false,
     nR=nR_3,
     r_inner=r_2_outer,
@@ -178,7 +178,7 @@ model Regions_3_FD2DCyl
     Ts_start=Ts_start_3,
     redeclare package Material = Material_3) "Conduction in region 3"
     annotation (Placement(transformation(extent={{17,-17},{49,17}})));
-  TRANSFORM.HeatAndMassTransfer.DiscritizedModels.ClassicalMethod.BoundaryConditions.Adiabatic_FD
+  TRANSFORM.HeatAndMassTransfer.DiscretizedModels.ClassicalMethod.BoundaryConditions.Adiabatic_FD
     adiabatic_FD5(nNodes=region_3.nR) "Adiabatic bottom of region 3" annotation (Placement(transformation(
         extent={{-5,-4},{5,4}},
         rotation=90,

@@ -11,7 +11,7 @@ model Example_1_9_2_CryogenicCurrentLeads
     annotation (Placement(transformation(extent={{-60,84},{-52,92}})));
   Real xval[nNodes_1.k]=lead.geometry.cs_1;
   Real yval[nNodes_1.k]=lead.materials.T;
-  DiscritizedModels.Conduction_1D lead(
+  DiscretizedModels.Conduction_1D lead(
     redeclare package Material =
         TRANSFORM.Media.Solids.Copper.OFHC_RRR200,
     redeclare model Geometry =
@@ -22,7 +22,7 @@ model Example_1_9_2_CryogenicCurrentLeads
     exposeState_a1=false,
     T_b1_start(displayUnit="K") = 50,
     redeclare model InternalHeatModel =
-        DiscritizedModels.BaseClasses.Dimensions_1.OhmicHeatGeneration (I=100),
+        DiscretizedModels.BaseClasses.Dimensions_1.OhmicHeatGeneration (I=100),
     energyDynamics=Modelica.Fluid.Types.Dynamics.SteadyStateInitial,
     T_a1_start=293.15)
     annotation (Placement(transformation(extent={{-10,-10},{10,10}})));

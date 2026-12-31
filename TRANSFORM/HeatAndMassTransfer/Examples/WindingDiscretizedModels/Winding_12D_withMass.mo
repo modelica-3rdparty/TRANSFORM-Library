@@ -2,7 +2,7 @@ within TRANSFORM.HeatAndMassTransfer.Examples.WindingDiscretizedModels;
 model Winding_12D_withMass "Heated winding with a diffusing trace substance, two-dimensional"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
-  DiscritizedModels.HMTransfer_2D winding(
+  DiscretizedModels.HMTransfer_2D winding(
     redeclare package Material =
         TRANSFORM.Media.Solids.CustomSolids.Lambda_28_5_d_7000_cp_680,
     redeclare model Geometry =
@@ -21,7 +21,7 @@ model Winding_12D_withMass "Heated winding with a diffusing trace substance, two
     T_a2_start(displayUnit="K") = 320,
     energyDynamics=Modelica.Fluid.Types.Dynamics.FixedInitial,
     redeclare model InternalHeatModel =
-        DiscritizedModels.BaseClasses.Dimensions_2.VolumetricHeatGeneration (
+        DiscretizedModels.BaseClasses.Dimensions_2.VolumetricHeatGeneration (
           q_ppp=6e5),
     traceDynamics=Modelica.Fluid.Types.Dynamics.FixedInitial,
     redeclare model DiffusionCoeff =

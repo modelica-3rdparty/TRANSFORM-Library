@@ -3,7 +3,7 @@ model Example_1_3_2_AbsorptionInALens
   "Part a & b) Determine the temperature distribution in the lense"
   import TRANSFORM;
   extends Icons.Example;
-  DiscritizedModels.Conduction_1D lense(
+  DiscretizedModels.Conduction_1D lense(
     energyDynamics=Modelica.Fluid.Types.Dynamics.SteadyStateInitial,
     redeclare model Geometry =
         TRANSFORM.HeatAndMassTransfer.ClosureRelations.Geometry.Models.Plane_1D (
@@ -16,7 +16,7 @@ model Example_1_3_2_AbsorptionInALens
     exposeState_a1=true,
     exposeState_b1=true,
     redeclare model InternalHeatModel =
-        DiscritizedModels.BaseClasses.Dimensions_1.VolumetricHeatGeneration (
+        DiscretizedModels.BaseClasses.Dimensions_1.VolumetricHeatGeneration (
           q_ppps={1000*100*Modelica.Math.exp(-100*lense.geometry.xs[i]) for i in
                 1:nNodes_1.k}))
     annotation (Placement(transformation(extent={{-10,-10},{10,10}})));

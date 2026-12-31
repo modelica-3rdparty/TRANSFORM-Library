@@ -1,5 +1,5 @@
 model HeatedRodNodes "Heated rod calculated at nodes, cooled at its surface"
-  import TRANSFORM.HeatAndMassTransfer.DiscritizedModels.ClassicalMethod;
+  import TRANSFORM.HeatAndMassTransfer.DiscretizedModels.ClassicalMethod;
   parameter Integer nR=5 "Nodes along the radius";
   parameter Integer nZ=6 "Nodes along the length";
   ClassicalMethod.Cylinder_FD rod(

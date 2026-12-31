@@ -1,6 +1,6 @@
 ---
 title: Heat conduction and diffusion of substances in a solid
-class: TRANSFORM.HeatAndMassTransfer.DiscritizedModels.HMTransfer_1D
+class: TRANSFORM.HeatAndMassTransfer.DiscretizedModels.HMTransfer_1D
 kind: component
 summary: These models are the heat conduction models with trace substances added. In each volume of the solid they calculate the temperature and the concentration of each substance, which diffuses by Fick's law. Use them for tritium or hydrogen that passes through walls.
 limit: The default diffusion coefficient is practically zero, so next to nothing diffuses and no message appears. Choose a `DiffusionCoeff` model and give its data.
@@ -14,44 +14,44 @@ checks:
 - kind: code
   what: "Concentrations in steady plane walls of 4 layers, 1-D, 2-D and 3-D"
   reference: Straight line between the concentrations at the faces
-  test: TRANSFORMTest.HeatAndMassTransfer.DiscritizedModels.SteadyTrace_Balances
+  test: TRANSFORMTest.HeatAndMassTransfer.DiscretizedModels.SteadyTrace_Balances
   vars: ["unitTests.x[1]", "unitTests.x[2]", "unitTests.x[3]"]
   unit: mol/m³
   page: steady-trace-balances
 - kind: code
   what: "Flow and concentration of two substances in a plane wall of 5 unequal layers between 600 K and 700 to 1000 K, coefficients that rise with temperature, 1-D"
   reference: The steps between the layers in series, by hand
-  test: TRANSFORMTest.HeatAndMassTransfer.DiscritizedModels.BackwardDifference_VaryingDiffusion
+  test: TRANSFORMTest.HeatAndMassTransfer.DiscretizedModels.BackwardDifference_VaryingDiffusion
   vars: ["unitTests.x[1]", "unitTests.x[2]", "unitTests.x[3]", "unitTests.x[4]"]
   page: conduction-closures
 - kind: code
   what: "Concentrations of two substances whose profile fades along an insulated arc of 16 volumes, 1-D"
   reference: Exact solution on the same volumes
-  test: TRANSFORMTest.HeatAndMassTransfer.DiscritizedModels.BackwardDifference_HeatAndMass
+  test: TRANSFORMTest.HeatAndMassTransfer.DiscretizedModels.BackwardDifference_HeatAndMass
   vars: ["unitTests.x[4]", "unitTests.x[5]"]
   page: conduction-closures
 - kind: code
   what: "Steady flow along the radius and concentrations along the axis and around it, `ParabolicFluxMass`, 2-D and 3-D"
   reference: Exact solutions
-  test: TRANSFORMTest.HeatAndMassTransfer.DiscritizedModels.ParabolicFluxMass_2D3D
+  test: TRANSFORMTest.HeatAndMassTransfer.DiscretizedModels.ParabolicFluxMass_2D3D
   vars: ["unitTests.x[1]", "unitTests.x[2]", "unitTests.x[3]", "unitTests.x[4]", "unitTests.x[5]", "unitTests.x[6]", "unitTests.x[7]", "unitTests.x[8]"]
   page: conduction-closures
 - kind: code
   what: "Solids with even sources and start values for dimension 1 only: concentration of one volume in 2-D, mean temperature and mean concentration in 3-D"
   reference: Mean of the given values and a constant rate, by hand
-  test: TRANSFORMTest.HeatAndMassTransfer.DiscritizedModels.StartValues_OneDirection
+  test: TRANSFORMTest.HeatAndMassTransfer.DiscretizedModels.StartValues_OneDirection
   vars: ["unitTests.x[3]", "unitTests.x[4]", "unitTests.x[5]"]
   page: conduction-closures
 - kind: code
   what: "Concentration in a closed cylinder whose radius grows and shrinks, 1-D"
   reference: "Amount over volume, by hand"
-  test: TRANSFORMTest.HeatAndMassTransfer.DiscritizedModels.FixedMass_ChangingSize
+  test: TRANSFORMTest.HeatAndMassTransfer.DiscretizedModels.FixedMass_ChangingSize
   vars: ["unitTests.x[4]"]
   page: wall-heat-storage
 - kind: calculation
   what: "Flow of the same two substances through the wall divided into 40 equal layers"
   reference: Exact flow through a wall whose coefficient varies
-  test: TRANSFORMTest.HeatAndMassTransfer.DiscritizedModels.BackwardDifference_VaryingDiffusion
+  test: TRANSFORMTest.HeatAndMassTransfer.DiscretizedModels.BackwardDifference_VaryingDiffusion
   vars: ["unitTests.x[5]", "unitTests.x[6]"]
   note: With the 5 unequal layers the flow is up to 3.8 % above the exact one.
   page: conduction-closures

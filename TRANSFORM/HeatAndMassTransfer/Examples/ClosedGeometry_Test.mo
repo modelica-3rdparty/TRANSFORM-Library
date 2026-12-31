@@ -4,9 +4,9 @@ model ClosedGeometry_Test "Locally heated ring closed on itself, in one, two and
   SI.Temperature Ts_1D[conduction_1D.geometry.nTheta]=conduction_1D.materials.T;
   SI.Temperature Ts_2D[conduction_2D.geometry.nTheta]=conduction_2D.materials[1,:].T;
   SI.Temperature Ts_3D[conduction_3D.geometry.nTheta]=conduction_3D.materials[1,:,1].T;
-  TRANSFORM.HeatAndMassTransfer.DiscritizedModels.Conduction_2D conduction_2D(
+  TRANSFORM.HeatAndMassTransfer.DiscretizedModels.Conduction_2D conduction_2D(
     redeclare model InternalHeatModel =
-        TRANSFORM.HeatAndMassTransfer.DiscritizedModels.BaseClasses.Dimensions_2.GenericHeatGeneration (
+        TRANSFORM.HeatAndMassTransfer.DiscretizedModels.BaseClasses.Dimensions_2.GenericHeatGeneration (
          Q_gens={{if i == 1 and j == 1 then 100 else 0 for j in 1:conduction_2D.geometry.nTheta}
             for i in 1:conduction_2D.geometry.nR}),
     redeclare model Geometry =
@@ -22,9 +22,9 @@ model ClosedGeometry_Test "Locally heated ring closed on itself, in one, two and
   TRANSFORM.HeatAndMassTransfer.BoundaryConditions.Heat.Adiabatic_multi
     adiabatic1(nPorts=conduction_2D.geometry.nTheta)
     annotation (Placement(transformation(extent={{40,-10},{20,10}})));
-  TRANSFORM.HeatAndMassTransfer.DiscritizedModels.Conduction_1D conduction_1D(
+  TRANSFORM.HeatAndMassTransfer.DiscretizedModels.Conduction_1D conduction_1D(
     redeclare model InternalHeatModel =
-        TRANSFORM.HeatAndMassTransfer.DiscritizedModels.BaseClasses.Dimensions_1.GenericHeatGeneration (
+        TRANSFORM.HeatAndMassTransfer.DiscretizedModels.BaseClasses.Dimensions_1.GenericHeatGeneration (
          Q_gens={if i == 1 then 100 else 0 for i in 1:conduction_1D.geometry.nTheta}),
     redeclare package Material = TRANSFORM.Media.Solids.UO2,
     redeclare model Geometry =
@@ -33,7 +33,7 @@ model ClosedGeometry_Test "Locally heated ring closed on itself, in one, two and
         r_outer=0.01,
         nTheta=8))
     annotation (Placement(transformation(extent={{-10,42},{10,62}})));
-  TRANSFORM.HeatAndMassTransfer.DiscritizedModels.Conduction_3D conduction_3D(
+  TRANSFORM.HeatAndMassTransfer.DiscretizedModels.Conduction_3D conduction_3D(
     redeclare package Material = TRANSFORM.Media.Solids.UO2,
     redeclare model Geometry =
         TRANSFORM.HeatAndMassTransfer.ClosureRelations.Geometry.Models.Cylinder_3D (
@@ -41,7 +41,7 @@ model ClosedGeometry_Test "Locally heated ring closed on itself, in one, two and
         r_inner=0.005,
         r_outer=0.01),
     redeclare model InternalHeatModel =
-        TRANSFORM.HeatAndMassTransfer.DiscritizedModels.BaseClasses.Dimensions_3.GenericHeatGeneration (
+        TRANSFORM.HeatAndMassTransfer.DiscretizedModels.BaseClasses.Dimensions_3.GenericHeatGeneration (
          Q_gens={{{if i == 1 and j == 1 and k == 1 then 100 else 0 for k in 1:
             conduction_3D.geometry.nZ} for j in 1:conduction_2D.geometry.nTheta}
             for i in 1:conduction_2D.geometry.nR}))

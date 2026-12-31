@@ -61,7 +61,7 @@ model QuenchingACompositeStructure
     annotation (Placement(transformation(extent={{-46,30},{-26,50}})));
   Utilities.Visualizers.displayReal display_tau_diff(use_port=true, precision=0)
     annotation (Placement(transformation(extent={{-10,30},{10,50}})));
-  DiscritizedModels.Conduction_1D composite(
+  DiscretizedModels.Conduction_1D composite(
     exposeState_b1=true,
     T_b1_start=Tini.k,
     exposeState_a1=false,
@@ -92,7 +92,7 @@ model QuenchingACompositeStructure
         composite.materials[19].T)/(composite.geometry.cs_1[20] - composite.geometry.cs_1
         [19]))
     annotation (Placement(transformation(extent={{-100,-64},{-80,-44}})));
-  DiscritizedModels.Conduction_1D composite1(
+  DiscretizedModels.Conduction_1D composite1(
     exposeState_b1=true,
     T_b1_start=Tini.k,
     exposeState_a1=false,

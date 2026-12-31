@@ -15,7 +15,7 @@ model part_b_CalculateHeatLoss
     annotation (Placement(transformation(extent={{-72,84},{-64,92}})));
   Modelica.Blocks.Sources.Constant qf_s(k=800) "Solar flux"
     annotation (Placement(transformation(extent={{-72,70},{-64,78}})));
-  DiscritizedModels.Conduction_1D roof(
+  DiscretizedModels.Conduction_1D roof(
     exposeState_a1=false,
     exposeState_b1=true,
     redeclare model Geometry =

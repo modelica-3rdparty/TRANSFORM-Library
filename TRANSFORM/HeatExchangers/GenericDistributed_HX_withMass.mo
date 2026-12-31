@@ -74,9 +74,9 @@ model GenericDistributed_HX_withMass
     Fluid.ClosureRelations.InternalVolumeHeatGeneration.Models.DistributedVolume_1D.GenericHeatGeneration "Tube side internal heat generation"
     annotation (Dialog(group="Heat Transfer"), choicesAllMatching=true);
   replaceable model InternalHeatModel_wall =
-      TRANSFORM.HeatAndMassTransfer.DiscritizedModels.BaseClasses.Dimensions_2.GenericHeatGeneration
+      TRANSFORM.HeatAndMassTransfer.DiscretizedModels.BaseClasses.Dimensions_2.GenericHeatGeneration
     constrainedby
-    HeatAndMassTransfer.DiscritizedModels.BaseClasses.Dimensions_2.GenericHeatGeneration "Wall internal heat generation"
+    HeatAndMassTransfer.DiscretizedModels.BaseClasses.Dimensions_2.GenericHeatGeneration "Wall internal heat generation"
     annotation (Dialog(group="Heat Transfer"),choicesAllMatching=true);
   // Shell Initialization
   parameter SI.AbsolutePressure[geometry.nV] ps_start_shell=linspace_1D(
@@ -473,7 +473,7 @@ model GenericDistributed_HX_withMass
         extent={{-10,-10},{10,10}},
         rotation=0,
         origin={0,-80})));
-  HeatAndMassTransfer.DiscritizedModels.HMTransfer_2D tubeWall(
+  HeatAndMassTransfer.DiscretizedModels.HMTransfer_2D tubeWall(
     nParallel=tube.nParallel,
     energyDynamics=energyDynamics[3],
     // One node along the tube has no conduction to turn off, and the shut form needs a temperature at both ends
@@ -577,8 +577,8 @@ model GenericDistributed_HX_withMass
           1:geometry.nV} "Shell side wall concentration" annotation (Dialog(tab=
          "Wall Initialization", group="Start Value: Concentration"));
   replaceable model InternalMassModel_wall =
-      TRANSFORM.HeatAndMassTransfer.DiscritizedModels.BaseClasses.Dimensions_2.GenericMassGeneration
-    constrainedby TRANSFORM.HeatAndMassTransfer.DiscritizedModels.BaseClasses.Dimensions_2.PartialInternalMassGeneration
+      TRANSFORM.HeatAndMassTransfer.DiscretizedModels.BaseClasses.Dimensions_2.GenericMassGeneration
+    constrainedby TRANSFORM.HeatAndMassTransfer.DiscretizedModels.BaseClasses.Dimensions_2.PartialInternalMassGeneration
     "Wall internal trace substance generation" annotation (Dialog(tab="Trace Mass Transfer",group="Wall"),
       choicesAllMatching=true);
   replaceable model DiffusionCoeff_wall =

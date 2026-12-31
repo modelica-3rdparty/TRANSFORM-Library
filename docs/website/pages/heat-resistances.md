@@ -57,7 +57,7 @@ references:
 | You know the resistance in K/W | `Specified_Resistance` |
 | Thick solid shortly after its surface changed its temperature | `SemiInfinitePlane` |
 
-For a surface and a fluid see [convection](Convection.html), for [fins](../../FinEfficiency/StraightRectangular.html) and [radiation](Radiation.html) their pages. A wall that stores heat is a [solid volume](../../Volumes/SimpleWall.html) or a [solid divided into volumes](../../DiscritizedModels/Conduction_1D.html).
+For a surface and a fluid see [convection](Convection.html), for [fins](../../FinEfficiency/StraightRectangular.html) and [radiation](Radiation.html) their pages. A wall that stores heat is a [solid volume](../../Volumes/SimpleWall.html) or a [solid divided into volumes](../../DiscretizedModels/Conduction_1D.html).
 
 ## Equations
 

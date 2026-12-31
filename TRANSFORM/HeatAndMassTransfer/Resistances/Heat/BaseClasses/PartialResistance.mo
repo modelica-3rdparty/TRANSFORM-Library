@@ -22,6 +22,6 @@ equation
           visible=showName)}),                                   Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     Documentation(info="<html>
-<p>Base of the thermal resistances: the heat flow rate from <code>port_a</code> to <code>port_b</code> times <code>R</code> is <code>port_a.T - port_b.T</code>, also with <code>R = 0</code>, and a class that extends it sets only <code>R</code>. The resistance stores no heat, so the heat flow rate is the same at both ports at every instant; <code>Volumes.SimpleWall</code> and <code>DiscritizedModels.Conduction_1D</code> are walls that store heat.</p>
+<p>Base of the thermal resistances: the heat flow rate from <code>port_a</code> to <code>port_b</code> times <code>R</code> is <code>port_a.T - port_b.T</code>, also with <code>R = 0</code>, and a class that extends it sets only <code>R</code>. The resistance stores no heat, so the heat flow rate is the same at both ports at every instant; <code>Volumes.SimpleWall</code> and <code>DiscretizedModels.Conduction_1D</code> are walls that store heat.</p>
 </html>"));
 end PartialResistance;

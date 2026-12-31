@@ -205,14 +205,16 @@ def page(f):
 <p class="lead">{mdi(P['summary'])}</p>'''+(f'<p class="lim"><b>Main limit</b> {mdi(P["limit"])}</p>' if P.get('limit') else '')+(f'<div class="glance" role="group" aria-label="Evidence at a glance">{glance}</div>' if glance else '')
     write(url,P['title'],root,nav,top+main,'\n'.join(figs)); INDEX.append((group,P['title'],url,C,kind,re.split(r'(?<=\.)\s',P['summary'].strip())[0],key))
     for c in C[1:]: redirect(c,url)
+    for c in C:                                     # the help of release 1.4.0 links to the old name of the package; drop in 2.0.0
+        if '.DiscretizedModels.' in c: redirect(c,url,c.replace('.DiscretizedModels.','.DiscritizedModels.'))
 def nb(h):                                          # numbers stay with their digits and units, formulas with the punctuation behind them
     out=[]
     for k,x in enumerate(re.split(r'(<pre.*?</pre>|<code>.*?</code>|<svg.*?</svg>|<math.*?</math>|<[^>]*>)',h,flags=re.S)):
         out.append(x if k%2 else re.sub(r'(?<=\d) (?=(%|K|Pa|MPa|kPa|bar|m|mm|s|rpm|°C|kg/|W/|J/|rad/)(?![A-Za-z]))','\u00a0',re.sub(r'(?<=\d) (?=\d{3}(?!\d))','\u00a0',x)))
     return re.sub(r'(<math(?:(?!</math>).)*</math>|<code>[^<]*</code>)([.,;:)]+)',r'<span class="nb">\1\2</span>',''.join(out),flags=re.S)
-def redirect(c,url):
+def redirect(c,url,old=None):
     """an address of its own for each class, so that its help page can link to it"""
-    to='../'*c.count('.')+url+'#'+slug(c); f=f'{OUT}/{url_of(c)}'; os.makedirs(os.path.dirname(f),exist_ok=True)
+    to='../'*c.count('.')+url+'#'+slug(c); f=f'{OUT}/{url_of(old or c)}'; os.makedirs(os.path.dirname(f),exist_ok=True)
     open(f,'w').write(f'<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>{esc(c)}</title><meta http-equiv="refresh" content="0; url={to}"><p><a href="{to}">{esc(c)}</a></p></html>')
 def write(url,title,root,nav,main,js=''):
     main=nb(main)

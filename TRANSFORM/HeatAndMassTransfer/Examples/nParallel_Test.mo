@@ -1,7 +1,7 @@
 within TRANSFORM.HeatAndMassTransfer.Examples;
 model nParallel_Test "One wall and ten parallel walls with given heat and mass flows"
   extends TRANSFORM.Icons.Example;
-  DiscritizedModels.HMTransfer_1D conduction_single(
+  DiscretizedModels.HMTransfer_1D conduction_single(
     redeclare model Geometry =
         TRANSFORM.HeatAndMassTransfer.ClosureRelations.Geometry.Models.Plane_1D (
           nX=10),
@@ -31,7 +31,7 @@ model nParallel_Test "One wall and ten parallel walls with given heat and mass f
     annotation (Placement(transformation(extent={{-52,68},{-32,88}})));
   Utilities.Visualizers.displayReal boundaryT_Q_flow(val=boundaryT.port.Q_flow)
     annotation (Placement(transformation(extent={{30,68},{50,88}})));
-  DiscritizedModels.HMTransfer_1D conduction_nParallel(
+  DiscretizedModels.HMTransfer_1D conduction_nParallel(
     redeclare model Geometry =
         TRANSFORM.HeatAndMassTransfer.ClosureRelations.Geometry.Models.Plane_1D (
           nX=10),

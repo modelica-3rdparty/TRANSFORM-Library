@@ -3,7 +3,7 @@ title: Tanks with a liquid level
 class: TRANSFORM.Fluid.Volumes.ExpansionTank
 kind: component
 summary: These models calculate level and temperature of the liquid in a tank. Its surface is at a pressure that you give, for example that of the air or of a gas cushion. Use them for expansion, storage, drain and dump tanks.
-limit: Nothing evaporates at the surface. A rising level compresses no gas, unless you set `closedGas` in `Tank` or connect a gas volume.
+limit: Nothing evaporates at the surface. A rising level compresses no gas, unless you set `use_closedGas` in `Tank` or connect a gas volume.
 scope:
   code: Mass, energy, species, trace substances, static head
   calculation: No refinement of the time step recorded
@@ -180,7 +180,7 @@ not_covered: |
 | One line at the bottom, also with the tank above the loop | `ExpansionTank_1Port` |
 | Liquid enters at the surface and leaves at the bottom | `DumpTank` |
 | More ports, ports at other heights, another shape than an upright cylinder, or an outlet that ends the outflow by itself | `Tank` |
-| Gas closed in above the liquid | `Tank` with `closedGas = true`, or any tank with a gas volume, see [Use](#use) |
+| Gas closed in above the liquid | `Tank` with `use_closedGas = true`, or any tank with a gas volume, see [Use](#use) |
 | The covered share of a round opening alone, for a model of your own | The function `coveredFraction_round`, with its derivative `coveredFraction_round_der` |
 
 {{figure tank-ports | Water at 20 °C with a surface at 1.00 bar. The height of the tank above the port, dheight, is a parameter of ExpansionTank_1Port only.}}
@@ -213,7 +213,7 @@ $$\Delta p_o = \frac{\rho}{2} v^2 \left(\frac{1}{c^2} - 1\right)$$
 
 $c$ is the share of the round opening below the level: 0 with the level at its lower edge, 1 at the upper edge. Near zero, below about `dp_small`, the flow becomes proportional to the pressure drop. An opening keeps a small remainder: a millionth of the flow when dry, and when covered a loss of a millionth of $\rho v^2/2$.
 
-With `closedGas = true` the gas in `Tank` fills what the liquid leaves of the volume $V_t$ of the shape, and starts at `p_start`:
+With `use_closedGas = true` the gas in `Tank` fills what the liquid leaves of the volume $V_t$ of the shape, and starts at `p_start`:
 
 $$p_s\, (V_t - V)^n = \mathrm{constant}$$
 
@@ -230,7 +230,7 @@ $n$ is `n_gas`: 1 for gas that keeps its temperature, 1.4 for air in a change so
 ## Use
 
 - **Surface pressure:** `p_surface` is an input that can change in time. Its default is `p_start`.
-- **Gas cushion:** in `Tank`, set `closedGas = true`. The pressure then does not follow the temperature. For gas that is heated, added or let out, connect a gas volume through equations, as in the example: the gas volume gives `p_surface`, and its `V` is the vessel minus the volume `V` of the tank, in `Tank` its `V_gas`. A given flow into a tank that is almost full raises the pressure of the closed gas without limit, until the run stops.
+- **Gas cushion:** in `Tank`, set `use_closedGas = true`. The pressure then does not follow the temperature. For gas that is heated, added or let out, connect a gas volume through equations, as in the example: the gas volume gives `p_surface`, and its `V` is the vessel minus the volume `V` of the tank, in `Tank` its `V_gas`. A given flow into a tank that is almost full raises the pressure of the closed gas without limit, until the run stops.
 - **`Tank` with ports at heights:** give `heights` in the order of the connections. A new order of the connections does not change it. When liquid still leaves through a port above the level, the run stops with a message. Stop the flow before, or set `use_openings = true` and give `diameters`.
 - **`use_openings`:** a pump whose flow is given cannot pump less, so the pressure at a dry opening falls until the run stops. Gas that is drawn into the outlet is not calculated.
 - **Connections:** a port gives a pressure. Connect it to a component that gives a flow: a pipe end with `exposeState` off, a valve, a pump or a resistance.

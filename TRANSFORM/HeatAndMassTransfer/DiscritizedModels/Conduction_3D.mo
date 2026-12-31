@@ -148,11 +148,11 @@ model Conduction_3D "Discretized 3-D heat conduction model"
     final lengths_3=geometry.dlengths_3,
     final states=materials.state) "Internal heat generation model" annotation (
       Placement(transformation(extent={{-38,82},{-22,98}}, rotation=0)));
-  SI.Temperature Ts_1[nVs[1]]={sum(materials[i, :, :].T .* ms[i, :, :])/sum(ms[i, :, :]) for i in 1:nVs[1]}
+  SI.Temperature Ts_1[nVs[1]]={noEvent(if sum(ms[i, :, :]) > 0 then sum(materials[i, :, :].T .* ms[i, :, :])/sum(ms[i, :, :]) else sum(materials[i, :, :].T)/(nVs[2]*nVs[3])) for i in 1:nVs[1]}
     "Temperature along dimension 1, averaged by mass over the others";
-  SI.Temperature Ts_2[nVs[2]]={sum(materials[:, i, :].T .* ms[:, i, :])/sum(ms[:, i, :]) for i in 1:nVs[2]}
+  SI.Temperature Ts_2[nVs[2]]={noEvent(if sum(ms[:, i, :]) > 0 then sum(materials[:, i, :].T .* ms[:, i, :])/sum(ms[:, i, :]) else sum(materials[:, i, :].T)/(nVs[1]*nVs[3])) for i in 1:nVs[2]}
     "Temperature along dimension 2, averaged by mass over the others";
-  SI.Temperature Ts_3[nVs[3]]={sum(materials[:, :, i].T .* ms[:, :, i])/sum(ms[:, :, i]) for i in 1:nVs[3]}
+  SI.Temperature Ts_3[nVs[3]]={noEvent(if sum(ms[:, :, i]) > 0 then sum(materials[:, :, i].T .* ms[:, :, i])/sum(ms[:, :, i]) else sum(materials[:, :, i].T)/(nVs[1]*nVs[2])) for i in 1:nVs[3]}
     "Temperature along dimension 3, averaged by mass over the others";
   SI.HeatFlowRate Q_flows_1[nVs[1] + 1,nVs[2],nVs[3]]
     "Heat flow rates across dimension-1 segment boundaries";

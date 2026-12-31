@@ -181,7 +181,7 @@ For a uniformly heated rod take `VolumetricHeatGeneration`. `TotalHeatGeneration
 
 ### Temperature along one direction
 
-`materials[i,j].T` is the temperature of each volume. In two and three dimensions the wall also has the temperature along each dimension, averaged by mass over the others: `Ts_1`, `Ts_2` and `Ts_3`. The average hides differences across the other dimensions. In a cylinder divided in $r$ and $z$, for example, `Ts_1` is the profile over the radius and `Ts_2` the one along the axis.
+`materials[i,j].T` is the temperature of each volume. In two and three dimensions the wall also has the temperature along each dimension, averaged by mass over the others: `Ts_1`, `Ts_2` and `Ts_3`. Volumes that all have no mass count equally. The average hides differences across the other dimensions. In a cylinder divided in $r$ and $z$, for example, `Ts_1` is the profile over the radius and `Ts_2` the one along the axis.
 
 ### Connections
 

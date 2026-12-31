@@ -6,6 +6,7 @@ Convection
 ConvectionMedia
 Contact
 Radiation
+GasLayer
 Fin
 SemiInfinitePlane
 BaseClasses

@@ -113,6 +113,8 @@ pressure (or flow) at its port: treat it as a state (or flow) end for the altern
 - Convection (`Resistances.Heat`): `Convection(alpha=..., surfaceArea=...)` with a fixed
   coefficient; `ConvectionMedia(...)` computes the coefficient from a medium and a correlation
   (`redeclare model HeatTransferCoeff = ...`). Each is a resistance between `port_a` and `port_b`.
+  For free convection at a wall, plate, cylinder or sphere choose
+  `ClosureRelations.HeatTransfer.Models.FreeConvection`; `GasLayer` is a layer of gas between two surfaces.
 
 ## Start values and dynamics
 

@@ -16,6 +16,9 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - `Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface.FlowAcrossFinnedTubeBundles_BriggsYoung`: heat transfer of air across staggered tubes with round fins, with the area and the efficiency of the fins, for the air side of a pipe or heat exchanger. The correlation alone is the function `Nu_BriggsYoung_FlowAcrossFinnedTubeBanks`. Example: `HeatExchangers.Examples.AirWater_FinnedTubes`. Test: `TubeBank_BriggsYoung`.
 - `HeatExchangers.GenericDistributed_HX`, `GenericDistributed_HX_withMass` and `GenericDistributed_HX_Rwall`: `summary` has the heat flows `Q_flow_shell` and `Q_flow_tube` into the two fluids and `Q_flow_tubeWall`, which the wall takes up. The help says how to start with the heat flow that belongs to the fluid temperatures: `SteadyStateInitial` for the wall alone. Test: `Distributed_HeatFlows`.
 - Help of the log mean exchangers, `EffectivenessNTU_HX` and `Simple_HX`: how to give a pressure loss that grows with the square of the flow, with `NominalLoss`.
+- `HeatAndMassTransfer.ClosureRelations.HeatTransfer.Models.FreeConvection`: heat transfer between a surface and a fluid that only the temperature difference moves, for vertical and horizontal surfaces, a horizontal cylinder and a sphere. Choose it as `HeatTransferCoeff` in `ConvectionMedia` or `ConvectionMedia_singleNode`. Its correlations are functions in `Functions.SinglePhase.FreeConvection`. Test: `FreeConvection_Functions`, `FreeConvection_Surfaces`.
+- `HeatAndMassTransfer.Resistances.Heat.GasLayer`: heat through a horizontal or vertical layer of gas between two surfaces, by conduction and free convection. Test: `GasLayer_Orientations`.
+- `HeatAndMassTransfer.Examples.PoolBelowCoverGas`: a heated sodium pool below argon and a roof of two plates, with free convection at every surface and radiation.
 
 ### Changed
 

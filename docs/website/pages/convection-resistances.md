@@ -102,9 +102,13 @@ The equations of the [heat transfer models](../../ClosureRelations/HeatTransfer/
 - **A channel that is not round** needs a laminar Nusselt number for its shape, too. The default belongs to a round tube.
 - **Order of the segments:** segment 1 is at the inlet when the flow is positive.
 
+### Free convection
+
+When only the temperature difference moves the fluid, choose [`FreeConvection`](../../ClosureRelations/HeatTransfer/Models/FreeConvection.html) as `HeatTransferCoeff` and leave the flow at 0.
+
 ### Your own coefficient
 
-In `Convection`, `alpha` can be any expression. For natural convection it can contain the temperatures of the ports, for example `alpha = 1.3*max(0.1, abs(film.port_a.T - film.port_b.T))^0.25` in a component named `film`; use the constant of your own correlation. The lower limit keeps the slope finite when the temperatures meet.
+In `Convection`, `alpha` can be any expression. It can contain the temperatures of the ports, for example `alpha = 1.3*max(0.1, abs(film.port_a.T - film.port_b.T))^0.25` in a component named `film`; use the constant of your own correlation. The lower limit keeps the slope finite when the temperatures meet.
 
 `ConvectionMediaSimple` calculates the same heat flow. Its `Medium`, `p`, `state`, `v` and `dimension` have no effect and are deprecated: version 2.0.0 removes them. Take `Convection` for a new model.
 

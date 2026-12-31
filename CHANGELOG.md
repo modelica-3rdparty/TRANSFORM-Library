@@ -26,7 +26,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Fixed
 
-- `Volume_withLevel.Cylinder` with `orientation = "Horizontal"`: a vessel that runs empty or full stops with its message. Before, the run stopped without a reason.
+- `Volume_withLevel.Cylinder` with `orientation = "Horizontal"`: a vessel that runs empty or full stops with its message, from a level of 1/100000 of its height from the bottom or the top. Before, the run stopped without a reason.
 - `HeatExchangers.GenericDistributed_HX`, `GenericDistributed_HX_withMass` and `GenericDistributed_HX_Rwall` stopped with a division by zero when the heat transfer coefficient of a fluid was zero, for instance for a fluid at rest at the start with `FlowAcrossTubeBundles_Grimison`. The thermal resistance in `summary` is then a very large number. Test: `Distributed_FluidsAtRest`.
 - `HeatExchangers.Simple_HX` with `UA = 0` and `Simple_HX_A` with a heat transfer coefficient of zero stopped with a division by zero. No heat is then exchanged. Test: `SimpleHX_NoHeatTransfer`.
 - `Fluid.FittingsAndResistances.TeeJunctionVolume` with steady mass and energy balances stopped in OpenModelica where the flow reversed while nothing flowed at its side. It runs through now; values do not change. While no fluid flows through it at all, such a tee has no defined temperature, and with a gas the run can still stop there: use a dynamic energy balance then. Test: `TRANSFORMTest.Fluid.Volumes.Junctions_SteadyReversal`.

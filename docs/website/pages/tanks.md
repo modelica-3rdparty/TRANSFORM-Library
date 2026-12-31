@@ -204,7 +204,7 @@ $\Delta p_o$ is zero unless `use_openings = true`. Then, for liquid that leaves 
 
 $$\Delta p_o = \frac{\rho}{2} v^2 \left(\frac{1}{c^2} - 1\right)$$
 
-$c$ is the share of the round opening below the level: 0 with the level at its lower edge, 1 at the upper edge. Below a pressure drop of `dp_small` the flow is proportional to it.
+$c$ is the share of the round opening below the level: 0 with the level at its lower edge, 1 at the upper edge. Near zero, below about `dp_small`, the flow becomes proportional to the pressure drop. An opening keeps a small remainder: a millionth of the flow when dry, and when covered a loss of a millionth of $\rho v^2/2$.
 
 ## Assumptions and limits
 

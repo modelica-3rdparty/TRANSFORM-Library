@@ -4,7 +4,7 @@ function coveredFraction_round_der "Derivative of coveredFraction_round with res
   input SI.Length dlevel "Liquid level above the lower edge of the opening";
   input SI.Diameter diameter "Diameter of the opening";
   input SI.Velocity der_dlevel "Time derivative of the level";
-  output Real der_fraction(unit="1/s") "Time derivative of the share below the level";
+  output SItf.InverseTime der_fraction "Time derivative of the share below the level";
 protected
   Real z=max(-1, min(1, 2*dlevel/diameter - 1)) "Level from the center of the opening, over its radius";
 algorithm

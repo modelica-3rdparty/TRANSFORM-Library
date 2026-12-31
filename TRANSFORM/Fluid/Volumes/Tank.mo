@@ -6,7 +6,7 @@ model Tank "Tank with a liquid level, a choice of shapes and any number of ports
   parameter Integer nPorts=0 "# of ports" annotation (Dialog(connectorSizing=true));
   parameter SI.Height heights[nPorts]=fill(0, nPorts) "Height of each port above the bottom, in the order of the connections" annotation (Dialog(group="Ports"));
   parameter Boolean use_openings=false "= true: less liquid leaves through a port that is only partly below the level, and none through one above it" annotation (Dialog(group="Ports"), Evaluate=true);
-  parameter SI.Diameter diameters[nPorts]=fill(0.1, nPorts) "Diameter of each port. Its lower edge is at the height of the port" annotation (Dialog(group="Ports", enable=use_openings));
+  parameter SI.Diameter diameters[nPorts](each min=Modelica.Constants.small)=fill(0.1, nPorts) "Diameter of each port. Its lower edge is at the height of the port" annotation (Dialog(group="Ports", enable=use_openings));
   replaceable model Geometry =
       TRANSFORM.Fluid.ClosureRelations.Geometry.Models.Volume_withLevel.Cylinder
     constrainedby TRANSFORM.Fluid.ClosureRelations.Geometry.Models.Volume_withLevel.GenericVolume "Shape and dimensions"
@@ -19,14 +19,14 @@ model Tank "Tank with a liquid level, a choice of shapes and any number of ports
   // Initialization
   parameter Dynamics massDynamics=Dynamics.DynamicFreeInitial "Formulation of mass, energy and species balances, not SteadyState" annotation (Evaluate=true, Dialog(tab="Advanced", group="Dynamics"));
   parameter Dynamics traceDynamics=massDynamics "Formulation of trace substance balances, not SteadyState" annotation (Evaluate=true, Dialog(tab="Advanced", group="Dynamics"));
-  parameter SI.Height level_start "Start level above the bottom" annotation (Dialog(tab="Initialization"));
-  parameter SI.Pressure p_start=1e5 "Start pressure of the gas above the liquid" annotation (Dialog(tab="Initialization"));
-  parameter Boolean use_T_start=true "= true to start from T_start, false from h_start" annotation (Dialog(tab="Initialization"));
-  parameter SI.Temperature T_start=293.15 "Start temperature" annotation (Dialog(tab="Initialization", enable=use_T_start));
-  parameter SI.SpecificEnthalpy h_start=Medium.specificEnthalpy_pTX(p_start, T_start, X_start) "Start specific enthalpy, used with use_T_start = false" annotation (Dialog(tab="Initialization", enable=not use_T_start));
+  parameter SI.Height level_start "Level above the bottom" annotation (Dialog(tab="Initialization", group="Start Value: Level"));
+  parameter SI.Pressure p_start=Medium.p_default "Pressure of the gas above the liquid" annotation (Dialog(tab="Initialization", group="Start Value: Absolute Pressure"));
+  parameter Boolean use_T_start=true "= true to start from T_start, false from h_start" annotation (Dialog(tab="Initialization", group="Start Value: Temperature"));
+  parameter SI.Temperature T_start=Medium.T_default "Temperature" annotation (Dialog(tab="Initialization", group="Start Value: Temperature", enable=use_T_start));
+  parameter SI.SpecificEnthalpy h_start=Medium.specificEnthalpy_pTX(p_start, T_start, X_start) "Specific enthalpy" annotation (Dialog(tab="Initialization", group="Start Value: Specific Enthalpy", enable=not use_T_start));
   parameter SI.MassFraction X_start[Medium.nX]=Medium.X_default "Mass fraction" annotation (Dialog(tab="Initialization", group="Start Value: Species Mass Fraction", enable=Medium.nXi > 0));
   parameter SItf.ExtraProperty C_start[Medium.nC]=fill(0, Medium.nC) "Mass-specific value" annotation (Dialog(tab="Initialization", group="Start Value: Trace Substances", enable=Medium.nC > 0));
-  parameter SI.PressureDifference dp_small=0.1 "Pressure drop below which the flow through an opening is linear, with use_openings = true" annotation (Dialog(tab="Advanced"));
+  parameter SI.PressureDifference dp_small(min=Modelica.Constants.small)=0.1 "Pressure drop below which the law of an opening is smoothed, with use_openings = true" annotation (Dialog(tab="Advanced"));
   parameter SI.MassFlowRate m_flow_small(min=0)=1e-4 "Flow out of a port above the level that does not stop the run, with use_openings = false" annotation (Dialog(tab="Advanced"));
   // Liquid. A tool that took m, U or mXi as a state would need the start volume, which the shape gives only during the run.
   SI.Height level(start=level_start, stateSelect=StateSelect.prefer) "Liquid level above the bottom";
@@ -115,11 +115,12 @@ equation
       covered[i] = TRANSFORM.Fluid.ClosureRelations.Geometry.Functions.coveredFraction_round(level - heights[i], diameters[i]);
       // The velocity in the covered part, less that in the full opening, as a loss. Solved for the flow, so that it holds for a dry opening too.
       // Liquid that flows in falls down: it has no loss, only a trace of one that keeps the equation solvable.
-      noEvent(if dps_opening[i] > 0 then sqrt(max(1e-6, 1 - covered[i]^2)) else 1e-3)*(-ports[i].m_flow)/(d*0.25*Modelica.Constants.pi*diameters[i]^2) = noEvent(if dps_opening[i] > 0 then covered[i] else 1)*Modelica.Fluid.Utilities.regRoot(2*dps_opening[i]/d, 2*dp_small/d);
+      // A dry opening keeps a trace of flow: without it the pressure at a dry port without flow would be undetermined.
+      noEvent(if dps_opening[i] > 0 then sqrt(max(1e-6, 1 - covered[i]^2)) else 1e-3)*(-ports[i].m_flow)/(d*0.25*Modelica.Constants.pi*diameters[i]^2) = noEvent(if dps_opening[i] > 0 then max(1e-6, covered[i]) else 1)*Modelica.Fluid.Utilities.regRoot(2*dps_opening[i]/d, 2*dp_small/d);
     else
       covered[i] = noEvent(if level > heights[i] then 1 else 0);
       dps_opening[i] = 0;
-      assert(noEvent(level > heights[i] or ports[i].m_flow > -m_flow_small), "The level has fallen to a port that still takes liquid out of the tank. Stop this flow before, or set use_openings = true.");
+      assert(noEvent(level > heights[i] or ports[i].m_flow >= -m_flow_small), "The level has fallen to a port that still takes liquid out of the tank. Stop this flow before, or set use_openings = true.");
     end if;
   end for;
   annotation (defaultComponentName="tank", Icon(coordinateSystem(preserveAspectRatio=false, extent={{-100,-100},{100,100}}), graphics={

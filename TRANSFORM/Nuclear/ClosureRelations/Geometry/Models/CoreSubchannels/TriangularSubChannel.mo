@@ -14,7 +14,7 @@ model TriangularSubChannel "Subchannel | Center, edge or corner of a triangular 
 protected
   SI.Area crossArea_int "Cross-sectional flow area";
   SI.Length perimeter_int "Wetted perimeter";
-  Real cosTheta = lead_wireWrap/sqrt(lead_wireWrap^2 + (pi*(2*rs_outer[end] + D_wireWrap))^2) "Cosine of the angle between the wire and the pin axis";
+  Real cosTheta = noEvent(if D_wireWrap <= 0 then 1 else lead_wireWrap/sqrt(lead_wireWrap^2 + (pi*(2*rs_outer[end] + D_wireWrap))^2)) "Cosine of the angle between the wire and the pin axis";
   SI.Area A_wire = 0.25*pi*D_wireWrap^2/cosTheta "Section of one wire";
   SI.Length S_wire = pi*D_wireWrap/cosTheta "Perimeter of one wire";
 equation

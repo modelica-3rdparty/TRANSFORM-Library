@@ -106,7 +106,7 @@ Choose `HeatTransfer`, for example [`Nus_SinglePhase_2Region`](../../Fluid/Closu
 
 ### Channel box or duct
 
-The wall around the rods is wetted, but passes no heat by default. To let it take up or give off heat, set `use_DuctPort = true`. `heatPorts_duct` then has one port for each volume, on the surface `perimeter_duct*length` of the geometry, for all parallel channels together. Connect the wall there. This one is 2 mm thick and is heated by 1 % of the power, with the same profile:
+The wall around the rods is wetted, but passes no heat by default. To let it take up or give off heat, set `use_DuctPort = true`. `heatPorts_duct` then has one port for each volume, on the surface `perimeter_duct*length` of the geometry, for all parallel channels together. The geometry needs a wall, `perimeter_duct` above 0: a `Center` channel has none. Connect the wall there. This one is 2 mm thick and is heated by 1 % of the power, with the same profile:
 
 ```modelica
 TRANSFORM.HeatAndMassTransfer.DiscritizedModels.Conduction_2D box(
@@ -118,12 +118,15 @@ TRANSFORM.HeatAndMassTransfer.DiscritizedModels.Conduction_2D box(
   redeclare model InternalHeatModel =
       TRANSFORM.HeatAndMassTransfer.DiscritizedModels.BaseClasses.Dimensions_2.TotalHeatGeneration (
       Q_gens={0.01*core.shapeFactor.y[j]/3 for j in 1:core.geometry.nV, i in 1:3}),
-  nParallel=core.nParallel, T_a1_start=560);
+  nParallel=core.nParallel, T_a1_start=560,
+  energyDynamics=core.energyDynamics_fuel);
 equation
   connect(core.heatPorts_duct, box.port_a1);
 ```
 
 - `box.port_b1` is the outside of the box: connect it to the flow between the boxes, a pipe with `use_HeatTransfer = true`, or to a temperature.
+- Without a wall leave `use_DuctPort` off: open ports pass no heat, so the results are the same, and the start is harder to find.
+- The box starts like the fuel, also in the [steady start](#steady-start) below.
 - The heat of the box comes on top of `Q_total`. For a given total, lower the power of the rods.
 - `HeatTransfer` calculates the film at the box with the temperature of the box.
 

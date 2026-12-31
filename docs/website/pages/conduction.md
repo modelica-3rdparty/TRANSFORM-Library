@@ -178,6 +178,7 @@ Ts_start=TRANSFORM.Math.linspace_2Dcorner(T_11, T_1n, T_m1, T_mn,
 ```
 
 `solid` is the name of your wall and `T_1n` the temperature at the start of dimension 1 and the end of dimension 2. In a cylinder divided over radius and length the numbers are `nR` and `nZ`.
+
 - `energyDynamics` leaves the start to the solver by default (`DynamicFreeInitial`). Take `FixedInitial` when the start temperatures must hold.
 
 ### Connections

@@ -10,10 +10,11 @@ scope:
   validation: Wall of a small pressurizer, as part of the whole tank
 checks:
 - kind: code
-  what: "Temperature along each dimension, a ring and a sector with volumes of unequal size, 2-D and 3-D"
+  what: "Temperature along each dimension, a ring and a sector with volumes of unequal size and density, 2-D and 3-D"
   reference: Averages by mass, by hand
   test: TRANSFORMTest.HeatAndMassTransfer.DiscritizedModels.Conduction_TemperatureProfiles
   vars: ["unitTests.x[1]", "unitTests.x[2]", "unitTests.x[3]", "unitTests.x[4]", "unitTests.x[5]", "unitTests.x[6]"]
+  unit: K
   page: wall-heat-storage
 - kind: code
   what: "Heat that entered a wall over the heat it took up, at four times between 300 and 900 K, 1-D, 2-D and 3-D"

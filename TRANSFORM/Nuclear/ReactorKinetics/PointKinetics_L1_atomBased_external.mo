@@ -259,8 +259,8 @@ equation
         (Lambda*fissionProducts.nu_bar)*sum(lambdas .* mCs[i, :]) for i in 1:nV})
          + fissionProducts.w_f/(Lambda*fissionProducts.nu_bar)*N_external;
     end if;
-    assert(noEvent(Q_fission > -1e-6*Q_nominal),
-      "The fission power is negative (Q_fission = " + String(Q_fission) + " W). After a long time below critical the power is smaller than the error of the solver, which can have either sign. Give the neutron source N_external that every reactor has.",
+    assert(noEvent(Q_fission >= -1e-6*Q_nominal and (rho <= 0 or N_external > 0 or Q_fission >= 1e-9*Q_nominal)),
+      "The fission power (Q_fission = " + String(Q_fission) + " W) is negative, or too small to rise as it should with the reactivity rho = " + String(rho) + ". After a long time below critical without a neutron source it is smaller than the error of the solver: give the source N_external that every reactor has. With energyDynamics = SteadyState, rho must stay below Beta.",
       AssertionLevel.warning);
   end if;
   mC_gens ={{betas[j]*fissionProducts.nu_bar/fissionProducts.w_f*Q_fission*

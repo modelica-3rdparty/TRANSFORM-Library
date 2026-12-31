@@ -6,18 +6,18 @@ record decayHeat_94_ANS
     C_nominal=fill(1e14, nC),
     lambdas=cat(1, lambdas_f[1, :], lambdas_f[2, :], lambdas_f[3, :], lambdas_f[4, :], lambdas_c),
     efs=cat(1,
-        fissions[1]*alphas_f[1, :] ./ lambdas_f[1, :],
-        fissions[2]*alphas_f[2, :] ./ lambdas_f[2, :],
-        fissions[3]*alphas_f[3, :] ./ lambdas_f[3, :],
-        fissions[4]*alphas_f[4, :] ./ lambdas_f[4, :],
+        fissions[1]/sum(fissions)*alphas_f[1, :] ./ lambdas_f[1, :],
+        fissions[2]/sum(fissions)*alphas_f[2, :] ./ lambdas_f[2, :],
+        fissions[3]/sum(fissions)*alphas_f[3, :] ./ lambdas_f[3, :],
+        fissions[4]/sum(fissions)*alphas_f[4, :] ./ lambdas_f[4, :],
         captures*{ws_c[1] - ws_c[2]*lambdas_c[2]/(lambdas_c[1] - lambdas_c[2]),
           ws_c[2]*lambdas_c[1]/(lambdas_c[1] - lambdas_c[2])})*MeV/w_f);
   parameter SItf.NonDim fissions[4]={1,0,0,0}
-    "Share of the fissions in U-235, U-238 (fast), Pu-239 and Pu-241, sum = 1";
+    "Share of the fissions in U-235, U-238 (fast), Pu-239 and Pu-241; only their ratios count";
   parameter SItf.NonDim captures=0 "Neutrons captured in U-238 per fission, for U-239 and Np-239";
   parameter Real ws_total[4](each unit="MeV")={202.2,205.5,211.2,213.7}
     "Energy of a fission with the decay heat of its products, order as in fissions";
-  final parameter SI.Energy w_f=MeV*sum(fissions[i]*(ws_total[i] - sum(alphas_f[i, :] ./ lambdas_f[i, :])) for i in 1:4)
+  final parameter SI.Energy w_f=MeV*sum(fissions[i]/sum(fissions)*(ws_total[i] - sum(alphas_f[i, :] ./ lambdas_f[i, :])) for i in 1:4)
     "Mean energy of a fission without the decay heat";
   final constant Real MeV(unit="J/MeV")=1.602176634e-13;
   // Heat t seconds after a fission: sum(alphas_f*exp(-lambdas_f*t))
@@ -58,11 +58,13 @@ record decayHeat_94_ANS
 <h4>Use</h4>
 <ul>
 <li><code>captures</code> is the number of neutrons that U-238 captures per fission. The default 0 leaves out the heat of U-239 and Np-239.</li>
-<li>For shares that change during a run, take a second record with the shares at the end, and give the kinetics model <code>defs_dh = y*(data_end.efs - data_DH.efs)</code>, where <code>y</code> goes from 0 to 1.</li>
-<li>With fission products, give the kinetics model <code>w_f_start = data_DH.w_f</code>, the energy of a fission without the decay heat.</li>
+<li>For shares that change during a run, take a second record with the shares at the end, and give the kinetics model <code>defs_dh = y*(data_end.efs - kinetics.data_DH.efs)</code>, where <code>kinetics</code> is the name of the model and <code>y</code>, the share of the fission energy that belongs to the end, goes from 0 to 1.</li>
+<li>With fission products, give the kinetics model <code>w_f_start = kinetics.data_DH.w_f</code>, the energy of a fission without the decay heat.</li>
 </ul>
 <h4>Assumptions and limits</h4>
 <ul>
+<li>The terms of U-235, U-238 and Pu-239 are those of the edition of 1979, those of Pu-241 come from a reactor code that uses the standard. Later editions differ somewhat, above all from one year after shutdown.</li>
+<li>By default the kinetics starts with the decay heat of endless operation, and the slowest groups take thousands of years to fill. This is too much heat for long times after shutdown. For these, give the kinetics the operation before the start with <code>use_history</code>, or <code>Es_start</code>.</li>
 <li>The groups are terms of a fit, not nuclides. Some terms of Pu-241 are negative; the sum is not.</li>
 <li>The neutrons that fission products absorb raise the decay heat. This is not included.</li>
 <li>Of the heavy nuclides only U-239 and Np-239 are included. Years after shutdown others, such as Pu-238, Am-241 and Cm-244, give much of the heat.</li>

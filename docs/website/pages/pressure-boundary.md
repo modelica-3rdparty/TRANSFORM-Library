@@ -113,7 +113,7 @@ Trace substances leave with the content `C`. The mass flow of each port is free.
 | Two connections to one element of `ports` | The run or the translation stops with a message |
 | A density for a fluid whose density does not depend on the pressure (`Medium.singleState = true`), such as `ConstantPropertyLiquidWater` | The run stops with a message |
 | A density for another liquid | Runs, but a small error in the density is a large error in the pressure |
-| A vapor quality at or above the critical pressure | The run stops with a message |
+| A vapor quality at or below the pressure of the triple point, or at or above the critical pressure | The run stops with a message |
 | A vapor quality below 0 or above 1 | Subcooled liquid or superheated vapor: the equation goes on along the same line |
 | Temperature at the boiling point in `Boundary_pT` | Liquid or steam, but never a mixture. Water at 1 bar jumps from 0.41 to 2.68 MJ/kg between 372 and 373 K |
 

@@ -16,7 +16,7 @@ model Boundary_px
   parameter Medium.AbsolutePressure p = Medium.p_default
     "Fixed value of pressure"
     annotation (Dialog(enable = not use_p_in));
-  parameter Real x(unit="1") = 1
+  parameter SItf.NonDim x = 1
     "Fixed value of vapor quality: 0 saturated liquid, 1 saturated vapor"
     annotation (Dialog(enable = not use_x_in));
   parameter Medium.ExtraProperty C[Medium.nC](
@@ -53,8 +53,8 @@ equation
     C_in_internal = C;
   end if;
   medium.p = p_in_internal;
-  assert(medium.p < Medium.fluidConstants[1].criticalPressure,
-    "A vapor quality needs a pressure below the critical pressure of the medium");
+  assert(medium.p > Medium.fluidConstants[1].triplePointPressure and medium.p < Medium.fluidConstants[1].criticalPressure,
+    "A vapor quality needs a pressure between the triple point and the critical point of the medium");
   // Without a variable for the saturation record, so that tools can differentiate h beside a volume.
   medium.h = (1 - x_in_internal)*Medium.bubbleEnthalpy(Medium.setSat_p(medium.p)) + x_in_internal*Medium.dewEnthalpy(Medium.setSat_p(medium.p));
   ports.C_outflow = fill(C_in_internal, nPorts);
@@ -101,7 +101,7 @@ equation
 <li>Choose <code>Medium</code>: the default is water, whatever is connected.</li>
 <li><code>x = 0</code> is saturated liquid and <code>x = 1</code> saturated vapor. Values outside this range are allowed and mean subcooled liquid and superheated vapor: the enthalpy <code>h = h_bubble + x*(h_dew - h_bubble)</code> goes on along the same line.</li>
 <li>To give the temperature of the saturation instead of the pressure, set <code>p = Medium.saturationPressure(T)</code>, with the medium named in full.</li>
-<li>For a subcooling or superheat in kelvin use <a href=\"modelica://TRANSFORM.Fluid.BoundaryConditions.Boundary_pT\">Boundary_pT</a> with <code>T = Medium.saturationTemperature(p) - dT</code>.</li>
+<li>For a subcooling or superheat in kelvin use <a href=\"modelica://TRANSFORM.Fluid.BoundaryConditions.Boundary_pT\">Boundary_pT</a> with <code>T = Medium.saturationTemperature(p) - dT</code> for liquid, or <code>+ dT</code> for vapor.</li>
 </ul>
 <p>Equations, use, example and checks: <a href=\"https://wyrdlab.github.io/TRANSFORM-Library/Fluid/BoundaryConditions/Boundary_px.html\">Pressure boundary</a> (web page).</p>
 </html>"));

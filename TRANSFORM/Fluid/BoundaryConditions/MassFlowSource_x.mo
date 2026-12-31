@@ -16,7 +16,7 @@ model MassFlowSource_x
   parameter Medium.MassFlowRate m_flow = 0
     "Fixed mass flow rate going out of the fluid port"
     annotation (Dialog(enable = not use_m_flow_in));
-  parameter Real x(unit="1") = 1
+  parameter SItf.NonDim x = 1
     "Fixed value of vapor quality: 0 saturated liquid, 1 saturated vapor"
     annotation (Dialog(enable = not use_x_in));
   parameter Medium.ExtraProperty C[Medium.nC](
@@ -53,8 +53,8 @@ equation
   if not use_C_in then
     C_in_internal = C;
   end if;
-  assert(medium.p < Medium.fluidConstants[1].criticalPressure,
-    "A vapor quality needs a pressure below the critical pressure of the medium");
+  assert(medium.p > Medium.fluidConstants[1].triplePointPressure and medium.p < Medium.fluidConstants[1].criticalPressure,
+    "A vapor quality needs a pressure between the triple point and the critical point of the medium");
   // Without a variable for the saturation record, so that tools can differentiate h beside a volume.
   medium.h = (1 - x_in_internal)*Medium.bubbleEnthalpy(Medium.setSat_p(medium.p)) + x_in_internal*Medium.dewEnthalpy(Medium.setSat_p(medium.p));
   sum(ports.m_flow) = -m_flow_in_internal;

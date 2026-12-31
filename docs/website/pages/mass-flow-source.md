@@ -98,11 +98,11 @@ with the temperature `T`, the mass fractions `X` and the specific enthalpy `h`. 
 
 $$h = h_{liq}(p) + x\,\bigl(h_{vap}(p) - h_{liq}(p)\bigr)$$
 
-Below 0 the fluid is subcooled liquid and above 1 superheated vapor. At or above the critical pressure the run stops with a message.
+Below 0 the fluid is subcooled liquid and above 1 superheated vapor. At or below the pressure of the triple point, and at or above the critical pressure, the run stops with a message.
 
 ## Assumptions and limits
 
-- **Any pressure is accepted.** A source of 0.01 kg/s of water at 20 °C into a full, closed volume of 1 m³ raises the pressure by 0.22 bar each second. With water of constant density such a model does not translate.
+- **Any pressure is accepted,** except by `MassFlowSource_x`. A source of 0.01 kg/s of water at 20 °C into a full, closed volume of 1 m³ raises the pressure by 0.22 bar each second. With water of constant density such a model does not translate.
 - **A sink takes what it is told,** also from an empty tank.
 - **With a negative flow** temperature, enthalpy, composition and trace substances do not reach the system. They return if the flow turns, and must be valid at all times.
 - **At the boiling point** `MassFlowSource_T` gives liquid or steam, never a mixture. Use `MassFlowSource_h` or `MassFlowSource_x`.

@@ -60,6 +60,12 @@ checks:
   test: TRANSFORMTest.Fluid.Boundaries.Boundaries_VaporQuality
   vars: ["unitTests.x[2]", "unitTests.x[4]"]
   page: utilities-and-sensors
+- kind: code
+  what: "Mass in a vessel that `MassFlowSource_x` fills with R134a"
+  reference: "Balance of mass and energy with the equation of state in CoolProp, solved outside Modelica"
+  test: TRANSFORMTest.Fluid.Boundaries.Boundaries_VaporQuality
+  vars: ["unitTests.x[6]"]
+  page: utilities-and-sensors
 not_covered: |
   - The inputs for temperature, enthalpy, composition and trace substances: tests use some of them, but no listed check compares them.
   - `MassFlowSource_h` with media whose states are pressure and temperature.

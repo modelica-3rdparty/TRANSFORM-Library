@@ -19,7 +19,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 - `Fluid.BoundaryConditions.Boundary_px` and `MassFlowSource_x`: boundaries that take a vapor quality instead of an enthalpy or a temperature, for media with a liquid and a vapor phase. Test: `TRANSFORMTest.Fluid.Boundaries.Boundaries_VaporQuality`.
 - `Fluid.TraceComponents.Examples.ColdTrap_Test`: a separator whose fractions follow the temperature, each substance with its own trapping temperature, and a volume that collects what it removes. Test: `TRANSFORMTest.Fluid.TraceSubstances.ColdTrap_Balance`.
-- `Fluid.Sensors.RelativePressure` and `RelativeTemperature`: + and – on the icon show which port is subtracted.
+- `Fluid.Sensors.RelativePressure`, `Fluid.Sensors.RelativeTemperature` and `HeatAndMassTransfer.Sensors.RelativeTemperature`: + and – on the icon show which port is subtracted.
 
 ### Changed
 

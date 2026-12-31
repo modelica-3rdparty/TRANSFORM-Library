@@ -66,6 +66,12 @@ checks:
   test: TRANSFORMTest.Fluid.Boundaries.Boundaries_VaporQuality
   vars: ["unitTests.x[1]", "unitTests.x[3]"]
   page: utilities-and-sensors
+- kind: code
+  what: "Pressure of a vessel that `Boundary_px` fills with R134a through a resistance"
+  reference: "Balance of mass and energy with the equation of state in CoolProp, solved outside Modelica"
+  test: TRANSFORMTest.Fluid.Boundaries.Boundaries_VaporQuality
+  vars: ["unitTests.x[5]"]
+  page: utilities-and-sensors
 not_covered: |
   - The inputs for composition and enthalpy, `X_in` and `h_in`.
   - `Boundary_ph` with media whose states are pressure and temperature, and `Boundary_pT` close to the boiling point.

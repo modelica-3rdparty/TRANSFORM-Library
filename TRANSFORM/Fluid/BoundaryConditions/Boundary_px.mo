@@ -33,7 +33,6 @@ model Boundary_px
     "Prescribed boundary trace substances"
     annotation (Placement(transformation(extent={{-140,-100},{-100,-60}})));
 protected
-  Medium.SaturationProperties sat "Saturation at the pressure of the fluid that leaves";
   Modelica.Blocks.Interfaces.RealInput p_in_internal(unit="Pa")
     "Needed to connect to conditional connector";
   Modelica.Blocks.Interfaces.RealInput x_in_internal(unit="1")
@@ -56,8 +55,8 @@ equation
   medium.p = p_in_internal;
   assert(medium.p < Medium.fluidConstants[1].criticalPressure,
     "A vapor quality needs a pressure below the critical pressure of the medium");
-  sat = Medium.setSat_p(medium.p);
-  medium.h = Medium.bubbleEnthalpy(sat) + x_in_internal*(Medium.dewEnthalpy(sat) - Medium.bubbleEnthalpy(sat));
+  // Without a variable for the saturation record, so that tools can differentiate h beside a volume.
+  medium.h = (1 - x_in_internal)*Medium.bubbleEnthalpy(Medium.setSat_p(medium.p)) + x_in_internal*Medium.dewEnthalpy(Medium.setSat_p(medium.p));
   ports.C_outflow = fill(C_in_internal, nPorts);
   annotation (defaultComponentName="boundary",
     Icon(coordinateSystem(
@@ -99,6 +98,7 @@ equation
 <p>Fluid boundary at a set pressure and vapor quality, for a medium with a liquid and a vapor phase. When the state and the trace substances have an effect, and what to connect, is on the page of <a href=\"modelica://TRANSFORM.Fluid.BoundaryConditions\">BoundaryConditions</a>.</p>
 <h4>Use</h4>
 <ul>
+<li>Choose <code>Medium</code>: the default is water, whatever is connected.</li>
 <li><code>x = 0</code> is saturated liquid and <code>x = 1</code> saturated vapor. Values outside this range are allowed and mean subcooled liquid and superheated vapor: the enthalpy <code>h = h_bubble + x*(h_dew - h_bubble)</code> goes on along the same line.</li>
 <li>To give the temperature of the saturation instead of the pressure, set <code>p = Medium.saturationPressure(T)</code>, with the medium named in full.</li>
 <li>For a subcooling or superheat in kelvin use <a href=\"modelica://TRANSFORM.Fluid.BoundaryConditions.Boundary_pT\">Boundary_pT</a> with <code>T = Medium.saturationTemperature(p) - dT</code>.</li>

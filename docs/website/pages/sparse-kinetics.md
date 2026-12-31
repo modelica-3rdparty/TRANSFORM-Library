@@ -13,6 +13,12 @@ none:
   validation: No comparison with a measurement is recorded. Compare the amounts with a burnup calculation for your fuel and spectrum before you use them for a decision.
 checks:
 - kind: code
+  what: "Power after fuel starts to flow through three volumes whose neutrons are worth different amounts (`importances`), with energy from captures"
+  reference: "Neutrons counted with their worth, written separately and integrated outside Modelica"
+  test: TRANSFORMTest.Nuclear.ReactorKinetics.PointKinetics_NeutronWorth
+  vars: ["unitTests.x[2]", "unitTests.x[4]"]
+  page: reactor-kinetics
+- kind: code
   what: "Fission power, power with decay heat, and reactivity over 40 s with xenon, a feedback, a neutron source and changed fraction of delayed neutrons and generation time"
   reference: The same balances, integrated outside Modelica
   test: TRANSFORMTest.Nuclear.ReactorKinetics.PointKinetics_SparseAndDense
@@ -137,7 +143,7 @@ Choose the data as `Data` of the isotope model:
 
 ### Power
 
-The balances of power, precursors and decay heat groups are those of the [point kinetics](../PointKinetics_L1_powerBased.html). The isotopes add their full reactivity, not the change since the start. With flowing fuel, the energy per fission neutron $w_f/\bar\nu$ in these balances follows from the atoms in each volume and contains the energy $w_c$ below.
+The balances of power, precursors and decay heat groups are those of the [point kinetics](../PointKinetics_L1_powerBased.html). The isotopes add their full reactivity, not the change since the start. With flowing fuel, the energy per fission neutron $w_f/\bar\nu$ in these balances follows from the atoms in each volume and contains the energy $w_c$ below. The weight of a delayed neutron (`importances`) is taken over the mean worth of the fission neutrons, with the number of neutrons that each volume produces.
 
 ### Neutron flux
 

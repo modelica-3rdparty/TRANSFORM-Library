@@ -92,6 +92,8 @@ model PointKinetics_L1_atomBased_external "Point kinetics model for flowing fuel
   SItf.NonDim[nFeedback] rhos_feedback
     "Reactivity of each linear feedback";
   SItf.NonDim rho "Total reactivity";
+  SItf.NonDim weights[nV]
+    "Worth of a delayed neutron from each volume over the mean worth of a fission neutron";
   SI.Power Qs[nV] "Fission power and near-field decay heat in each volume";
   SI.Power Q_total=sum(Qs) "Fission power and near-field decay heat";
   SI.Power Q_fission(start=Q_fission_start)
@@ -221,6 +223,9 @@ model PointKinetics_L1_atomBased_external "Point kinetics model for flowing fuel
   input SItf.NonDim SF_Q_fission[nV]=fill(1/nV, nV)
     "Fraction of Q_fission in each volume, sum = 1"                                                     annotation(Dialog(group=
           "Shape Factors"));
+  input SItf.NonDim importances[nV]=fill(1, nV)
+    "Worth of a neutron born in each volume, e.g., the adjoint flux; only the ratios count"
+    annotation (Dialog(group="Shape Factors"));
   replaceable record Data_CP =
       TRANSFORM.Nuclear.ReactorKinetics.Data.CorrosionProducts.corrosionProduct_0             constrainedby
     TRANSFORM.Nuclear.ReactorKinetics.Data.CorrosionProducts.PartialCorrosionProduct
@@ -247,16 +252,17 @@ equation
     vals_feedback_reference[j]) for j in 1:nFeedback};
   rho = rho_input + sum(rhos_feedback[:]) + sum(fissionProducts.rhos[:, :]) +
     sum(fissionProducts.rhos_TR[:, :]);
+  weights = importances*sum(SF_Q_fission)/sum(SF_Q_fission .* importances);
   if specifyPower then
     Q_fission = Q_fission_input;
   else
     if energyDynamics == Dynamics.SteadyState then
          0 =(rho - Beta)/Lambda*Q_fission + sum({fissionProducts.w_f/(Lambda*
-        fissionProducts.nu_bar)*sum(lambdas .* mCs[i, :]) for i in 1:nV}) +
+        fissionProducts.nu_bar)*weights[i]*sum(lambdas .* mCs[i, :]) for i in 1:nV}) +
         fissionProducts.w_f/(Lambda*fissionProducts.nu_bar)*N_external;
     else
       der(Q_fission) = (rho - Beta)/Lambda*Q_fission + sum({fissionProducts.w_f/
-        (Lambda*fissionProducts.nu_bar)*sum(lambdas .* mCs[i, :]) for i in 1:nV})
+        (Lambda*fissionProducts.nu_bar)*weights[i]*sum(lambdas .* mCs[i, :]) for i in 1:nV})
          + fissionProducts.w_f/(Lambda*fissionProducts.nu_bar)*N_external;
     end if;
     assert(noEvent(Q_fission >= -1e-6*Q_nominal and (rho <= 0 or N_external > 0 or Q_fission >= 1e-9*Q_nominal)),
@@ -472,6 +478,7 @@ equation
 <ul>
 <li>Give <code>mCs</code>, <code>mCs_FP</code>, <code>mCs_TR</code> and <code>Vs</code> for all parallel components together, that is, multiplied by the <code>nParallel</code> of the pipe.</li>
 <li>Give shares <code>SF_Q_fission</code> that add up to 1; a warning says when they do not.</li>
+<li>A neutron born at the edge of the core is worth less than one from its middle. Give the relative worth in <code>importances</code>, for instance the adjoint flux in each volume; only the ratios count, and the reactivity of a core at rest does not change. By default every neutron counts the same. Without a calculation of the adjoint flux, the fission rate per volume of fuel is a first estimate.</li>
 <li>Add <code>mC_gens</code>, <code>fissionProducts.mC_gens</code> and <code>fissionProducts.mC_gens_TR</code> to the core volumes, and no other decay there: they already contain decay and absorption. Volumes outside the core need the decay from you.</li>
 <li>Take <code>extraPropertiesNames</code> and <code>C_nominal</code> of the medium from <code>summary_data</code>, or, for OpenModelica, from constant instances of the same data records as in the example <code>PointKinetics_Drift_Test_flat</code>. In <code>summary_data</code>, <code>iPG</code>, <code>iFP</code>, <code>iTR</code> and <code>iCP</code> give the range of each kind. The model gives no source for the corrosion products.</li>
 <li>Fission products and tritium contributors count with their full reactivity, not the change since the start, so a steady start needs a <code>rho_input</code> that offsets it. It also has to make up for the delayed neutrons of precursors that decay outside the core: the steady <code>rho</code> is above zero.</li>

@@ -53,6 +53,18 @@ checks:
   test: TRANSFORMTest.Fluid.TraceSubstances.Separators_ReversedFlow
   vars: ["unitTests.x[1]", "unitTests.x[2]", "unitTests.x[3]", "unitTests.x[4]", "unitTests.x[5]"]
   page: trace-substances
+- kind: code
+  what: "`SimpleSeparator` as a cold trap whose fractions follow the temperature: concentration of four substances behind it while the gas cools from 300 to 29 K"
+  reference: Concentrations before and behind each step of `eta`, by hand
+  test: TRANSFORMTest.Fluid.TraceSubstances.ColdTrap_Balance
+  vars: ["unitTests.x[1]", "unitTests.x[2]", "unitTests.x[3]", "unitTests.x[4]"]
+  page: trace-substances
+- kind: code
+  what: "The same: amount in the volume that collects the substances, in the gas and in the outflow, together"
+  reference: Amount supplied since the start, by hand
+  test: TRANSFORMTest.Fluid.TraceSubstances.ColdTrap_Balance
+  vars: ["unitTests.x[5]"]
+  page: trace-substances
 not_covered: |
   - Fluid and carrier of `TraceSeparator` that flow backward at the same time.
 ---
@@ -92,7 +104,9 @@ Enthalpy and composition of each fluid do not change, and neither does the press
 
 - **`SimpleSeparator`:** `eta` has one value for each trace substance of the medium. In both models it must lie between 0 and 1, or the run stops with a message.
 - **`TraceSeparator`:** `iSep` lists the numbers of the substances to remove, in the order of `extraPropertiesNames` of `Medium`, each only once. `eta` and `iCar` have one entry for each of them; `iCar` holds the number the substance has in `Medium_carrier`. Two entries of `iCar` may be equal: the amounts are added.
-- **Set `iSep`.** The default is `{2,3}`. By default all of the listed substances are removed (`eta` = 1).
+- **A fraction that depends on temperature, pressure or another variable:** give `eta` an expression. A smooth step around the trapping temperature of each substance is `eta = {Modelica.Fluid.Utilities.regStep(volume.medium.T - T_trap[i], eta_warm[i], eta_cold[i], dT) for i in 1:Medium.nC}` with the temperature of the volume before the separator. The example `ColdTrap_Test` in the library shows it for helium that cools down.
+- **Using what `SimpleSeparator` removes:** `mC_flows_sep` is the flow of each substance out of the fluid. Give it to another component, for example `mC_gen = separator.mC_flows_sep` in a volume, which then holds the inventory. If a second fluid carries the substances away, use `TraceSeparator`.
+- **Set `iSep` of `TraceSeparator`.** The default is `{2,3}`. By default all of the listed substances are removed (`eta` = 1).
 - **Both media count amounts the same way.** If one counts atoms and the other moles, the amounts in the carrier are wrong.
 - **Fluid drawn off:** `m_flow_sepFluid` leaves at `port_sepFluid`, with the concentrations after the separation. Keep it between zero and the flow that enters, also while the flow stops; outside this range a warning comes. If nothing is drawn off, set `use_port_sepFluid = false`: the port then disappears. Connect a port that is shown to a part that holds a pressure.
 

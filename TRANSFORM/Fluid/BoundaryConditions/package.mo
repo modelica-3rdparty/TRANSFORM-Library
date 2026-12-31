@@ -11,10 +11,10 @@ package BoundaryConditions "Boundaries that set the pressure or the mass flow of
 <h4>Choosing</h4>
 <table border=\"1\" cellspacing=\"0\" cellpadding=\"2\">
 <tr><th>Class</th><th>Sets</th></tr>
-<tr><td><a href=\"modelica://TRANSFORM.Fluid.BoundaryConditions.Boundary_pT\">Boundary_pT</a>, <a href=\"modelica://TRANSFORM.Fluid.BoundaryConditions.Boundary_ph\">Boundary_ph</a></td><td>The pressure, constant or from a signal. The flow follows from the connected system</td></tr>
+<tr><td><a href=\"modelica://TRANSFORM.Fluid.BoundaryConditions.Boundary_pT\">Boundary_pT</a>, <a href=\"modelica://TRANSFORM.Fluid.BoundaryConditions.Boundary_ph\">Boundary_ph</a>, <a href=\"modelica://TRANSFORM.Fluid.BoundaryConditions.Boundary_px\">Boundary_px</a></td><td>The pressure, constant or from a signal. The flow follows from the connected system</td></tr>
 <tr><td><a href=\"modelica://TRANSFORM.Fluid.BoundaryConditions.FixedBoundary\">FixedBoundary</a></td><td>The pressure or the density, as constants only</td></tr>
-<tr><td><a href=\"modelica://TRANSFORM.Fluid.BoundaryConditions.MassFlowSource_T\">MassFlowSource_T</a>, <a href=\"modelica://TRANSFORM.Fluid.BoundaryConditions.MassFlowSource_h\">MassFlowSource_h</a></td><td>The mass flow, constant or from a signal. The pressure is that of the connected component. With a negative flow it is a sink</td></tr>
+<tr><td><a href=\"modelica://TRANSFORM.Fluid.BoundaryConditions.MassFlowSource_T\">MassFlowSource_T</a>, <a href=\"modelica://TRANSFORM.Fluid.BoundaryConditions.MassFlowSource_h\">MassFlowSource_h</a>, <a href=\"modelica://TRANSFORM.Fluid.BoundaryConditions.MassFlowSource_x\">MassFlowSource_x</a></td><td>The mass flow, constant or from a signal. The pressure is that of the connected component. With a negative flow it is a sink</td></tr>
 </table>
-<p>Pressure and temperature do not fix the state of a boiling fluid. For a mixture of liquid and vapor, use the classes that set the enthalpy: <a href=\"modelica://TRANSFORM.Fluid.BoundaryConditions.Boundary_ph\">Boundary_ph</a> or <a href=\"modelica://TRANSFORM.Fluid.BoundaryConditions.MassFlowSource_h\">MassFlowSource_h</a>.</p>
+<p>Pressure and temperature do not fix the state of a boiling fluid. For a mixture of liquid and vapor, use the classes that set the enthalpy, <a href=\"modelica://TRANSFORM.Fluid.BoundaryConditions.Boundary_ph\">Boundary_ph</a> and <a href=\"modelica://TRANSFORM.Fluid.BoundaryConditions.MassFlowSource_h\">MassFlowSource_h</a>, or the vapor quality, <a href=\"modelica://TRANSFORM.Fluid.BoundaryConditions.Boundary_px\">Boundary_px</a> and <a href=\"modelica://TRANSFORM.Fluid.BoundaryConditions.MassFlowSource_x\">MassFlowSource_x</a>.</p>
 </html>"));
 end BoundaryConditions;

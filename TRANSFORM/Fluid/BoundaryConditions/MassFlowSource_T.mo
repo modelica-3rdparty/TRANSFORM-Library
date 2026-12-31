@@ -106,12 +106,7 @@ equation
         Text(
           extent={{-54,32},{16,-30}},
           textColor={255,0,0},
-          textString="m"),
-        Ellipse(
-          extent={{-26,30},{-18,22}},
-          lineColor={255,0,0},
-          fillColor={255,0,0},
-          fillPattern=FillPattern.Solid),
+          textString="ṁ"),
         Text(
           visible=use_m_flow_in,
           extent={{-185,132},{-45,100}},

@@ -211,7 +211,7 @@ equation
         Q_external/Lambda;
     end if;
     assert(noEvent(Q_fission >= -1e-6*Q_nominal and (rho <= 0 or Q_external > 0 or Q_fission >= 1e-9*Q_nominal)),
-      "The fission power (Q_fission = " + String(Q_fission) + " W) is negative, or too small to rise as it should with the reactivity rho = " + String(rho) + ". After a long time below critical without a neutron source it is smaller than the error of the solver: give the source Q_external that every reactor has. With energyDynamics = SteadyState, rho must stay below Beta.",
+      "The fission power (Q_fission = " + String(Q_fission) + " W) is negative, or so small that it may not rise as it should with the reactivity rho = " + String(rho) + ". After a long time below critical without a neutron source it can be smaller than the error of the solver: give the source Q_external that every reactor has. With energyDynamics = SteadyState, rho must stay below Beta.",
       AssertionLevel.warning);
   end if;
   if traceDynamics == Dynamics.SteadyState then

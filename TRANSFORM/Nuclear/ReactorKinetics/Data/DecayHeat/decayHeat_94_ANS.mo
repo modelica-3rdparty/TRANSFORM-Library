@@ -63,8 +63,8 @@ record decayHeat_94_ANS
 </ul>
 <h4>Assumptions and limits</h4>
 <ul>
-<li>The terms of U-235, U-238 and Pu-239 are those of the edition of 1979, those of Pu-241 come from a reactor code that uses the standard. Later editions differ somewhat, above all from one year after shutdown.</li>
-<li>By default the kinetics starts with the decay heat of endless operation, and the slowest groups take thousands of years to fill. This is too much heat for long times after shutdown. For these, give the kinetics the operation before the start with <code>use_history</code>, or <code>Es_start</code>.</li>
+<li>The terms of U-235, U-238 and Pu-239 are those of the edition of 1979, those of Pu-241 come from a reactor code that uses the standard. Later editions differ by up to 9 % (U-238) from one year after shutdown.</li>
+<li>By default the kinetics starts with the decay heat of endless operation, and the slowest groups take up to millions of years to fill. This is too much heat for long times after shutdown. For these, give the kinetics the operation before the start with <code>use_history</code>, or <code>Es_start</code>.</li>
 <li>The groups are terms of a fit, not nuclides. Some terms of Pu-241 are negative; the sum is not.</li>
 <li>The neutrons that fission products absorb raise the decay heat. This is not included.</li>
 <li>Of the heavy nuclides only U-239 and Np-239 are included. Years after shutdown others, such as Pu-238, Am-241 and Cm-244, give much of the heat.</li>

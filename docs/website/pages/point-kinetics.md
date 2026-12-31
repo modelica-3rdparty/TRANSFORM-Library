@@ -144,6 +144,7 @@ references:
 | Fuel that stays in place | `PointKinetics_L1_powerBased`: the model balances precursors, decay heat and fission products itself |
 | Fuel that flows | `PointKinetics_L1_atomBased_external`: the fluid volumes balance precursors, fission products and tritium |
 | Fuel that stays in place, start from a changing power before time 0 | `use_history = true`, which calls the function `Initial_powerBased_powerHistory` |
+| Your own shares of isotopes from numbers of which only the ratios count | The function `normalizedShares` |
 
 The other classes are data. Choose them as `Data` and `Data_DH`:
 

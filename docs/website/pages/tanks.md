@@ -158,7 +158,7 @@ checks:
   what: "`Tank` with closed gas: fed from 200 bar until little gas is left, a sphere at 30 bar that is filled and emptied fast, and one that drains: level and pressure of the gas; and the pressure of a gas volume above a `Tank`"
   reference: "Balances of mass and energy with the gas law and IAPWS-IF97, solved outside Modelica"
   test: TRANSFORMTest.Fluid.Volumes.Tank_ClosedGas
-  vars: ["unitTests.x[1]", "unitTests.x[2]", "unitTests.x[3]", "unitTests.x[4]", "unitTests.x[5]", "unitTests.x[6]"]
+  vars: ["unitTests.x[1]", "unitTests.x[2]", "unitTests.x[3]", "unitTests.x[4]", "unitTests.x[5]", "unitTests.x[6]", "unitTests.x[7]"]
   page: volume-energy-balance
 - kind: code
   what: "Level of `Tank` in four shapes that fill: sphere, cylinder with hemispheres, lying cylinder, table of areas"

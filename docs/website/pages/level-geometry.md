@@ -2,7 +2,7 @@
 title: Shape of a vessel with a level
 class: TRANSFORM.Fluid.ClosureRelations.Geometry.Models.TwoVolume_withLevel.Cylinder
 kind: component
-summary: These parameter sets describe a closed cylinder with flat ends, upright or lying, that holds liquid below vapor. From the volume of the liquid they find the level and the areas that liquid, vapor and wall share.
+summary: These parameter sets describe a closed vessel that holds liquid below vapor. It is a cylinder with flat ends, upright or lying, or for the liquid alone also with round ends or any shape from a table. From the volume of the liquid they find the level and the areas that liquid, vapor and wall share.
 limit: The level is that of a calm, flat surface. Bubbles in the liquid do not raise it.
 scope:
   code: Level, areas and wall volume, upright and lying
@@ -31,6 +31,18 @@ checks:
   vars: ["unitTests.x[6]", "unitTests.x[7]", "unitTests.x[8]"]
   page: vessel-shapes
 - kind: code
+  what: "Sphere, upright cylinder with hemispheres, lying cylinder, and a cone below a cylinder from the table: level while they fill"
+  reference: Cross-section integrated over the height and solved for the level outside Modelica
+  test: TRANSFORMTest.Fluid.Volumes.Tank_Shapes
+  vars: ["unitTests.x[1]", "unitTests.x[2]", "unitTests.x[3]", "unitTests.x[4]"]
+  page: vessel-shapes
+- kind: code
+  what: "The same: wetted wall of the table shape, and liquid surface of the cylinder with hemispheres"
+  reference: Integral over the height, outside Modelica
+  test: TRANSFORMTest.Fluid.Volumes.Tank_Shapes
+  vars: ["unitTests.x[5]", "unitTests.x[6]"]
+  page: vessel-shapes
+- kind: code
   what: "Lying vessel with tubes inside: level, wetted wall and liquid surface, volume of the vapor that belongs to `level_start`, outer area of the tubes"
   reference: Segment of a circle, solved for the level outside Modelica, and hand calculation
   test: TRANSFORMTest.Fluid.Volumes.Geometry_Cylinders
@@ -50,7 +62,7 @@ checks:
   page: vessel-shapes
 not_covered: |
   - The stops at an empty and at a full vessel.
-  - Vessels with round or conical ends.
+  - Wall volume and outer surface of the shapes with round ends and from a table.
 references: []
 ---
 ## Choosing
@@ -59,7 +71,9 @@ references: []
 | --- | --- |
 | Liquid and vapor below and above a level, as in `BoilerDrum` and `Deaerator` | `TwoVolume_withLevel.Cylinder` |
 | The same with straight tubes inside, as in `Condenser` | `Cylinder_wInternalPipe` |
-| The liquid alone, for a model of your own | `Volume_withLevel.Cylinder` |
+| The liquid alone, as in `Tank` or a model of your own | `Volume_withLevel.Cylinder` |
+| The same with a hemisphere at each end, upright, or a sphere | `Cylinder_hemisphericalHeads` |
+| The same for any other shape | `AreaTable` |
 | Base for a shape of your own | `GenericVolume` of either package; with internals also `PartialWithInternals` and `PartialInternal` |
 
 ## Equations
@@ -77,13 +91,19 @@ $$V_l = L \left[ r^2 \arccos\frac{r - z}{r} - (r - z) \sqrt{z\, (2r - z)} \right
 | Surface of the liquid | $\pi r^2$ | $2 L \sqrt{z\, (2r - z)}$ |
 | Wall below the level, with the ends | $2 \pi r z + \pi r^2$ | $2 r L \arccos\frac{r - z}{r} + 2 V_l/L$ |
 
+`Cylinder_hemisphericalHeads` has a lower and an upper hemisphere of the radius $r$ and a straight part between them. Below $z = r$ and in the upper hemisphere, with the depth $s$ from its base,
+
+$$V_l = \pi z^2 \left(r - \frac{z}{3}\right), \qquad V_l = V_{below} + \pi s \left(r^2 - \frac{s^2}{3}\right)$$
+
+The wall below the level is $2 \pi r z$ at every height. `AreaTable` takes the cross-section as linear between the heights you give, and integrates it exactly. Its wall has the slant surface of a round vessel with this cross-section.
+
 The wall above the level is the rest of the inner surface. `level` is $z$, counted from the bottom. `level_meas` is counted from `level_0`:
 
 $$level\_meas = level - level\_0$$
 
 ## Assumptions and limits
 
-- **Flat ends.** A vessel with dished ends holds more than the cylinder. A longer cylinder can have the right volume, but the level and the wetted wall are then wrong where the liquid stands in the ends.
+- **Flat ends,** except in the two shapes named above. A vessel with dished ends holds more than the cylinder. A longer cylinder can have the right volume, but the level and the wetted wall are then wrong where the liquid stands in the ends.
 - **Empty or full:** the run stops with a message when there is more liquid than the vessel holds, and when the level falls below the bottom, in a lying vessel as soon as it reaches it.
 - **Tubes inside** take room from the vapor. When liquid and tubes together fill the vessel, a vessel that uses the vapor space stops the run (`BoilerDrum`, and the condensers and the deaerator with `use_VaporMass = true`); the others give a warning. Tubes that alone need more than the vessel always stop the run. Tubes do not change the level. It is right as long as the liquid stays below them. `V_vapor` is the space that is left for the vapor.
 - **Level of liquid without bubbles.** The volume of vapor bubbles below the surface is not part of the level.

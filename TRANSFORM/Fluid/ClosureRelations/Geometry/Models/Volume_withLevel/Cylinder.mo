@@ -11,8 +11,8 @@ model Cylinder "Cylinder | Vertical or horizontal"
   parameter SI.Length th_wall=0 "Wall thickness";
   final parameter SI.Length r_outer = r_inner + th_wall "Outer radius of cylinder";
 equation
-   assert(level > (if orientation == "Vertical" then -1e-6*length else 0), "Empty cylinder: no liquid is left in the vessel.");
-   assert(V_liquid <= V*(1 + 1e-6), "Full cylinder: more liquid than the vessel holds");
+   assert(noEvent(level > (if orientation == "Vertical" then -1e-6*length else 2e-5*r_inner)), "Empty cylinder: no liquid is left in the vessel.");
+   assert(noEvent(if orientation == "Vertical" then V_liquid <= V*(1 + 1e-6) else level < 2*r_inner*(1 - 1e-5)), "Full cylinder: more liquid than the vessel holds");
   V = pi*r_inner^2*length;
   surfaceArea = 2*pi*r_inner*length + 2*pi*r_inner^2;
   if orientation == "Vertical" then

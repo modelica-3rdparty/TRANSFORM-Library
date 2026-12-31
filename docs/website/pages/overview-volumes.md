@@ -12,7 +12,7 @@ summary: This group holds vessels that store fluid and energy, from a mixed volu
 | Case | Take | Reason |
 | --- | --- | --- |
 | Vessel full of liquid or gas, header | [`SimpleVolume`](../Fluid/Volumes/SimpleVolume.html), `MixingVolume` | One temperature; ports differ by the static head |
-| Liquid under air or gas | [`ExpansionTank`](../Fluid/Volumes/ExpansionTank.html) | You give the pressure at the surface |
+| Liquid under air or gas | [`ExpansionTank`](../Fluid/Volumes/ExpansionTank.html), or `Tank` for ports at any height and other shapes | You give the pressure at the surface |
 | Water under steam, fast changes | [`Pressurizer`](../Fluid/Volumes/Pressurizer.html) | Two temperatures, spray and heaters |
 | The same, slow changes | [`Pressurizer_Simple`](../Fluid/Volumes/Pressurizer.html) | Always at the boiling point, few inputs |
 | Boiler with risers and downcomers | [`BoilerDrum`](../Fluid/Volumes/BoilerDrum.html) | Has a port for each of them |

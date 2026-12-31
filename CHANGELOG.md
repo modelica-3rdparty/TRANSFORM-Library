@@ -16,6 +16,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - `Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface.FlowAcrossFinnedTubeBundles_BriggsYoung`: heat transfer of air across staggered tubes with round fins, with the area and the efficiency of the fins, for the air side of a pipe or heat exchanger. The correlation alone is the function `Nu_BriggsYoung_FlowAcrossFinnedTubeBanks`. Example: `HeatExchangers.Examples.AirWater_FinnedTubes`. Test: `TubeBank_BriggsYoung`.
 - `HeatExchangers.GenericDistributed_HX`, `GenericDistributed_HX_withMass` and `GenericDistributed_HX_Rwall`: `summary` has the heat flows `Q_flow_shell` and `Q_flow_tube` into the two fluids and `Q_flow_tubeWall`, which the wall takes up. The help says how to start with the heat flow that belongs to the fluid temperatures: `SteadyStateInitial` for the wall alone. Test: `Distributed_HeatFlows`.
 - Help of the log mean exchangers, `EffectivenessNTU_HX` and `Simple_HX`: how to give a pressure loss that grows with the square of the flow, with `NominalLoss`.
+- `Fluid.Volumes.Tank`: tank with a liquid level, any number of ports, each at its own height, and a choice of shapes. With `use_openings = true` the outflow through a port ends when the level falls to it. Outputs for level and temperature are optional, and the icon shows the level. `ExpansionTank`, `ExpansionTank_1Port` and `DumpTank` stay as they are.
+- `Fluid.ClosureRelations.Geometry.Models.Volume_withLevel`: `Cylinder_hemisphericalHeads`, an upright cylinder with a hemisphere at each end, or a sphere, and `AreaTable`, any shape from a table of the cross-section over the height. `Fluid.ClosureRelations.Geometry.Functions.coveredFraction_round`: share of a round opening below a level.
 
 ### Changed
 
@@ -24,6 +26,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Fixed
 
+- `Volume_withLevel.Cylinder` with `orientation = "Horizontal"`: a vessel that runs empty or full stops with its message. Before, the run stopped without a reason.
 - `HeatExchangers.GenericDistributed_HX`, `GenericDistributed_HX_withMass` and `GenericDistributed_HX_Rwall` stopped with a division by zero when the heat transfer coefficient of a fluid was zero, for instance for a fluid at rest at the start with `FlowAcrossTubeBundles_Grimison`. The thermal resistance in `summary` is then a very large number. Test: `Distributed_FluidsAtRest`.
 - `HeatExchangers.Simple_HX` with `UA = 0` and `Simple_HX_A` with a heat transfer coefficient of zero stopped with a division by zero. No heat is then exchanged. Test: `SimpleHX_NoHeatTransfer`.
 - `Fluid.FittingsAndResistances.TeeJunctionVolume` with steady mass and energy balances stopped in OpenModelica where the flow reversed while nothing flowed at its side. It runs through now; values do not change. While no fluid flows through it at all, such a tee has no defined temperature, and with a gas the run can still stop there: use a dynamic energy balance then. Test: `TRANSFORMTest.Fluid.Volumes.Junctions_SteadyReversal`.

@@ -321,6 +321,9 @@ equation
       der(Q_fission) =(rho - Beta)/Lambda*Q_fission + sum(lambdas .* Cs[:]) +
         Q_external/Lambda;
     end if;
+    assert(noEvent(Q_fission >= -1e-6*Q_nominal and (rho <= 0 or Q_external > 0 or Q_fission >= 1e-9*Q_nominal)),
+      "The fission power (Q_fission = " + String(Q_fission) + " W) is negative, or so small that it may not rise as it should with the reactivity rho = " + String(rho) + ". After a long time below critical without a neutron source it can be smaller than the error of the solver: give the source Q_external that every reactor has. With energyDynamics = SteadyState, rho must stay below Beta.",
+      AssertionLevel.warning);
   end if;
   if traceDynamics == Dynamics.SteadyState then
     zeros(nC) =betas ./ Lambda*Q_fission - lambdas .* Cs[:];
@@ -542,6 +545,7 @@ equation
 <li>Reactivity is an absolute fraction, not pcm or dollars: 1 pcm is 1e-5. A feedback adds <code>alphas_feedback*(vals_feedback - vals_feedback_reference)</code>, so with a negative coefficient a rising value lowers the reactivity.</li>
 <li>Fission products count with the change of their reactivity from that of <code>mCs_start</code>, additional substances (<code>mCs_add</code>) in full. A steady start without a neutron source needs <code>rho</code> = 0; otherwise zero power is the only steady state.</li>
 <li>The model gives the additional substances the neutron flux of the fuel, so only their number of atoms counts, not the volume that holds them.</li>
+<li>When the reactor stays below critical for long, give <code>Q_external</code>. Without a neutron source the power falls below the error of the solver, can become negative, and may not rise again.</li>
 <li>Start with <code>energyDynamics = FixedInitial</code>. With <code>SteadyStateInitial</code> a neutron source or a feedback that depends on the power must set the level of the power; otherwise it can start at zero, with a warning.</li>
 <li>Unless given, the start values of precursors, decay heat and fission products are those of long operation at <code>Q_fission_start</code>. Products that neither decay nor absorb neutrons have no such equilibrium and start from 0: to count those of earlier operation, give <code>mCs_start</code>.</li>
 <li><code>use_history</code> sets only precursors and decay heat: set <code>Q_fission_start</code> to the last fission power of the history yourself. A history begins without precursors or decay heat, so let it cover the operation before the event.</li>

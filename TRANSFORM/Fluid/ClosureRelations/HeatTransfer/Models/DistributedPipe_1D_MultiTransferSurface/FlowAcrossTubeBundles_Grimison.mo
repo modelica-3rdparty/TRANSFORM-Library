@@ -79,7 +79,8 @@ equation
       useBound=true);
   end if;
   for i in 1:nHT loop
-    Res_Dmax[i] = A*Res[i]*D/dimensions[i];
+    // Level below 100, far outside the range: a power law has an infinite slope at zero, and a fluid at rest that expands would drive its own heat transfer
+    Res_Dmax[i] = TRANSFORM.Math.smoothMax_quadratic(A*Res[i]*D/dimensions[i], 50, 50);
     for j in 1:nSurfaces loop
       Nus[i,j] = 1.13*C_1*C_2*Res_Dmax[i]^m*Prs[i]^(1/3);
       alphas[i,j] =Nus[i, j]*mediaProps[i].lambda/D;

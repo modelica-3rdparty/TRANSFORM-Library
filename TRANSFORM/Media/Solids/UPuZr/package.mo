@@ -85,10 +85,10 @@ package UPuZr "Uranium-plutonium-zirconium alloy, a metal fuel, with 15 % pluton
 <li>For 11 to 20 % plutonium and 6 to 15 % zirconium by mass. Far outside, for example with 25 % of both, the conductivity becomes negative at room temperature. Without plutonium use <a href=\"modelica://TRANSFORM.Media.Solids.UZr\">UZr</a>.</li>
 <li>For fuel that has not been irradiated and has no pores. As cast, U-15Pu-10Zr has 15700 to 16000 kg/m3.</li>
 <li>Heat capacity: measured with 15 % plutonium and 10 % zirconium, taken per mole for other contents. A later measurement with 20 % plutonium is 18 % lower at 550 &deg;C.</li>
-<li>Between 600 and 650 &deg;C the alloy changes its crystal structure. The heat this takes, 39 kJ/kg, is spread over this range, in the enthalpy and in the heat capacity. Later measurements of similar alloys give 28 to 36 kJ/kg.</li>
+<li>Between 600 and 650 &deg;C the alloy changes its crystal structure. The enthalpy rises by 39 kJ/kg over this range, of which the change itself takes about 30. It is spread over the range, in the enthalpy and in the heat capacity. Later measurements of similar alloys give 28 to 36 kJ/kg for the change.</li>
 <li>Conductivity: from 200 &deg;C within 12 % of measured values for 15 to 18 % plutonium and 6 to 12 % zirconium. At 100 &deg;C, and with 14 % zirconium, the difference reaches 20 %.</li>
 <li><code>T_max</code> is 1100 &deg;C; U-15Pu-10Zr begins to melt at about 1106 &deg;C [SAS4A].</li>
-<li>Enthalpy: integral of the heat capacity, zero at <code>T_reference</code>, 25 &deg;C.</li>
+<li>Enthalpy: integral of the heat capacity, zero at <code>T_reference</code>, 25 &deg;C, which must lie below the change of structure.</li>
 </ul>
 <h4>References</h4>
 <p>[INL2018] Janney, D. E. <i>Metallic Fuels Handbook, Parts 1 and 2</i>. INL/EXT-15-36520 Rev. 3, Idaho National Laboratory, 2018.</p>

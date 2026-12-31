@@ -168,7 +168,7 @@ $$\rho = \frac{1}{(1+\varepsilon)^3} \left( \frac{X_\mathrm{U}}{19050} + \frac{X
 
 | | `UZr` [INL2018] | `UPuZr` [INL2018] |
 | --- | --- | --- |
-| Change of structure | 940 to 1000 K, 20 kJ/kg | 600 to 650 °C, 39 kJ/kg |
+| Change of structure | 940 to 1000 K, 20 kJ/kg | 600 to 650 °C, about 30 kJ/kg |
 | $c_p$ below it | $(7.927 + 41.73\,t + 0.5697/t^2)/M$ | $4.184\,(6.36 + 0.00636\,\vartheta)/M$ |
 | $c_p$ above it | $35.2/M$ [Takahashi1989] | $4.184\,(3.79 + 0.00624\,\vartheta)/M$ |
 | $100\,\varepsilon$ | $-0.424 + 1.658\,t - 1.052\,t^2 + 1.115\,t^3$, a straight line above 900 K | $0.00175\,(\vartheta - 20)$ below; rises by 0.5 in the change, then by 0.00201 per K |
@@ -201,7 +201,7 @@ The enthalpy is the integral of the heat capacity. It is zero at 25 °C, for `UO
 - **Conductivity of `ZircHydride`.** Published values differ widely. At 300 K the package gives 32 W/(m·K), at 600 K 29. A handbook has 45 and 35 for ZrH1.9 [LANL2025]; hydrided Zircaloy-4 has 19 to 23 from 320 to 770 K [LANL2024]. Repeat an important run with other values.
 - **Heat capacity of metal fuels.** Measured values differ. Those of `UZr` differ by up to 30 % between laboratories; the package is up to 12 % above [Takahashi1989] for 6 % zirconium and up to 16 % above for 17 %. For 20 % plutonium a later measurement is 18 % below `UPuZr` at 550 °C [INL2018].
 - **Conductivity of `UPuZr`.** From 200 °C it is within 12 % of the measured values for 15 to 18 % plutonium and 6 to 12 % zirconium. At 100 °C, and with 14 % zirconium, the difference reaches 20 %. Far outside, for example with 25 % of both, it becomes negative at room temperature.
-- **Fuel rods of `FuelModels`.** `Cylinder_FD` and the fuel models built on it take the heat capacity alone, without `region`. When such a rod passes through a change of structure, use a tolerance of 1e-6. At 1e-3 a rod can lose part of the heat.
+- **Fuel rods of `FuelModels`.** `Cylinder_FD` and the fuel models built on it take the heat capacity alone, without `region`. When such a rod passes through a change of structure, use a tolerance of 1e-6. At 1e-4 and 1e-5 the solver can still pass over the change, rarely, and lose part or all of its heat.
 - **Metal fuel in a reactor** swells, takes up sodium in its pores and separates into zones. All of this changes the conductivity and is not included.
 - **Melting, cracks, swelling and chemical changes** are not included.
 

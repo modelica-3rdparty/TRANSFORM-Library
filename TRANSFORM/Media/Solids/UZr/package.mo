@@ -83,7 +83,7 @@ package UZr "Uranium-zirconium alloy, a metal fuel, with 10 % zirconium by mass 
 <li>Between 940 and 1000 K the alloy changes its crystal structure in several steps. The heat this takes, 20 kJ/kg, is spread over this range, in the enthalpy and in the heat capacity. A first step can begin below 900 K. Measured values for U-10Zr go from 16 to 24 kJ/kg for all steps together.</li>
 <li>The conductivity is stated up to 1173 K, the expansion up to 900 K. Above, both go on in a straight line.</li>
 <li>U-10Zr begins to melt at about 1520 K; <code>T_max</code> is 1500 K. With less zirconium it melts earlier, uranium at 1408 K.</li>
-<li>Enthalpy: integral of the heat capacity, zero at <code>T_reference</code>, 25 &deg;C.</li>
+<li>Enthalpy: integral of the heat capacity, zero at <code>T_reference</code>, 25 &deg;C, which must lie below the change of structure.</li>
 </ul>
 <h4>References</h4>
 <p>[INL2018] Janney, D. E. <i>Metallic Fuels Handbook, Parts 1 and 2</i>. INL/EXT-15-36520 Rev. 3, Idaho National Laboratory, 2018.</p>

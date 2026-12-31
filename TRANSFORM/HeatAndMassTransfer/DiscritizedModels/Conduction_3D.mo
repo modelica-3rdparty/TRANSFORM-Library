@@ -1,6 +1,10 @@
 within TRANSFORM.HeatAndMassTransfer.DiscritizedModels;
 model Conduction_3D "Discretized 3-D heat conduction model"
   BaseClasses.Dimensions_3.Summary summary(
+    nVs=nVs,
+    Ts_1={sum(materials[i,:,:].T .* ms[i,:,:])/sum(ms[i,:,:]) for i in 1:nVs[1]},
+    Ts_2={sum(materials[:,i,:].T .* ms[:,i,:])/sum(ms[:,i,:]) for i in 1:nVs[2]},
+    Ts_3={sum(materials[:,:,i].T .* ms[:,:,i])/sum(ms[:,:,i]) for i in 1:nVs[3]},
     T_effective=sum(materials.T .* ms/sum(ms)),
     T_max=max(materials.T),
     lambda_effective=sum(Material.thermalConductivity(materials.state) .* ms/

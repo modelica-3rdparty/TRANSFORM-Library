@@ -2,6 +2,9 @@ within TRANSFORM.HeatAndMassTransfer.DiscritizedModels;
 model Conduction_2D "Discretized 2-D heat conduction model"
   import TRANSFORM.Math.linspace_2Dedge;
   BaseClasses.Dimensions_2.Summary summary(
+    nVs=nVs,
+    Ts_1={sum(materials[i,:].T .* ms[i,:])/sum(ms[i,:]) for i in 1:nVs[1]},
+    Ts_2={sum(materials[:,i].T .* ms[:,i])/sum(ms[:,i]) for i in 1:nVs[2]},
     T_effective=sum(materials.T .* ms/sum(ms)),
     T_max=max(materials.T),
     lambda_effective=sum(Material.thermalConductivity(materials.state) .* ms/

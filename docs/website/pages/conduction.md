@@ -10,6 +10,12 @@ scope:
   validation: Wall of a small pressurizer, as part of the whole tank
 checks:
 - kind: code
+  what: "Temperature along each dimension in `summary`, a ring and a sector with volumes of unequal size, 2-D and 3-D"
+  reference: Averages by mass, by hand
+  test: TRANSFORMTest.HeatAndMassTransfer.DiscritizedModels.Summary_TemperatureProfiles
+  vars: ["unitTests.x[1]", "unitTests.x[2]", "unitTests.x[3]", "unitTests.x[4]", "unitTests.x[5]", "unitTests.x[6]"]
+  page: wall-heat-storage
+- kind: code
   what: "Heat that entered a wall over the heat it took up, at four times between 300 and 900 K, 1-D, 2-D and 3-D"
   reference: Energy balance; the ratio is 1
   test: TRANSFORMTest.HeatAndMassTransfer.DiscritizedModels.FixedMass_HeatBalance
@@ -171,6 +177,10 @@ For a uniformly heated rod take `VolumetricHeatGeneration`. `TotalHeatGeneration
 
 - Set `T_a1_start`, 25 °C by default for most materials. `T_b1_start` takes the same value unless you set it, and the sides of dimensions 2 and 3 take the mean of the two. A volume where sides meet takes the mean of these sides. For another profile give all values in `Ts_start`.
 - `energyDynamics` leaves the start to the solver by default (`DynamicFreeInitial`). Take `FixedInitial` when the start temperatures must hold.
+
+### Temperature along one direction
+
+`materials[i,j].T` is the temperature of each volume. In two and three dimensions `summary` also has the temperature along each dimension, averaged by mass over the others: `summary.Ts_1`, `summary.Ts_2` and `summary.Ts_3`. In a cylinder divided in $r$ and $z$, for example, `Ts_1` is the profile over the radius and `Ts_2` the one along the axis.
 
 ### Connections
 

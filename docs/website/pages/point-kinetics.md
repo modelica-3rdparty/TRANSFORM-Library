@@ -80,7 +80,7 @@ checks:
   page: experiments/molten-salt-pump
 - kind: code
   what: "Decay heat of `decayHeat_94_ANS` from 1 s to 1e9 s after a fission of U-235, U-238, Pu-239 and Pu-241, and after long operation of a mixture"
-  reference: "Sums of the terms of the standard, calculated outside Modelica. Terms of U-235 and Pu-239: [LA7452]; of U-238 and Pu-241: the reactor code VSOP"
+  reference: "Sums of the terms of the standard, calculated outside Modelica. Terms of U-235 and Pu-239: [LA7452]; of U-238 and Pu-241: the subroutine NACHW of the reactor code VSOP (Forschungszentrum Jülich), which follows the standard DIN 25485"
   test: TRANSFORMTest.Nuclear.ReactorKinetics.DecayHeat_Standard
   vars: ["unitTests.x[1]", "unitTests.x[2]", "unitTests.x[3]", "unitTests.x[4]", "unitTests.x[5]"]
   page: reactor-kinetics
@@ -134,7 +134,7 @@ not_covered: |
 references:
 - {key: Zhou2015, text: "H. Zhou and others. *Measurements of effective delayed neutron fraction in a fast neutron reactor using the perturbation method.* arXiv:1510.06276, 2015. Table 5."}
 - {key: Wade1988, text: "D. C. Wade and Y. I. Chang. *The Integral Fast Reactor concept: physics of operation and safety.* Nuclear Science and Engineering 100, 1988, 507-524."}
-- {key: LA7452, text: "T. R. England and others. *Decay-Heat Data of the American Nuclear Society Standard.* LA-7452-MS, NUREG/CR-0349, Los Alamos Scientific Laboratory, 1978. Tables XI and XII."}
+- {key: LA7452, text: "J. L. Yarnell, P. J. Bendt. *Calorimetric Fission Product Decay Heat Measurements for 239Pu, 233U, and 235U.* LA-7452-MS (NUREG/CR-0349), Los Alamos Scientific Laboratory, 1978. Tables XI and XII list the terms of the standard."}
 - {key: ORNL4233, text: "B. E. Prince, S. J. Ball, J. R. Engel, P. N. Haubenreich, T. W. Kerlin. *Zero-Power Physics Experiments on the Molten-Salt Reactor Experiment.* ORNL-4233, Oak Ridge National Laboratory, 1968. Section 3.6, Table 2, Figures 22 to 24."}
 ---
 ## Choosing
@@ -203,8 +203,8 @@ The source $G_{ij}$ (`mC_gens`) goes to the fluid volumes, which add what the fl
 - **One point.** A rod that moves changes the power of the whole core by the same factor. The local peak beside it is not calculated.
 - **Constant coefficients.** `Beta`, `Lambda` and the feedback coefficients do not change with burnup or temperature unless you change them through the inputs (`dBeta`, `dLambda`, `alphas_feedback`).
 - **Same worth everywhere.** With flowing fuel, a delayed neutron counts the same in every volume that you give to the model.
-- **Shares.** The shares `alphas` of the groups, `SF_Q_fission`, and the shares of fissile isotopes and fission types must each add up to 1. Only for `alphas` there is no warning at the start. Of the shares `fissions` in `decayHeat_94_ANS` only the ratios count.
-- **Decay heat data.** Without a history the run starts with the decay heat of endless operation, too much for long times after shutdown: for U-235 1.4 times too high 30 days and 3.6 times one year after a shutdown that follows three years of operation. `decayHeat_94_ANS` holds the terms of 1979, with Pu-241 from a reactor code. Later editions differ by up to 9 % (U-238) from one year after shutdown. `decayHeat_11_TRACEdefault` has no groups for U-239 and Np-239, which add heat in fuel with U-238. `decayHeat_94_ANS` leaves out the neutrons that fission products absorb, which raise the heat. Neither contains Pu-238, Am-241 and Cm-244, which give much of the heat years after shutdown.
+- **Shares.** The shares `alphas` of the groups, `SF_Q_fission`, and the shares of fissile isotopes and fission types must each add up to 1. Only for `alphas` there is no warning at the start. Of the shares `fissions` in `decayHeat_94_ANS` only the ratios count: the function `normalizedShares` divides them by their sum.
+- **Decay heat data.** Without a history the run starts with the decay heat of endless operation, too much for long times after shutdown: for U-235 1.4 times too high 30 days and 3.6 times one year after a shutdown that follows three years of operation. `decayHeat_94_ANS` holds the terms of 1979, with U-238 and Pu-241 from the reactor code VSOP. Later editions differ by up to 9 % (U-238) from one year after shutdown. `decayHeat_11_TRACEdefault` has no groups for U-239 and Np-239, which add heat in fuel with U-238. `decayHeat_94_ANS` leaves out two parts of the standard: the neutrons that fission products absorb, which raise the heat, and its uncertainties. Neither contains Pu-238, Am-241 and Cm-244, which give much of the heat years after shutdown.
 - **Power close to zero.** Without a neutron source the power falls towards zero after a shutdown. Below the error of the solver its sign is random, and the reactor may not start again. See [long shutdown](#long-shutdown).
 
 ## Use
@@ -257,6 +257,8 @@ The example `DecayHeat_Comparison` shows the records from 1 s to 300 years after
 The standard was made for up to 1e9 s, about 30 years. The values for 300 years only show what remains of the groups.
 
 `decayHeat_94_ANS` adds 94 states. They are linear and cost little, but use the eleven groups if the difference does not matter. For shares that change with time, give the kinetics `defs_dh = y*(data_end.efs - kinetics.data_DH.efs)` with a second record `data_end` and the name `kinetics` of your model. `y`, the share of the fission energy that belongs to the end, goes from 0 to 1.
+
+With fission products the energy of a fission changes too: from pure U-235 to pure Pu-239 it rises by 6 %, and the neutron flux falls by as much. Give `w_f_start = kinetics.data_DH.w_f` and `dw_f = 1/((1 - y)/w_f_start + y/data_end.w_f) - w_f_start`, and let the yields (`fissionSources`) follow as well.
 
 ### Reactivity balance by hand
 

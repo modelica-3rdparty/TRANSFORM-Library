@@ -30,6 +30,7 @@ as `redeclare package Material = ...`.
 |---|---|---|
 | `Boundary_ph` / `Boundary_pT` | pressure + enthalpy / temperature | `p`, `h` or `T`, `nPorts`; `use_p_in`, `use_T_in`/`use_h_in`, `use_C_in` add input connectors (`p_in`, `T_in`, `C_in[]`) |
 | `MassFlowSource_T` / `MassFlowSource_h` | mass flow + temperature / enthalpy | `m_flow`, `T` or `h`, `nPorts`; `use_m_flow_in` → `m_flow_in` |
+| `Boundary_px` / `MassFlowSource_x` | pressure / mass flow + vapor quality | `p` or `m_flow`, `x`, `nPorts`; `use_x_in` → `x_in`. Set `Medium`: the default is water |
 
 Connect through `ports[i]`, with `nPorts` equal to the number of connections. A boundary sets
 pressure (or flow) at its port: treat it as a state (or flow) end for the alternation rule.

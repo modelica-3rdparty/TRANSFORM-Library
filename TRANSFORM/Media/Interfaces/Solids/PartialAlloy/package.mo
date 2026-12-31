@@ -20,6 +20,8 @@ partial package PartialAlloy "Partial material properties (base package of all m
   // Not named T_min and T_max: a material built on this package may declare its own
   constant SI.Temperature T_lowest = 0 "Lowest temperature valid for the material: default no limit";
   constant SI.Temperature T_highest = Modelica.Constants.inf "Highest temperature valid for the material: default no limit";
+  constant SI.Temperature Ts_event[:] = fill(0, 0)
+    "Temperatures at which the solver stops, for a material that takes up much heat in a narrow range: default none. Without them a long time step passes over the range and its heat is lost";
 
   replaceable record ThermodynamicState
     "Minimal variable set that is available as input argument to every medium function"

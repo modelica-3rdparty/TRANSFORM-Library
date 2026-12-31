@@ -7,6 +7,7 @@ package Beryllium "Pure natural Beryllium"
     mediumName="Beryllium",
     T_min=250,
     T_max=1560,
+    Ts_event={trans - dT_trans,trans,trans + dT_trans},
     MM_const=0.009012182);
   constant Modelica.Units.SI.Temperature trans=1527;
   // Not wider: beryllium melts at 1560 K, 33 K above trans, and has taken up all heat of the change of structure there

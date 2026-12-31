@@ -60,6 +60,18 @@ checks:
   test: TRANSFORMTest.Fluid.Valves.ValveLinear_Boundaries
   vars: ["unitTests.x[4]"]
   page: check-stop-valves
+- kind: code
+  what: "`Boundary_px` with a quality from -0.2 to 1.2, water at the saturation pressure of 400 K and R134a at 7 bar: specific enthalpy of the fluid that leaves"
+  reference: Steam tables IAPWS-IF97 for water, the equation of state in CoolProp for R134a
+  test: TRANSFORMTest.Fluid.Boundaries.Boundaries_VaporQuality
+  vars: ["unitTests.x[1]", "unitTests.x[3]"]
+  page: utilities-and-sensors
+- kind: code
+  what: "Pressure of a vessel that `Boundary_px` fills with R134a through a resistance"
+  reference: "Balance of mass and energy with the equation of state in CoolProp, solved outside Modelica"
+  test: TRANSFORMTest.Fluid.Boundaries.Boundaries_VaporQuality
+  vars: ["unitTests.x[5]"]
+  page: utilities-and-sensors
 not_covered: |
   - The inputs for composition and enthalpy, `X_in` and `h_in`.
   - `Boundary_ph` with media whose states are pressure and temperature, and `Boundary_pT` close to the boiling point.
@@ -71,6 +83,7 @@ not_covered: |
 | --- | --- |
 | Liquid, gas or superheated steam | `Boundary_pT` |
 | Mixture of liquid and vapor, or an enthalpy is known | `Boundary_ph`. A mixture needs a medium with both phases, such as `StandardWater` |
+| Mixture of liquid and vapor of known vapor quality, or saturated liquid or vapor | `Boundary_px` |
 | The density is known instead of the pressure, all values constant | `FixedBoundary` |
 | The mass flow is known | not on this page: a [mass flow source](MassFlowSource_T.html) |
 
@@ -80,7 +93,11 @@ All ports have the pressure $p$ of the boundary. The fluid that leaves through a
 
 $$h = h(p, T, X) \quad \text{in } \texttt{Boundary\_pT}, \qquad h = h_{set} \quad \text{in } \texttt{Boundary\_ph}$$
 
-$T$ is the temperature `T`, $X$ the mass fractions `X` and $h_{set}$ the specific enthalpy `h`. Trace substances leave with the content `C`. The mass flow of each port is free. It can go in either direction and differ from port to port.
+$T$ is the temperature `T`, $X$ the mass fractions `X` and $h_{set}$ the specific enthalpy `h`. `Boundary_px` takes a vapor quality $x$ (`x`) and the enthalpies of saturated liquid and vapor at the pressure $p$:
+
+$$h = h_{liq}(p) + x\,\bigl(h_{vap}(p) - h_{liq}(p)\bigr)$$
+
+Trace substances leave with the content `C`. The mass flow of each port is free. It can go in either direction and differ from port to port.
 
 `FixedBoundary` with `use_p = false` calculates the pressure from the density `d` and the temperature or the enthalpy. These then act on the pressure in both flow directions.
 
@@ -96,6 +113,8 @@ $T$ is the temperature `T`, $X$ the mass fractions `X` and $h_{set}$ the specifi
 | Two connections to one element of `ports` | The run or the translation stops with a message |
 | A density for a fluid whose density does not depend on the pressure (`Medium.singleState = true`), such as `ConstantPropertyLiquidWater` | The run stops with a message |
 | A density for another liquid | Runs, but a small error in the density is a large error in the pressure |
+| A vapor quality at or below the pressure of the triple point, or at or above the critical pressure | The run stops with a message |
+| A vapor quality below 0 or above 1 | Subcooled liquid or superheated vapor: the equation goes on along the same line |
 | Temperature at the boiling point in `Boundary_pT` | Liquid or steam, but never a mixture. Water at 1 bar jumps from 0.41 to 2.68 MJ/kg between 372 and 373 K |
 
 ## Use
@@ -104,6 +123,8 @@ $T$ is the temperature `T`, $X$ the mass fractions `X` and $h_{set}$ the specifi
 - **`nPorts`** is the number of connections. A graphical editor counts them for you; in text set it yourself and connect `ports[1]`, `ports[2]` and so on.
 - **Set `Medium`** to the same fluid as in the connected component.
 - **Values that change in time:** switch on `use_p_in`, `use_T_in` or `use_h_in`, `use_X_in`, `use_C_in` and connect a signal in SI units: Pa, K, J/kg, kg/kg, and for trace substances the amount per kilogram of fluid. `X_in` needs all `Medium.nX` fractions, also the last one. The dialog value is then ignored. `FixedBoundary` has no inputs.
+- **Saturated or wet fluid:** `Boundary_px` with `x`, or `use_x_in = true` and a signal. If the temperature of the saturation is known instead of the pressure, set `p = Medium.saturationPressure(T)`, with the name of your medium.
+- **Subcooling or superheat in kelvin:** `Boundary_pT` with `T = Medium.saturationTemperature(p) - dT`, or `+ dT` for vapor.
 - **Set the temperature also at an outlet.** If the flow turns at the start or during a transient, the fluid that comes back has this temperature. The default is that of the fluid, 20 °C for most.
 - **A jump of the pressure** cannot be connected to a volume or to a pipe end that gives pressure. Put a resistance in between.
 

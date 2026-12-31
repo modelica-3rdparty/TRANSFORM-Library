@@ -6,8 +6,8 @@ pipe-with-walls | component | F.Pipes.GenericPipe_withWall | F.Pipes.GenericPipe
 transport-delay-pipe | component | F.Pipes.TransportDelayPipe |
 parallel-flow | component | F.Pipes.parallelFlow |
 system-defaults | component | F.SystemTF | F.System F.TemporaryBlock_Fluid
-pressure-boundary | component | F.BoundaryConditions.Boundary_pT | F.BoundaryConditions.Boundary_ph F.BoundaryConditions.FixedBoundary
-mass-flow-source | component | F.BoundaryConditions.MassFlowSource_T | F.BoundaryConditions.MassFlowSource_h
+pressure-boundary | component | F.BoundaryConditions.Boundary_pT | F.BoundaryConditions.Boundary_ph F.BoundaryConditions.Boundary_px F.BoundaryConditions.FixedBoundary
+mass-flow-source | component | F.BoundaryConditions.MassFlowSource_T | F.BoundaryConditions.MassFlowSource_h F.BoundaryConditions.MassFlowSource_x
 fluid-sensors | component | F.Sensors.TemperatureTwoPort | F.Sensors.*
 connectors | component | F.Interfaces.FluidPort_Flow | F.Interfaces.* H.Interfaces.* Electrical.Interfaces.*
 ## B Closure models of pipes and volumes
@@ -103,7 +103,7 @@ condensation-tube | correlation | HC.HeatTransfer.Functions.TwoPhase.Condensatio
 surface-heat-transfer-models | correlation | HC.HeatTransfer.Models.Nus_SinglePhase_2Region | HC.HeatTransfer.Models.*
 sherwood | correlation | HC.MassTransfer.Functions.SinglePhase.InternalFlow.Sh_Turbulent_Local_Developed_Circular_DittusBoelter | HC.MassTransfer.*
 ## I Nuclear
-point-kinetics | component | N.ReactorKinetics.PointKinetics_L1_powerBased | N.ReactorKinetics.PointKinetics_L1_atomBased_external N.ReactorKinetics.Functions.Initial_powerBased_powerHistory N.ReactorKinetics.Data.PrecursorGroups.* N.ReactorKinetics.Data.DecayHeat.*
+point-kinetics | component | N.ReactorKinetics.PointKinetics_L1_powerBased | N.ReactorKinetics.PointKinetics_L1_atomBased_external N.ReactorKinetics.Functions.Initial_powerBased_powerHistory N.ReactorKinetics.Functions.normalizedShares N.ReactorKinetics.Data.PrecursorGroups.* N.ReactorKinetics.Data.DecayHeat.*
 fission-products | component | N.ReactorKinetics.Reactivity.FissionProducts | N.ReactorKinetics.Reactivity.FissionProducts_withDecayHeat N.ReactorKinetics.Functions.Initial_FissionProducts N.ReactorKinetics.Data.FissionProducts.* N.ReactorKinetics.Data.CorrosionProducts.* N.ReactorKinetics.Data.summary_traceSubstances N.ReactorKinetics.Reactivity.TraceSubstances
 tritium | component | N.ReactorKinetics.Reactivity.FissionProducts_externalBalance_withTritium | N.ReactorKinetics.Reactivity.FissionProducts_externalBalance_withTritium_withDecayHeat N.ReactorKinetics.Data.Tritium.*
 sparse-kinetics | component | N.ReactorKinetics.SparseMatrix.PointKinetics_L1_powerBased_sparseMatrix | N.ReactorKinetics.SparseMatrix.*
@@ -148,8 +148,8 @@ hot-water | material | M.Fluids.Water.LinearWaterHot_pT | M.Fluids.Water.Utiliti
 refrigerant-r134a | material | M.Fluids.R134a.R134a_ph | M.Fluids.R134a.*
 gases | material | M.IdealGases.MixtureGases.HeXe | M.IdealGases.* M.ExternalMedia.*
 steels-and-alloys | material | M.Solids.SS316 | M.Solids.SS304 M.Solids.SS304_TRACE M.Solids.SS316_TRACE M.Solids.Inconel625 M.Solids.Inconel690 M.Solids.AlloyN M.Solids.Hastelloy_N_Haynes M.Solids.HT9 M.Solids.Cr225Mo1
-nuclear-fuels-and-cladding | material | M.Solids.UO2 | M.Solids.UC M.Solids.UN M.Solids.ZrNb_E125 M.Solids.ZircHydride
-other-solids | material | M.Solids.Tungsten | M.Solids.Molybdenum M.Solids.Rhenium M.Solids.Beryllium M.Solids.Copper.* M.Solids.Graphite.* M.Solids.YSZ M.Solids.Alumina M.Solids.FOAMGLAS M.Solids.FiberGlassGeneric M.Solids.Helium M.Solids.Sodium
+nuclear-fuels-and-cladding | material | M.Solids.UO2 | M.Solids.UC M.Solids.UN M.Solids.UZr M.Solids.UPuZr M.Solids.ZrNb_E125 M.Solids.ZircHydride
+other-solids | material | M.Solids.Tungsten | M.Solids.Molybdenum M.Solids.Rhenium M.Solids.Beryllium M.Solids.Copper.* M.Solids.Graphite.* M.Solids.YSZ M.Solids.Alumina M.Solids.B4C M.Solids.Concrete M.Solids.FOAMGLAS M.Solids.FiberGlassGeneric M.Solids.Helium M.Solids.Sodium
 constant-solids | material | M.Solids.CustomSolids.Lambda_20_d_7990_cp_500 | M.Solids.CustomSolids.*
 solubility-and-diffusion | correlation | M.ClosureModels.HenrysLawCoefficient.Models.ExponentialTemperature | M.ClosureModels.*
 media-building-blocks | component | M.BaseProperties1Phase | M.*

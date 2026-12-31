@@ -31,7 +31,27 @@ equation
           textColor={0,0,0},
           textString="T_rel"),
         Line(points={{-100,0},{-50,0}}, color={0,128,255}),
-        Line(points={{50,0},{100,0}}, color={0,128,255})}),
+        Line(points={{50,0},{100,0}}, color={0,128,255}),
+        Text(
+          extent={{-104,44},{-64,4}},
+          textColor={0,0,0},
+          textString="+",
+          visible=refPort_a),
+        Text(
+          extent={{64,44},{104,4}},
+          textColor={0,0,0},
+          textString="–",
+          visible=refPort_a),
+        Text(
+          extent={{-104,44},{-64,4}},
+          textColor={0,0,0},
+          textString="–",
+          visible=not refPort_a),
+        Text(
+          extent={{64,44},{104,4}},
+          textColor={0,0,0},
+          textString="+",
+          visible=not refPort_a)}),
     Documentation(info="<html>
 <p>Difference between the temperatures of the fluids that arrive at two connections. <code>refPort_a</code> sets its sign. It is a relative sensor; <a href=\"modelica://TRANSFORM.Fluid.Sensors\">Sensors</a> compares the kinds.</p>
 <p>Equations, use, example and checks: <a href=\"https://wyrdlab.github.io/TRANSFORM-Library/Fluid/Sensors/RelativeTemperature.html\">Fluid sensors</a> (web page).</p>

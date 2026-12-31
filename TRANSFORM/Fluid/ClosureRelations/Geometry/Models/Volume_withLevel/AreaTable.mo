@@ -12,19 +12,20 @@ model AreaTable "Any shape | Table of the cross-section over the height"
 protected
   final parameter Integer n=size(heights, 1) "Number of heights";
   final parameter SI.Length dheights[n - 1]=heights[2:n] - heights[1:n - 1] "Heights of the sections";
-  final parameter Real slopes[n - 1](each unit="m")=(areas[2:n] - areas[1:n - 1])./dheights "Change of the cross-section with height";
+  final parameter Real slopes[n - 1](each unit="m")=(areas[2:n] - areas[1:n - 1])./{max(dheights[i], Modelica.Constants.small) for i in 1:n - 1} "Change of the cross-section with height";
   SI.Length depths[n - 1] "Liquid in each section";
   // Slant surface of a section with a round cross-section: the integral of sqrt(4*pi*A + slope^2) over the height
   Real u_bottom[n - 1](each unit="m")=sqrt(4*pi*areas[1:n - 1] + slopes.^2);
   Real u_level[n - 1](each unit="m")=sqrt(4*pi*(areas[1:n - 1] + slopes.*depths) + slopes.^2);
   final parameter Real u_top[n - 1](each unit="m")=sqrt(4*pi*areas[2:n] + slopes.^2);
 equation
-  assert(abs(heights[1]) < Modelica.Constants.eps and min(dheights) > 0, "The first height has to be 0, and the heights have to increase.");
+  assert(n > 1 and abs(heights[1]) < Modelica.Constants.eps and min(dheights) > 0, "heights needs two values or more. The first one has to be 0, and they have to increase.");
+  assert(min(areas) >= 0 and min({areas[i] + areas[i + 1] for i in 1:n - 1}) > 0 and (n < 3 or min(areas[2:n - 1]) > 0), "areas has to be above 0. Only the first and the last one can be 0.");
   assert(noEvent(level > 1e-5*heights[n]), "Empty vessel: no liquid is left in it.");
   assert(noEvent(level < (1 - 1e-5)*heights[n]), "Full vessel: more liquid than the vessel holds.");
   // The lowest section goes on below the bottom and the highest one above the top, so that the message comes before a division by zero.
   for i in 1:n - 1 loop
-    depths[i] = smooth(0, noEvent(if i > 1 and level < heights[i] then 0 elseif i < n - 1 and level > heights[i + 1] then dheights[i] else level - heights[i]));
+    depths[i] = smooth(0, noEvent(if i > 1 and level < heights[i] then 0 elseif i < n - 1 and level >= heights[i + 1] then dheights[i] else level - heights[i]));
   end for;
   V = sum((areas[i] + areas[i + 1])/2*dheights[i] for i in 1:n - 1);
   V_liquid = smooth(1, sum((areas[i] + slopes[i]*depths[i]/2)*depths[i] for i in 1:n - 1));

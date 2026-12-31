@@ -3,7 +3,7 @@ title: Tanks with a liquid level
 class: TRANSFORM.Fluid.Volumes.ExpansionTank
 kind: component
 summary: These models calculate level and temperature of the liquid in a tank. Its surface is at a pressure that you give, for example that of the air or of a gas cushion. Use them for expansion, storage, drain and dump tanks.
-limit: The gas above the liquid is not part of the model. Nothing evaporates at the surface, and a rising level compresses no gas unless you connect a gas volume.
+limit: Nothing evaporates at the surface. A rising level compresses no gas, unless you set `closedGas` in `Tank` or connect a gas volume.
 scope:
   code: Mass, energy, species, trace substances, static head
   calculation: No refinement of the time step recorded
@@ -155,6 +155,12 @@ checks:
   vars: ["unitTests.x[2]", "unitTests.x[3]", "unitTests.x[4]", "unitTests.x[5]", "unitTests.x[6]"]
   page: volume-energy-balance
 - kind: code
+  what: "`Tank` with closed gas: fed from 5 bar, a sphere at 30 bar that is filled and emptied fast, and one that drains until its gas holds the liquid: level and pressure of the gas"
+  reference: "Balances of mass and energy with the gas law and IAPWS-IF97, solved outside Modelica"
+  test: TRANSFORMTest.Fluid.Volumes.Tank_ClosedGas
+  vars: ["unitTests.x[1]", "unitTests.x[2]", "unitTests.x[3]", "unitTests.x[4]", "unitTests.x[5]", "unitTests.x[6]"]
+  page: volume-energy-balance
+- kind: code
   what: "Level of `Tank` in four shapes that fill: sphere, cylinder with hemispheres, lying cylinder, table of areas"
   reference: Cross-section integrated over the height, outside Modelica
   test: TRANSFORMTest.Fluid.Volumes.Tank_Shapes
@@ -174,6 +180,7 @@ not_covered: |
 | One line at the bottom, also with the tank above the loop | `ExpansionTank_1Port` |
 | Liquid enters at the surface and leaves at the bottom | `DumpTank` |
 | More ports, ports at other heights, another shape than an upright cylinder, or an outlet that ends the outflow by itself | `Tank` |
+| Gas closed in above the liquid | `Tank` with `closedGas = true`, or any tank with a gas volume, see [Use](#use) |
 | The covered share of a round opening alone, for a model of your own | The function `coveredFraction_round`, with its derivative `coveredFraction_round_der` |
 
 {{figure tank-ports | Water at 20 °C with a surface at 1.00 bar. The height of the tank above the port, dheight, is a parameter of ExpansionTank_1Port only.}}
@@ -206,6 +213,12 @@ $$\Delta p_o = \frac{\rho}{2} v^2 \left(\frac{1}{c^2} - 1\right)$$
 
 $c$ is the share of the round opening below the level: 0 with the level at its lower edge, 1 at the upper edge. Below a pressure drop of `dp_small` the flow is proportional to it.
 
+With `closedGas = true` the gas in `Tank` fills what the liquid leaves of the volume $V_t$ of the shape, and starts at `p_start`:
+
+$$p_s\, (V_t - V)^n = \mathrm{constant}$$
+
+$n$ is `n_gas`: 1 for gas that keeps its temperature, 1.4 for air in a change so fast that no heat passes.
+
 ## Assumptions and limits
 
 - **The liquid is mixed.** Hot liquid that enters heats all of it at once.
@@ -217,7 +230,7 @@ $c$ is the share of the round opening below the level: 0 with the level at its l
 ## Use
 
 - **Surface pressure:** `p_surface` is an input that can change in time. Its default is `p_start`.
-- **Gas cushion:** connect a gas volume through equations, as in the example: the gas volume gives `p_surface`, and its `V` is the vessel minus the volume `V` of the tank.
+- **Gas cushion:** in `Tank`, set `closedGas = true`. The pressure then does not follow the temperature. For gas that is heated, added or let out, connect a gas volume through equations, as in the example: the gas volume gives `p_surface`, and its `V` is the vessel minus the volume `V` of the tank, in `Tank` its `V_gas`. A given flow into a tank that is almost full raises the pressure of the closed gas without limit, until the run stops.
 - **`Tank` with ports at heights:** give `heights` in the order of the connections. A new order of the connections does not change it. When liquid still leaves through a port above the level, the run stops with a message. Stop the flow before, or set `use_openings = true` and give `diameters`.
 - **`use_openings`:** a pump whose flow is given cannot pump less, so the pressure at a dry opening falls until the run stops. Gas that is drawn into the outlet is not calculated.
 - **Connections:** a port gives a pressure. Connect it to a component that gives a flow: a pipe end with `exposeState` off, a valve, a pump or a resistance.

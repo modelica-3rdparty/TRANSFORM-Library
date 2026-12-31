@@ -1,8 +1,7 @@
 within TRANSFORM.Fluid.Machines.Examples.PumpTests;
 model waterTankPumpTest
-  "Test the different regions of the homologous pump by pumping between tanks"
+  "Pump that fills a tank, loses its drive and is driven backwards by the water"
   extends TRANSFORM.Icons.Example;
-  extends TRANSFORM.Icons.UnderConstruction;
   package Medium = Modelica.Media.Water.StandardWater;
   TurboPump                          circulator(
     redeclare package Medium = Medium,
@@ -33,6 +32,17 @@ model waterTankPumpTest
     T_start=303.15,
     massDynamics=Modelica.Fluid.Types.Dynamics.FixedInitial)
     annotation (Placement(transformation(extent={{60,0},{80,20}})));
+  Pipes.GenericPipe_MultiTransferSurface pipe(
+    redeclare package Medium = Medium,
+    redeclare model Geometry =
+        TRANSFORM.Fluid.ClosureRelations.Geometry.Models.DistributedVolume_1D.StraightPipe
+        (dimension=0.2, length=20),
+    p_a_start=1000000,
+    T_a_start=303.15,
+    m_flow_a_start=circulator.m_flow_nominal,
+    exposeState_a=false,
+    momentumDynamics=Modelica.Fluid.Types.Dynamics.FixedInitial)
+    annotation (Placement(transformation(extent={{-30,-10},{-50,10}})));
   Modelica.Mechanics.Rotational.Components.Inertia inertia(J=1,  w(start=
           circulator.omega_nominal)) annotation (Placement(transformation(
         extent={{-10,-10},{10,10}},
@@ -52,8 +62,10 @@ model waterTankPumpTest
 equation
   connect(circulator.port_a, tank1.port)
     annotation (Line(points={{10,0},{70,0},{70,1.6}}, color={0,127,255}));
-  connect(circulator.port_b, tank.port)
-    annotation (Line(points={{-10,0},{-70,0},{-70,1.6}},  color={0,127,255}));
+  connect(circulator.port_b, pipe.port_a)
+    annotation (Line(points={{-10,0},{-30,0}}, color={0,127,255}));
+  connect(pipe.port_b, tank.port)
+    annotation (Line(points={{-50,0},{-70,0},{-70,1.6}}, color={0,127,255}));
   connect(circulator.shaft, inertia.flange_b) annotation (Line(points={{0,-6},{0,
           -10},{5.55112e-16,-10}}, color={0,0,0}));
   connect(inertia.flange_a, torque.flange) annotation (Line(points={{-5.55112e-16,
@@ -61,7 +73,10 @@ equation
   connect(ramp.y, torque.tau)
     annotation (Line(points={{-39,-70},{0,-70},{0,-52}}, color={0,0,127}));
   annotation (Documentation(info="<html>
-<p><b>Under construction.</b> This class is still being developed: any release may change, move or remove it without a deprecation period.</p>
+<p>A <code>TurboPump</code> moves water from one open tank to another of the same size. At the start the levels are equal and the pump delivers more than its rated flow. The level difference grows until the pump
+stands against it with almost no flow. From 100 s the torque falls to a tenth of its rated value at 900 s: the pump can no longer hold the difference, and the water flows back through it while it still turns forwards.</p>
+<p>The pipe has a momentum balance (<code>momentumDynamics</code>) with a flow segment at the pump (<code>exposeState_a = false</code>). Close to zero flow the head of this pump hardly depends on the flow. Without the inertia of the
+water, the flow would have to jump there, and the solver may stop.</p>
 </html>"), Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(
         coordinateSystem(preserveAspectRatio=false)),
     experiment(

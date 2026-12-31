@@ -10,6 +10,13 @@ scope:
   validation: Wall of a small pressurizer, as part of the whole tank
 checks:
 - kind: code
+  what: "Temperature along each dimension, a ring and a sector with volumes of unequal size and density, 2-D and 3-D"
+  reference: Averages by mass, by hand
+  test: TRANSFORMTest.HeatAndMassTransfer.DiscritizedModels.Conduction_TemperatureProfiles
+  vars: ["unitTests.x[1]", "unitTests.x[2]", "unitTests.x[3]", "unitTests.x[4]", "unitTests.x[5]", "unitTests.x[6]"]
+  unit: K
+  page: wall-heat-storage
+- kind: code
   what: "Heat that entered a wall over the heat it took up, at four times between 300 and 900 K, 1-D, 2-D and 3-D"
   reference: Energy balance; the ratio is 1
   test: TRANSFORMTest.HeatAndMassTransfer.DiscritizedModels.FixedMass_HeatBalance
@@ -180,6 +187,10 @@ Ts_start=TRANSFORM.Math.linspace_2Dcorner(T_11, T_1n, T_m1, T_mn,
 `solid` is the name of your wall and `T_1n` the temperature at the start of dimension 1 and the end of dimension 2. In a cylinder divided over radius and length the numbers are `nR` and `nZ`.
 
 - `energyDynamics` leaves the start to the solver by default (`DynamicFreeInitial`). Take `FixedInitial` when the start temperatures must hold.
+
+### Temperature along one direction
+
+`materials[i,j].T` is the temperature of each volume. In two and three dimensions the wall also has the temperature along each dimension, averaged by mass over the others: `Ts_1`, `Ts_2` and `Ts_3`. Volumes that all have no mass count equally. The average hides differences across the other dimensions. In a cylinder divided in $r$ and $z$, for example, `Ts_1` is the profile over the radius and `Ts_2` the one along the axis.
 
 ### Connections
 

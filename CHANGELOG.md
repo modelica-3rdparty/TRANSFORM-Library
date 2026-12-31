@@ -17,6 +17,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - `HeatExchangers.GenericDistributed_HX`, `GenericDistributed_HX_withMass` and `GenericDistributed_HX_Rwall`: `summary` has the heat flows `Q_flow_shell` and `Q_flow_tube` into the two fluids and `Q_flow_tubeWall`, which the wall takes up. The help says how to start with the heat flow that belongs to the fluid temperatures: `SteadyStateInitial` for the wall alone. Test: `Distributed_HeatFlows`.
 - `HeatExchangers.Examples.WaterWater_STHX_twoTubePasses`: a heat exchanger with one shell pass and two tube passes, built from two pipes. It shows how to connect other flow arrangements than those of `GenericDistributed_HX`, where each fluid follows one path. Test: `TubePasses_TwoPipes`.
 - Help of the log mean exchangers, `EffectivenessNTU_HX` and `Simple_HX`: how to give a pressure loss that grows with the square of the flow, with `NominalLoss`.
+- `HeatAndMassTransfer.DiscritizedModels.Conduction_2D` and `Conduction_3D` compute the temperature along each dimension, averaged by mass over the others: `Ts_1`, `Ts_2` and `Ts_3`, for instance for a plot of the radial or the axial profile. Test: `Conduction_TemperatureProfiles`.
 - `Nuclear.ClosureRelations.Geometry.Models.CoreSubchannels.TriangularSubChannel`: center, edge and corner channel of a triangular lattice, as in a hexagonal duct, with or without wires around the pins. Test: `TriangularLattice_Channels`.
 - `Nuclear.ClosureRelations.Geometry.Models.CoreSubchannels.Assembly`: four more shapes of the duct in `assemblyType`: `Circular`, and `Trapezoidal`, `Rhombic` and `Triangular`, which are a half, a third and a sixth of a hexagon. Test: `Assembly_DuctShapes`.
 - `Nuclear.CoreSubchannels.Regions_1`, `Regions_2` and `Regions_3`: with `use_DuctPort = true` the core has heat ports at the wall of the duct or channel box. The surface comes from the new `perimeter_duct` of the geometry. The default is `false`, and existing models do not change. Test: `Regions_DuctWall`.
@@ -33,6 +34,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Changed
 
+- `Fluid.Pipes.Examples.RELAPComparison.HeatedPipe_Transients` names a solver tolerance of 5e-7. It had none, so each tool took its default.
 - `TRANSFORM/package.mo`: `main` carries `version="1.5.0-dev"`. Models written for 1.4.0 need no conversion. The release date `versionDate` is removed until the next release.
 - `Examples.GenericModular_PWR.Examples.Test`: tolerance 1e-8 instead of 3e-7. The level of the pressurizer depended on the exact tolerance by up to 0.05 mm in OpenModelica, now by 0.002 mm. The tracked results move by at most 0.03 % of their range.
 

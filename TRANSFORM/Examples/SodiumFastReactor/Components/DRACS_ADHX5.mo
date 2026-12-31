@@ -17,9 +17,11 @@ replaceable package Medium =
     m_flow_a_start=data.m_flow_DRACSsec,
     redeclare model Geometry =
         TRANSFORM.Fluid.ClosureRelations.Geometry.Models.DistributedVolume_1D.StraightPipe (
-         dimension=data.D_pipes_tofromHXs_DRACS, length=data.length_pipes_tofromHXs_DRACS),
+         dimension=data.D_pipes_tofromHXs_DRACS, length=data.length_pipes_tofromHXs_DRACS,
+        angle=-asin(data.length_tubeDRACS/data.length_pipes_tofromHXs_DRACS)),
     p_a_start=400000,
     T_a_start=data.T_inlet_DRACSsec)
+    "Goes down by the height of the tubes of the heat exchanger, so the heights around the loop add up to zero"
     annotation (Placement(transformation(extent={{-50,-70},{-70,-50}})));
   Fluid.Pipes.GenericPipe_MultiTransferSurface pipe_fromDRACS(
     redeclare package Medium = Medium,

@@ -2,7 +2,7 @@
 title: Tanks with a liquid level
 class: TRANSFORM.Fluid.Volumes.ExpansionTank
 kind: component
-summary: These models calculate level and temperature of the liquid in an upright tank. Its surface is at a pressure that you give, for example that of the air or of a gas cushion. Use them for expansion, storage, drain and dump tanks.
+summary: These models calculate level and temperature of the liquid in a tank. Its surface is at a pressure that you give, for example that of the air or of a gas cushion. Use them for expansion, storage, drain and dump tanks.
 limit: The gas above the liquid is not part of the model. Nothing evaporates at the surface, and a rising level compresses no gas unless you connect a gas volume.
 scope:
   code: Mass, energy, species, trace substances, static head
@@ -101,9 +101,69 @@ checks:
   vars: ["unitTests.x[6]"]
   unit: K
   page: volume-energy-balance
+- kind: code
+  what: "`Tank` that is heated, fed above its level and drained below it: level and concentration"
+  reference: Balances of mass and trace substance, solved outside Modelica
+  test: TRANSFORMTest.Fluid.Volumes.Tank_PortHeights
+  vars: ["unitTests.x[1]", "unitTests.x[3]"]
+  page: volume-energy-balance
+- kind: code
+  what: "The same: temperature"
+  reference: Balance of energy, solved outside Modelica
+  test: TRANSFORMTest.Fluid.Volumes.Tank_PortHeights
+  vars: ["unitTests.x[2]"]
+  unit: K
+  page: volume-energy-balance
+- kind: code
+  what: "The same: pressure at ports 0, 1.5 and 4 m above the bottom while the level rises from 1 to 2.9 m"
+  reference: Static head, by hand
+  test: TRANSFORMTest.Fluid.Volumes.Tank_PortHeights
+  vars: ["unitTests.x[4]", "unitTests.x[5]", "unitTests.x[6]"]
+  unit: Pa
+  page: volume-energy-balance
+- kind: code
+  what: "Level of `Tank` that drains to an outlet 1 m above its bottom, or is fed through it"
+  reference: Balance of mass with the head loss in the covered part of the opening, solved outside Modelica
+  test: TRANSFORMTest.Fluid.Volumes.Tank_RaisedOutlet
+  vars: ["unitTests.x[1]", "unitTests.x[2]", "unitTests.x[3]"]
+  unit: m
+  page: volume-energy-balance
+- kind: code
+  what: "The same: outflow, and share of the opening below the level"
+  reference: The same, with the segment of a circle
+  test: TRANSFORMTest.Fluid.Volumes.Tank_RaisedOutlet
+  vars: ["unitTests.x[4]", "unitTests.x[5]", "unitTests.x[6]"]
+  page: volume-energy-balance
+- kind: code
+  what: "Level of `Tank` that drains through a falling pipe until it reaches the outlet"
+  reference: Head against pipe friction by Colebrook, solved outside Modelica
+  test: TRANSFORMTest.Fluid.Volumes.Tank_OutletPipe
+  vars: ["unitTests.x[1]"]
+  unit: m
+  page: volume-energy-balance
+- kind: code
+  what: "Temperature of water in `Tank` that is heated from inside while the surface pressure rises from 1 to 101 bar"
+  reference: Balance of enthalpy with IAPWS-IF97, solved outside Modelica
+  test: TRANSFORMTest.Fluid.Volumes.Tank_Content
+  vars: ["unitTests.x[1]"]
+  unit: K
+  page: volume-energy-balance
+- kind: code
+  what: "The same: level. Level and steam content of humid air. Concentration with a trace substance from a source, the port and a flow"
+  reference: Density by IAPWS-IF97, ideal gas and mixing, by hand
+  test: TRANSFORMTest.Fluid.Volumes.Tank_Content
+  vars: ["unitTests.x[2]", "unitTests.x[3]", "unitTests.x[4]", "unitTests.x[5]", "unitTests.x[6]"]
+  page: volume-energy-balance
+- kind: code
+  what: "Level of `Tank` in four shapes that fill: sphere, cylinder with hemispheres, lying cylinder, table of areas"
+  reference: Cross-section integrated over the height, outside Modelica
+  test: TRANSFORMTest.Fluid.Volumes.Tank_Shapes
+  vars: ["unitTests.x[1]", "unitTests.x[2]", "unitTests.x[3]", "unitTests.x[4]"]
+  page: vessel-shapes
 not_covered: |
+  - The outflow of `Tank` through a port that is partly covered, against a measurement. The equation is a loss model, not a law for a free surface in the pipe.
   - Layers of different temperature in the liquid.
-  - `heatPort` and `traceMassPort` as a boundary of the tank. The checks give the heat with `Q_gen`.
+  - `heatPort` and `traceMassPort` of the tanks other than `Tank`.
   - The start through a direct connection to another volume, beyond the case under Use.
 ---
 ## Choosing
@@ -113,6 +173,8 @@ not_covered: |
 | Liquid flows in and out at the bottom | `ExpansionTank` |
 | One line at the bottom, also with the tank above the loop | `ExpansionTank_1Port` |
 | Liquid enters at the surface and leaves at the bottom | `DumpTank` |
+| More ports, ports at other heights, another shape than an upright cylinder, or an outlet that ends the outflow by itself | `Tank` |
+| The covered share of a round opening alone, for a model of your own | The function `coveredFraction_round`, with its derivative `coveredFraction_round_der` |
 
 {{figure tank-ports | Water at 20 °C with a surface at 1.00 bar. The height of the tank above the port, dheight, is a parameter of ExpansionTank_1Port only.}}
 
@@ -134,11 +196,21 @@ $$p_b = p_s + \rho g L, \qquad p_{port} = p_s + \rho g (L + \Delta z)$$
 
 `port_a` of `DumpTank` is at $p_s$ at every level.
 
+`Tank` has the volume of its shape in place of $V_0 + A L$, see [shape of a vessel with a level](../ClosureRelations/Geometry/Models/TwoVolume_withLevel/Cylinder.html). A port at the height $z$ = `heights[i]` is at
+
+$$p_{port} = p_s + \rho g \max(L - z, 0) - \Delta p_o$$
+
+$\Delta p_o$ is zero unless `use_openings = true`. Then, for liquid that leaves with the velocity $v$ in the full opening of the diameter `diameters[i]`,
+
+$$\Delta p_o = \frac{\rho}{2} v^2 \left(\frac{1}{c^2} - 1\right)$$
+
+$c$ is the share of the round opening below the level: 0 with the level at its lower edge, 1 at the upper edge. Near zero, below about `dp_small`, the flow becomes proportional to the pressure drop. An opening keeps a small remainder: a millionth of the flow when dry, and when covered a loss of a millionth of $\rho v^2/2$.
+
 ## Assumptions and limits
 
 - **The liquid is mixed.** Hot liquid that enters heats all of it at once.
-- **Constant cross-section.** A lying cylinder or a round bottom has another relation between level and volume.
-- **No height of the tank.** The level can rise without end. Compare `level` with the height of your tank after the run.
+- **Constant cross-section,** except in `Tank`. A lying cylinder or a round bottom has another relation between level and volume.
+- **No height of the tank,** except in `Tank`, where a full tank ends the run with a message. In the others the level can rise without end. Compare `level` with the height of your tank after the run.
 - **An empty tank** ends the run with a message.
 - **Evaporation, boiling and gas dissolved in the liquid** are not calculated.
 
@@ -146,11 +218,14 @@ $$p_b = p_s + \rho g L, \qquad p_{port} = p_s + \rho g (L + \Delta z)$$
 
 - **Surface pressure:** `p_surface` is an input that can change in time. Its default is `p_start`.
 - **Gas cushion:** connect a gas volume through equations, as in the example: the gas volume gives `p_surface`, and its `V` is the vessel minus the volume `V` of the tank.
+- **`Tank` with ports at heights:** give `heights` in the order of the connections. A new order of the connections does not change it. When liquid still leaves through a port above the level, the run stops with a message. Stop the flow before, or set `use_openings = true` and give `diameters`.
+- **`use_openings`:** a pump whose flow is given cannot pump less, so the pressure at a dry opening falls until the run stops. Gas that is drawn into the outlet is not calculated.
 - **Connections:** a port gives a pressure. Connect it to a component that gives a flow: a pipe end with `exposeState` off, a valve, a pump or a resistance.
 - **Wall and heat loss:** set `use_HeatPort` and connect a wall model or a heat resistance.
 
 ### Start
 
+- `Tank` has no `massDynamics = SteadyState`.
 - For a start at exactly `level_start` and `T_start`, set `massDynamics = FixedInitial`, in `DumpTank` `energyDynamics = FixedInitial`, and `p_start` equal to the surface pressure at the start. The default takes level and temperature as guesses.
 - **Tank connected directly to a component that holds a pressure,** such as a volume or a pipe end that exposes its state: set `massDynamics = DynamicFreeInitial` there and start the tank fixed. Otherwise the tank may take over the start pressure of the other component as its level.
 - **`ExpansionTank` and `ExpansionTank_1Port` with `massDynamics = SteadyState`** hold level and temperature at their start values. At a constant surface pressure, the pressure at the port then stays the same. Use this to give a closed loop its pressure. Mass and heat that enter and do not leave are lost, with a warning.

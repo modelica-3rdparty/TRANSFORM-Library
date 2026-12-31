@@ -67,7 +67,7 @@ condenser | component | V.Condenser | V.Condenser2 V.Condenserold
 ideal-condenser | component | V.IdealCondenser |
 deaerator | component | V.Deaerator | V.Deaeratorold
 steam-separators | component | V.Separator | V.Separator_2phaseOnly V.MoistureSeparator
-tanks | component | V.ExpansionTank | V.ExpansionTank_1Port V.DumpTank
+tanks | component | V.ExpansionTank | V.ExpansionTank_1Port V.DumpTank V.Tank FC.Geometry.Functions.coveredFraction_round FC.Geometry.Functions.coveredFraction_round_der
 thermocline | component | V.Thermocline |
 ## F Heat exchangers
 distributed-exchanger | component | HeatExchangers.GenericDistributed_HX | HeatExchangers.GenericDistributed_HX_Rwall HeatExchangers.GenericDistributed_HX_withMass

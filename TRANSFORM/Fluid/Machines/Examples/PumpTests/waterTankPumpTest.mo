@@ -1,6 +1,6 @@
 within TRANSFORM.Fluid.Machines.Examples.PumpTests;
 model waterTankPumpTest
-  "Pump that fills a tank, loses its drive and is driven backwards by the water"
+  "Pump that fills a tank, loses its drive and lets the water flow back"
   extends TRANSFORM.Icons.Example;
   package Medium = Modelica.Media.Water.StandardWater;
   TurboPump                          circulator(
@@ -73,7 +73,7 @@ equation
   connect(ramp.y, torque.tau)
     annotation (Line(points={{-39,-70},{0,-70},{0,-52}}, color={0,0,127}));
   annotation (Documentation(info="<html>
-<p>A <code>TurboPump</code> moves water from one open tank to another of the same size. At the start the levels are equal and the pump delivers more than its rated flow. The level difference grows until the pump
+<p>A <code>TurboPump</code> moves water from one tank under gas pressure to another of the same size. At the start the levels are equal and the pump delivers more than its rated flow. The level difference grows until the pump
 stands against it with almost no flow. From 100 s the torque falls to a tenth of its rated value at 900 s: the pump can no longer hold the difference, and the water flows back through it while it still turns forwards.</p>
 <p>The pipe has a momentum balance (<code>momentumDynamics</code>) with a flow segment at the pump (<code>exposeState_a = false</code>). Close to zero flow the head of this pump hardly depends on the flow. Without the inertia of the
 water, the flow would have to jump there, and the solver may stop.</p>

@@ -93,7 +93,7 @@ model PointKinetics_L1_atomBased_external "Point kinetics model for flowing fuel
     "Reactivity of each linear feedback";
   SItf.NonDim rho "Total reactivity";
   SItf.NonDim weights[nV]
-    "Worth of a delayed neutron from each volume over the mean worth of a fission neutron";
+    "Worth of a neutron in each volume over the mean worth of a fission neutron";
   SI.Power Qs[nV] "Fission power and near-field decay heat in each volume";
   SI.Power Q_total=sum(Qs) "Fission power and near-field decay heat";
   SI.Power Q_fission(start=Q_fission_start)
@@ -250,8 +250,9 @@ initial equation
 equation
   rhos_feedback = {alphas_feedback[j]*(vals_feedback[j] -
     vals_feedback_reference[j]) for j in 1:nFeedback};
-  rho = rho_input + sum(rhos_feedback[:]) + sum(fissionProducts.rhos[:, :]) +
-    sum(fissionProducts.rhos_TR[:, :]);
+  rho = rho_input + sum(rhos_feedback[:]) + sum(weights[i]*sum(
+    fissionProducts.rhos[i, :]) for i in 1:nV) + sum(weights[i]*sum(fissionProducts.rhos_TR[
+    i, :]) for i in 1:nV);
   weights = importances*sum(SF_Q_fission)/sum(SF_Q_fission .* importances);
   if specifyPower then
     Q_fission = Q_fission_input;
@@ -478,7 +479,7 @@ equation
 <ul>
 <li>Give <code>mCs</code>, <code>mCs_FP</code>, <code>mCs_TR</code> and <code>Vs</code> for all parallel components together, that is, multiplied by the <code>nParallel</code> of the pipe.</li>
 <li>Give shares <code>SF_Q_fission</code> that add up to 1; a warning says when they do not.</li>
-<li>A neutron born at the edge of the core is worth less than one from its middle. Give the relative worth in <code>importances</code>, for instance the adjoint flux in each volume; only the ratios count, and the reactivity of a core at rest does not change. By default every neutron counts the same. Without a calculation of the adjoint flux, the fission rate per volume of fuel is a first estimate.</li>
+<li>A neutron born at the edge of the core is worth less than one from its middle. Give the relative worth in <code>importances</code>, for instance the adjoint flux in each volume; only the ratios count, and the reactivity of a core at rest does not change. It weights the delayed neutrons and the reactivity of fission products and tritium contributors in each volume. The shape of the feedbacks belongs in <code>alphas_feedback</code>, and <code>N_external</code> counts as average fission neutrons. By default all volumes count the same. Without a calculation of the adjoint flux, the fission rate per volume of fuel is a first estimate.</li>
 <li>Add <code>mC_gens</code>, <code>fissionProducts.mC_gens</code> and <code>fissionProducts.mC_gens_TR</code> to the core volumes, and no other decay there: they already contain decay and absorption. Volumes outside the core need the decay from you.</li>
 <li>Take <code>extraPropertiesNames</code> and <code>C_nominal</code> of the medium from <code>summary_data</code>, or, for OpenModelica, from constant instances of the same data records as in the example <code>PointKinetics_Drift_Test_flat</code>. In <code>summary_data</code>, <code>iPG</code>, <code>iFP</code>, <code>iTR</code> and <code>iCP</code> give the range of each kind. The model gives no source for the corrosion products.</li>
 <li>Fission products and tritium contributors count with their full reactivity, not the change since the start, so a steady start needs a <code>rho_input</code> that offsets it. It also has to make up for the delayed neutrons of precursors that decay outside the core: the steady <code>rho</code> is above zero.</li>

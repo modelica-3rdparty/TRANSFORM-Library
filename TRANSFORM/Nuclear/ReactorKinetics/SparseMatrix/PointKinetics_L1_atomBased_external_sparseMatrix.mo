@@ -98,7 +98,7 @@ model PointKinetics_L1_atomBased_external_sparseMatrix "Point kinetics model wit
   SItf.NonDim[nFeedback] rhos_feedback "Reactivity of each linear feedback";
   SItf.NonDim rho "Total reactivity";
   SItf.NonDim weights[nV]
-    "Worth of a delayed neutron from each volume over the mean worth of a fission neutron";
+    "Worth of a neutron in each volume over the mean worth of a fission neutron";
   SI.Power Qs[nV] "Power in each volume, with near-field decay heat if includeDH";
   SI.Power Q_total=sum(Qs) "Fission power, with the near-field decay heat if includeDH";
   SI.Power Q_fission(start=Q_fission_start)
@@ -168,7 +168,7 @@ equation
   rhos_feedback = {alphas_feedback[j]*(vals_feedback[j] -
     vals_feedback_reference[j]) for j in 1:nFeedback};
   rho = rho_input + sum(rhos_feedback[:]) + (if toggle_Reactivity then sum(
-    reactivity.rhos[:, :]) else 0);
+    weights[i]*sum(reactivity.rhos[i, :]) for i in 1:nV) else 0);
   if specifyPower then
     Q_fission = Q_fission_input;
   else
@@ -403,7 +403,7 @@ mC_gens[i,j] = betas[j]*Q_fission*SF_Q_fission[i]/ws_f_nu_bar[i] - lambdas[j]*mC
 <ul>
 <li><code>mCs_all</code> and <code>mC_gens_all</code> hold the precursors first, then the isotopes in the order of the data; give the medium the same order.</li>
 <li>The atoms of the fissile isotopes come from the fluid, so set them in its start values; <code>mCs_start</code> here is only a guess value. Without fissile atoms in every volume the run stops with a message.</li>
-<li>A neutron born at the edge of the core is worth less than one from its middle. Give the relative worth in <code>importances</code>, for instance the adjoint flux in each volume; only the ratios count, and the reactivity of a core at rest does not change. By default every neutron counts the same. Without a calculation of the adjoint flux, the fission rate per volume of fuel is a first estimate.</li>
+<li>A neutron born at the edge of the core is worth less than one from its middle. Give the relative worth in <code>importances</code>, for instance the adjoint flux in each volume; only the ratios count, and the reactivity of a core at rest does not change. It weights the delayed neutrons and the reactivity of the isotopes in each volume. The shape of the feedbacks belongs in <code>alphas_feedback</code>, and <code>N_external</code> counts as average fission neutrons. By default all volumes count the same. Without a calculation of the adjoint flux, the fission rate per volume of fuel is a first estimate.</li>
 <li>Decay heat needs both <code>includeDH</code> and the <code>Reactivity</code> model with decay heat.</li>
 <li>When the reactor stays below critical for long, give <code>N_external</code>. Without a neutron source the power falls below the error of the solver, can become negative, and may not rise again.</li>
 </ul>

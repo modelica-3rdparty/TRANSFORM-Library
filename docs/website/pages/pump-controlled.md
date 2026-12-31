@@ -100,6 +100,13 @@ checks:
   test: TRANSFORMTest.Fluid.FittingsAndResistances.Links_WithoutStorage
   vars: ["unitTests.x[2]", "unitTests.x[4]"]
   page: fitting-losses
+- kind: code
+  what: "Flow through Pump_PressureBooster with a set pressure rise, from a parameter and from an input that reverses the flow, also in a closed loop, and with a set outlet pressure"
+  reference: Pressure difference over resistance by hand
+  test: TRANSFORMTest.Fluid.Machines.PressureBooster_Rise
+  vars: ["unitTests.x[1]", "unitTests.x[2]", "unitTests.x[3]", "unitTests.x[4]"]
+  unit: kg/s
+  page: fitting-losses
 not_covered: |
   - Measurements of a real pump.
   - `Pump_SimpleMassFlow` on its own. It only passes on the flow that you set.
@@ -113,7 +120,7 @@ not_covered: |
 | --- | --- |
 | The pump holds a speed, a flow, a pressure or a pressure rise, and speed and power matter | `Pump_Controlled` |
 | A motor or another part drives the pump through a shaft, and it stays in normal running | `Pump_Mechanical` |
-| Only the outlet pressure is known, and power and heating do not matter | `Pump_PressureBooster` |
+| Only the outlet pressure or the pressure rise is known, and power and heating do not matter | `Pump_PressureBooster` |
 | Only the flow is known, and power and heating do not matter | `Pump_SimpleMassFlow` |
 
 For a trip, reverse flow or reverse rotation use the [four-quadrant pump](Pump_FourQuadrant.html). [`Pump`](Pump.html) does the same work with curves the other way round, head from flow.
@@ -136,7 +143,7 @@ Below 5 % of the nominal speed these powers are multiplied by $(n/0.05)^2$: a pu
 
 `Pump_Mechanical` gives one pump the torque $\tau = W/\omega$. Below 5 % of the nominal speed it falls to 0 with the speed, so that a shaft can start from rest.
 
-`Pump_PressureBooster` sets $p_b$ and `Pump_SimpleMassFlow` sets $\dot m$. Both leave the enthalpy unchanged.
+`Pump_PressureBooster` sets $p_b$, or with `use_dp = true` the rise $p_b - p_a$, and `Pump_SimpleMassFlow` sets $\dot m$. Both leave the enthalpy unchanged.
 
 ## Assumptions and limits
 
@@ -185,7 +192,7 @@ The ideal pumps take their value from `p_nominal` (1 bar by default) or `m_flow_
 
 - With `V = 0` the pump holds no pressure. Place it between two components that do, such as volumes or boundaries. A pressure that `controlType` sets must not be fixed there a second time; with `"dp"`, one of the two pressures must be free.
 - With `V` above 0 the pressure at `port_b` is that of the fluid inside: put a resistance or a pipe between the pump and a volume.
-- `Pump_PressureBooster` fixes the pressure at `port_b`: put a resistance or a pipe there. `Pump_SimpleMassFlow` belongs between two components that hold their pressures.
+- `Pump_PressureBooster` fixes the pressure at `port_b`: put a resistance or a pipe there. With `use_dp = true` it fixes only the difference, and the resistance can be on either side. In a closed loop another component must then set the pressure level. `Pump_SimpleMassFlow` belongs between two components that hold their pressures.
 - With `nParallel` pumps the flows at the ports are those of all pumps. The curves, the set point and `shaft` belong to one.
 
 ## Example

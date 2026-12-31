@@ -169,7 +169,16 @@ For a uniformly heated rod take `VolumetricHeatGeneration`. `TotalHeatGeneration
 
 ### Start values
 
-- Set `T_a1_start`, 25 °C by default for most materials. `T_b1_start` takes the same value unless you set it, and the sides of dimensions 2 and 3 take the mean of the two. A volume where sides meet takes the mean of these sides. For another profile give all values in `Ts_start`.
+- Set `T_a1_start`, 25 °C by default for most materials. `T_b1_start` takes the same value unless you set it, and the sides of dimensions 2 and 3 take the mean of the two. A volume where sides meet takes the mean of these sides. For another profile give all values in `Ts_start`. In 2-D this can be one temperature everywhere, or a field between the four corners:
+
+```modelica
+Ts_start=fill(500, solid.geometry.nX, solid.geometry.nY)
+Ts_start=TRANSFORM.Math.linspace_2Dcorner(T_11, T_1n, T_m1, T_mn,
+    solid.geometry.nX, solid.geometry.nY)
+```
+
+`solid` is the name of your wall and `T_1n` the temperature at the start of dimension 1 and the end of dimension 2. In a cylinder divided over radius and length the numbers are `nR` and `nZ`.
+
 - `energyDynamics` leaves the start to the solver by default (`DynamicFreeInitial`). Take `FixedInitial` when the start temperatures must hold.
 
 ### Connections

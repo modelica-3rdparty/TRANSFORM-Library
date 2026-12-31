@@ -419,9 +419,9 @@ model Regions_2
         perimeter=geometry.perimeter,
         length=geometry.length,
         roughness=geometry.roughness,
-        surfaceArea=geometry.surfaceArea,
+        surfaceArea=if use_DuctPort then cat(1, geometry.surfaceArea, {geometry.perimeter_duct*geometry.length}) else geometry.surfaceArea,
         dheight=geometry.dheight,
-        nSurfaces=geometry.nSurfaces,
+        nSurfaces=if use_DuctPort then geometry.nSurfaces + 1 else geometry.nSurfaces,
         height_a=geometry.height_a,
         angle=geometry.angle),
     redeclare model InternalTraceGen =
@@ -458,7 +458,15 @@ model Regions_2
   parameter Boolean toggle_ReactivityFP=true
     "= true to include the fission product reactivity"
     annotation (Dialog(tab="Kinetics", group="Fission Products"));
+  parameter Boolean use_DuctPort=false "= true to add heat ports at the wall of the duct or channel box"
+    annotation (Dialog(tab="Advanced", group="Heat Transfer"), Evaluate=true);
+  HeatAndMassTransfer.Interfaces.HeatPort_Flow heatPorts_duct[geometry.nV] if use_DuctPort
+    "Heat ports at the wall of the duct, for all parallel channels together"
+    annotation (Placement(transformation(extent={{-10,-60},{10,-40}}), iconTransformation(extent={{-10,-60},{10,-40}})));
 equation
+  assert(not use_DuctPort or geometry.perimeter_duct > 0, "use_DuctPort needs a duct: give perimeter_duct in the geometry");
+  connect(heatPorts_duct, coolantSubchannel.heatPorts[:, end])
+    annotation (Line(points={{0,-50},{0,-7.5}}, color={191,0,0}));
   connect(port_a, coolantSubchannel.port_a) annotation (Line(points={{-100,0},{-70,
           0},{-40,0},{-40,-14},{-15,-14}}, color={0,127,255}));
   connect(coolantSubchannel.port_b, port_b) annotation (Line(points={{15,-14},{40,
@@ -473,6 +481,14 @@ equation
 Diagram(coordinateSystem(preserveAspectRatio=false, extent={{-100,-100},{
             100,100}})),        Icon(coordinateSystem(preserveAspectRatio=false,
           extent={{-100,-100},{100,100}}), graphics={        Ellipse(
+          extent={{12,30},{-12,-30}},
+          lineColor={191,0,0},
+          fillColor={255,255,255},
+          fillPattern=FillPattern.Solid,
+          origin={0,-50},
+          rotation=-90,
+          visible=DynamicSelect(use_DuctPort, if use_DuctPort then (if coolantSubchannel.heatTransfer.flagIdeal == 1 then true else false) else false)),
+        Ellipse(
           extent={{-92,30},{-108,-30}},
           lineColor={0,127,255},
           fillColor={255,255,255},
@@ -546,6 +562,7 @@ Diagram(coordinateSystem(preserveAspectRatio=false, extent={{-100,-100},{
 <ul>
 <li>Choose <code>HeatTransfer</code>: with the default, <code>Ideal</code>, the surface of the pin has the temperature of the coolant.</li>
 <li>Set the nodes <code>nRs</code> of the geometry: the average fuel temperature for the feedback needs more than the default of 3 in the fuel. In steady fuel of constant conductivity its rise above the surface is too low by 12.5 % with 3 nodes and by 2 % with 6.</li>
+<li>For a duct or channel box that takes up or gives off heat, set <code>use_DuctPort</code> and connect a wall to <code>heatPorts_duct</code>, one port for each volume. The ports carry the heat of all parallel channels, on the surface <code>perimeter_duct*length</code> of the geometry. Without them the duct is wetted but passes no heat. With <code>Ideal</code> the ports have the temperature of the coolant, so a wall with a fixed start temperature at its port needs another <code>HeatTransfer</code>.</li>
 <li>For how pins, channels and powers are counted, see <a href=\"modelica://TRANSFORM.Nuclear.CoreSubchannels\">CoreSubchannels</a>.</li>
 </ul>
 <p>Equations, use, example and checks: <a href=\"https://wyrdlab.github.io/TRANSFORM-Library/Nuclear/CoreSubchannels/Regions_2.html\">Reactor core channel with fuel rods and kinetics</a> (web page).</p>

@@ -2,9 +2,6 @@ within TRANSFORM.HeatAndMassTransfer.DiscritizedModels;
 model Conduction_2D "Discretized 2-D heat conduction model"
   import TRANSFORM.Math.linspace_2Dedge;
   BaseClasses.Dimensions_2.Summary summary(
-    nVs=nVs,
-    Ts_1={sum(materials[i,:].T .* ms[i,:])/sum(ms[i,:]) for i in 1:nVs[1]},
-    Ts_2={sum(materials[:,i].T .* ms[:,i])/sum(ms[:,i]) for i in 1:nVs[2]},
     T_effective=sum(materials.T .* ms/sum(ms)),
     T_max=max(materials.T),
     lambda_effective=sum(Material.thermalConductivity(materials.state) .* ms/
@@ -122,6 +119,10 @@ model Conduction_2D "Discretized 2-D heat conduction model"
     "External heat transfer in non-discretized dimension" annotation (Placement(
         transformation(extent={{-90,-90},{-70,-70}}), iconTransformation(extent=
            {{-90,-90},{-70,-70}})));
+  SI.Temperature Ts_1[nVs[1]]={sum(materials[i, :].T .* ms[i, :])/sum(ms[i, :]) for i in 1:nVs[1]}
+    "Temperature along dimension 1, averaged by mass over the other";
+  SI.Temperature Ts_2[nVs[2]]={sum(materials[:, i].T .* ms[:, i])/sum(ms[:, i]) for i in 1:nVs[2]}
+    "Temperature along dimension 2, averaged by mass over the other";
   SI.HeatFlowRate Q_flows_1[nVs[1] + 1,nVs[2]]
     "Heat flow rates across dimension-1 segment boundaries";
   SI.HeatFlowRate Q_flows_2[nVs[1],nVs[2] + 1]

@@ -459,9 +459,9 @@ model GenericDistributed_HX_Rwall
         rotation=90,
         origin={0,-30})));
   TRANSFORM.HeatExchangers.BaseClasses.Summary summary(
-    R_shell=if shell.heatTransfer.flagIdeal == 1 then 0 else 1/(sum({shell.heatTransfer.CFs[i, 1]*shell.heatTransfer.alphas[
+    R_shell=if shell.heatTransfer.flagIdeal == 1 then 0 else 1/max(Modelica.Constants.eps, sum({shell.heatTransfer.CFs[i, 1]*shell.heatTransfer.alphas[
         i, 1]*shell.geometry.surfaceAreas[i, 1] for i in 1:shell.nV})*shell.nParallel),
-    R_tube=if tube.heatTransfer.flagIdeal == 1 then 0 else 1/(sum({tube.heatTransfer.CFs[i, 1]*tube.heatTransfer.alphas[
+    R_tube=if tube.heatTransfer.flagIdeal == 1 then 0 else 1/max(Modelica.Constants.eps, sum({tube.heatTransfer.CFs[i, 1]*tube.heatTransfer.alphas[
         i, 1]*tube.geometry.surfaceAreas[i, 1] for i in 1:tube.nV})*tube.nParallel),
     R_tubeWall=1/(sum({1/max(R_tubeWall[i], Modelica.Constants.eps) for i in 1:geometry.nV})*tube.nParallel),
     Q_flow_shell=sum(shell.heatTransfer.heatPorts[:, 1].Q_flow),

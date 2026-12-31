@@ -81,7 +81,7 @@ The fins touch the tube without a thermal resistance. The properties of the gas 
 - **Area in the geometry:** the outside of the tubes **without** fins. This is the default of the geometries `GenericHX` and `StraightPipeHX`; in the geometry of a pipe it has to be set. If the area of the fins is given there too, they count twice.
 - **Cross section in the geometry:** the full area in front of the bank, without taking off the tubes. `ShellAndTubeHX` takes them off, so use `StraightPipeHX` in a heat exchanger.
 - For a resistance between fin and tube, or for dirt, set `Rs_add` in the heat transfer model.
-- In a heat exchanger let the air be the shell side, in counter flow to the liquid. This describes a liquid that passes through the rows one after the other. One volume for each row gives too little heat, in the example 824 kW where six real passes across the air give 901 kW. Take several volumes for each row, and compare with twice as many. `TRANSFORM.HeatExchangers.Examples.AirWater_FinnedTubes` is an air cooler built this way.
+- In a heat exchanger let the air be the shell side, in counter flow to the liquid. This describes a liquid that passes through the rows one after the other. One volume for each row gives too little heat, in the example, with the full air flow, 824 kW where six real passes across the air give 901 kW. Take several volumes for each row, and compare with twice as many. `TRANSFORM.HeatExchangers.Examples.AirWater_FinnedTubes` is an air cooler built this way.
 - The pressure loss of the bank has to be given, for instance with a [NominalLoss](../../../../FittingsAndResistances/NominalLoss.html) in front of it.
 
 ## Example

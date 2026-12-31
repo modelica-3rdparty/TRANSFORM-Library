@@ -290,7 +290,7 @@ import TRANSFORM.Math.linspaceRepeat_1D;
   parameter Modelica.Fluid.Types.Dynamics energyDynamics_2=energyDynamics_1
     "Formulation of fluid 2 energy balances"
     annotation (Dialog(tab="Advanced", group="Dynamics"));
-  input SI.ThermalResistance R_val[nV]={1/(UA/nV*CFs[i]) for i in 1:nV} "Thermal resistance between each pair of volumes"
+  input SI.ThermalResistance R_val[nV]={1/max(Modelica.Constants.eps, UA/nV*CFs[i]) for i in 1:nV} "Thermal resistance between each pair of volumes"
     annotation (Dialog(group="Inputs"));
   parameter Boolean showName=true "= true to show the component name on the icon" annotation (Dialog(tab="Visualization"));
 protected

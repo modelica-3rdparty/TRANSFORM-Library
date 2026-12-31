@@ -17,8 +17,11 @@ SS304_TRACE
 SS316_TRACE
 FiberGlassGeneric
 UN
+UZr
+UPuZr
 Rhenium
 ZircHydride
+B4C
 Beryllium
 Molybdenum
 Tungsten
@@ -27,3 +30,4 @@ Inconel625
 Hastelloy_N_Haynes
 Alumina
 FOAMGLAS
+Concrete

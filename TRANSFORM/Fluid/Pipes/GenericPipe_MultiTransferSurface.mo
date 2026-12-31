@@ -927,6 +927,16 @@ another port on that volume.
 <ul>
 <li>More volumes follow the temperature along the pipe more closely. Compare a run with twice as many before you trust one.</li>
 <li>At each end, <code>exposeState_a</code> and <code>exposeState_b</code> choose whether the pipe gives the pressure (true) or the flow (false). Connect an end that gives the pressure to a component that gives the flow, and the other way round.</li>
+</ul>
+<p>Order of the volumes and flow segments with <code>useLumpedPressure = false</code>:</p>
+<table border=\"1\" cellspacing=\"0\" cellpadding=\"4\">
+<tr><th>exposeState_a</th><th>exposeState_b</th><th>From port_a to port_b</th><th>Flow segments</th></tr>
+<tr><td>true</td><td>false</td><td>volume, flow, ..., volume, flow</td><td>nV</td></tr>
+<tr><td>false</td><td>true</td><td>flow, volume, ..., flow, volume</td><td>nV</td></tr>
+<tr><td>true</td><td>true</td><td>volume, flow, ..., flow, volume; at least 2 volumes</td><td>nV - 1</td></tr>
+<tr><td>false</td><td>false</td><td>flow, volume, ..., volume, flow</td><td>nV + 1</td></tr>
+</table>
+<ul>
 <li>For heat transfer, set <code>use_HeatTransfer = true</code> and choose <code>HeatTransfer</code>. With <code>Ideal</code> the wall has the temperature of the fluid.</li>
 <li>With more than one surface, set the area of each in <code>Geometry</code>. By default only the first has an area, and the others carry no heat unless the model is <code>Ideal</code>.</li>
 <li><code>FluidConduction</code> adds heat conduction along the fluid, for example for a liquid metal at rest. It ends at the ports of the pipe.</li>

@@ -39,7 +39,8 @@ perimeters = 2*pi*(r_outer + r_inner)
 dimensions = 2*(r_outer - r_inner)</pre>
 <h4>Use</h4>
 <ul>
-<li>The area of transfer surface 1 is that of both walls together. Set <code>surfaceArea</code> when only one of them transfers heat, or to give each wall its own surface.</li>
+<li>The area of transfer surface 1 is that of both walls together. Set <code>surfaceArea</code> when only one of them transfers heat. To give each wall its own surface, set <code>nSurfaces = 2</code> and give <code>surfaceArea</code> the areas of the inner and the outer wall, <code>2*pi*r_inner*length</code> and <code>2*pi*r_outer*length</code>, written with the values of your model.</li>
+<li>For a part of an annulus with side walls, use <code>StraightPipe</code> with the <code>crossArea</code> and <code>perimeter</code> of that part.</li>
 </ul>
 <p>Equations, use, example and checks: <a href=\"https://wyrdlab.github.io/TRANSFORM-Library/Fluid/ClosureRelations/Geometry/Models/DistributedVolume_1D/StraightAnnulus.html\">Shape of a pipe, annulus or duct</a> (web page).</p>
 </html>"));

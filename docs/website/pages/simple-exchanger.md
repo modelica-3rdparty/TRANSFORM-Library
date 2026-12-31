@@ -12,6 +12,12 @@ none:
   validation: No measurement has been compared yet. Compare the conductance you use with data of your exchanger, also at part load.
 checks:
 - kind: code
+  what: "Steady heat flow of `Simple_HX` and `Simple_HX_A`, three volumes on each side, after a start without heat transfer"
+  reference: Heat balance of three mixed volumes on each side, solved outside Modelica
+  test: TRANSFORMTest.HeatExchangers.SimpleHX_NoHeatTransfer
+  vars: ["unitTests.x[1]", "unitTests.x[2]"]
+  page: log-mean-and-effectiveness
+- kind: code
   what: "Steady heat flow of `Simple_HX` and `Simple_HX_A`, two volumes on each side, flow from port b to port a"
   reference: Heat balance of two mixed volumes on each side, by hand
   test: TRANSFORMTest.HeatExchangers.Simple_HX_ReversedStart
@@ -77,7 +83,7 @@ For $C_1 = C_2$ in counter flow, $a/(1 - e^{-a})$ is 1. If the denominator is ze
 
 ## Use
 
-- **Give `V_1` and `V_2`,** the volume of each fluid in the whole exchanger, and `UA`, or `surfaceArea`, `alpha_1` and `alpha_2` in `Simple_HX_A`. They have no default. The conductance must stay above zero.
+- **Give `V_1` and `V_2`,** the volume of each fluid in the whole exchanger, and `UA`, or `surfaceArea`, `alpha_1` and `alpha_2` in `Simple_HX_A`. They have no default. With a conductance or a coefficient of zero no heat is exchanged.
 - **Choose `nV`.** More volumes give a better course of a change. With `CF` from the formulas above, a small number gives the right steady heat flow. `CF` is an input: write it as an equation if flows change, and limit the flows in it to values above zero.
 - **Give `R_1` and `R_2`,** the pressure loss over the flow in Pa/(kg/s). Otherwise they follow from the start values: the start pressure difference over the start flow, for the whole run. Equal start pressures give almost no loss: 1 Pa/(kg/s), and less for start flows above 1 kg/s. If the start flow is zero as well, they are 1000 and 2000 Pa/(kg/s). For a loss that grows with the square of the flow, keep them small and connect a [`NominalLoss`](../Fluid/FittingsAndResistances/NominalLoss.html) in front of the exchanger, with the pressure loss of that side at a known flow through all its tubes.
 - **Start:** set `T_a_start_1` and `T_a_start_2`, and `energyDynamics_1 = FixedInitial` to hold them, as the specific enthalpy that follows from temperature and start pressure. By default they are only a proposal to the solver. Fluid 2 takes the setting of fluid 1.

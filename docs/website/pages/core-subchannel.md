@@ -37,6 +37,18 @@ checks:
   vars: ["unitTests.x[1]", "unitTests.x[2]", "unitTests.x[3]", "unitTests.x[4]", "unitTests.x[5]"]
   page: reactor-kinetics
 - kind: code
+  what: "Cores without storage of heat that lose heat through the duct or take it up from a heated one, all three classes: water temperature in the last volume, temperature of the duct"
+  reference: Heat balance of each volume, by hand
+  test: TRANSFORMTest.Nuclear.CoreSubchannels.Regions_DuctWall
+  vars: ["unitTests.x[1]", "unitTests.x[2]", "unitTests.x[3]", "unitTests.x[4]", "unitTests.x[5]"]
+  page: reactor-kinetics
+- kind: code
+  what: "In the last of these cores, heat flow into the duct"
+  reference: Heat balance of each volume, by hand
+  test: TRANSFORMTest.Nuclear.CoreSubchannels.Regions_DuctWall
+  vars: ["unitTests.x[6]"]
+  page: reactor-kinetics
+- kind: code
   what: "Reactivity of two absorbers that enter with the water, and the rate at which one of them is used up, all three classes, given power"
   reference: Number of atoms in the water, by hand
   test: TRANSFORMTest.Nuclear.CoreSubchannels.CoolantAbsorber_Channels
@@ -91,6 +103,29 @@ $P_i$ is the power in the volume $i$ of all rods together, $s_i$ its share (`SF_
 ### Heat transfer
 
 Choose `HeatTransfer`, for example [`Nus_SinglePhase_2Region`](../../Fluid/ClosureRelations/HeatTransfer/Models/DistributedPipe_1D_MultiTransferSurface/Nus_SinglePhase_2Region.html). In the example below the film adds 22 K in the hottest volume. With the default `Ideal` this part is missing without a message, and the fuel is too cold.
+
+### Channel box or duct
+
+The wall around the rods is wetted, but passes no heat by default. To let it take up or give off heat, set `use_DuctPort = true`. `heatPorts_duct` then has one port for each volume, on the surface `perimeter_duct*length` of the geometry, for all parallel channels together. Connect the wall there. This one is 2 mm thick and is heated by 1 % of the power, with the same profile:
+
+```modelica
+TRANSFORM.HeatAndMassTransfer.DiscritizedModels.Conduction_2D box(
+  redeclare package Material = TRANSFORM.Media.Solids.ZrNb_E125,
+  redeclare model Geometry =
+      TRANSFORM.HeatAndMassTransfer.ClosureRelations.Geometry.Models.Plane_2D (
+      nX=3, nY=core.geometry.nV, length_x=0.002,
+      length_y=core.geometry.length, length_z=core.geometry.perimeter_duct),
+  redeclare model InternalHeatModel =
+      TRANSFORM.HeatAndMassTransfer.DiscritizedModels.BaseClasses.Dimensions_2.TotalHeatGeneration (
+      Q_gens={0.01*core.shapeFactor.y[j]/3 for j in 1:core.geometry.nV, i in 1:3}),
+  nParallel=core.nParallel, T_a1_start=560);
+equation
+  connect(core.heatPorts_duct, box.port_a1);
+```
+
+- `box.port_b1` is the outside of the box: connect it to the flow between the boxes, a pipe with `use_HeatTransfer = true`, or to a temperature.
+- The heat of the box comes on top of `Q_total`. For a given total, lower the power of the rods.
+- `HeatTransfer` calculates the film at the box with the temperature of the box.
 
 ### Feedback
 

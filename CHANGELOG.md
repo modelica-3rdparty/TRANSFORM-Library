@@ -16,6 +16,10 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - `Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface.FlowAcrossFinnedTubeBundles_BriggsYoung`: heat transfer of air across staggered tubes with round fins, with the area and the efficiency of the fins, for the air side of a pipe or heat exchanger. The correlation alone is the function `Nu_BriggsYoung_FlowAcrossFinnedTubeBanks`. Example: `HeatExchangers.Examples.AirWater_FinnedTubes`. Test: `TubeBank_BriggsYoung`.
 - `HeatExchangers.GenericDistributed_HX`, `GenericDistributed_HX_withMass` and `GenericDistributed_HX_Rwall`: `summary` has the heat flows `Q_flow_shell` and `Q_flow_tube` into the two fluids and `Q_flow_tubeWall`, which the wall takes up. The help says how to start with the heat flow that belongs to the fluid temperatures: `SteadyStateInitial` for the wall alone. Test: `Distributed_HeatFlows`.
 - Help of the log mean exchangers, `EffectivenessNTU_HX` and `Simple_HX`: how to give a pressure loss that grows with the square of the flow, with `NominalLoss`.
+- `Nuclear.ClosureRelations.Geometry.Models.CoreSubchannels.TriangularSubChannel`: center, edge and corner channel of a triangular lattice, as in a hexagonal duct, with or without wires around the pins. Test: `TriangularLattice_Channels`.
+- `Nuclear.ClosureRelations.Geometry.Models.CoreSubchannels.Assembly`: four more shapes of the duct in `assemblyType`: `Circular`, and `Trapezoidal`, `Rhombic` and `Triangular`, which are a half, a third and a sixth of a hexagon. Test: `Assembly_DuctShapes`.
+- `Nuclear.CoreSubchannels.Regions_1`, `Regions_2` and `Regions_3`: with `use_DuctPort = true` the core has heat ports at the wall of the duct or channel box. The surface comes from the new `perimeter_duct` of the geometry. The default is `false`, and existing models do not change. Test: `Regions_DuctWall`.
+- `HeatAndMassTransfer.BoundaryConditions.Heat.Collector_2D`: joins a matrix of heat ports to one. Test: `Collector_Matrix`.
 
 ### Changed
 

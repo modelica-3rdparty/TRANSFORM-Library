@@ -4,6 +4,7 @@ HeatFlow
 ParallelFlow
 CounterFlow
 Collector
+Collector_2D
 Adiabatic_multi
 Temperature_multi
 HeatFlow_multi

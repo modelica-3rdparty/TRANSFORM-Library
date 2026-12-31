@@ -259,6 +259,9 @@ equation
         (Lambda*fissionProducts.nu_bar)*sum(lambdas .* mCs[i, :]) for i in 1:nV})
          + fissionProducts.w_f/(Lambda*fissionProducts.nu_bar)*N_external;
     end if;
+    assert(noEvent(Q_fission >= -1e-6*Q_nominal and (rho <= 0 or N_external > 0 or Q_fission >= 1e-9*Q_nominal)),
+      "The fission power (Q_fission = " + String(Q_fission) + " W) is negative, or so small that it may not rise as it should with the reactivity rho = " + String(rho) + ". After a long time below critical without a neutron source it can be smaller than the error of the solver: give the source N_external that every reactor has. With energyDynamics = SteadyState, rho must stay below Beta.",
+      AssertionLevel.warning);
   end if;
   mC_gens ={{betas[j]*fissionProducts.nu_bar/fissionProducts.w_f*Q_fission*
     SF_Q_fission[i] - lambdas[j]*mCs[i, j] for j in 1:nC} for i in 1:nV};
@@ -473,6 +476,7 @@ equation
 <li>Take <code>extraPropertiesNames</code> and <code>C_nominal</code> of the medium from <code>summary_data</code>, or, for OpenModelica, from constant instances of the same data records as in the example <code>PointKinetics_Drift_Test_flat</code>. In <code>summary_data</code>, <code>iPG</code>, <code>iFP</code>, <code>iTR</code> and <code>iCP</code> give the range of each kind. The model gives no source for the corrosion products.</li>
 <li>Fission products and tritium contributors count with their full reactivity, not the change since the start, so a steady start needs a <code>rho_input</code> that offsets it. It also has to make up for the delayed neutrons of precursors that decay outside the core: the steady <code>rho</code> is above zero.</li>
 <li><code>Qs</code> contains the fission power and the near-field decay power; add <code>fissionProducts.Qs_far</code> where the gamma rays are absorbed. With fission product decay energies in <code>Data_FP</code>, leave them out of <code>w_f_start</code>; otherwise they count twice.</li>
+<li>When the reactor stays below critical for long, give <code>N_external</code>. Without a neutron source the power falls below the error of the solver, can become negative, and may not rise again.</li>
 </ul>
 <p>Equations, use, example and checks: <a href=\"https://wyrdlab.github.io/TRANSFORM-Library/Nuclear/ReactorKinetics/PointKinetics_L1_atomBased_external.html\">Point kinetics of a reactor</a> (web page).</p>
 </html>"));

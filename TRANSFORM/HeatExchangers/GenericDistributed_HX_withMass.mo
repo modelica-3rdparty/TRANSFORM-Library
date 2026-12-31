@@ -529,7 +529,10 @@ model GenericDistributed_HX_withMass
     R_tubeWall=log(tubeWall.geometry.r_outer/tubeWall.geometry.r_inner)/(sum(tubeWall.geometry.dthetas[
         1, :] .* tubeWall.geometry.dzs[1, :])*tubeWall.summary.lambda_effective*tube.nParallel),
     R_tube=if tube.heatTransfer.flagIdeal == 1 then 0 else 1/(sum({tube.heatTransfer.CFs[i, 1]*tube.heatTransfer.alphas[
-        i, 1]*tube.geometry.surfaceAreas[i, 1] for i in 1:tube.nV})*tube.nParallel)) "Convenience quantities for analysis and visualization"
+        i, 1]*tube.geometry.surfaceAreas[i, 1] for i in 1:tube.nV})*tube.nParallel),
+    Q_flow_shell=sum(shell.heatTransfer.heatPorts[:, 1].Q_flow),
+    Q_flow_tube=sum(tube.heatTransfer.heatPorts[:, 1].Q_flow),
+    Q_flow_tubeWall=sum(tubeWall.port_a1.Q_flow) + sum(tubeWall.port_b1.Q_flow)) "Convenience quantities for analysis and visualization"
     annotation (Placement(transformation(extent={{80,-100},{100,-80}})));
   parameter Integer nC=0 "# of trace substances transferred through the wall, at most the number in either medium" annotation(Dialog(tab="Trace Mass Transfer"),Evaluate=true);
   parameter Boolean use_TraceMassTransfer_shell=false
@@ -919,12 +922,13 @@ equation
           textString="%name",
           visible=DynamicSelect(true,showName))}),
     Documentation(info="<html>
-<p>A <a href=\"modelica://TRANSFORM.HeatExchangers.GenericDistributed_HX\">GenericDistributed_HX</a> in which trace substances also pass from one fluid to the other by diffusion through the tube wall. The notes there on the wall shape, the flow arrangement, <code>nParallel</code> and the shell wall hold here too.</p>
+<p>A <a href=\"modelica://TRANSFORM.HeatExchangers.GenericDistributed_HX\">GenericDistributed_HX</a> in which trace substances also pass from one fluid to the other by diffusion through the tube wall. The notes there on the wall shape, the flow arrangement, the start of the wall, <code>nParallel</code> and the shell wall hold here too.</p>
 <h4>Use</h4>
 <ul>
 <li>Set <code>use_TraceMassTransfer_shell</code> and <code>use_TraceMassTransfer_tube</code> to true: by default no trace substance passes to the wall.</li>
 <li>Set <code>nC</code> and give both transfer models a list <code>iC</code> of <code>nC</code> substances. Entry j of the two lists is the same substance in the wall, so both must have the same order.</li>
 <li>The wall counts a substance in moles, the fluids carry it per mass of fluid. Set <code>MMs</code> in both transfer models to convert between them.</li>
+<li><code>traceDynamics[3]</code>, for the substances in the wall, follows <code>energyDynamics[3]</code>. Set it too if the wall is to start in balance for heat but with <code>Cs_start_wall</code> for the substances.</li>
 <li><code>Ka</code>, <code>Kb</code> and <code>nb</code> of each side set the step in concentration between fluid and wall, as explained on <a href=\"modelica://TRANSFORM.HeatAndMassTransfer.Resistances.Mass.SolubilityInterface\">SolubilityInterface</a>. Without them the concentration is the same on both sides.</li>
 </ul>
 <p>Equations, use, example and checks: <a href=\"https://wyrdlab.github.io/TRANSFORM-Library/HeatExchangers/GenericDistributed_HX_withMass.html\">Heat exchanger divided along its length</a> (web page).</p>

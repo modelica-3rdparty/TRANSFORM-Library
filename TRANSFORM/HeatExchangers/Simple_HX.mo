@@ -357,6 +357,7 @@ equation
 <h4>Use</h4>
 <ul>
 <li>Unless <code>R_1</code> and <code>R_2</code> are set, the start values also fix the pressure drop for the whole run: each resistance is the start pressure difference over the start flow. Equal start pressures give almost no loss: 1 Pa/(kg/s), and less for start flows above 1 kg/s. With a start flow of zero it is that of the default pressure difference at 1 kg/s; set <code>R_1</code> and <code>R_2</code> then.</li>
+<li><code>R_1</code> and <code>R_2</code> give a pressure loss in proportion to the flow. For a loss that grows with the square of the flow, set them small and connect <a href=\"modelica://TRANSFORM.Fluid.FittingsAndResistances.NominalLoss\">NominalLoss</a> in front of the exchanger, with the pressure loss of that side at a known flow through all its tubes.</li>
 </ul>
 <p>Equations, use, example and checks: <a href=\"https://wyrdlab.github.io/TRANSFORM-Library/HeatExchangers/Simple_HX.html\">Heat exchanger with given conductance and stored heat</a> (web page).</p>
 </html>"));

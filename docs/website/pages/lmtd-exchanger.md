@@ -123,7 +123,7 @@ $$UA = \frac{A}{1/\alpha_1 + 1/\alpha_2}$$
 - Give the heat flow as `Q_flow0`, in `LMTD_HX_UA` and `LMTD_HX_A`. The default is 0.5 MW. A negative value moves heat from side 2 to side 1. A warning appears if the sign does not fit the temperatures.
 - Give the conductance as `UA0`, in `LMTD_HX_Q`. It has no default.
 - `alpha_1` and `alpha_2` in `LMTD_HX_A` have the defaults 800 and 4000 W/(m²·K). Set both.
-- `R_1` and `R_2` are the pressure losses over the flow in Pa/(kg/s). The default is 1, almost no loss.
+- `R_1` and `R_2` are the pressure losses over the flow in Pa/(kg/s). The default is 1, almost no loss. For a loss that grows with the square of the flow, keep them small and connect a [`NominalLoss`](../Fluid/FittingsAndResistances/NominalLoss.html) in front of the exchanger, with the pressure loss of that side at a known flow through all its tubes.
 - `LMTD_HX_Q` finds its outlet temperatures by iteration. If the start fails, which can happen above 150 transfer units, set `T_start_1` and `T_start_2` near the temperatures of the arriving fluids.
 
 ### Without ports

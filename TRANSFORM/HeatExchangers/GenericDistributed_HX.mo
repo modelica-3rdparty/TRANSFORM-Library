@@ -492,7 +492,10 @@ model GenericDistributed_HX
     R_shell=if shell.heatTransfer.flagIdeal == 1 then 0 else 1/(sum({shell.heatTransfer.CFs[i, 1]*shell.heatTransfer.alphas[
         i, 1]*shell.geometry.surfaceAreas[i, 1] for i in 1:shell.nV})*shell.nParallel),
     R_tube=if tube.heatTransfer.flagIdeal == 1 then 0 else 1/(sum({tube.heatTransfer.CFs[i, 1]*tube.heatTransfer.alphas[
-        i, 1]*tube.geometry.surfaceAreas[i, 1] for i in 1:tube.nV})*tube.nParallel)) "Convenience quantities for analysis and visualization"
+        i, 1]*tube.geometry.surfaceAreas[i, 1] for i in 1:tube.nV})*tube.nParallel),
+    Q_flow_shell=sum(shell.heatTransfer.heatPorts[:, 1].Q_flow),
+    Q_flow_tube=sum(tube.heatTransfer.heatPorts[:, 1].Q_flow),
+    Q_flow_tubeWall=sum(tubeWall.port_a1.Q_flow) + sum(tubeWall.port_b1.Q_flow)) "Convenience quantities for analysis and visualization"
     annotation (Placement(transformation(extent={{80,-100},{100,-80}})));
   TRANSFORM.HeatAndMassTransfer.BoundaryConditions.Heat.Adiabatic_multi
     adiabaticWall_a2(nPorts=geometry.nR) "No heat flow through the wall end at tube volume 1"
@@ -722,6 +725,8 @@ equation
 <li>The lengths of the two sides may differ, and nothing checks that the two geometries fit together.</li>
 <li><code>counterCurrent = true</code> gives counter flow when both sides flow from <code>port_a</code> to <code>port_b</code>. If one side flows backward, it gives parallel flow.</li>
 <li>One exchanger is one shell with <code>nTubes</code> tubes; <code>nParallel</code> counts exchangers. The port flows are those of all exchangers.</li>
+<li>The start temperatures of the wall are those of the two fluids, not those that belong to the heat flow between them. With <code>FixedInitial</code> the heat flow is therefore wrong at the first moment, and zero with <code>nR</code> of 2 or more. To start with the right one, set only the wall, <code>energyDynamics[3]</code>, to <code>SteadyStateInitial</code>. If OpenModelica does not find this start, turn off the conduction along the tube with <code>adiabaticDims = {false,true}</code>.</li>
+<li>The heat flows into both fluids and into the wall are in <code>summary</code>.</li>
 <li>The shell wall is not included. To add one, set <code>nSurfaces_shell = 2</code> in the geometry, give the second surface the area of the shell, and connect a wall such as <a href=\"modelica://TRANSFORM.HeatExchangers.Components.WallAndInsulationHX\">WallAndInsulationHX</a> to <code>heatPorts_addShell</code>.</li>
 </ul>
 <p>Equations, use, example and checks: <a href=\"https://wyrdlab.github.io/TRANSFORM-Library/HeatExchangers/GenericDistributed_HX.html\">Heat exchanger divided along its length</a> (web page).</p>

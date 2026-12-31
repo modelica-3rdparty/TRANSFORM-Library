@@ -219,6 +219,7 @@ Q_flow = epsilon*C_min*(T_in_1 - T_in_2)
 <li>Choose the arrangement as <code>EffectivenessNTU</code>. <code>ConcentricTube</code> is parallel flow unless <code>counterflow = true</code>, which the default of this model sets. Port a is the inlet of each side in the design direction for every arrangement.</li>
 <li><code>Crossflow</code> asks whether the stream with the smaller or the larger heat capacity rate is mixed, not which side. Set it for the rates of your case; it does not follow if the rates change places.</li>
 <li>Give either <code>UA</code>, or <code>U</code> and <code>surfaceArea</code>.</li>
+<li><code>R_1</code> and <code>R_2</code> give a pressure loss in proportion to the flow. For a loss that grows with the square of the flow, leave them small and connect <a href=\"modelica://TRANSFORM.Fluid.FittingsAndResistances.NominalLoss\">NominalLoss</a> in front of the exchanger, with the pressure loss of that side at a known flow through all its tubes.</li>
 </ul>
 <p>Equations, use, example and checks: <a href=\"https://wyrdlab.github.io/TRANSFORM-Library/HeatExchangers/EffectivenessNTU_HX.html\">Heat exchanger with given conductance, effectiveness method</a> (web page).</p>
 </html>"));

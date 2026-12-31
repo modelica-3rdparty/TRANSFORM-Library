@@ -84,6 +84,7 @@ conduction-modelica-method | component | H.DiscritizedModels.ModelicaMethod.Cond
 heat-resistances | component | H.Resistances.Heat.Plane | H.Resistances.Heat.Cylinder H.Resistances.Heat.Sphere H.Resistances.Heat.Contact H.Resistances.Heat.Specified_Resistance H.Resistances.Heat.SemiInfinitePlane
 convection-resistances | component | H.Resistances.Heat.Convection | H.Resistances.Heat.ConvectionMedia H.Resistances.Heat.ConvectionMediaSimple H.Resistances.Heat.ConvectionMedia_singleNode
 radiation | component | H.Resistances.Heat.Radiation |
+free-convection | component | HC.HeatTransfer.Models.FreeConvection | HC.HeatTransfer.Functions.SinglePhase.FreeConvection.* H.Resistances.Heat.GasLayer
 fins | correlation | H.FinEfficiency.StraightRectangular | H.FinEfficiency.* H.Resistances.Heat.Fin
 mass-resistances | component | H.Resistances.Mass.Plane | H.Resistances.Mass.*
 solid-volumes | component | H.Volumes.SimpleWall | H.Volumes.*

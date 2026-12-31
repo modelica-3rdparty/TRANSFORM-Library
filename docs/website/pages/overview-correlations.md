@@ -36,4 +36,4 @@ summary: These functions and models give the Nusselt number, the heat transfer c
 
 ### Not in this group
 
-Natural convection, a single tube in cross flow and a plate in a stream have no function here; give their Nusselt number yourself. Radiation is a [heat resistance](../HeatAndMassTransfer/Resistances/Heat/Radiation.html), and friction is with the [loss functions](overview-fittings.html).
+A single tube in cross flow and a plate in a stream have no function here; give their Nusselt number yourself. Flow that only the temperature moves is on the page [free convection](../HeatAndMassTransfer/ClosureRelations/HeatTransfer/Models/FreeConvection.html). Radiation is a [heat resistance](../HeatAndMassTransfer/Resistances/Heat/Radiation.html), and friction is with the [loss functions](overview-fittings.html).

@@ -162,6 +162,7 @@ equation
     Dynamics.SteadyState) or Medium.singleState, "If 'massDynamics == Modelica.Fluid.Types.Dynamics.SteadyState', then it is
          required that 'energyDynamics==Modelica.Fluid.Types.Dynamics.SteadyState' or Medium not conserving mass if volume is fixed.");
   assert(V >= 0, "Negative volume: check the sizes given to the geometry of this volume.");
+  // Machines.BaseClasses.PartialPumpVolume has the same balances: change both
   // Total Quantities
   m = V*medium.d;
   U = m*medium.u;

@@ -33,8 +33,8 @@ model PartialSimpleVolume "Base two-port volume model without port equations"
     annotation (Dialog(tab="Advanced", group="Heat Transfer"));
   parameter Boolean use_TraceMassPort=false "= true to add a trace mass port"
     annotation (Dialog(tab="Advanced", group="Trace Mass Transfer"), Evaluate=true);
-  parameter SI.MolarMass MMs[Medium.nC]=fill(1, Medium.nC)
-    "Trace substances molar mass" annotation (Dialog(
+  parameter Real MMs[Medium.nC]=fill(1, Medium.nC)
+    "Molar mass [kg/mol], or atoms per mole if C counts atoms" annotation (Dialog(
       tab="Advanced",
       group="Trace Mass Transfer",
       enable=use_TraceMassPort));

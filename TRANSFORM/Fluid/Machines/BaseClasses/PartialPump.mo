@@ -14,8 +14,7 @@ partial model PartialPump "Base model for centrifugal pumps"
   parameter Medium.AbsolutePressure p_b_start=p_a_start + dp_nominal
     "Pressure at port b" annotation (Dialog(tab="Initialization", group=
           "Start Value: Absolute Pressure"));
-  extends Volumes.BaseClasses.PartialVolume(
-    V = 0,
+  extends PartialPumpVolume(
     final p_start=if (exposeState_a and not exposeState_b) then p_a_start
          elseif (not exposeState_a and exposeState_b) then p_b_start else 0.5*(
         p_a_start + p_b_start),
@@ -163,8 +162,8 @@ partial model PartialPump "Base model for centrifugal pumps"
   final parameter SI.Height head_nominal=dp_nominal/(d_nominal*Modelica.Constants.g_n) "Nominal head";
   parameter Boolean use_HeatPort = false "= true to add a heat port (heatPort)" annotation(Dialog(tab="Advanced"),Evaluate=true);
   parameter Boolean use_TraceMassPort = false "= true to add a trace-substance port (traceMassPort)" annotation(Dialog(tab="Advanced"),Evaluate=true);
-  parameter SI.MolarMass MMs[Medium.nC]=fill(1, Medium.nC)
-    "Trace substances molar mass"
+  parameter Real MMs[Medium.nC]=fill(1, Medium.nC)
+    "Molar mass [kg/mol], or atoms per mole if C counts atoms"
     annotation (Dialog(group="Closure Models", enable=use_TraceMassPort));
   HeatAndMassTransfer.Interfaces.HeatPort_State heatPort(T=medium.T, Q_flow=
         Q_flow_internal)                                                                      if use_HeatPort "Heat into the fluid in the pump"
@@ -198,7 +197,6 @@ protected
   // reduction differentiates these balances, and with an inline upstream pick
   // noEvent(if m_flow >= 0 then inStream(port_a...) else inStream(port_b...)) it could not
   // translate TRANSFORMTest's Pump_DiameterAffinity and Pump_ImpellerTrim.
-  // V > 0 is tested by value, not as a structural switch, because V is an input of PartialVolume.
   // With m_flow_small = 0 nothing is regularized (dm_reg = 0), and smoothMax_quadratic, which
   // divides by its band, is not used.
   SI.MassFlowRate m_flow_reg=if m_flow_small > 0 then TRANSFORM.Math.smoothMax_quadratic(m_flow,

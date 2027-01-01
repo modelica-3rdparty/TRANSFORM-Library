@@ -42,6 +42,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Changed
 
+- `Fluid.Machines.Pump` and `Pump_wShaft`: the fluid volume `V` is a parameter that is fixed at translation, as in the other pumps, no longer an input. A model that gives `V` a variable no longer translates, also when the value never changes, for example `V = geometry.V` of a geometry model. Upgrade: give `V` a number or a parameter; for a volume that changes during the run, put a volume beside the pump.
 - `Fluid.Pipes.Examples.RELAPComparison.HeatedPipe_Transients` names a solver tolerance of 5e-7. It had none, so each tool took its default.
 - `TRANSFORM/package.mo`: `main` carries `version="1.5.0-dev"`. Models written for 1.4.0 need no conversion. The release date `versionDate` is removed until the next release.
 - `Examples.GenericModular_PWR.Examples.Test`: tolerance 1e-8 instead of 3e-7. The level of the pressurizer depended on the exact tolerance by up to 0.05 mm in OpenModelica, now by 0.002 mm. The tracked results move by at most 0.03 % of their range.
@@ -52,6 +53,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Fixed
 
+- `Fluid.Machines.Pump` and `Pump_wShaft` without fluid (`V = 0`, the default) start also when they are joined to a volume or a pipe. Before, most such circuits did not start with a trace substance, nor in OpenModelica with plain water; where one started, the volume or pipe beside the pump could begin at a wrong temperature or pressure. The balances are now steady when `V = 0`, whatever `energyDynamics`, `massDynamics` and `traceDynamics` say; with `V` above 0 nothing changes. Results of other models with such a pump can move slightly: by up to 153 Pa in the pressurizer of `IRIS_Default_Test`, where the volume beside the pump now keeps its mass 14 times better. Tests: `Trace_PumpNoVolume_Joined`, `Pump_NoVolume_Joined`, `Pump_HeldFluid`.
 - `Fluid.Machines.Examples.PumpTests.waterTankPumpTest` stopped in OpenModelica with almost no flow through the pump. A pipe with a momentum balance now stands between the pump and the tank, which also makes the flow at the start a little smaller. The example runs through to backward flow, is no longer marked as under construction, and is a test.
 - `Fluid.Machines.TurboPump` and `TurboPump_homologouscurves`: the output `region` could show 9 for an instant when the flow passed zero. It now stays between 1 and 8.
 - `Volume_withLevel.Cylinder` with `orientation = "Horizontal"`: a vessel that runs empty or full stops with its message, from a level of 1/100000 of its height from the bottom or the top. Before, the run stopped without a reason.
@@ -71,6 +73,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
   - Your own material that takes up much heat in a narrow range: give the temperatures at which this range begins and ends in the new constant `Ts_event`. It is empty by default, and then nothing changes.
 - `Fluid.Sensors.TemperatureTwoPort` and `PressureTemperatureTwoPort`: with a medium whose lowest temperature is above 15 °C, Dymola warned at translation that `T_a_inflow` and `T_b_inflow` are out of range. They start at `Medium.T_default` now. The same warning for the constant `T0` of media based on `Media.Interfaces.Fluids.TableBased` is gone too. No result changes.
 - `Fluid.BoundaryConditions.MassFlowSource_T` and `MassFlowSource_h`: the dot of the flow symbol stayed at the wrong place when the icon was flipped or turned.
+- `Fluid.Machines.Pump`, `Pump_wShaft`, `Fluid.Volumes.BaseClasses.PartialSimpleVolume` and the trace substance transfer models of the pipes with one surface: the molar masses `MMs` of the trace substances are numbers without a unit, as in the other volumes and pumps. They may be in kg/mol or in atoms per mole. With the unit, Dymola's strict check refused the trace substance port. No result changes.
 
 ## [1.4.0] - 2026-12-30
 

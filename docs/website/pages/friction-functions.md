@@ -86,10 +86,16 @@ checks:
   test: TRANSFORMTest.Fluid.ClosureRelations.Friction_QuadraticSmoothPipe
   result: Within 0.0001 %. The pressure drop never falls while the flow rises.
   page: pipe-flow-models
+- kind: code
+  what: "All three families and the detailed one for two phases, functions with static head near zero flow in level pipes: flow from the pressure drop and pressure drop from the flow, laminar"
+  reference: Law of Hagen-Poiseuille at the edges of the smooth curve and cubic polynomials between them, by hand
+  test: TRANSFORMTest.Fluid.ClosureRelations.Friction_LaminarNearRest
+  result: Within 0.01 %
+  page: pipe-flow-models
 not_covered: |
-  - Detailed family: `dp_DP_staticHead`.
+  - Detailed family: `dp_DP_staticHead` beyond the smooth curve near zero flow.
   - The range between laminar and turbulent flow, against a measurement.
-  - The smooth curve near zero flow, against an outside reference.
+  - The smooth curve near zero flow where the flow at its edges is turbulent.
   - Measured pressure drop.
 references:
 - {key: Swamee1976, text: "P. K. Swamee, A. K. Jain. *Explicit equations for pipe-flow problems.* Journal of the Hydraulics Division, ASCE 102(5), 657-664, 1976."}

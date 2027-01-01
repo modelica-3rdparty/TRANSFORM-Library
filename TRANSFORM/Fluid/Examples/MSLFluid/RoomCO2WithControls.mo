@@ -153,7 +153,7 @@ equation
   annotation (
     experiment(
       StopTime=86400,
-      Tolerance=1e-006,
+      Tolerance=1e-08,
       __Dymola_Algorithm="Esdirk45a"),
     Documentation(info="<html>
 <p>This example illustrates a room volume with a CO2 source and a fresh air supply with feedback control. The CO2 emission rate is proportional to the room occupancy, which is defined by a schedule. The fresh air flow rate is controlled such that the room CO2 concentration does not exceed <code>1000 PPM (=1.519E-3 kg/kg)</code>. The fresh air has a CO2 concentration of <code>300 PPM</code> which corresponds to a typical CO2 concentration in the outside air. </p>

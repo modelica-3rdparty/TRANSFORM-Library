@@ -758,7 +758,7 @@ equation
 <p>Note the static head caused by the elevation of the pipes. </p>
 <p>Note the appropriate use of the Model Structure of the DynamicPipe models (Advanced tab). The default Model Structure is av_vb, i.e. volumes with a pressure state are exposed at both ports. In many cases this gives good numerical performance, avoiding algebraic loops in connections, e.g. if a pipe is connected to a valve or to a vessel with portsData configured. The price to pay is a high-index DAE if two pipes are connected or if a pipe is connected to a boundary with prescribed pressure. In such cases one might consider changing the Model Structure. </p>
 <p>In the BranchingDynamicPipes example, {pipe1,pipe3,pipe4}.Model Structure are configured to a_v_b, while pipe2.Model Structure remains av_vb. This avoids a high-index DAE and overdetermined initial conditions. </p>
-</html>"), experiment(StopTime=10, Tolerance=1e-6),
+</html>"), experiment(StopTime=10, Tolerance=1e-7),
     // OpenModelica 1.27 begins the start with global homotopy. That works at the pressures
     // set here, but not at every other pressure; a start without homotopy does.
     // Dymola ignores this flag.

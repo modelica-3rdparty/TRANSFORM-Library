@@ -40,6 +40,7 @@ equation
     experiment(
       StopTime=10000,
       __Dymola_NumberOfIntervals=1000,
+      Tolerance=1e-07,
       __Dymola_Algorithm="Esdirk45a"),
     __Dymola_experimentSetupOutput,
     Documentation(info="<html>

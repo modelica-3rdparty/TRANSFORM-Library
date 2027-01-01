@@ -2,7 +2,7 @@
 title: Resistances for diffusion and mass transfer
 class: TRANSFORM.HeatAndMassTransfer.Resistances.Mass.Plane
 kind: component
-summary: These models give the flow of trace substances through a wall, a tube, a ball or a boundary layer, in mol/s, from the concentrations at both sides. `SolubilityInterface` adds the jump of the concentration at the surface between two materials.
+summary: These models give the flow of trace substances through a wall, a tube, a ball or a boundary layer, in mol/s, from the concentrations at both sides. `SolubilityInterface` adds the jump of the concentration at the surface between two materials, `SolubilityInterface_finiteRate` also the speed of the uptake there.
 limit: The resistances compare the two concentrations directly. Between a fluid and a solid the concentration jumps, and the flow is wrong without a message. Place a `SolubilityInterface` there.
 scope:
   code: Layers, given coefficients, two substances
@@ -51,6 +51,12 @@ checks:
   test: TRANSFORMTest.HeatAndMassTransfer.Resistances.MassPlane_Slab
   vars: ["unitTests.x[1]", "unitTests.x[2]"]
   page: lumped-solids
+- kind: calculation
+  what: "Flow of a gas through a metal layer with a different speed at each face, 10 to 10⁷ Pa (as logarithm), and the concentration in a thin layer that fills and in one that empties, `SolubilityInterface_finiteRate`"
+  reference: Three flows in a row, and the exact solutions of the balance
+  test: TRANSFORMTest.HeatAndMassTransfer.Resistances.SolubilityInterface_Speed
+  vars: ["unitTests.x[1]", "unitTests.x[3]", "unitTests.x[4]"]
+  page: resistances
 - kind: validation
   what: "Flow of deuterium for each m² of palladium foil, 50 µm at 825 K and 25 µm at 825 and 865 K, 0.00024 to 0.12 Pa, 24 points, `SolubilityInterface` at both faces"
   reference: Measured flow [Kizu2001]
@@ -58,11 +64,19 @@ checks:
   vars: ["thick_825.J_fitted", "thin_825.J_fitted", "thin_865.J_fitted"]
   note: "The law for the uptake was fitted to this experiment by others, so this is no prediction. Up to 3.4 Pa the flow is up to 2.1 times too high. With textbook data for clean palladium the flow is 2.7 to 90 times too high, over all pressures up to 3.4 Pa."
   page: experiments/deuterium-palladium
+- kind: validation
+  what: "Flow of deuterium for each m² of the same foils at 0.01 to 3.4 Pa, 24 points, `SolubilityInterface_finiteRate` at both faces and textbook data for clean palladium"
+  reference: Measured flow [Kizu2001]
+  test: TRANSFORMTest.Experiments.PalladiumMembrane_Deuterium
+  vars: ["thick_825.J_surface", "thin_825.J_surface", "thin_865.J_surface"]
+  note: "The speed at the surface was set for each foil from its points below 0.01 Pa, which are not counted here. The two foils at 825 K need speeds that differ by a factor of 2.3."
+  page: experiments/deuterium-palladium
 not_covered: |
   - `Cylinder` and `Sphere`.
   - Uptake at a surface at high pressure, or at a metal that is not clean.
 references:
 - {key: Kizu2001, text: "K. Kizu, A. Pisarev, T. Tanabe. *Co-permeation of deuterium and hydrogen through Pd.* Journal of Nuclear Materials 289 (2001) 291-302."}
+- {key: TMAP8, text: "Idaho National Laboratory. *TMAP8 Theory Manual*, section Dissociation and recombination reaction kinetics. [Online](https://mooseframework.inl.gov/TMAP8/theory_manual.html)."}
 - {key: Tanabe1984, text: "T. Tanabe, Y. Yamanishi, K. Sawada, S. Imoto. *Hydrogen Transport in Stainless Steels.* Journal of Nuclear Materials 122 & 123, 1568-1572, 1984."}
 ---
 ## Choosing
@@ -76,6 +90,7 @@ references:
 | Surface and fluid, coefficient from a Sherwood number | `ConvectionMedia` |
 | You know the resistance in s/m³ | `Specified_Resistance` |
 | Surface between two materials with different solubility | `SolubilityInterface` |
+| The same, but the surface is slow: thin metal at low pressure | `SolubilityInterface_finiteRate` |
 
 A wall that holds substances back for some time is a [solid divided into volumes](../../DiscretizedModels/HMTransfer_1D.html).
 
@@ -100,12 +115,19 @@ $$\frac{C_a}{K_a} = \left(\frac{C_b}{K_b}\right)^{n_b}$$
 
 with the solubility coefficients `Ka` and `Kb` and the exponent `nb`.
 
+`SolubilityInterface_finiteRate` does not assume this equilibrium. The flow grows with the distance from it:
+
+$$J = A\, k_s \left(\frac{C_a}{K_a} - \left(\frac{C_b}{K_b}\right)^{n_b}\right)$$
+
+For hydrogen and a metal this is the law of dissociation and recombination: $k_s$ (`ks`) is the dissociation coefficient $K_d$ and $k_s/K_b^2$ the recombination coefficient $K_r$ [TMAP8].
+
 ## Assumptions and limits
 
 - **Trace amounts.** The substances do not act on each other, on the flow or on the heat.
 - **No storage.** The flow is the same at both ports at every moment.
 - **Solid cylinder and sphere** ($r_i = 0$) join the center to the surface for a substance that is made evenly inside. Do not use them for a substance that passes through.
-- **Equilibrium at the interface.** `SolubilityInterface` has no speed of uptake. On thin metal at low pressure the surface can be slower than the wall, and the calculated flow is then far too high.
+- **Equilibrium at the interface.** `SolubilityInterface` has no speed of uptake. On thin metal at low pressure the surface can be slower than the wall, and the calculated flow is then far too high. Use `SolubilityInterface_finiteRate` there.
+- **Molecules of two kinds of atoms,** such as HD, do not form in `SolubilityInterface_finiteRate`: each substance enters and leaves by itself.
 - **Limits of the sizes.** An area or a coefficient of 0 passes nothing, except in `ConvectionMedia` with the default `Ideal`. An outer radius below the inner one stops the run with a message.
 - **A resistance of 0** joins both ports at one concentration. Something else must set the flow, such as another resistance in the row: the model does not start with a resistance of 0 alone between two fixed concentrations, or between two volumes that both start at a given one.
 
@@ -125,6 +147,17 @@ with the solubility coefficients `Ka` and `Kb` and the exponent `nb`.
 
 {{figure solubility-jump | Hydrogen before, in and behind a wall of stainless steel 316, with the data of the example. At a pressure 100 times lower the flow falls only by a factor of 10.}}
 
+### Slow surface or slow wall
+
+With a wall of thickness $L$ and diffusion coefficient $D$ behind the surface and the pressure $p$ before it, calculate
+
+$$W = \frac{k_s\, L \sqrt{p}}{D\, K_b}$$
+
+- **$W$ far above 1:** the wall sets the flow, which grows with $\sqrt p$. `SolubilityInterface` is enough.
+- **$W$ far below 1:** the surface sets the flow, which grows with $p$.
+
+Take `ks` from a measurement on a similar surface. It depends on oxide and dirt as much as on the metal: two palladium foils at the same temperature needed values that differ by a factor of 2.3. Published values often count molecules: when your ports count atoms, `ks` is twice the value.
+
 ### Values to set
 
 - `nC` is the number of substances. `D_ab`, `alphaM` and `R_val` have one value for each, in the same order as in the connected components.
@@ -141,4 +174,4 @@ Hydrogen at 1 bar and 600 °C stands before 1 m² of stainless steel 316, 2 mm t
 
 ## Implementation
 
-- **Near zero concentration** `SolubilityInterface` replaces the power by a cubic while $C_b/K_b$ is between −10⁻¹⁰ and 10⁻¹⁰, so that the slope stays finite. A negative concentration gives a negative result and does not stop the run. `nb` can be at most 3.
+- **Near zero concentration** both interfaces replace the power by a cubic while $C_b/K_b$ is between −10⁻¹⁰ and 10⁻¹⁰, so that the slope stays finite. A negative concentration gives a negative result and does not stop the run. `nb` can be at most 3.

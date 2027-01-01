@@ -67,7 +67,7 @@ eta_curve = noEvent(if abs(alpha*beta) > Modelica.Constants.eps then v*h*gamma*e
 
 // 1e-6: the rated point (v = alpha) and zero flow lie beside the line between two octants, not on it, where the
 // number would change at every step
-region = integer(mod(a_tan*4/Modelica.Constants.pi + 1e-6, 8)) + 1;
+region = min(8, integer(mod(a_tan*4/Modelica.Constants.pi + 1e-6, 8)) + 1);
 
   connect(theta_tables.y, h_table.u[1])
     annotation (Line(points={{-29,-15},{-20,-15},{-20,0},{-12,0}}, color={0,0,127}));

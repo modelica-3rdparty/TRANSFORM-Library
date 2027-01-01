@@ -85,7 +85,7 @@ equation
   a_tan = Modelica.Math.atan2(v, alpha);
   // 1e-6: the rated point (v = alpha) and zero flow lie beside the line between two octants, not on it, where the
   // number would change at every step
-  region = integer(mod(a_tan*4/Modelica.Constants.pi + 1e-6, 8)) + 1;
+  region = min(8, integer(mod(a_tan*4/Modelica.Constants.pi + 1e-6, 8)) + 1);
 
   gamma = d_a/d_nominal;
 

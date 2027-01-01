@@ -21,6 +21,7 @@ equation
 <h4>Assumptions and limits</h4>
 <ul>
 <li>Only <code>mu_wall</code> is taken at the wall temperature, all other properties at the bulk temperature.</li>
+<li>For a liquid, keep the wall below the boiling point: above it the viscosity at the wall is that of vapor, and the run can stop there.</li>
 <li>The default factor <code>A</code> is 0.027; [Lienhard2024, Eq. 7.40] gives 0.023.</li>
 </ul>
 <h4>References</h4>

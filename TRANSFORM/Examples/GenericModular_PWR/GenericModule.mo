@@ -471,9 +471,5 @@ equation
           lineColor={0,0,0},
           pattern=LinePattern.None,
           fillPattern=FillPattern.HorizontalCylinder,
-          fillColor={255,255,255})}),
-    experiment(
-      StopTime=1000,
-      __Dymola_NumberOfIntervals=1000,
-      __Dymola_Algorithm="Esdirk45a"));
+          fillColor={255,255,255})}));
 end GenericModule;

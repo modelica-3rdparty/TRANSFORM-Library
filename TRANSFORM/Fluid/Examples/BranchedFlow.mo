@@ -7,7 +7,7 @@ model BranchedFlow "Water header that splits into two pipes and recombines"
     "Initialization: start the network in steady state";
   TRANSFORM.Fluid.Pipes.GenericPipe_MultiTransferSurface pipe_in(
     redeclare package Medium = Medium,
-    energyDynamics=Modelica.Fluid.Types.Dynamics.SteadyStateInitial,
+    energyDynamics=energyDynamics,
     m_flow_a_start=10,
     Geometry(dimension=0.1, length=5))
     annotation (Placement(transformation(extent={{-40,20},{-20,40}})));
@@ -18,7 +18,7 @@ model BranchedFlow "Water header that splits into two pipes and recombines"
     nPorts=1) annotation (Placement(transformation(extent={{-80,20},{-60,40}})));
   TRANSFORM.Fluid.Pipes.GenericPipe_MultiTransferSurface pipe_a(
     redeclare package Medium = Medium,
-    energyDynamics=Modelica.Fluid.Types.Dynamics.SteadyStateInitial,
+    energyDynamics=energyDynamics,
     m_flow_a_start=5,
     Geometry(dimension=0.05, length=5))
                                  annotation (
@@ -28,12 +28,12 @@ model BranchedFlow "Water header that splits into two pipes and recombines"
         origin={10,-2})));
   TRANSFORM.Fluid.Pipes.GenericPipe_MultiTransferSurface pipe_out(
     redeclare package Medium = Medium,
-    energyDynamics=Modelica.Fluid.Types.Dynamics.SteadyStateInitial,
+    energyDynamics=energyDynamics,
     Geometry(dimension=0.1, length=5))
     annotation (Placement(transformation(extent={{-20,-40},{-40,-20}})));
   TRANSFORM.Fluid.Pipes.GenericPipe_MultiTransferSurface pipe_b(
     redeclare package Medium = Medium,
-    energyDynamics=Modelica.Fluid.Types.Dynamics.SteadyStateInitial,
+    energyDynamics=energyDynamics,
     m_flow_a_start=5,
     Geometry(dimension=0.05, length=5))
                                  annotation (
@@ -55,14 +55,14 @@ model BranchedFlow "Water header that splits into two pipes and recombines"
     annotation (Placement(transformation(extent={{60,-20},{80,-40}})));
   TRANSFORM.Fluid.FittingsAndResistances.TeeJunctionVolumeLoss tee_in(
     redeclare package Medium = Medium,
-    energyDynamics=Modelica.Fluid.Types.Dynamics.SteadyStateInitial,
+    energyDynamics=energyDynamics,
     V=0.01,
     d_run=0.1,
     d_branch=0.05)
     annotation (Placement(transformation(extent={{0,40},{20,20}})));
   TRANSFORM.Fluid.FittingsAndResistances.TeeJunctionVolumeLoss tee_out(
     redeclare package Medium = Medium,
-    energyDynamics=Modelica.Fluid.Types.Dynamics.SteadyStateInitial,
+    energyDynamics=energyDynamics,
     V=0.01,
     d_run=0.1,
     d_branch=0.05)

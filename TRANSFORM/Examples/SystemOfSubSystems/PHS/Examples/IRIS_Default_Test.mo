@@ -1,5 +1,5 @@
 within TRANSFORM.Examples.SystemOfSubSystems.PHS.Examples;
-model IRIS_Default_Test "Small modular reactor with fixed feedwater flow and steam pressure"
+model IRIS_Default_Test "Small modular reactor with a fixed feedwater flow while the steam pressure swings by 20 bar"
   import TRANSFORM;
   extends TRANSFORM.Icons.Example;
   IRIS PHS annotation (Placement(transformation(extent={{-40,-42},{40,38}})));
@@ -37,8 +37,8 @@ equation
     Diagram(coordinateSystem(preserveAspectRatio=false, extent={{-100,-100},{
             100,100}})),
     experiment(
-      StopTime=100,
-      __Dymola_NumberOfIntervals=100,
+      StopTime=1100,
+      __Dymola_NumberOfIntervals=550,
       Tolerance=1e-06,
       __Dymola_Algorithm="Esdirk45a"),
     __Dymola_experimentSetupOutput);

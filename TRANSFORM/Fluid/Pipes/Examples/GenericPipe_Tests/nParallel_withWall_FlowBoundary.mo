@@ -11,6 +11,9 @@ model nParallel_withWall_FlowBoundary "One and ten parallel walled pipes with gi
     use_HeatTransferOuter=true,
     use_TraceMassTransferOuter=true,
     energyDynamics_wall=Modelica.Fluid.Types.Dynamics.SteadyStateInitial,
+    redeclare model DiffusionCoeff_wall =
+        TRANSFORM.Media.ClosureModels.MassDiffusionCoefficient.Models.GenericCoefficient (
+         D_ab0=1e-6),
     redeclare model Geometry =
         TRANSFORM.Fluid.ClosureRelations.Geometry.Models.DistributedVolume_1D.Pipe_Wall.StraightPipe (
                                                               dimension=0.01,
@@ -88,6 +91,9 @@ model nParallel_withWall_FlowBoundary "One and ten parallel walled pipes with gi
     use_HeatTransferOuter=true,
     use_TraceMassTransferOuter=true,
     energyDynamics_wall=Modelica.Fluid.Types.Dynamics.SteadyStateInitial,
+    redeclare model DiffusionCoeff_wall =
+        TRANSFORM.Media.ClosureModels.MassDiffusionCoefficient.Models.GenericCoefficient (
+         D_ab0=1e-6),
     redeclare model HeatTransfer =
         TRANSFORM.Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface.Alphas (
          alpha0=1000),

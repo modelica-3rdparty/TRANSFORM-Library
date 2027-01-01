@@ -11,6 +11,9 @@ model nParallel_withWall_StateBoundary "One and ten parallel walled pipes with g
     use_HeatTransferOuter=true,
     use_TraceMassTransferOuter=true,
     energyDynamics_wall=Modelica.Fluid.Types.Dynamics.SteadyStateInitial,
+    redeclare model DiffusionCoeff_wall =
+        TRANSFORM.Media.ClosureModels.MassDiffusionCoefficient.Models.GenericCoefficient (
+         D_ab0=1e-6),
     redeclare model Geometry =
         TRANSFORM.Fluid.ClosureRelations.Geometry.Models.DistributedVolume_1D.Pipe_Wall.StraightPipe (
                                                               dimension=0.01,
@@ -72,7 +75,7 @@ model nParallel_withWall_StateBoundary "One and ten parallel walled pipes with g
         691.979)
     annotation (Placement(transformation(extent={{30,30},{10,50}})));
   HeatAndMassTransfer.BoundaryConditions.Mass.Concentration boundaryTM_external(
-      C=fill(2.09116e14, Medium.nC))
+      C=fill(2.1e5, Medium.nC))
     annotation (Placement(transformation(extent={{-28,30},{-8,50}})));
   GenericPipe_wWall_wTraceMass
               pipe_nParallel(
@@ -88,6 +91,9 @@ model nParallel_withWall_StateBoundary "One and ten parallel walled pipes with g
     use_HeatTransferOuter=true,
     use_TraceMassTransferOuter=true,
     energyDynamics_wall=Modelica.Fluid.Types.Dynamics.SteadyStateInitial,
+    redeclare model DiffusionCoeff_wall =
+        TRANSFORM.Media.ClosureModels.MassDiffusionCoefficient.Models.GenericCoefficient (
+         D_ab0=1e-6),
     redeclare model HeatTransfer =
         TRANSFORM.Fluid.ClosureRelations.HeatTransfer.Models.DistributedPipe_1D_MultiTransferSurface.Alphas (
          alpha0=1000),
@@ -144,7 +150,7 @@ model nParallel_withWall_StateBoundary "One and ten parallel walled pipes with g
        339.5241)
     annotation (Placement(transformation(extent={{32,-70},{12,-50}})));
   HeatAndMassTransfer.BoundaryConditions.Mass.Concentration
-    boundaryTM_external1(C=fill(2.09116e13, Medium.nC))
+    boundaryTM_external1(C=fill(2.1e4, Medium.nC))
     annotation (Placement(transformation(extent={{-26,-70},{-6,-50}})));
   Utilities.Visualizers.displayReal boundaryM_m_flow2(precision=2, val=
         pipe_single.pipe.massPorts[4,1].n_flow[1])

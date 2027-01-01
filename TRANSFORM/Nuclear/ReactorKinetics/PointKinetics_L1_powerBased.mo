@@ -100,7 +100,7 @@ model PointKinetics_L1_powerBased "Point kinetics model with its own precursor b
       lambdas_dh_start[j] for j in 1:nDH}
     "Initial decay heat energy of each group"
     annotation (Dialog(tab="Initialization", enable=not use_history));
-  parameter Boolean use_history=false "= true to start precursors and decay heat from a power history"
+  parameter Boolean use_history=false "= true to start precursors, decay heat and fission products from a power history"
     annotation (Dialog(tab="Kinetics", group="Decay-Heat"));
   parameter Real[:,2] history=fill(
       0,
@@ -116,6 +116,7 @@ model PointKinetics_L1_powerBased "Point kinetics model with its own precursor b
       enable=use_history));
   final parameter SI.Power Cs_start_history[nC](each fixed=false) "Initial precursor amounts from the power history";
   final parameter SI.Energy Es_start_history[nDH](each fixed=false) "Initial decay heat energy from the power history";
+  final parameter Real history_fission[size(history, 1),2](each fixed=false) "Power history without the decay heat, rows of {time in s, power in W}";
   // Advanced
   parameter Dynamics energyDynamics=Dynamics.DynamicFreeInitial
     "Formulation of nuclear kinetics balances"
@@ -158,7 +159,8 @@ model PointKinetics_L1_powerBased "Point kinetics model with its own precursor b
     dfissionYields=dfissionYields,
     dlambdas=dlambdas_FP,
     traceDynamics=fissionProductDynamics,
-    t_operation=t_operation,
+    use_history=use_history,
+    history=history_fission,
     mC_nominal=mC_nominal,
     dsigmasA_add=dsigmasA_add,
     redeclare record Data = Data_FP,
@@ -229,9 +231,6 @@ model PointKinetics_L1_powerBased "Point kinetics model with its own precursor b
     annotation (Dialog(tab="Initialization", enable=false));
   input SI.Volume V=0.1 "Fuel volume that holds the fission products"
     annotation (Dialog(group="Inputs: Fission Products"));
-  parameter SI.Time t_operation(min=0)=Modelica.Constants.inf
-    "Time of operation at Q_fission_start before the run, beginning with fresh fuel, for the default of mCs_start; by default endless"
-    annotation (Dialog(tab="Initialization"));
   parameter SItf.ExtraPropertyExtrinsic mCs_start[nFP]=
       Functions.Initial_FissionProducts(
       fissionProducts.nC,
@@ -248,7 +247,8 @@ model PointKinetics_L1_powerBased "Point kinetics model with its own precursor b
       fill(1e10, fissionProducts.nC),
       fissionProducts.Q_fission_start,
       fissionProducts.V_start,
-      t_operation)
+      fissionProducts.startFromHistory,
+      fissionProducts.history)
     "Initial # of atoms of each fission product in the fuel volume"
     annotation (Dialog(tab="Initialization"));
   parameter Dynamics fissionProductDynamics=traceDynamics
@@ -272,7 +272,7 @@ model PointKinetics_L1_powerBased "Point kinetics model with its own precursor b
 initial equation
   V_start = V;
   // Without use_history the table is not used, so nothing in it may stop the run
-  (Cs_start_history,Es_start_history) =
+  (Cs_start_history,Es_start_history,history_fission) =
     TRANSFORM.Nuclear.ReactorKinetics.Functions.Initial_powerBased_powerHistory(
     if use_history then history else zeros(size(history, 1), 2),
     lambdas_start,
@@ -552,9 +552,8 @@ equation
 <li>The model gives the additional substances the neutron flux of the fuel, so only their number of atoms counts, not the volume that holds them.</li>
 <li>When the reactor stays below critical for long, give <code>Q_external</code>. Without a neutron source the power falls below the error of the solver, can become negative, and may not rise again.</li>
 <li>Start with <code>energyDynamics = FixedInitial</code>. With <code>SteadyStateInitial</code> a neutron source or a feedback that depends on the power must set the level of the power; otherwise it can start at zero, with a warning.</li>
-<li>Unless given, the start values of precursors, decay heat and fission products are those of long operation at <code>Q_fission_start</code>. Products that neither decay nor absorb neutrons have no such equilibrium and start from 0: to count those of earlier operation, give <code>t_operation</code> or <code>mCs_start</code>.</li>
-<li><code>t_operation</code>: stable fission products reach their equilibrium only after centuries. With the time of operation before the run, the default start holds what this time has made. It needs <code>fissionProductDynamics = FixedInitial</code> and has no effect on precursors and decay heat.</li>
-<li><code>use_history</code> sets only precursors and decay heat: set <code>Q_fission_start</code> to the last fission power of the history yourself. A history begins without precursors or decay heat, so let it cover the operation before the event.</li>
+<li>Unless given, the start values of precursors, decay heat and fission products are those of long operation at <code>Q_fission_start</code>. Products that neither decay nor absorb neutrons have no such equilibrium and start from 0: to count those of earlier operation, use a history or give <code>mCs_start</code>.</li>
+<li><code>use_history</code> starts precursors, decay heat and fission products with what the power in <code>history</code> has made. Each needs the dynamics <code>FixedInitial</code>. Set <code>Q_fission_start</code> to the last fission power of the history yourself. A history begins with fresh fuel, so let it cover all of the operation before the run. For two years at 400 MW: <code>history = [0, 4e8; 2*365*86400, 4e8]</code>.</li>
 <li>Decay heat comes only from <code>Data_DH</code>; the decay energies in <code>Data_FP</code> are not added. With <code>Data_DH</code>, leave the decay heat out of <code>w_f_start</code>, or the neutron flux is too low.</li>
 <li>The shares <code>fissionSources_start</code> and each row of <code>fissionTypes_start</code> must add up to 1; with fission products a warning says when they do not.</li>
 <li>With fission products, give <code>V</code> and <code>SigmaF_start</code> of the fuel: they set the neutron flux and the reactivity of the products. The precursors <code>Cs</code> are in watts: multiply by <code>Lambda*nu_bar/w_f</code> for atoms.</li>

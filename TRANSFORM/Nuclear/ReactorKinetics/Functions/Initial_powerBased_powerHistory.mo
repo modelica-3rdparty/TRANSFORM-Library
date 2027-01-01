@@ -20,6 +20,7 @@ function Initial_powerBased_powerHistory
     "Decay heat energy at the first point of the history";
   output SI.Power[size(lambdas, 1)] Cs "Precursor amounts expressed as power at the last point";
   output SI.Energy[size(lambdas_dh, 1)] Es "Decay heat energy of each group at the last point";
+  output Real[size(history, 1),2] history_fission "History of the fission power alone, rows of {time in s, power in W}";
 protected
   Integer nT=size(history, 1) "# of time history points";
   Integer nI=size(lambdas, 1) "# of delayed neutron precursor groups";
@@ -120,12 +121,16 @@ algorithm
       Es[j] := Es[j]*elamdt + efs[j]/lambdas_dh[j]*(P0*f1 + (P1 - P0)*q);
     end for;
   end for;
+  for i in 1:nT loop
+    history_fission[i, 1] := t[i];
+    history_fission[i, 2] := Q_fission[i];
+  end for;
   annotation (Documentation(info="<html>
 <p>Precursor amounts and decay heat energy at the end of a given power history, to start a run after changes of power instead of from a steady state. Between two points of the history the fission power is linear, and the result is the exact solution for it.</p>
 <h4>Equations</h4>
 <pre>der(Cs) = alphas*Beta/Lambda*P - lambdas*Cs
 der(Es) = efs*P - lambdas_dh*Es</pre>
-<p>with the fission power <code>P</code>. The decay heat is <code>lambdas_dh*Es</code>.</p>
+<p>with the fission power <code>P</code>. The decay heat is <code>lambdas_dh*Es</code>. <code>history_fission</code> is the history without the decay heat, for <a href=\"modelica://TRANSFORM.Nuclear.ReactorKinetics.Functions.Initial_FissionProducts\">Initial_FissionProducts</a>.</p>
 <h4>Use</h4>
 <ul>
 <li>The times must not fall, or the run stops with a message. For a step in power give two rows with the same time.</li>

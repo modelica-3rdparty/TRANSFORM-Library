@@ -209,7 +209,7 @@ record fissionProducts_91_U235_Pu239 "91 fission products of U-235 and Pu-239 | 
 <h4>Assumptions and limits</h4>
 <ul>
 <li>Most of the short-lived products are not in the list. In operation and shortly after it most of the decay heat is missing, from one day to 100 days about a fifth, after a year almost none. For the whole decay heat of the first ten days use <a href=\"modelica://TRANSFORM.Nuclear.ReactorKinetics.Data.FissionProducts.fissionProducts_cut6_U235_Pu239\">fissionProducts_cut6_U235_Pu239</a>.</li>
-<li>The default start is the equilibrium at the start power. Stable products reach it only after centuries, so it holds far more of them than any fuel. For fresh fuel set <code>mCs_start = zeros(nC)</code> and <code>traceDynamics</code> to <code>FixedInitial</code>; for used fuel set the time of operation <code>t_operation</code> and <code>traceDynamics</code> to <code>FixedInitial</code>, or enter its amounts in <code>mCs_start</code>.</li>
+<li>The default start is the equilibrium at the start power. Stable products reach it only after centuries, so it holds far more of them than any fuel. For fresh fuel set <code>mCs_start = zeros(nC)</code> and <code>traceDynamics</code> to <code>FixedInitial</code>; for used fuel set <code>use_history</code> and give its <code>history</code>, or enter its amounts in <code>mCs_start</code>.</li>
 <li>The nucleus that forms when a product absorbs a neutron is not made: Cs-134, Pm-148 and Eu-154 are far too low.</li>
 </ul>
 <p>Equations, use, example and checks: <a href=\"https://wyrdlab.github.io/TRANSFORM-Library/Nuclear/ReactorKinetics/Data/FissionProducts/fissionProducts_91_U235_Pu239.html\">Fission products and xenon</a> (web page).</p>

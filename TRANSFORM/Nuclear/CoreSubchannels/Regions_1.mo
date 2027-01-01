@@ -67,7 +67,7 @@ model Regions_1
     annotation (Dialog(tab="Parameter Change",group="Input: Fluid Trace Substances"));
   parameter SI.Time Lambda_start=1e-5 "Prompt neutron generation time"
     annotation (Dialog(tab="Kinetics",group="Neutron Kinetics"));
-  parameter Boolean use_history=false "= true to start precursors and decay heat from a power history"
+  parameter Boolean use_history=false "= true to start precursors, decay heat and fission products from a power history"
                                                                       annotation (Dialog(tab="Kinetics",group="Decay-Heat"));
   parameter Real history[:,2]=fill(
       0,
@@ -84,9 +84,6 @@ model Regions_1
       j]/kinetics.lambdas_dh_start[j] for j in 1:kinetics.nDH}
     "Initial decay heat energy of each group"
     annotation (Dialog(tab="Kinetics", group="Decay-Heat"));
-  parameter SI.Time t_operation(min=0)=Modelica.Constants.inf
-    "Time of operation at Q_fission_start before the run, beginning with fresh fuel, for the default of mCs_fp_start; by default endless"
-    annotation (Dialog(tab="Kinetics", group="Fission Products"));
   parameter SItf.ExtraPropertyExtrinsic mCs_fp_start[kinetics.nFP]=
       TRANSFORM.Nuclear.ReactorKinetics.Functions.Initial_FissionProducts(
       kinetics.fissionProducts.nC,
@@ -103,7 +100,8 @@ model Regions_1
       fill(1e10, kinetics.fissionProducts.nC),
       kinetics.fissionProducts.Q_fission_start,
       kinetics.fissionProducts.V_start,
-      t_operation)
+      kinetics.fissionProducts.startFromHistory,
+      kinetics.fissionProducts.history)
     "Initial # of atoms of each fission product in the fuel volume"
     annotation (Dialog(tab="Kinetics", group="Fission Products"));
 //   parameter Units.ExtraPropertyExtrinsic mCs_fp_start[kinetics.nFP]=fill(
@@ -354,7 +352,6 @@ model Regions_1
     traceDynamics=precursorDynamics,
     decayheatDynamics=decayheatDynamics,
     fissionProductDynamics=fissionProductDynamics,
-    t_operation=t_operation,
     Q_fission_input=Q_fission_input,
     Q_external=Q_external,
     rho_input=rho_input,

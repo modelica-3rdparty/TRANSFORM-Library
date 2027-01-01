@@ -135,7 +135,7 @@ model GenericModule "Modular PWR primary loop and steam generator with steam sid
     use_Ts_start_tube=false,
     h_a_start_tube=data.h_steam_cold,
     h_b_start_tube=data.h_steam_hot,
-    m_flow_a_start_tube=data.m_flow,
+    m_flow_a_start_tube=data.m_flow_steam,
     redeclare package Medium_shell = Medium,
     redeclare model Geometry =
         TRANSFORM.Fluid.ClosureRelations.Geometry.Models.DistributedVolume_1D.HeatExchanger.ShellAndTubeHX (

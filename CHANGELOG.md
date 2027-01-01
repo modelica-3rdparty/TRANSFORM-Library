@@ -82,6 +82,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - `Fluid.Sensors.TemperatureTwoPort` and `PressureTemperatureTwoPort`: with a medium whose lowest temperature is above 15 °C, Dymola warned at translation that `T_a_inflow` and `T_b_inflow` are out of range. They start at `Medium.T_default` now. The same warning for the constant `T0` of media based on `Media.Interfaces.Fluids.TableBased` is gone too. No result changes.
 - `Fluid.BoundaryConditions.MassFlowSource_T` and `MassFlowSource_h`: the dot of the flow symbol stayed at the wrong place when the icon was flipped or turned.
 - `Fluid.Machines.Pump`, `Pump_wShaft`, `Fluid.Volumes.BaseClasses.PartialSimpleVolume` and the trace substance transfer models of the pipes with one surface: the molar masses `MMs` of the trace substances are numbers without a unit, as in the other volumes and pumps. They may be in kg/mol or in atoms per mole. With the unit, Dymola's strict check refused the trace substance port. No result changes.
+- Ratings and start values in examples, without a change of any result. The pumps of both `IRIS` models had a rated pressure rise of 2 Pa, and the pump of `Fluid.Examples.MSLFluid.PumpingSystem` the default ratings; they now have the rated point of their own curve. In `Examples.GenericModular_PWR`, the steam side of the steam generator starts from the steam flow, not from the flow of the primary side.
 
 ## [1.4.0] - 2026-12-30
 

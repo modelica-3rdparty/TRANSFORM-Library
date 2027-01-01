@@ -25,6 +25,8 @@ model PumpingSystem "Model of a pumping system for drinking water"
         rotation=90)));
   Machines.Pump pumps(
     N_nominal=1200,
+    m_flow_nominal=pumps.d_nominal*0.25,
+    dp_nominal=pumps.d_nominal*Modelica.Constants.g_n*60,
     energyDynamics=Modelica.Fluid.Types.Dynamics.FixedInitial,
     massDynamics=Modelica.Fluid.Types.Dynamics.FixedInitial,
     redeclare package Medium = Medium,

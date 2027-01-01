@@ -65,41 +65,21 @@ algorithm
     eta :=x2  - xstar;
     omega := 3*(y1d +y2d  - 2*Delta0)*(xstar -x1) ^2/h0^2 + 2*(-2*y1d -y2d  + 3*
       Delta0)*(xstar -x1) /h0 +y1d;
-    if mu <= 0 or eta <= 0 then
-      // Inflection point outside the interval: the slope of S0 goes steadily from y1d to y2d, so that S0 is monotonic: use it as is
+    // Smallest slope of a straight line, against nearly flat parts that stop integrators. It goes to zero with the distance of the
+    // inflection point to the nearer end, so that the curve has no jump when this point leaves the interval
+    aux01 := 0.1*abs(Delta0)*min(1, 10*min(mu, eta)/h0);
+    if mu <= 0 or eta <= 0 or omega*sign(Delta0) >= aux01 then
+      // S0 rises or falls all the way: use it as is
       y :=y1  + (x-x1)*(y1d + (x-x1)/h0*( (-2*y1d-y2d+3*Delta0) + (x-x1)*(y1d+y2d-2*Delta0)/h0));
-      // c is the slope of S0 at a point of the interval: at the end that the inflection point passes, and towards the middle the
-      // farther away it lies. So c has no jump, and it does not grow without limit when S0 is nearly straight
-      aux01 := (x1 +x2) /2;
-      aux02 := aux01 + h0^2/(4*(xstar - aux01));
+      // c is the slope of S0 at its inflection point, or with this outside the interval at a point inside: at the end that the
+      // inflection point passes, and towards the middle the farther away it lies. So c has no jump, and it does not grow without
+      // limit when S0 is nearly straight
+      aux02 := if mu > 0 and eta > 0 then xstar else (x1 +x2)/2 + h0^2/(4*(xstar - (x1 +x2)/2));
       c := 3*(y1d +y2d  - 2*Delta0)*(aux02 -x1) ^2/h0^2 + 2*(-2*y1d -y2d  + 3*Delta0)*(aux02 -x1) /h0
          +y1d;
     else
-      // Inflection point inside: piecewise function S0 tilde, which is S0 itself where c is the slope of S0 at the inflection point
-      aux01 := 0.25*sign(Delta0)*min(abs(omega), abs(Delta0))
-        "Slope c if not using plain cubic S0";
-      if abs(y1d -y2d)  <= 100*Modelica.Constants.eps then
-        // Equal slopes: the limit of the expression below, in which 2*(y1d - Delta0) cancels
-        aux02 := (3*Delta0 - y1d)/2;
-      elseif abs(y2d +y1d  - 2*Delta0) < 100*Modelica.Constants.eps then
-        // (y1d+y0d-2*Delta0) approximately 0 -> avoid division by 0
-        aux02 := (6*Delta0*(y2d +y1d  - 3/2*Delta0) -y2d *y1d -y2d ^2 -y1d ^2)*(
-          if (y2d +y1d  - 2*Delta0) >= 0 then 1 else -1)*Modelica.Constants.inf;
-      else
-        // Okay, no guarding necessary
-        aux02 := (6*Delta0*(y2d +y1d  - 3/2*Delta0) -y2d *y1d -y2d ^2 -y1d ^2)/(3*
-          (y2d +y1d  - 2*Delta0));
-      end if;
-      //aux02 := -1/3*(y0d^2+y0d*y1d-6*y0d*Delta0+y1d^2-6*y1d*Delta0+9*Delta0^2)/(y0d+y1d-2*Delta0);
-      //aux02 := -1/3*(6*y1d*y0*x1+y0d*y1d*x1^2-6*y0d*x0*y0+y0d^2*x0^2+y0d^2*x1^2+y1d^2*x1^2+y1d^2*x0^2-2*y0d*x0*y1d*x1-2*x0*y0d^2*x1+y0d*y1d*x0^2+6*y0d*x0*y1-6*y0d*y1*x1+6*y0d*y0*x1-2*x0*y1d^2*x1-6*y1d*y1*x1+6*y1d*x0*y1-6*y1d*x0*y0-18*y1*y0+9*y1^2+9*y0^2)/(y0d*x1^2-2*x0*y0d*x1+y1d*x1^2-2*x0*y1d*x1-2*y1*x1+2*y0*x1+y0d*x0^2+y1d*x0^2+2*x0*y1-2*x0*y0);
-      c := aux01;
-      // Avoid saddle points that are co-monotonic but lead to integrator contraction
-      if abs(c) < abs(aux02) and aux02*Delta0 >= 0 then
-        c := aux02;
-      end if;
-      if abs(c) < abs(0.1*Delta0) then
-        c := 0.1*Delta0;
-      end if;
+      // S0 turns back or is nearly flat: piecewise function S0 tilde instead, with a straight line of slope c
+      c := sign(Delta0)*max(aux01, if omega*Delta0 < 0 then 0.25*min(abs(omega), abs(Delta0)) else 0);
       theta0 := (y1d*mu +y2d *eta)/h0;
       if abs(theta0 - c) < 1e-6*abs(c) then
         // Slightly reduce c in order to avoid ill-posed problem

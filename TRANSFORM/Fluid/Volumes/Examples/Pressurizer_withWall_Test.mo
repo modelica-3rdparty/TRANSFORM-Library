@@ -131,5 +131,9 @@ equation
       StopTime=1000,
       __Dymola_NumberOfIntervals=1000,
       __Dymola_Algorithm="Esdirk45a"),
-    __Dymola_experimentSetupOutput);
+    __Dymola_experimentSetupOutput,
+    Documentation(info="<html>
+<p>A pressurizer with a wall is connected to a coolant loop. The start is not in balance with the loop, so water surges out of the pressurizer first; later the pressurizer fills.</p>
+<p>The coefficients at the vapor-liquid surface (<code>alphaD0</code> and <code>alpha0</code>) show how to set them and are not recommended values. They act on the one temperature of the liquid. When cold water enters at the bottom and stays below the hot water, they condense far too much vapor and the pressure falls much too low: leave them at zero there.</p>
+</html>"));
 end Pressurizer_withWall_Test;

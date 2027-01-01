@@ -37,6 +37,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - `Fluid.Sensors.RelativePressure`, `Fluid.Sensors.RelativeTemperature` and `HeatAndMassTransfer.Sensors.RelativeTemperature`: + and – on the icon show which port is subtracted.
 
 - `Media.Solids`: four materials. `UZr` and `UPuZr` are metal fuels, by default with 10 % zirconium and with 15 % plutonium and 10 % zirconium by mass; the constants `X_Zr` and `X_Pu` change that. `B4C` is boron carbide, `Concrete` dense concrete with siliceous aggregate. Tests: `MetalFuels_Properties`, `MetalFuels_RodHeatedAndCooled`, `BoronCarbideConcrete_Properties`, `SolidBlocks_Heated`.
+- Help of `Fluid.Volumes.Examples.Pressurizer_withWall_Test`: what the example shows, and when its coefficients at the vapor-liquid surface do not fit.
 
 ### Changed
 

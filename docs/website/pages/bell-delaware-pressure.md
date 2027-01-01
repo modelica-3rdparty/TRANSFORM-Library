@@ -122,6 +122,7 @@ $$f_{lam} = \frac{56\, d_o\, n}{e\, Re_z} + \frac{52\, d_o\, S}{d_g^2\, Re_z} + 
 | --- | --- | --- |
 | $Re$ between the tubes | 1 to 50 000 | No message. `Res_cross` of the model shows it |
 | Prandtl number | 3 to 1000 | No message |
+| Wall | Below the boiling point of the liquid | No message. The viscosity at the wall becomes that of vapor, and the run can stop there |
 | $S/D_i$ | 0.2 to 1 | Warning in the model, none in the functions |
 | $H/D_i$ | 0.15 to 0.4 | Warning in the model, none in the functions |
 | Smallest distance of the tube centers over $d_o$ | 1.2 to 2 | Warning in the model, none in the functions |

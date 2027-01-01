@@ -81,6 +81,7 @@ $A_{tubes}$ is the part of the leak area $A_{leak}$ that lies around the tubes. 
 | $Re_\psi$ | 10 to 100 000 | No message. Below about 2, the value is held, and it goes to 1 at rest |
 | $Pr$ | 3 to 1000 | No message |
 | Fluid | Liquid, one phase | No message |
+| Wall | Below the boiling point of the liquid | No message. The Prandtl number at the wall becomes that of vapor, and the run can stop there |
 | $S/D_i$ | 0.2 to 1 | Warning in the model, none in the function |
 | $R_B$ | At most 0.5 | Warning in the model, none in the function |
 | Smallest distance of the tube centers over $d_o$ | 1.2 to 2.2 | Warning in the model outside 1.2 to 2, none in the function |

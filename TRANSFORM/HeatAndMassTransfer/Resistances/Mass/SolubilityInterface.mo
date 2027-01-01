@@ -44,7 +44,7 @@ equation
 <ul>
 <li>With <code>Ka</code> a Henry's law coefficient and <code>Kb</code> a Sievert's law coefficient, both sides of the equation are the substance's partial pressure when <code>nb = 2</code>, so <code>port_b</code> is the side that follows Sievert's law.</li>
 <li>The laws are Henry's law <code>C = k*p</code> with <code>nb = 1</code> and Sieverts' law <code>C = k*sqrt(p)</code> with <code>nb = 2</code>. For an ideal gas at <code>port_a</code>, <code>Ka = 1/(R*T)</code>.</li>
-<li>The interface is always in equilibrium. On thin metal at low pressure the uptake can be slower than the diffusion, and the flow is then smaller than calculated.</li>
+<li>The interface is always in equilibrium. On thin metal at low pressure the uptake can be slower than the diffusion, and the flow is then smaller than calculated: use <code>SolubilityInterface_finiteRate</code> there.</li>
 </ul>
 <p>Equations, use, example and checks: <a href=\"https://wyrdlab.github.io/TRANSFORM-Library/HeatAndMassTransfer/Resistances/Mass/SolubilityInterface.html\">Resistances for diffusion and mass transfer</a> (web page).</p>
 </html>"));

@@ -4,5 +4,6 @@ Cylinder
 Sphere
 Convection
 SolubilityInterface
+SolubilityInterface_finiteRate
 ConvectionMedia
 BaseClasses

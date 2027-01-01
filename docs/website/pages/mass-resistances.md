@@ -51,14 +51,14 @@ checks:
   test: TRANSFORMTest.HeatAndMassTransfer.Resistances.MassPlane_Slab
   vars: ["unitTests.x[1]", "unitTests.x[2]"]
   page: lumped-solids
-- kind: calculation
+- kind: code
   what: "Logarithm of the flow of a gas through a metal layer with a different speed at each face, 10 to 10⁷ Pa, `SolubilityInterface_finiteRate`"
   reference: Three flows in a row, solved for the pressure
   test: TRANSFORMTest.HeatAndMassTransfer.Resistances.SolubilityInterface_Speed
   vars: ["unitTests.x[1]", "unitTests.x[2]"]
   unit: " "
   page: resistances
-- kind: calculation
+- kind: code
   what: "Concentration in a thin layer that fills from a gas and in one that empties into a vacuum, `SolubilityInterface_finiteRate`"
   reference: Exact solution of the balance
   test: TRANSFORMTest.HeatAndMassTransfer.Resistances.SolubilityInterface_Speed
@@ -126,7 +126,7 @@ with the solubility coefficients `Ka` and `Kb` and the exponent `nb`.
 
 $$J = A\, k_s \left(\frac{C_a}{K_a} - \left(\frac{C_b}{K_b}\right)^{n_b}\right)$$
 
-For hydrogen and a metal this is the law of dissociation and recombination: $k_s$ (`ks`) is the dissociation coefficient $K_d$ and $k_s/K_b^2$ the recombination coefficient $K_r$ [TMAP8].
+For hydrogen and a metal this is the law of dissociation and recombination [TMAP8]. $k_s$ (`ks`) and the solubility $K_b$ set both directions.
 
 ## Assumptions and limits
 
@@ -160,10 +160,19 @@ With a wall of thickness $L$ and diffusion coefficient $D$ behind the surface an
 
 $$W = \frac{k_s\, L \sqrt{p}}{D\, K_b}$$
 
-- **$W$ far above 1:** the wall sets the flow, which grows with $\sqrt p$. `SolubilityInterface` is enough.
+- **$W$ above about 100:** the wall sets the flow, which grows with $\sqrt p$. `SolubilityInterface` is enough. With a vacuum behind the wall and the same surface there, the flow is 90 % of that in equilibrium at $W$ = 100, and 70 % at $W$ = 10.
 - **$W$ far below 1:** the surface sets the flow, which grows with $p$.
 
-Take `ks` from a measurement on a similar surface. It depends on oxide and dirt as much as on the metal: two palladium foils at the same temperature needed values that differ by a factor of 2.3. Published values often count molecules: when your ports count atoms, `ks` is twice the value.
+Take `ks` from a measurement on a similar surface. It depends on oxide and dirt as much as on the metal: two palladium foils at the same temperature needed values that differ by a factor of 2.3.
+
+Published coefficients often belong to $J = K_d\,p - K_r\,C^2$, with $J$ in molecules of two atoms and $C$ in atoms. They become:
+
+| Your ports count | `ks` | `Ka` of a gas | `Kb` |
+| --- | --- | --- | --- |
+| atoms | $2 K_d$ or $2 K_r K_b^2$ | $2/(R_g T)$ | $\sqrt{K_d/K_r}$ |
+| molecules | $K_d$ or $4 K_r K_b^2$ | $1/(R_g T)$ | $\tfrac12\sqrt{K_d/K_r}$ |
+
+A surface cannot take up gas faster than the molecules hit it, so $K_d$ is at most $1/\sqrt{2 \pi M R_g T}$, about 0.12 mol/(m² s Pa) for hydrogen at 700 K. Do not enter a much larger `ks` to switch the limit off: the flow is then a small difference between large numbers and can be wrong without a message.
 
 ### Values to set
 

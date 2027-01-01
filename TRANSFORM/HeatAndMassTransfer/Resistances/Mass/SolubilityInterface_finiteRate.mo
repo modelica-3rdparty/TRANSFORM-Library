@@ -47,17 +47,17 @@ equation
 <h4>Equations</h4>
 <p>For each substance <code>i</code>, with the molar flow rate from <code>port_a</code> to <code>port_b</code>:</p>
 <pre>n_flow[i] = surfaceArea*ks[i]*(port_a.C[i]/Ka[i] - (port_b.C[i]/Kb[i])^nb[i])</pre>
-<p>For hydrogen and a metal at <code>port_b</code> with <code>nb = 2</code>, <code>ks</code> is the dissociation coefficient and <code>ks/Kb^2</code> the recombination coefficient.</p>
+<p>For hydrogen and a metal at <code>port_b</code> with <code>nb = 2</code>, this is the law of dissociation and recombination. <code>ks</code> and the solubility <code>Kb</code> set both directions.</p>
 <h4>Assumptions and limits</h4>
 <ul>
-<li>A large <code>ks</code> gives the equilibrium of <code>SolubilityInterface</code>, and <code>ks = 0</code> a closed surface.</li>
+<li>The faster the surface, the closer it is to the equilibrium of <code>SolubilityInterface</code>. Use that model for equilibrium, not a very large <code>ks</code>: the flow is then a small difference between large numbers and can be wrong without a message. <code>ks = 0</code> is a closed surface.</li>
 <li>Each substance enters and leaves by itself: molecules of two different atoms, such as HD, do not form.</li>
 <li><code>ks</code> depends on the state of the surface (oxide, dirt, traps) as much as on the metal. Take it from a measurement on a similar surface.</li>
 </ul>
 <h4>Use</h4>
 <ul>
-<li>The coefficients belong to what the ports count. When the ports count atoms and the coefficient of the literature counts molecules of two atoms, <code>ks</code> is twice that coefficient.</li>
-<li>With a wall of thickness <code>L</code> and diffusion coefficient <code>D</code> behind the surface and the pressure <code>p</code> before it, the number <code>W = ks*L*sqrt(p)/(D*Kb)</code> tells which one sets the flow: the wall when <code>W</code> is far above 1, the surface when it is far below 1.</li>
+<li>Published coefficients often belong to <code>J = Kd*p - Kr*C^2</code>, with <code>J</code> in molecules of two atoms and <code>C</code> in atoms. When your ports count atoms, <code>ks = 2*Kd</code>, or <code>ks = 2*Kr*Kb^2</code>.</li>
+<li>With a wall of thickness <code>L</code> and diffusion coefficient <code>D</code> behind the surface and the pressure <code>p</code> before it, the number <code>W = ks*L*sqrt(p)/(D*Kb)</code> tells for <code>nb = 2</code> which one sets the flow: the wall when <code>W</code> is above about 100, the surface when it is far below 1.</li>
 </ul>
 <p>Equations, use, example and checks: <a href=\"https://wyrdlab.github.io/TRANSFORM-Library/HeatAndMassTransfer/Resistances/Mass/SolubilityInterface_finiteRate.html\">Resistances for diffusion and mass transfer</a> (web page).</p>
 </html>"));

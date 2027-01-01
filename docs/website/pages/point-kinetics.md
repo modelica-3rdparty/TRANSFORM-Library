@@ -79,7 +79,7 @@ checks:
   vars: ["channels.loss", "vessel.loss"]
   page: experiments/molten-salt-pump
 - kind: code
-  what: "Power after fuel starts to flow through three volumes whose neutrons are worth different amounts (`importances`)"
+  what: "Power after fuel starts to flow through three volumes whose neutrons are worth different amounts (`SF_importance`)"
   reference: "Neutrons counted with their worth, written separately and integrated outside Modelica"
   test: TRANSFORMTest.Nuclear.ReactorKinetics.PointKinetics_NeutronWorth
   vars: ["unitTests.x[1]", "unitTests.x[3]"]
@@ -203,7 +203,7 @@ $$\frac{d Q}{d t} = \frac{\rho - \beta}{\Lambda}\, Q + \frac{w_f}{\Lambda \bar\n
 
 $$G_{ij} = \beta_j \frac{\bar\nu}{w_f}\, s_i Q - \lambda_j N_{ij}$$
 
-The weight $g_i$ (`weights`) follows from the worth $I_i$ (`importances`) of a neutron born in the volume $i$, over the mean worth of a fission neutron:
+The weight $g_i$ (`weights_importance`) follows from the worth $I_i$ (`SF_importance`) of a neutron born in the volume $i$, over the mean worth of a fission neutron:
 
 $$g_i = \frac{I_i \sum_k s_k}{\sum_k I_k s_k}$$
 
@@ -213,7 +213,7 @@ The reactivity of the fission products and tritium contributors in a volume coun
 
 - **One point.** A rod that moves changes the power of the whole core by the same factor. The local peak beside it is not calculated.
 - **Constant coefficients.** `Beta`, `Lambda` and the feedback coefficients do not change with burnup or temperature unless you change them through the inputs (`dBeta`, `dLambda`, `alphas_feedback`).
-- **Worth of a neutron.** With flowing fuel, a neutron counts the same in every volume that you give to the model, unless you set `importances`. These weight the delayed neutrons and the absorption by fission products, not the feedbacks (put their shape into `alphas_feedback`) and not `N_external`, which counts as average fission neutrons. Without a calculation of the adjoint flux, the fission rate per volume of fuel is a first estimate. The worth stays constant while the power changes.
+- **Worth of a neutron.** With flowing fuel, a neutron counts the same in every volume that you give to the model, unless you set `SF_importance`. It weights the delayed neutrons and the absorption by fission products, not the feedbacks (put their shape into `alphas_feedback`) and not `N_external`, which counts as average fission neutrons. Without a calculation of the adjoint flux, the fission rate per volume of fuel is a first estimate. The worth stays constant while the power changes.
 - **Shares.** The shares `alphas` of the groups, `SF_Q_fission`, and the shares of fissile isotopes and fission types must each add up to 1. Only for `alphas` there is no warning at the start. Of the shares `fissions` in `decayHeat_94_ANS` only the ratios count: the function `normalizedShares` divides them by their sum.
 - **Decay heat data.** Without a history the run starts with the decay heat of endless operation, too much for long times after shutdown: for U-235 1.4 times too high 30 days and 3.6 times one year after a shutdown that follows three years of operation. `decayHeat_94_ANS` holds the terms of 1979, with U-238 and Pu-241 from the reactor code VSOP. Later editions differ by up to 9 % (U-238) from one year after shutdown. `decayHeat_11_TRACEdefault` has no groups for U-239 and Np-239, which add heat in fuel with U-238. `decayHeat_94_ANS` leaves out two parts of the standard: the neutrons that fission products absorb, which raise the heat, and its uncertainties. Neither contains Pu-238, Am-241 and Cm-244, which give much of the heat years after shutdown.
 - **Power close to zero.** Without a neutron source the power falls towards zero after a shutdown. Below the error of the solver its sign is random, and the reactor may not start again. See [long shutdown](#long-shutdown).

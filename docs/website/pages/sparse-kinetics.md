@@ -13,7 +13,7 @@ none:
   validation: No comparison with a measurement is recorded. Compare the amounts with a burnup calculation for your fuel and spectrum before you use them for a decision.
 checks:
 - kind: code
-  what: "Power after fuel starts to flow through three volumes whose neutrons are worth different amounts (`importances`), with energy from captures"
+  what: "Power after fuel starts to flow through three volumes whose neutrons are worth different amounts (`SF_importance`), with energy from captures"
   reference: "Neutrons counted with their worth, written separately and integrated outside Modelica"
   test: TRANSFORMTest.Nuclear.ReactorKinetics.PointKinetics_NeutronWorth
   vars: ["unitTests.x[2]", "unitTests.x[4]"]
@@ -143,7 +143,7 @@ Choose the data as `Data` of the isotope model:
 
 ### Power
 
-The balances of power, precursors and decay heat groups are those of the [point kinetics](../PointKinetics_L1_powerBased.html). The isotopes add their full reactivity, not the change since the start. With flowing fuel, the energy per fission neutron $w_f/\bar\nu$ in these balances follows from the atoms in each volume and contains the energy $w_c$ below. The weight of a neutron (`importances`) is taken over the mean worth of the fission neutrons, with the number of neutrons that each volume produces.
+The balances of power, precursors and decay heat groups are those of the [point kinetics](../PointKinetics_L1_powerBased.html). The isotopes add their full reactivity, not the change since the start. With flowing fuel, the energy per fission neutron $w_f/\bar\nu$ in these balances follows from the atoms in each volume and contains the energy $w_c$ below. The weight of a neutron (`SF_importance`) is taken over the mean worth of the fission neutrons, with the number of neutrons that each volume produces.
 
 ### Neutron flux
 
@@ -161,7 +161,7 @@ The first sum is the decay of parents and the second the production by neutrons,
 
 $$\rho_j = -\frac{\sigma_{A,j} N_j}{\bar\nu \sum_f \sigma_{F,f} N_f}$$
 
-$\bar\nu$ (`nus`) is the number of neutrons per fission. The isotopes in `actinideIndex` add no reactivity. With flowing fuel, each volume counts with its share of the fission neutrons and, if you set `importances`, with the worth of a neutron there.
+$\bar\nu$ (`nus`) is the number of neutrons per fission. The isotopes in `actinideIndex` add no reactivity. With flowing fuel, each volume counts with its share of the fission neutrons and, if you set `SF_importance`, with the worth of a neutron there.
 
 ## Assumptions and limits
 

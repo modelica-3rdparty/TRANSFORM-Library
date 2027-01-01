@@ -69,6 +69,7 @@ equation
 <li>For a shell of 200 mm with 85 tubes, cooled water and 9 baffles, the method gives about 20 % less than the measured pressure loss, most of which is in the nozzles [Cieslinski2026].</li>
 <li>The two worked examples of the VDI Heat Atlas were not confirmed from the book.</li>
 <li>The loss of single windows and baffle spaces, and that of the nozzles at their place, is not resolved: it is spread over the length.</li>
+<li>For a liquid, keep the wall below the boiling point: above it the viscosity at the wall is that of vapor, and the run can stop there.</li>
 <li>Tube passes are out of scope: <code>GenericDistributed_HX</code> has one tube pass.</li>
 </ul>
 <h4>Use</h4>

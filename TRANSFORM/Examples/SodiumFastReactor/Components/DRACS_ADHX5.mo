@@ -233,6 +233,5 @@ equation
               200}),
         Line(points={{0,-60},{0,-42}}, color={28,108,200}),
         Line(points={{-90,-60},{-70,-60}}, color={28,108,200})}),Diagram(
-        coordinateSystem(preserveAspectRatio=false, extent={{-100,-100},{160,100}})),
-    experiment(StopTime=8460, __Dymola_NumberOfIntervals=846));
+        coordinateSystem(preserveAspectRatio=false, extent={{-100,-100},{160,100}})));
 end DRACS_ADHX5;

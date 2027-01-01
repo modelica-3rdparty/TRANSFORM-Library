@@ -213,6 +213,5 @@ equation
           fillPattern=FillPattern.Solid,
           pattern=LinePattern.None,
           lineColor={0,0,0})}),                                  Diagram(
-        coordinateSystem(preserveAspectRatio=false)),
-    experiment(StopTime=1000));
+        coordinateSystem(preserveAspectRatio=false)));
 end IHTS5_AHX3;

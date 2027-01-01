@@ -737,9 +737,5 @@ equation
           fillPattern=FillPattern.HorizontalCylinder,
           fillColor={255,136,0},
           origin={28,0},
-          rotation=-90)}),
-    experiment(
-      StopTime=10000,
-      __Dymola_NumberOfIntervals=10000,
-      __Dymola_Algorithm="Esdirk45a"));
+          rotation=-90)}));
 end NSSS;

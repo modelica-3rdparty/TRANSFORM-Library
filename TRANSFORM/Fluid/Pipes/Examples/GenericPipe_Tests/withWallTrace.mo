@@ -1,12 +1,16 @@
 within TRANSFORM.Fluid.Pipes.Examples.GenericPipe_Tests;
 model withWallTrace "Water pipe with a wall that a trace substance passes through"
   import TRANSFORM;
+  // DiffusionCoeff_wall is chosen large, so that the trace substance passes the wall in this short run; it is not a value for steel.
 extends TRANSFORM.Icons.Example;
   package Medium=Modelica.Media.Water.StandardWater(extraPropertiesNames={"Tritium"},
                                              C_nominal={1.519E-3});
   TRANSFORM.Fluid.Pipes.GenericPipe_wWall_wTraceMass
                                              pipe(
     redeclare package Material = TRANSFORM.Media.Solids.SS316,
+    redeclare model DiffusionCoeff_wall =
+        TRANSFORM.Media.ClosureModels.MassDiffusionCoefficient.Models.GenericCoefficient (
+         D_ab0=1e-6),
     redeclare package Medium = Medium,
     m_flow_a_start=0.1,
     use_HeatTransferOuter=true,
@@ -58,8 +62,8 @@ extends TRANSFORM.Icons.Example;
     y=pipe.pipe.Cs[:, 1],
     x=x) "X - Axial location (m) | C - Tritium concentration of the fluid" annotation (Placement(transformation(extent={{-24,-72},{30,-18}})));
     Real x[pipe.pipe.nV] = TRANSFORM.Math.cumulativeSum(pipe.pipe.geometry.dxs);
-  TRANSFORM.Utilities.ErrorAnalysis.UnitTests unitTests(n=2, x={pipe.pipe.mediums[
-        5].T,pipe.pipe.Cs[5, 1]})
+  TRANSFORM.Utilities.ErrorAnalysis.UnitTests unitTests(n=3, x={pipe.pipe.mediums[
+        5].T,pipe.pipe.Cs[5, 1],sum(pipe.massPorts.n_flow[1])})
     annotation (Placement(transformation(extent={{80,80},{100,100}})));
 equation
   connect(Source.ports[1], pipe.port_a)

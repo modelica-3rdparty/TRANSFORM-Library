@@ -94,6 +94,9 @@ model FissionProducts "Fission product balance and reactivity model"
   parameter SI.Volume V_start=0.1
     "Fuel volume that holds the fission products"
     annotation (Dialog(tab="Initialization"));
+  parameter SI.Time t_operation(min=0)=Modelica.Constants.inf
+    "Time of operation at Q_fission_start before the run, beginning with fresh fuel, for the default of mCs_start; by default endless"
+    annotation (Dialog(tab="Initialization"));
   parameter SItf.ExtraPropertyExtrinsic mCs_start[nC]=
       Functions.Initial_FissionProducts(
       nC,
@@ -109,7 +112,8 @@ model FissionProducts "Fission product balance and reactivity model"
       lambdas_start,
       fill(1e10, nC),
       Q_fission_start,
-      V_start) "Initial # of atoms of each fission product in the fuel volume"
+      V_start,
+      t_operation) "Initial # of atoms of each fission product in the fuel volume"
     annotation (Dialog(tab="Initialization"));
   parameter Dynamics traceDynamics=Dynamics.DynamicFreeInitial
     "Formulation of trace substance balances"
@@ -165,6 +169,8 @@ initial equation
     der(mCs) = zeros(nC);
   end if;
 equation
+  assert(nC == 0 or not t_operation < Modelica.Constants.inf or traceDynamics == Dynamics.FixedInitial or traceDynamics == Dynamics.DynamicFreeInitial,
+    "t_operation gives the start values of the fission products, but their balances start at equilibrium. Set their dynamics to FixedInitial: fissionProductDynamics in the kinetics and core models, traceDynamics in FissionProducts.");
   assert(nC == 0 or noEvent(abs(sum(fissionSources) - 1) < 1e-3),
     "The shares in fissionSources_start + dfissionSources add up to " + String(sum(fissionSources)) + ", not to 1: the amounts of the fission products are wrong by this factor.",
     AssertionLevel.warning);
@@ -204,6 +210,7 @@ equation
 <p>The model gives the additional substances, such as boron in the coolant beside the fuel, the neutron flux of the fuel. Their reactivity is <code>-sigmasA_add*mCs_add/(nu_bar*SigmaF*V)</code>, with the same fuel volume <code>V</code>: it depends on the number of atoms, not on the volume that holds them.</p>
 <h4>Use</h4>
 <p>Give <code>V_start</code> and <code>SigmaF_start</code> of the fuel and <code>Q_fission_start</code>, the power at the start; the defaults belong to no reactor. The shares <code>fissionSources_start</code> and each row of <code>fissionTypes_start</code> must add up to 1; a warning says when they do not.</p>
+<p>For fuel that has been in operation for a known time, give <code>t_operation</code> and set <code>traceDynamics = FixedInitial</code>.</p>
 <p>Equations, use, example and checks: <a href=\"https://wyrdlab.github.io/TRANSFORM-Library/Nuclear/ReactorKinetics/Reactivity/FissionProducts.html\">Fission products and xenon</a> (web page).</p>
 </html>"));
 end FissionProducts;

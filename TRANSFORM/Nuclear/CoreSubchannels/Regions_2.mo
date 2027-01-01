@@ -86,6 +86,9 @@ model Regions_2
       j]/kinetics.lambdas_dh_start[j] for j in 1:kinetics.nDH}
     "Initial decay heat energy of each group"
     annotation (Dialog(tab="Kinetics", group="Decay-Heat"));
+  parameter SI.Time t_operation(min=0)=Modelica.Constants.inf
+    "Time of operation at Q_fission_start before the run, beginning with fresh fuel, for the default of mCs_fp_start; by default endless"
+    annotation (Dialog(tab="Kinetics", group="Fission Products"));
   parameter SItf.ExtraPropertyExtrinsic mCs_fp_start[kinetics.nFP]=
       TRANSFORM.Nuclear.ReactorKinetics.Functions.Initial_FissionProducts(
       kinetics.fissionProducts.nC,
@@ -101,7 +104,8 @@ model Regions_2
       kinetics.fissionProducts.lambdas_start,
       fill(1e10, kinetics.fissionProducts.nC),
       kinetics.fissionProducts.Q_fission_start,
-      kinetics.fissionProducts.V_start)
+      kinetics.fissionProducts.V_start,
+      t_operation)
     "Initial # of atoms of each fission product in the fuel volume"
     annotation (Dialog(tab="Kinetics", group="Fission Products"));
   input SItf.InverseTime dlambdas[kinetics.nC]=fill(0, kinetics.nC)
@@ -357,6 +361,7 @@ model Regions_2
     traceDynamics=precursorDynamics,
     decayheatDynamics=decayheatDynamics,
     fissionProductDynamics=fissionProductDynamics,
+    t_operation=t_operation,
     Q_fission_input=Q_fission_input,
     Q_external=Q_external,
     rho_input=rho_input,

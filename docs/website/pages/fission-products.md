@@ -30,6 +30,12 @@ checks:
   vars: ["unitTests.x[1]", "unitTests.x[2]"]
   page: reactor-kinetics
 - kind: code
+  what: "Start with `t_operation`, two years with 91 products: all atoms, Xe-135, Cs-137 and Sm-149, and 100 days more at the same power"
+  reference: Exact solution of each decay chain
+  test: TRANSFORMTest.Nuclear.ReactorKinetics.FissionProducts_OperationTime
+  vars: ["unitTests.x[1]", "unitTests.x[2]", "unitTests.x[3]", "unitTests.x[4]"]
+  page: reactor-kinetics
+- kind: code
   what: "`Initial_FissionProducts` for twelve products in a row, three of which also absorb neutrons"
   reference: Production equals loss, by hand
   test: TRANSFORMTest.Nuclear.ReactorKinetics.FissionProducts_LongChain
@@ -140,7 +146,7 @@ references:
 | Products in fuel that flows | [`FissionProducts_externalBalance_withTritium`](FissionProducts_externalBalance_withTritium.html) |
 | Boron or another absorber in a fluid | `TraceSubstances` |
 | Names, decay constants and decay chains of all substances in a fluid, in one order | `summary_traceSubstances` |
-| Amounts at equilibrium, to calculate a start value | The function `Initial_FissionProducts` |
+| Amounts at equilibrium or after a time of operation, to calculate a start value | The function `Initial_FissionProducts` |
 
 Choose one of these records as `Data`:
 
@@ -183,6 +189,12 @@ $$N_{Xe} = \frac{(\gamma_{Te} + \gamma_{Xe}) F}{\lambda_{Xe} + \sigma_{Xe} \phi}
 
 `Initial_FissionProducts` solves these balances for any decay chain. Its result is the default start value.
 
+### Time of operation
+
+Stable products reach their equilibrium only after centuries. With `t_operation`, the start values are the amounts after this time at the start power, beginning with fresh fuel. The equation of the [amounts](#amounts) is linear for constant power, and the matrix $A$ of its coefficients gives the solution:
+
+$$N(t) = \int_0^t e^{A \tau} d\tau\; \gamma F$$
+
 ### Decay heat
 
 $$Q_{near} = \sum_j w_{near,j} \lambda_j N_j, \qquad Q_{far} = \sum_j w_{far,j} \lambda_j N_j$$
@@ -194,11 +206,11 @@ The near part is the energy of the electrons, which stays in the fuel. The far p
 - **One flux.** `SigmaF_start` and the absorption cross-sections must belong to the same spectrum of neutrons. The cross-section of Xe-135 in the records, 2.6 million barn (2.65 million in the two long records), is for thermal neutrons.
 - **Absorption ends a product.** The nucleus that forms when a product absorbs a neutron is not made. Cs-134 from Cs-133 is therefore missing.
 - **No Xe-135m in the two short records.** In reality 16.5 % of the I-135 decays through it. At steady power the amount of Xe-135 is right, but 527 keV for each such decay are missing, 429 keV of them gamma rays.
-- **Products without a loss** have no equilibrium: those that neither decay nor absorb, and at zero power all stable ones. They start from 0; for a restart give their atoms in `mCs_start`. `SteadyStateInitial` cannot start with such a product, and both long records have some.
+- **Products without a loss** have no equilibrium: those that neither decay nor absorb, and at zero power all stable ones. They start from 0; for used fuel set `t_operation`. For a restart at zero or reduced power give their atoms in `mCs_start`. `SteadyStateInitial` cannot start with such a product, and both long records have some.
 - **`fissionProducts_cut6_U235_Pu239`** gives the whole decay heat after thermal fission within 9 % of the standard from 1 s to 100 000 s after shutdown, and within about 15 % up to 1 000 000 s. Do not use it for later times. The heat of a single kind of element is less certain: at single times it can be 40 % off and more, for the gases up to a factor of 3.
 - **`fissionProducts_91_U235_Pu239`** is for the amounts of single products:
   - Most of the short-lived products are not in it. For thermal fission of U-235 it gives 7 % of the decay heat at the end of a year of operation, 74 % one day later, about 83 % from 5 to 100 days and 97 % after a year; for Pu-239 a little more. Use `fissionProducts_cut6_U235_Pu239` for the first ten days.
-  - The default start, the equilibrium, holds far too much of the stable products, which reach it only after centuries. For fresh fuel set `mCs_start = zeros(nC)` and `traceDynamics = FixedInitial`. For used fuel enter its amounts.
+  - The default start, the equilibrium, holds far too much of the stable products, which reach it only after centuries. For fresh fuel set `mCs_start = zeros(nC)` and `traceDynamics = FixedInitial`. For used fuel set `t_operation`, or enter its amounts.
   - Products that form mostly by absorption, such as Cs-134, Pm-148 and Eu-154, are far too low.
 
 ## Use
@@ -219,7 +231,9 @@ While the power is lower, fewer neutrons remove xenon, but the iodine made befor
 ### Start
 
 - With `traceDynamics = FixedInitial` the run begins with `mCs_start`, by default the equilibrium at `Q_fission_start`.
-- For fresh fuel set `mCs_start` to zeros.
+- For fuel that has been in operation for a known time, set `t_operation`, and the dynamics of the fission products to `FixedInitial`. A steady start would begin at equilibrium, so the run stops with a message. The start power counts for all of this time.
+- The point kinetics count reactivity from the start, so `t_operation` does not change the reactivity there. The stable products go on growing afterwards, and the reactivity falls slowly.
+- For fresh fuel set `mCs_start` to zeros, or `t_operation = 0`.
 
 ### Heat from the decay
 
@@ -246,3 +260,4 @@ At full power the flux is 3.12·10¹⁷ 1/(m²·s), and xenon takes 2115 pcm of 
 
 - **Scaling.** The states are the amounts divided by `mC_nominal`. This changes no result.
 - **Search for the equilibrium.** `Initial_FissionProducts` goes through the list until nothing changes. The products may stand in any order, and may form a loop. If the search does not end, a warning comes and the amounts are not those at equilibrium.
+- **Time of operation.** One matrix exponential gives all products at once. Against the exact solution of 91 products, the error is below 10⁻⁹ after two years and below 10⁻⁶ after ten thousand.

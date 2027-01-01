@@ -158,6 +158,7 @@ model PointKinetics_L1_powerBased "Point kinetics model with its own precursor b
     dfissionYields=dfissionYields,
     dlambdas=dlambdas_FP,
     traceDynamics=fissionProductDynamics,
+    t_operation=t_operation,
     mC_nominal=mC_nominal,
     dsigmasA_add=dsigmasA_add,
     redeclare record Data = Data_FP,
@@ -228,6 +229,9 @@ model PointKinetics_L1_powerBased "Point kinetics model with its own precursor b
     annotation (Dialog(tab="Initialization", enable=false));
   input SI.Volume V=0.1 "Fuel volume that holds the fission products"
     annotation (Dialog(group="Inputs: Fission Products"));
+  parameter SI.Time t_operation(min=0)=Modelica.Constants.inf
+    "Time of operation at Q_fission_start before the run, beginning with fresh fuel, for the default of mCs_start; by default endless"
+    annotation (Dialog(tab="Initialization"));
   parameter SItf.ExtraPropertyExtrinsic mCs_start[nFP]=
       Functions.Initial_FissionProducts(
       fissionProducts.nC,
@@ -243,7 +247,8 @@ model PointKinetics_L1_powerBased "Point kinetics model with its own precursor b
       fissionProducts.lambdas_start,
       fill(1e10, fissionProducts.nC),
       fissionProducts.Q_fission_start,
-      fissionProducts.V_start)
+      fissionProducts.V_start,
+      t_operation)
     "Initial # of atoms of each fission product in the fuel volume"
     annotation (Dialog(tab="Initialization"));
   parameter Dynamics fissionProductDynamics=traceDynamics
@@ -547,7 +552,8 @@ equation
 <li>The model gives the additional substances the neutron flux of the fuel, so only their number of atoms counts, not the volume that holds them.</li>
 <li>When the reactor stays below critical for long, give <code>Q_external</code>. Without a neutron source the power falls below the error of the solver, can become negative, and may not rise again.</li>
 <li>Start with <code>energyDynamics = FixedInitial</code>. With <code>SteadyStateInitial</code> a neutron source or a feedback that depends on the power must set the level of the power; otherwise it can start at zero, with a warning.</li>
-<li>Unless given, the start values of precursors, decay heat and fission products are those of long operation at <code>Q_fission_start</code>. Products that neither decay nor absorb neutrons have no such equilibrium and start from 0: to count those of earlier operation, give <code>mCs_start</code>.</li>
+<li>Unless given, the start values of precursors, decay heat and fission products are those of long operation at <code>Q_fission_start</code>. Products that neither decay nor absorb neutrons have no such equilibrium and start from 0: to count those of earlier operation, give <code>t_operation</code> or <code>mCs_start</code>.</li>
+<li><code>t_operation</code>: stable fission products reach their equilibrium only after centuries. With the time of operation before the run, the default start holds what this time has made. It needs <code>fissionProductDynamics = FixedInitial</code> and has no effect on precursors and decay heat.</li>
 <li><code>use_history</code> sets only precursors and decay heat: set <code>Q_fission_start</code> to the last fission power of the history yourself. A history begins without precursors or decay heat, so let it cover the operation before the event.</li>
 <li>Decay heat comes only from <code>Data_DH</code>; the decay energies in <code>Data_FP</code> are not added. With <code>Data_DH</code>, leave the decay heat out of <code>w_f_start</code>, or the neutron flux is too low.</li>
 <li>The shares <code>fissionSources_start</code> and each row of <code>fissionTypes_start</code> must add up to 1; with fission products a warning says when they do not.</li>

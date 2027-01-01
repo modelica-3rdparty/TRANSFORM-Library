@@ -72,7 +72,7 @@ model Regions_3
     annotation (Dialog(tab="Parameter Change",group="Input: Fluid Trace Substances"));
   parameter SI.Time Lambda_start=1e-5 "Prompt neutron generation time"
     annotation (Dialog(tab="Kinetics",group="Neutron Kinetics"));
-  parameter Boolean use_history=false "= true to start precursors and decay heat from a power history"
+  parameter Boolean use_history=false "= true to start precursors, decay heat and fission products from a power history"
                                                                       annotation (Dialog(tab="Kinetics",group="Decay-Heat"));
   parameter Real history[:,2]=fill(
       0,
@@ -104,7 +104,9 @@ model Regions_3
       kinetics.fissionProducts.lambdas_start,
       fill(1e10, kinetics.fissionProducts.nC),
       kinetics.fissionProducts.Q_fission_start,
-      kinetics.fissionProducts.V_start)
+      kinetics.fissionProducts.V_start,
+      kinetics.fissionProducts.startFromHistory,
+      kinetics.fissionProducts.history)
     "Initial # of atoms of each fission product in the fuel volume"
     annotation (Dialog(tab="Kinetics", group="Fission Products"));
   input SItf.InverseTime dlambdas[kinetics.nC]=fill(0, kinetics.nC)

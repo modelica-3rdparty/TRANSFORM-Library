@@ -149,7 +149,7 @@ references:
 | --- | --- |
 | Fuel that stays in place | `PointKinetics_L1_powerBased`: the model balances precursors, decay heat and fission products itself |
 | Fuel that flows | `PointKinetics_L1_atomBased_external`: the fluid volumes balance precursors, fission products and tritium |
-| Fuel that stays in place, start from a changing power before time 0 | `use_history = true`, which calls the function `Initial_powerBased_powerHistory` |
+| Fuel that stays in place, start from a changing power before time 0 | `use_history = true`, which calls the functions `Initial_powerBased_powerHistory` and `Initial_FissionProducts` |
 | Your own shares of isotopes from numbers of which only the ratios count | The function `normalizedShares` |
 
 The other classes are data. Choose them as `Data` and `Data_DH`:
@@ -239,7 +239,7 @@ The history and the start values of long operation belong to `PointKinetics_L1_p
 
 - Set `energyDynamics = FixedInitial`. The run then begins at `Q_fission_start` with the precursors, the decay heat and the fission products of long operation at this power. It is steady if `rho` is 0 and no source is present. With `precursorGroups_6_TRACEdefault` and no feedback a slow fall remains, by the factor e in 150 days, because its shares add up to 0.999999.
 - Do not use `SteadyStateInitial` without a neutron source or a feedback that depends on the power. Nothing else sets the level of the power, and it can start at zero, with a warning.
-- **After a change of power:** set `use_history = true` and list time in s and fission power in W in `history`. If the power contains the decay heat, set `includeDH = true`. Let the history begin long before the event, because it starts without precursors and decay heat. Set `Q_fission_start` to its last fission power. Give steps as two rows with the same time. Times that fall stop the run with a message. The history does not set the fission products: give their atoms in `mCs_start`.
+- **After a change of power:** set `use_history = true` and list time in s and fission power in W in `history`. If the power contains the decay heat, set `includeDH = true`. The history also sets the [fission products](Reactivity/FissionProducts.html). Let it cover all of the operation before the run, because it starts with fresh fuel. Set `Q_fission_start` to its last fission power. Give steps as two rows with the same time. Times that fall stop the run with a message. Each part needs the dynamics `FixedInitial`.
 - **Slow transients:** `energyDynamics = SteadyState` with `traceDynamics = FixedInitial` replaces the fast jump by its end value. Set `decayheatDynamics` too, because both follow `energyDynamics` by default.
 
 ### Long shutdown

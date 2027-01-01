@@ -387,7 +387,7 @@ model IRIS
          eta_constant=0.8),
     m_flow_nominal=system.m_flow_start/8,
     d_nominal=675,
-    dp_nominal=157 - 155,
+    dp_nominal=pump.d_nominal*Modelica.Constants.g_n*21.7693,
     use_T_start=false,
     h_start=1.46505e6,
     m_flow_start=pump.m_flow_nominal,

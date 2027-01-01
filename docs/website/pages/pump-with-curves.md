@@ -155,6 +155,7 @@ With `use_port = true` the set point comes in at `inputSignal` and is multiplied
 ### Connections
 
 - With `V` above 0 the pump holds a fluid mass, whose pressure is that at `port_a`: put a resistance or a pipe between that port and a volume. For the pressure at `port_b` set `exposeState_a = false` and `exposeState_b = true`. Both at `true` stops the run.
+- With `V = 0` the pump stores nothing and its balances are steady. `energyDynamics`, `massDynamics` and `traceDynamics` count only with `V` above 0. `V` is fixed when the model is translated: give it as a number or a parameter.
 - With `V = 0` the pump holds no pressure. Place it between components that do, such as volumes or boundaries. A pressure that `controlType` sets must not be fixed there a second time; with `"dp"`, one of the two pressures must be free.
 - With `nParallel` pumps the flows at the ports are those of all pumps. The curves, the set point and `shaft` belong to one.
 - `checkValve = true` stops reverse flow.

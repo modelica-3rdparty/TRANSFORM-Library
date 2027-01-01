@@ -30,8 +30,8 @@ partial model PartialMassTransfer_setC "Base trace mass transfer model without a
   parameter SItf.ExtraProperty CsM_start[nMT,Medium.nC]
     "Start trace substance mass-specific value"
     annotation (Dialog(tab="Internal Interface", group="Initialization"));
-  parameter SI.MolarMass MMs[Medium.nC]=fill(1, Medium.nC)
-    "Molar mass of each trace substance";
+  parameter Real MMs[Medium.nC]=fill(1, Medium.nC)
+    "Molar mass [kg/mol], or atoms per mole if C counts atoms";
   replaceable model DiffusionCoeff =
       TRANSFORM.Media.ClosureModels.MassDiffusionCoefficient.Models.GenericCoefficient
     constrainedby TRANSFORM.Media.ClosureModels.MassDiffusionCoefficient.Models.PartialMassDiffusionCoefficient

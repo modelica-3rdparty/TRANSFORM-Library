@@ -52,10 +52,17 @@ checks:
   vars: ["unitTests.x[1]", "unitTests.x[2]"]
   page: lumped-solids
 - kind: calculation
-  what: "Flow of a gas through a metal layer with a different speed at each face, 10 to 10⁷ Pa (as logarithm), and the concentration in a thin layer that fills and in one that empties, `SolubilityInterface_finiteRate`"
-  reference: Three flows in a row, and the exact solutions of the balance
+  what: "Logarithm of the flow of a gas through a metal layer with a different speed at each face, 10 to 10⁷ Pa, `SolubilityInterface_finiteRate`"
+  reference: Three flows in a row, solved for the pressure
   test: TRANSFORMTest.HeatAndMassTransfer.Resistances.SolubilityInterface_Speed
-  vars: ["unitTests.x[1]", "unitTests.x[3]", "unitTests.x[4]"]
+  vars: ["unitTests.x[1]", "unitTests.x[2]"]
+  unit: " "
+  page: resistances
+- kind: calculation
+  what: "Concentration in a thin layer that fills from a gas and in one that empties into a vacuum, `SolubilityInterface_finiteRate`"
+  reference: Exact solution of the balance
+  test: TRANSFORMTest.HeatAndMassTransfer.Resistances.SolubilityInterface_Speed
+  vars: ["unitTests.x[3]", "unitTests.x[4]"]
   page: resistances
 - kind: validation
   what: "Flow of deuterium for each m² of palladium foil, 50 µm at 825 K and 25 µm at 825 and 865 K, 0.00024 to 0.12 Pa, 24 points, `SolubilityInterface` at both faces"

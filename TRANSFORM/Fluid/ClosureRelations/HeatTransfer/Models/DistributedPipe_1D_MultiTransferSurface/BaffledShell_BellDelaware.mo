@@ -26,7 +26,7 @@ equation
 <ul>
 <li>The method gives one average coefficient for the whole shell. Each volume uses it with its own flow and properties; windows, baffle spaces and end spaces are not told apart. The coefficient and the pressure loss hardly depend on the number of volumes, but the heat flow does, as in every heat exchanger divided along its length: use enough volumes to follow the temperatures.</li>
 <li>The method gives 33 to 37 % more than the coefficient measured on a shell of 200 mm with 85 tubes [Cieslinski2026]. <code>CF</code> scales the heat flow where a measurement is at hand.</li>
-<li>For a liquid, keep the wall below the boiling point: above it the viscosity at the wall is that of vapor, and the run can stop there.</li>
+<li>For a liquid, keep the wall below the boiling point: above it the Prandtl number at the wall is that of vapor, and the run can stop there.</li>
 <li>Tube passes are out of scope: <code>GenericDistributed_HX</code> has one tube pass.</li>
 </ul>
 <h4>Use</h4>

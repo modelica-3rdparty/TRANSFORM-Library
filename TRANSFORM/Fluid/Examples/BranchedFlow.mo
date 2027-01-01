@@ -5,20 +5,27 @@ model BranchedFlow "Water header that splits into two pipes and recombines"
   import Modelica.Fluid.Types.Dynamics;
   parameter Dynamics energyDynamics=Dynamics.SteadyStateInitial
     "Initialization: start the network in steady state";
+  parameter SI.PressureDifference dp_start=2e4
+    "Guess of the pressure loss between the two tees, for the start values";
   TRANSFORM.Fluid.Pipes.GenericPipe_MultiTransferSurface pipe_in(
     redeclare package Medium = Medium,
     energyDynamics=energyDynamics,
+    p_a_start=boundary_outlet.p + dp_start,
+    p_b_start=boundary_outlet.p + dp_start,
     m_flow_a_start=10,
     Geometry(dimension=0.1, length=5))
     annotation (Placement(transformation(extent={{-40,20},{-20,40}})));
   TRANSFORM.Fluid.BoundaryConditions.MassFlowSource_T boundary_inlet(
     redeclare package Medium = Medium,
-    m_flow=10,
+    use_m_flow_in=true,
     T=293.15,
     nPorts=1) annotation (Placement(transformation(extent={{-80,20},{-60,40}})));
   TRANSFORM.Fluid.Pipes.GenericPipe_MultiTransferSurface pipe_a(
     redeclare package Medium = Medium,
     energyDynamics=energyDynamics,
+    exposeState_a=false,
+    p_a_start=boundary_outlet.p + dp_start,
+    p_b_start=boundary_outlet.p,
     m_flow_a_start=5,
     Geometry(dimension=0.05, length=5))
                                  annotation (
@@ -29,11 +36,17 @@ model BranchedFlow "Water header that splits into two pipes and recombines"
   TRANSFORM.Fluid.Pipes.GenericPipe_MultiTransferSurface pipe_out(
     redeclare package Medium = Medium,
     energyDynamics=energyDynamics,
+    exposeState_a=false,
+    p_a_start=boundary_outlet.p,
+    p_b_start=boundary_outlet.p,
+    m_flow_a_start=10,
     Geometry(dimension=0.1, length=5))
     annotation (Placement(transformation(extent={{-20,-40},{-40,-20}})));
   TRANSFORM.Fluid.Pipes.GenericPipe_MultiTransferSurface pipe_b(
     redeclare package Medium = Medium,
     energyDynamics=energyDynamics,
+    p_a_start=boundary_outlet.p + dp_start,
+    p_b_start=boundary_outlet.p,
     m_flow_a_start=5,
     Geometry(dimension=0.05, length=5))
                                  annotation (
@@ -56,6 +69,7 @@ model BranchedFlow "Water header that splits into two pipes and recombines"
   TRANSFORM.Fluid.FittingsAndResistances.TeeJunctionVolumeLoss tee_in(
     redeclare package Medium = Medium,
     energyDynamics=energyDynamics,
+    p_start=boundary_outlet.p + dp_start,
     V=0.01,
     d_run=0.1,
     d_branch=0.05)
@@ -63,6 +77,7 @@ model BranchedFlow "Water header that splits into two pipes and recombines"
   TRANSFORM.Fluid.FittingsAndResistances.TeeJunctionVolumeLoss tee_out(
     redeclare package Medium = Medium,
     energyDynamics=energyDynamics,
+    p_start=boundary_outlet.p,
     V=0.01,
     d_run=0.1,
     d_branch=0.05)
@@ -79,7 +94,18 @@ model BranchedFlow "Water header that splits into two pipes and recombines"
     dimensions_ab={0.05,0.1},
     roughness=2.5e-5)
     annotation (Placement(transformation(extent={{50,-40},{30,-20}})));
+  Modelica.Blocks.Sources.Ramp m_flow_inlet(
+    height=5,
+    duration=4,
+    offset=10,
+    startTime=2) "Inlet mass flow rate [kg/s]"
+    annotation (Placement(transformation(extent={{-60,60},{-80,80}})));
+  TRANSFORM.Utilities.ErrorAnalysis.UnitTests unitTests(n=3, x={pipe_a.m_flows[
+        1],tee_in.medium.p,tee_out.medium.p})
+    annotation (Placement(transformation(extent={{80,80},{100,100}})));
 equation
+  connect(m_flow_inlet.y, boundary_inlet.m_flow_in) annotation (Line(points={{-81,
+          70},{-90,70},{-90,38},{-80,38}}, color={0,0,127}));
   connect(boundary_outlet.ports[1], pipe_out.port_b)
     annotation (Line(points={{-60,-30},{-40,-30}}, color={0,127,255}));
   connect(boundary_inlet.ports[1], pipe_in.port_a)
@@ -109,8 +135,12 @@ equation
 (<code>pipe_a</code>) straight off the header, and a run path through a reducer (<code>adaptor_in</code>), an
 <code>elbow</code>, the 0.05&nbsp;m <code>pipe_b</code>, a second elbow and reducer. The dividing and recombining
 junctions use <a href=\"modelica://TRANSFORM.Fluid.FittingsAndResistances.TeeJunctionVolumeLoss\">TeeJunctionVolumeLoss</a>.</p>
-<p>All dynamic components are initialized in steady state (<code>energyDynamics=SteadyStateInitial</code>): a
-split-and-recombine loop cannot find a consistent free-initial state, so the default <code>DynamicFreeInitial</code> makes
-the nonlinear initialization fail.</p>
+<p>The inlet flow rises from 10 to 15&nbsp;kg/s. The run path carries a little more than half of it.</p>
+<p>Two settings let such a loop start, from a steady state as well as from given or free start values:</p>
+<ul>
+<li>Every pipe meets a tee with a flow segment, not with a volume (<code>exposeState_a=false</code> in <code>pipe_a</code>
+and <code>pipe_out</code>).</li>
+<li>The start pressures fall from the inlet to the outlet, by <code>dp_start</code> between the tees.</li>
+</ul>
 </html>"));
 end BranchedFlow;

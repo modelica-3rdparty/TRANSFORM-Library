@@ -1,6 +1,7 @@
 within TRANSFORM.Fluid.Pipes.Examples.GenericPipe_Tests;
 model nParallel_withWall_FlowBoundary "One and ten parallel walled pipes with given heat and trace flows"
   import TRANSFORM;
+  // DiffusionCoeff_wall is chosen large, so that the trace substance passes the wall in this short run; it is not a value for steel.
   extends TRANSFORM.Icons.Example;
   package Medium=Modelica.Media.Water.StandardWater(extraPropertiesNames={"Tritium"});
   GenericPipe_wWall_wTraceMass

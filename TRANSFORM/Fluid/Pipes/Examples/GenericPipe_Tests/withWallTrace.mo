@@ -1,6 +1,7 @@
 within TRANSFORM.Fluid.Pipes.Examples.GenericPipe_Tests;
 model withWallTrace "Water pipe with a wall that a trace substance passes through"
   import TRANSFORM;
+  // DiffusionCoeff_wall is chosen large, so that the trace substance passes the wall in this short run; it is not a value for steel.
 extends TRANSFORM.Icons.Example;
   package Medium=Modelica.Media.Water.StandardWater(extraPropertiesNames={"Tritium"},
                                              C_nominal={1.519E-3});

@@ -37,7 +37,7 @@ model BOP3 "Steam cycle without steam generator, with ports to connect one"
     redeclare package Medium = Medium_BOP,
     p_a_start=data_SHX.p_outlet_tube,
     T_a_start=data_SHX.T_outlet_tube,
-    m_flow_start=2*3*data_SHX.m_flow_shell,
+    m_flow_start=2*3*data_SHX.m_flow_tube,
     p_b_start=data_BOP.p_outlet_HP)
     annotation (Placement(transformation(extent={{-34,14},{-14,34}})));
   Fluid.Volumes.MixingVolume HP_vol(
@@ -52,7 +52,7 @@ model BOP3 "Steam cycle without steam generator, with ports to connect one"
   Fluid.Machines.SteamTurbine steamTurbine_LP(
     redeclare package Medium = Medium_BOP,
     T_a_start=data_SHX.T_outlet_tube,
-    m_flow_start=2*3*data_SHX.m_flow_shell,
+    m_flow_start=2*3*data_SHX.m_flow_tube,
     p_a_start=steamTurbine_HP.p_b_start,
     p_b_start=data_BOP.p_outlet_LP)
     annotation (Placement(transformation(extent={{-2,14},{18,34}})));

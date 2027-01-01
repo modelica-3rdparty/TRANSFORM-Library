@@ -71,8 +71,8 @@ algorithm
       // c is the slope of S0 at a point of the interval: at the end that the inflection point passes, and towards the middle the
       // farther away it lies. So c has no jump, and it does not grow without limit when S0 is nearly straight
       aux01 := (x1 +x2) /2;
-      aux01 := aux01 + h0^2/(4*(xstar - aux01));
-      c := 3*(y1d +y2d  - 2*Delta0)*(aux01 -x1) ^2/h0^2 + 2*(-2*y1d -y2d  + 3*Delta0)*(aux01 -x1) /h0
+      aux02 := aux01 + h0^2/(4*(xstar - aux01));
+      c := 3*(y1d +y2d  - 2*Delta0)*(aux02 -x1) ^2/h0^2 + 2*(-2*y1d -y2d  + 3*Delta0)*(aux02 -x1) /h0
          +y1d;
     else
       // Inflection point inside: piecewise function S0 tilde, which is S0 itself where c is the slope of S0 at the inflection point

@@ -780,5 +780,5 @@ equation
           fillColor={255,136,0},
           origin={28,0},
           rotation=-90)}),
-    experiment(StopTime=8640, __Dymola_NumberOfIntervals=864));
+    experiment(StopTime=8640, __Dymola_NumberOfIntervals=864, Tolerance=1e-06));
 end SFR;

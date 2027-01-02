@@ -154,7 +154,7 @@ equation
     experiment(
       StopTime=86400,
       Tolerance=1e-006,
-      __Dymola_Algorithm="Esdirk45a"),
+      __Dymola_Algorithm="Dassl"),
     Documentation(info="<html>
 <p>This example illustrates a room volume with a CO2 source and a fresh air supply with feedback control. The CO2 emission rate is proportional to the room occupancy, which is defined by a schedule. The fresh air flow rate is controlled such that the room CO2 concentration does not exceed <code>1000 PPM (=1.519E-3 kg/kg)</code>. The fresh air has a CO2 concentration of <code>300 PPM</code> which corresponds to a typical CO2 concentration in the outside air. </p>
 <p>The CO2 emission from the occupants is implemented as a mass flow source. Depending on the activity and size, a person emits about <code>8.18E-6 kg/s</code> CO2. In the model, this value is multiplied by the number of occupants. Since the mass flow rate associate with the CO2 source model contributes to the volume&apos;s energy balance, this mass flow rate should be kept small. Thus, in the source model, we set the CO2 concentration to <code>C={100} kg/kg</code>, and scaled the mass flow rate using </p>

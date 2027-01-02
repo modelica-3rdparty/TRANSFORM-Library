@@ -56,7 +56,7 @@ algorithm
       dp_b := dp_b + dp_grav_b "Adding dp_grav to dp_fric to get dp";
       // Include a properly defined zero mass flow point
       // Obtain a suitable slope from the linear section slope c (value of dp is overwritten later)
-      (DP,ddp_dm_flow_zero) := Modelica.Fluid.Utilities.regFun3(
+      (DP,ddp_dm_flow_zero) := TRANSFORM.Math.regFun3(
           m_flow_zero,
           m_flow_b,
           m_flow_a,
@@ -66,7 +66,7 @@ algorithm
           ddp_dm_flow_a);
       // Do regularization
       if m_flow>m_flow_zero then
-        DP := Modelica.Fluid.Utilities.regFun3(
+        DP := TRANSFORM.Math.regFun3(
             m_flow,
             m_flow_zero,
             m_flow_a,
@@ -75,7 +75,7 @@ algorithm
             ddp_dm_flow_zero,
             ddp_dm_flow_a);
       else
-        DP := Modelica.Fluid.Utilities.regFun3(
+        DP := TRANSFORM.Math.regFun3(
             m_flow,
             m_flow_b,
             m_flow_zero,

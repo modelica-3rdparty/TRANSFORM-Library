@@ -855,5 +855,5 @@ equation
   annotation (
     Icon(coordinateSystem(preserveAspectRatio=false, extent={{-100,-100},{100,100}})),
     Diagram(coordinateSystem(preserveAspectRatio=false, extent={{-160,-120},{160,200}})),
-    experiment(StopTime=10000, __Dymola_NumberOfIntervals=1000, Tolerance=1e-06, __Dymola_Algorithm="Dassl"));
+    experiment(StopTime=10000, __Dymola_NumberOfIntervals=1000, Tolerance=1e-08, __Dymola_Algorithm="Dassl"));
 end CIET_initial;
